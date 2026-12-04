@@ -1,14 +1,14 @@
 # Catalog
 
-One small file per published video. Metadata and one link, nothing else: no lyrics, no translations, no media.
+One small file per public lyric video. Each file holds metadata and a link to the video.
 
 | Field | Meaning |
 | --- | --- |
-| `number` | Order of publication. 1 is the first video. |
-| `title` | The song's title in its own spelling. |
+| `number` | Order of publication among the cataloged videos. 1 is the earliest video. |
+| `title` | The song's title in its own spelling. Use the lyric film's title when the source song is unidentified. |
 | `title_en` | The title in the second language, when the video gives one. Optional. |
-| `artist` | The original artist or artists, in their own spelling. |
-| `languages` | The languages on screen. The song's language comes first, the translation last. |
+| `artist` | The original artist or artists, in their own spelling. Use `Uncredited` when the performer is unidentified. |
+| `languages` | The lyric languages presented on screen. List the song's language first when it appears alongside a translation. A single-language video uses one code. |
 | `youtube` | The lyric video. |
 | `published` | When the video was published, in UTC. A full date where the channel's feed gives one, a month where only the month could be confirmed, `null` where neither could. |
 | `note` | One line on where the song comes from or how it was translated. |

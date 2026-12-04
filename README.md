@@ -2,7 +2,7 @@
 
 Songs carried across languages.
 
-A song stays in the language it was written in. These lyric videos put a second language beside it: the original words and a translation on the same screen, each word lit as it is sung. Most are Russian songs with English beside them. A few go the other way, or start in French, Spanish or Japanese.
+Most films pair Russian lyrics with an English translation and highlight words as they are sung. The catalog also includes films in other language pairs and videos with timed lyrics in a single language.
 
 The videos are on [YouTube](https://www.youtube.com/@0xAell). This repository is the index: who made each song, which languages it moves between, where it came from and where to watch it.
 
@@ -15,6 +15,21 @@ Newest first. Each row has a matching file in [`catalog/`](catalog/README.md).
 <!-- catalog:start -->
 | Song | Original artist | Languages | Note | Video |
 | --- | --- | --- | --- | --- |
+| Солнышко (Little Sun) | Settlers | Russian / English | From «Разучимся плакать» (℗ Snegiri-music). Music and lyrics by Яна Шелпакова and Андрей Шафоростов. | [Watch](https://www.youtube.com/watch?v=QCS4topzxc8) |
+| Суккуб (Succubus) | Green Apelsin, AFELIA | Russian / English | From «Ничего святого». A wax seal and a letter carry the overlapping lead and backing vocals through the film. | [Watch](https://www.youtube.com/watch?v=zykDzBfNZhg) |
+| уши (Ears) | лампабикт | Russian / English | Music, lyrics and production by Артем Якимов. Released 4 July 2025 (℗ S&P Records). | [Watch](https://www.youtube.com/watch?v=YpbWI7jaNdo) |
+| Откуда ты (Where Are You From?) | Settlers | Russian / English | From «Разучимся плакать» (℗ Snegiri-music). Music and lyrics by Яна Шелпакова and Олег Судосьев. | [Watch](https://www.youtube.com/watch?v=RSfiytZU3kQ) |
+| Я тебя найду (I Will Find You) | Green Apelsin | Russian / English | Acoustic recording. Music and lyrics by Green Apelsin. | [Watch](https://www.youtube.com/watch?v=Olyv7wwGoWc) |
+| Родится солнце (The Sun Will Be Born) | Green Apelsin | Russian / English | From «Ничего святого». The animation draws suns and other figures in gold ink. | [Watch](https://www.youtube.com/watch?v=_qtK3dAkF6c) |
+| Любовь моя (My Love) | Элли на маковом поле | Russian / English | From «Нечего ждать». Music and lyrics by Виктория Трунова. Recording ℗ МТС Лейбл. | [Watch](https://www.youtube.com/watch?v=Q5wdl2l9PDQ) |
+| рельсы и поезда (Rails & Trains) | забей, лерочка | Russian / English | The picture uses the original cover artwork. Recording ℗ 2025 Spooky music. | [Watch](https://www.youtube.com/watch?v=74lZxfEyT-4) |
+| страх (Fear) | лампабикт | Russian / English | The artist’s original video includes Russian Sign Language interpretation by Максим Большаков. | [Watch](https://www.youtube.com/watch?v=hTLD53koavQ) |
+| ближе (Closer) | Элли на маковом поле | Russian / English | Music and lyrics by Виктория Трунова. Released 1 March 2024 (℗ МТС Лейбл). | [Watch](https://www.youtube.com/watch?v=PYl4Cord8s0) |
+| По лунному лучу (Along a Moonbeam) | Канцлер ГИ | Russian / English | Guitar plucks light the well in the illustrated scene. | [Watch](https://www.youtube.com/watch?v=4vfJWQoudKg) |
+| Лестничная (The Stairwell) | ray! & Loqiemean | Russian / English | Lyrics by Лидия Чистякова-Ионова and Роман Худяков. They share the music credit with Константин Цаголов. | [Watch](https://www.youtube.com/watch?v=YEYyKdUFTck) |
+| Не твоя вина (Not Your Fault) | Norma Tale & TINA R ADAMS | Russian / English | A duet by Norma Tale and TINA R ADAMS. Recording ℗ 2025 UMASHU. | [Watch](https://www.youtube.com/watch?v=YYPCFBIdsXs) |
+| Баллада о трёх сыновьях (The Ballad of Three Sons) | Татьяна Шилова | Russian / English | Music, lyrics and performance by Татьяна Шилова. | [Watch](https://www.youtube.com/watch?v=0pLj3HiUxOU) |
+| Красиво (Beautiful) | Norma Tale | Russian / English | Music by Norma Tale. Recording ℗ 2025 UMASHU. | [Watch](https://www.youtube.com/watch?v=qW6ug2-P_PA) |
 | Кэцхен (Mountain Witches) | Канцлер ГИ | Russian / English | Song by Майя Котовская, performed by Канцлер ГИ. Also known as «Горные ведьмы». The picture is original animation. | [Watch](https://www.youtube.com/watch?v=h-ahVVfUcnw) |
 | Сингулярность (Singularity) | Norma Tale & гокки | Russian / English | A duet; recording ℗ 2025 UMASHU. The sung word is coloured by who sings it. | [Watch](https://www.youtube.com/watch?v=axS7GxKMnhs) |
 | Дикая охота (Wild Hunt) | Канцлер ГИ | Russian / English | Song by Майя Котовская, performed by Канцлер ГИ. The picture is original animation. | [Watch](https://www.youtube.com/watch?v=lsQq-nqDpFQ) |
@@ -47,18 +62,30 @@ Newest first. Each row has a matching file in [`catalog/`](catalog/README.md).
 | Друг | REDCHINAWAVE | Russian / English | From the artist's official audio upload. The English translation was made for this edition. | [Watch](https://www.youtube.com/watch?v=wry2aGsGQwI) |
 | где ты? | элли на маковом поле feat. лампабикт | Russian / English | Released 22 March 2024 (℗ МТС Лейбл). A duet: both voices keep their own lines when they overlap. | [Watch](https://www.youtube.com/watch?v=XQ-msKWb9aY) |
 | Труп невесты | Green Apelsin | Russian / English | From Green Apelsin's official recording. The English translation was made for this edition. | [Watch](https://www.youtube.com/watch?v=fOtt739-nGg) |
+| Phantom Liberty | Dawid Podsiadło & P.T. Adamczyk | English | From Cyberpunk 2077: Phantom Liberty. Music by P.T. Adamczyk and Dawid Podsiadło, lyrics and vocals by Dawid Podsiadło. | [Watch](https://www.youtube.com/watch?v=NHWxvWopGYQ) |
 | Светлое чувство | Settlers | Russian / English | Recording ℗ Snegiri-music. Lyrics credited to Судосьев Олег Павлович and Шелпакова Яна Петровна. | [Watch](https://www.youtube.com/watch?v=TqWIRHJe7og) |
 | призрак | sotode 外で | Russian / Japanese / English | A shoegaze band from Yekaterinburg singing in Russian and Japanese. Their music video came out on 9 September 2026. Three languages share the screen. | [Watch](https://www.youtube.com/watch?v=eBqiqs5Biok) |
 | По камушку | Settlers | Russian / English | Released 26 September 2025 (℗ Snegiri-music). | [Watch](https://www.youtube.com/watch?v=KO34xa9sYnA) |
 | Кометы | POLNALYUBVI | Russian / English | Music and lyrics by Marina Demeshchenko. The film keeps the official music video. | [Watch](https://www.youtube.com/watch?v=RosIEHl8iUE) |
+| Let You Down | Dawid Podsiadło | English | The Cyberpunk: Edgerunners ending theme. Music by Dawid Podsiadło and Magdalena Laskowska. | [Watch](https://www.youtube.com/watch?v=eVfzSKYtgFA) |
+| Must Have Been A Dream | Computer Kill | English | The lyric film uses the original music video, directed and edited by Rob Roy Taylor. | [Watch](https://www.youtube.com/watch?v=Rm9plzl-F74) |
+| Leave It On | Uncredited | English | An original recording supplied for Warpkeep. The lyric film is set around Warplet’s Watch. | [Watch](https://www.youtube.com/watch?v=1v7BU2-2y-Y) |
+| TAKE ME THERE | excape. | English | The lyric film keeps the original moving video and follows the vocals with timed words. | [Watch](https://www.youtube.com/watch?v=_zyqf-CPrqA) |
+| I’ll Change for You | Mitski | English | The lyric film keeps the original 4:3 video directed by Lexie Alley and edited by Rena Johnson. | [Watch](https://www.youtube.com/watch?v=dJibY6DAMdU) |
+| Rainline | Uncredited | English | Lyric film title. SpikeRiser shared the source recording. The song title and performer remain unidentified. | [Watch](https://www.youtube.com/watch?v=PwcRFz088Mk) |
+| If The Sun Burns Out Tonight | Grabbitz, Oli Sykes & Courtney LaPlante | English | English words timed to the original VALORANT music video. | [Watch](https://www.youtube.com/watch?v=qNfNzz9lp4U) |
 | Люби меня, люби | Гречка | Russian / English | From the album «Звёзды только ночью». | [Watch](https://www.youtube.com/watch?v=DF3Oe6srbIc) |
+| I Really Want to Stay at Your House (Hardstyle) | Rosa Walton & Hallie Coggins | English | Laaemel’s hardstyle upload links the Oblivion remix and credits the Samuel Kim and Lorien cover. | [Watch](https://www.youtube.com/watch?v=omhjegHVFmY) |
 | Ведьмы | BALKON | Russian / English | By BALKON. The English translation was made for this edition. | [Watch](https://www.youtube.com/watch?v=QhbYddD26Ew) |
 | Pero es locura | Fémina | Spanish / English | A live session, Vivo en La Oreja Negra, filmed by FLAN Audiovisual. Spanish original, English translation. | [Watch](https://www.youtube.com/watch?v=glX0XhJn3Qw) |
 | La Lune (Version acoustique) | L’Impératrice | French / English | The acoustic version (microqlima). French original, English translation. | [Watch](https://www.youtube.com/watch?v=qmcZbf6RMmQ) |
 | каждый, кто делал тебе больно | забей, лерочка | Russian / English | From the забей, лерочка / Spooky music upload. The English translation was made for this edition. | [Watch](https://www.youtube.com/watch?v=RipE__Y6fPM) |
+| Sugar Glass | Anya Nami | English | Music, lyrics and performance by Anya Nami. The glass-inspired visualizer responds to the recording. | [Watch](https://www.youtube.com/watch?v=nvLgLdYhuzM) |
 | Твои глаза (Your Eyes) | POLNALYUBVI | Russian / English | Music and lyrics by Марина Демещенко. The original animation is by Юлия Чайковская (ORAMAI). | [Watch](https://www.youtube.com/watch?v=sh6Dm8tEmqY) |
 | Прости за любовь | Артем Пора Домой & Jahmal TGK | Russian / English | Released through ONErpm (℗ А+/ФОРМАНТА/Monolit). | [Watch](https://www.youtube.com/watch?v=_9ruMx-FbHY) |
 | Половинка | Танцы Минус | Russian / English | The source upload credits © 2013 Первое Музыкальное Издательство. The film keeps the original video. | [Watch](https://www.youtube.com/watch?v=vVjRWtHCyss) |
+| Joyride | Oliver Tree | English | Synchronized English lyrics. Oliver Tree wrote and directed the original music video. | [Watch](https://www.youtube.com/watch?v=4HYj8AoPcFo) |
+| midnight love | girl in red | English | Synchronized English lyrics with blue night skies and warm firelight. The source credits photographer Fabian Fjeldvik. | [Watch](https://www.youtube.com/watch?v=Wh70bvqVa0c) |
 | Пожары | ray! | Russian / English | Lyrics by Чистякова-Ионова Лидия Александровна, who shares the music credit with Багиров Гейдар Анвер Оглы, as credited in the official upload. | [Watch](https://www.youtube.com/watch?v=xGHABxzb7-c) |
 | Отменяй | REDCHINAWAVE | Russian / English | From the album Отменяй (2022). | [Watch](https://www.youtube.com/watch?v=Lup7HuFZuvA) |
 | Roi × Did I Tell U That I Miss U | VIDEOCLUB × adore (mashup by Dj At) | French / English | A mashup by Dj At of «Roi» by VIDEOCLUB and «did i tell u that i miss u» by adore. French lyrics with an English translation. | [Watch](https://www.youtube.com/watch?v=92Jyd_tgdGE) |
@@ -67,7 +94,7 @@ Newest first. Each row has a matching file in [`catalog/`](catalog/README.md).
 
 ## How they are made
 
-Translate for meaning, time every word against the original recording, then render both languages at equal weight over the original picture or a new one. Translation, timing and animation are made with AI assistance, then directed and reviewed by a person. The longer version is in [how it's made](docs/how-its-made.md).
+Time every word against the original recording. When a film includes a translation, render it at the same weight as the original words. Translation, timing and animation are made with AI assistance, then directed and reviewed by a person. [How the videos are made](docs/how-its-made.md)
 
 ## Credits and corrections
 

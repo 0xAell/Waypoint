@@ -42,8 +42,8 @@ export function problems(entry, file) {
   if (!Number.isInteger(entry.number) || entry.number < 1) say('"number" must be a positive whole number');
   for (const key of ['title', 'artist', 'note']) if (key in entry && !oneLine(entry[key])) say(`"${key}" must be one line of at most ${MAX_LINE} characters`);
   if ('title_en' in entry && !oneLine(entry.title_en)) say(`"title_en" must be one line of at most ${MAX_LINE} characters`);
-  if (!Array.isArray(entry.languages) || entry.languages.length < 2 || new Set(entry.languages).size !== entry.languages.length) {
-    say('"languages" must list at least two different languages');
+  if (!Array.isArray(entry.languages) || entry.languages.length === 0 || new Set(entry.languages).size !== entry.languages.length) {
+    say('"languages" must list at least one language without repeats');
   } else {
     for (const code of entry.languages) if (!(code in LANGUAGES)) say(`unknown language "${code}"`);
   }
