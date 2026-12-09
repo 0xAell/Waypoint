@@ -1,20 +1,36 @@
 # Waypoint
 
-Songs carried across languages.
+Songs carried across languages — timed word by word to the original recording, with equal typographic weight given to the song’s own words and their translation.
 
-Most films pair Russian lyrics with an English translation and highlight words as they are sung. The catalog also includes films in other language pairs and videos with timed lyrics in a single language.
+[**YouTube Channel**](https://www.youtube.com/@0xAell) · [**Selected Visuals**](#selected-visuals) · [**Catalog**](#catalog) · [**How It’s Made**](docs/how-its-made.md) · [**Credits & Rights**](#credits-and-rights)
 
-The videos are on [YouTube](https://www.youtube.com/@0xAell). This repository is the index: who made each song, which languages it moves between, where it came from and where to watch it.
+Most editions pair Russian lyrics with a meaning-linked English translation so a listener who does not speak the original language can follow every sung word as it arrives. The collection also includes editions in French, Spanish, Argentine Spanish and Japanese, as well as single-language lyric films.
 
-The music, words, performances and artwork belong to the artists credited here and to their rights holders. The translation, the timing and the lyric picture around them are the only parts made for these videos. No lyrics, audio, video or artwork are kept in this repository.
+The finished videos live on [YouTube](https://www.youtube.com/@0xAell). This repository serves as the public catalog: who wrote and performed each song, which languages appear on screen, where the recording comes from and where to watch it.
+
+## Selected visuals
+
+Silent excerpts from original animations created for recent editions in the collection.
+
+| ![Topographic woodland contours on dark linen with a silver needle stitching a red thread around a dead-end trail](assets/dont-stray-trail-map.gif) | ![Golden sunrise and carried-beat corona ring reflected across dark canyon water](assets/little-sun-canyon.gif) |
+| :--- | :--- |
+| **Не сходи с дорожки (Don’t Stray from the Path)** · Green Apelsin<br>A red thread stitches its own route past a dead-end woodland trail map. · *Forthcoming* | **Солнышко (Little Sun)** · Settlers<br>Dawn light rises behind granite canyon cliffs over dark mirror water. · [Watch](https://www.youtube.com/watch?v=QCS4topzxc8) |
+| ![Winged golden sun and live musical pen trace drawn on warm rag paper](assets/sun-will-be-born-folio.gif) | ![Dark felled pine cross-section with annual growth rings and glowing radial fractures](assets/mistake-pine-rings.gif) |
+| **Родится солнце (The Sun Will Be Born)** · Green Apelsin<br>Winged suns and musical traces drawn in burnished gold ink on warm paper. · [Watch](https://www.youtube.com/watch?v=_qtK3dAkF6c) | **ошибка (Mistake)** · лампабикт<br>Annual growth rings and glowing fractures across a dark pine cross-section. · [Watch](https://www.youtube.com/watch?v=TdGiCJOkFTE) |
 
 ## Catalog
 
-Newest first. Each row has a matching file in [`catalog/`](catalog/README.md).
+Ordered newest first. Every row is generated from a metadata record in [`catalog/`](catalog/README.md) via [`tools/catalog.mjs`](tools/catalog.mjs).
 
 <!-- catalog:start -->
 | Song | Original artist | Languages | Note | Video |
 | --- | --- | --- | --- | --- |
+| Не сходи с дорожки (Don’t Stray from the Path) | Green Apelsin | Russian / English | From «Ничего святого» (℗ Tumansky Records). A red thread stitches its own route past a dead-end woodland trail map. | Forthcoming |
+| когда я крикнула (When I Screamed) | мс улыбочка | Russian / English | From «гламур&паркур» (℗ ЛЕЙБЛ). Dark apartment windows light up one by one across a rain-wet autumn courtyard. | [Watch](https://www.youtube.com/watch?v=23pjlbMBxTw) |
+| Метаморфоза II (Metamorphosis II) | лунный бард | Russian / English | Music and lyrics by лунный бард. A forged-iron vault and a watchful crimson iris follow the song's shifting pulse. | [Watch](https://www.youtube.com/watch?v=clPxIj2urSQ) |
+| Лес (The Forest) | Settlers | Russian / English | From «Разучимся плакать» (℗ Snegiri-music). Crystalline winter hands cradle a blooming snowdrop through the dark. | [Watch](https://www.youtube.com/watch?v=3RUrg5G7g1Y) |
+| Не твоя принцесса (Not Your Princess) | Green Apelsin | Russian / English | From «Ничего святого» (℗ Tumansky Records). A stained-glass cathedral window fractures and reforms around the chorus. | [Watch](https://www.youtube.com/watch?v=CM-a5GVK3t4) |
+| ошибка (Mistake) | лампабикт | Russian / English | From «пни» (℗ S&P Records). Growth rings and glowing fractures trace the song across a dark pine cross-section. | [Watch](https://www.youtube.com/watch?v=TdGiCJOkFTE) |
 | Солнышко (Little Sun) | Settlers | Russian / English | From «Разучимся плакать» (℗ Snegiri-music). Music and lyrics by Яна Шелпакова and Андрей Шафоростов. | [Watch](https://www.youtube.com/watch?v=QCS4topzxc8) |
 | Суккуб (Succubus) | Green Apelsin, AFELIA | Russian / English | From «Ничего святого». A wax seal and a letter carry the overlapping lead and backing vocals through the film. | [Watch](https://www.youtube.com/watch?v=zykDzBfNZhg) |
 | уши (Ears) | лампабикт | Russian / English | Music, lyrics and production by Артем Якимов. Released 4 July 2025 (℗ S&P Records). | [Watch](https://www.youtube.com/watch?v=YpbWI7jaNdo) |
@@ -94,12 +110,14 @@ Newest first. Each row has a matching file in [`catalog/`](catalog/README.md).
 
 ## How they are made
 
-Time every word against the original recording. When a film includes a translation, render it at the same weight as the original words. Translation, timing and animation are made with AI assistance, then directed and reviewed by a person. [How the videos are made](docs/how-its-made.md)
+Each word is timed directly to the artist’s recording, and translated words light in step with the original words whose meaning they carry. Both languages share equal weight on screen, paired either with the release’s own visual or with an original scene designed around the song. Read more in [How it’s made](docs/how-its-made.md).
 
-## Credits and corrections
+## Credits and rights
 
-Video descriptions credit the original artist and link the original recording. If a credit here is wrong or incomplete, open an issue with the source and it will be corrected.
+The music, lyrics, performances and release artwork belong to the artists credited in each entry and to their respective rights holders. Only the translations, word timing and original animations were made for these videos.
+
+No song lyrics, audio recordings, full videos or artist release covers are stored in this repository; the visual previews above are short silent excerpts from original scenes created for the collection. Every YouTube upload credits the artist and links back to the official release. If any credit here is incomplete or needs correction, please open an issue with the source and it will be updated.
 
 ## License
 
-The code in `tools/` is under the [MIT License](LICENSE). The catalog is links and metadata. Nothing here licenses the songs; they stay with their artists.
+The catalog tooling in [`tools/`](tools/) is available under the [MIT License](LICENSE). The catalog itself consists of bibliographic metadata and public links; all rights in the songs remain with their creators.

@@ -47,7 +47,10 @@ export function problems(entry, file) {
   } else {
     for (const code of entry.languages) if (!(code in LANGUAGES)) say(`unknown language "${code}"`);
   }
-  if (typeof entry.youtube !== 'string' || !/^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(entry.youtube)) say('"youtube" must be a full watch link');
+  const validWatch = typeof entry.youtube === 'string' && /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(entry.youtube);
+  if (!(validWatch || (entry.youtube === null && entry.published === null))) {
+    say('"youtube" must be a full watch link, or null when "published" is null');
+  }
   if (entry.published !== null && !(typeof entry.published === 'string' && /^\d{4}-\d{2}(-\d{2})?$/.test(entry.published))) say('"published" must be YYYY-MM-DD, YYYY-MM or null');
   if (!/^[a-z0-9]+(-[a-z0-9]+)*\.json$/.test(file)) say('file name must be lowercase words joined by hyphens');
   return found;
@@ -71,6 +74,7 @@ export function readCatalog(directory = catalogDir) {
   for (const key of ['number', 'youtube']) {
     const seen = new Map();
     for (const entry of entries) {
+      if (entry[key] === null) continue;
       if (seen.has(entry[key])) found.push(`${entry.file}: "${key}" repeats ${seen.get(entry[key])}`);
       else seen.set(entry[key], entry.file);
     }
@@ -86,7 +90,8 @@ export function table(entries) {
   const rows = entries.map((entry) => {
     const song = entry.title_en ? `${entry.title} (${entry.title_en})` : entry.title;
     const languages = entry.languages.map((code) => LANGUAGES[code]).join(' / ');
-    return `| ${cell(song)} | ${cell(entry.artist)} | ${languages} | ${cell(entry.note)} | [Watch](${entry.youtube}) |`;
+    const video = entry.youtube ? `[Watch](${entry.youtube})` : 'Forthcoming';
+    return `| ${cell(song)} | ${cell(entry.artist)} | ${languages} | ${cell(entry.note)} | ${video} |`;
   });
   return ['| Song | Original artist | Languages | Note | Video |', '| --- | --- | --- | --- | --- |', ...rows].join('\n');
 }
