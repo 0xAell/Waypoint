@@ -1,6 +1,6 @@
 # Waypoint holds links, metadata and a little code. Nothing below belongs in it.
 
-# Audio, stems and video
+# Audio and video
 *.wav
 *.flac
 *.mp3
@@ -15,11 +15,9 @@
 *.mkv
 *.webm
 *.avi
-stems/
-masters/
 media/
 
-# Artwork, covers and frames
+# Artwork, covers and frames (except silent original previews in assets/)
 *.jpg
 *.jpeg
 *.png
@@ -28,6 +26,9 @@ media/
 *.tif
 *.tiff
 *.psd
+!assets/
+!assets/*.gif
+!assets/*.png
 artwork/
 covers/
 thumbnails/
