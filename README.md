@@ -25,6 +25,7 @@ Ordered newest first. Every row is generated from a metadata record in [`catalog
 <!-- catalog:start -->
 | Song | Original artist | Languages | Note | Video |
 | --- | --- | --- | --- | --- |
+| сменится круг (The Circle Will Shift) | лампабикт | Russian / English | From «пни» (℗ S&P Records). Music, lyrics and production by Артем Якимов. Concentric seasonal rings shift outward across a carved woodland slate sundial until a single cleft breaks the rim open. | Forthcoming |
 | Осткройц (Ostkreuz) | Joker James | Russian / English | Closing track of «Rodina» (2025), with Вера Олейникова on trumpet. Crossing wet S-Bahn rails and an amber transit line meet in Berlin rain. | Forthcoming |
 | Все переменится (Everything Will Change) | Joker James feat. Саша Гагарин | Russian / English | From «Rodina» (2025), featuring Саша Гагарин. A single window flame trembles behind falling winter snow. | Forthcoming |
 | Спойлер (Spoiler) | Joker James | Russian / English | From «Rodina» (2025). Music and lyrics by Алексей Пономарев. A 35mm film gate frames fracturing stone and distant sea light. | Forthcoming |
