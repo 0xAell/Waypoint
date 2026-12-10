@@ -25,6 +25,17 @@ Ordered newest first. Every row is generated from a metadata record in [`catalog
 <!-- catalog:start -->
 | Song | Original artist | Languages | Note | Video |
 | --- | --- | --- | --- | --- |
+| Осткройц (Ostkreuz) | Joker James | Russian / English | Closing track of «Rodina» (2025), with Вера Олейникова on trumpet. Crossing wet S-Bahn rails and an amber transit line meet in Berlin rain. | Forthcoming |
+| Все переменится (Everything Will Change) | Joker James feat. Саша Гагарин | Russian / English | From «Rodina» (2025), featuring Саша Гагарин. A single window flame trembles behind falling winter snow. | Forthcoming |
+| Спойлер (Spoiler) | Joker James | Russian / English | From «Rodina» (2025). Music and lyrics by Алексей Пономарев. A 35mm film gate frames fracturing stone and distant sea light. | Forthcoming |
+| Тебе это не снится (You’re Not Dreaming This) | Joker James | Russian / English | From «Rodina» (2025). Music and lyrics by Алексей Пономарев. Concentric optical glass rings brighten from polar night toward first light. | Forthcoming |
+| Утро вдвоем (Morning Together) | Joker James feat. меня зовут маша, Pleurereme | Russian / English | From «Rodina» (2025), with меня зовут маша, Pleurereme and Ульяна Волкова on cello. Morning light through window blinds meets rising coffee steam. | Forthcoming |
+| 500 | Joker James | Russian / English | From «Rodina» (2025). Song by Борис Гребенщиков, performed by Joker James. Steel elevator-shaft lattice and darkroom safelight slits descend with the beat. | Forthcoming |
+| Опять и опять (Again and Again) | Joker James feat. Pleurereme | Russian / English | From «Rodina» (2025), featuring Pleurereme, Вера Олейникова (trumpet) and Ульяна Волкова (cello). Night snow falls through the beam of a corner streetlamp. | Forthcoming |
+| Варшава (Warsaw) | Joker James | Russian / English | From «Rodina» (2025), with Вера Олейникова on trumpet. Wet highway lanes and amber streetlights loop through Warsaw rain. | Forthcoming |
+| Занавес (Curtain) | Joker James | Russian / English | From «Rodina» (2025). Music and lyrics by Алексей Пономарев. Heavy theatre velvet and taped-window shadows answer the drum beat. | Forthcoming |
+| Родина (Motherland) | Joker James | Russian / English | Title track from «Rodina» (2025). Music and lyrics by Алексей Пономарев and Сергей Подосинов. Highway snow and samizdat embers drift across raw concrete. | Forthcoming |
+| Между (Between) | Joker James | Russian / English | From «Rodina» (2025). Music and lyrics by Алексей Пономарев, Владимир Комлев and Сергей Подосинов. Dark water and thaw cracks shift beneath winter river ice. | Forthcoming |
 | Не сходи с дорожки (Don’t Stray from the Path) | Green Apelsin | Russian / English | From «Ничего святого» (℗ Tumansky Records). A red thread stitches its own route past a dead-end woodland trail map. | Forthcoming |
 | когда я крикнула (When I Screamed) | мс улыбочка | Russian / English | From «гламур&паркур» (℗ ЛЕЙБЛ). Dark apartment windows light up one by one across a rain-wet autumn courtyard. | [Watch](https://www.youtube.com/watch?v=23pjlbMBxTw) |
 | Метаморфоза II (Metamorphosis II) | лунный бард | Russian / English | Music and lyrics by лунный бард. A forged-iron vault and a watchful crimson iris follow the song's shifting pulse. | [Watch](https://www.youtube.com/watch?v=clPxIj2urSQ) |
