@@ -85,15 +85,28 @@ export function readCatalog(directory = catalogDir) {
 
 const cell = (text) => String(text).replace(/[\\|]/g, (character) => `&#${character.charCodeAt(0)};`);
 
-/** The catalog as a Markdown table. */
+// Keep the listener index compact. Full credits stay in the linked records.
 export function table(entries) {
-  const rows = entries.map((entry) => {
-    const song = entry.title_en ? `${entry.title} (${entry.title_en})` : entry.title;
-    const languages = entry.languages.map((code) => LANGUAGES[code]).join(' / ');
-    const video = entry.youtube ? `[Watch](${entry.youtube})` : 'Forthcoming';
-    return `| ${cell(song)} | ${cell(entry.artist)} | ${languages} | ${cell(entry.note)} | ${video} |`;
-  });
-  return ['| Song | Original artist | Languages | Note | Video |', '| --- | --- | --- | --- | --- |', ...rows].join('\n');
+  const sorted = [...entries].sort((a, b) =>
+    a.artist.localeCompare(b.artist, 'ru') || a.title.localeCompare(b.title, 'ru'));
+  const section = (title, intro, rows) => [
+    '## ' + title, '', intro, '',
+    '| Song | Artist | Languages | Notes |', '| --- | --- | --- | --- |',
+    ...rows.map(e => {
+      const name = cell(e.title);
+      const song = e.youtube ? `[${name}](${e.youtube})` : name;
+      const translation = e.title_en ? `<br><em>${cell(e.title_en)}</em>` : '';
+      const languages = e.languages.map(code => LANGUAGES[code]).join(' · ');
+      return `| ${song}${translation} | ${cell(e.artist)} | ${languages} | [Details](catalog/${e.file}) |`;
+    }),
+    '', '[Back to top](#waypoint)',
+  ].join('\n');
+  const films = sorted.filter(e => e.youtube);
+  const other = sorted.filter(e => !e.youtube);
+  return ['', section('Watch the films',
+    `Choose a title to watch on YouTube. These ${films.length} films are grouped by artist. Details include credits and edition notes.`, films),
+    section('More songs',
+    `These ${other.length} songs include previews and alternate language editions without a public watch link. Languages may span separate versions.`, other), ''].join('\n\n');
 }
 
 /** README text with the table between its two markers replaced. */
