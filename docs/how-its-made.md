@@ -1,36 +1,35 @@
-# How it's made
+# How we make the films
 
-A lyric video here has one job: let someone who does not speak the song's language follow it word by word, without altering the song to make that easier. The recording is the artist's and stays intact. Everything added sits beside it.
+[Browse the collection](../README.md) · [Listening notes](listening-notes.md) · [Silent excerpts](gallery.md)
 
-## 1. Translation
+## Listen twice
 
-The translation is written for meaning rather than for singing. It does not force rhyme and does not pad or trim lines to fit the melody.
+Try a verse with the picture in view, then play it again with your eyes closed. The same pauses should still make sense. A line can stay on screen for reading after the singer lets go of the last syllable. The colour lets go with the voice.
 
-- Each line is translated as a whole first, so the sense and tone are clear before individual words are paired across languages.
-- Translated words are then linked to the original word or phrase they carry. Because languages build sentences differently, a link can join one word to several and word order is free to differ.
-- What the song leaves unsaid stays unsaid. Where the original leaves a speaker, gender or addressee open, the translation keeps that ambiguity where the target language allows it.
-- No phonetic respellings are added by default; the second language is there to be read alongside the voice.
+## One voice, two ways to read it
 
-## 2. Word timing
+We translate the whole thought before pairing words. Russian can put a verb at the end of a sentence that English starts with the subject and verb. The English highlight can move back to the left while the Russian continues to the right. A fixed expression may light as a single unit across several sung words.
 
-Every sung word is timed to the original recording.
+The translation is a reading companion. We try to preserve tone, repetitions and ambiguity, even when a new rhyme would be easier to sing. In a duet, keeping two voices distinct can matter more than tidying their lines into a single sentence.
 
-- Quiet consonant entrances, long held vowels and repeated choruses are timed individually rather than copied from one occurrence to the next.
-- The translation carries no separate clock of its own: a translated word or phrase lights at the exact moment its linked original word is sung.
+## What moves
 
-## 3. Picture and typography
+In [Между стенкой и плинтусом](https://www.youtube.com/watch?v=nEI1PiGrAKk) by лунный бард, a feather rests where the floor meets the wall. The window shadow moves in one direction. The small spectrum shows how the sound is distributed across 56 frequency bands.
 
-Both languages are set at equal size, weight and contrast. The translation is treated as a full reading lane, never as a small footnote under the original lyrics.
+In [без тебя](https://www.youtube.com/watch?v=406cNG-AcL0) by Элли на маковом поле, snow slowly fills a set of footprints. Six windows grow warmer as the music grows louder. The roof and horizon hold their positions. The smoke follows the wind. The [album credits](https://www.qobuz.com/nz-en/album/-/z3higz2866mbb) name Трунова Виктория Андреевна as composer and lyricist.
 
-- By default only colour marks the active word — no bouncing letters, sweeping karaoke bars or distracting text motion.
-- Depending on the song, the visual stage either preserves the artist's own release artwork or video, or presents an original scene built specifically for the track's imagery and mood.
-- Motion in original scenes follows the dynamics and pulse of the recording as part of the picture itself — light across water, tension along a thread, or warmth inside a window — rather than a detached overlay.
-- Editions are composed separately for widescreen (`16:9`) and vertical (`9:16`) viewing at `1080p` and `60 fps`, keeping the original recording as the soundtrack.
+The words guide these choices. A phrase can determine when daylight returns. A measurement of the stereo recording can determine the light in a window. Only the second is a continuous measure of sound.
 
-## 4. Review
+## What we check
 
-Every finished video is reviewed end to end after rendering to confirm clean playback, faithful sound and accurate word focus across the song.
+For these two films, we checked that the delivered audio matches the recording, read the highlights from the encoded picture and compared the instrument with the sound near the beginning, middle and end. We also tested the vertical layout with simulated phone controls. These checks can catch a late highlight or a covered line. A soft consonant or a double meaning still calls for close listening.
 
-## Scope of this repository
+Earlier films use a range of formats. Some keep the artist’s original artwork or music video. A few have a different mix, a pronunciation guide or a translation on its own. See the notes for the particular song.
 
-This repository indexes the published videos and credits the artists behind the songs. Working project files, full lyrics, translations, recordings and rendered masters stay private: the songs belong to their creators, and indexing a public video is not the same as redistributing the work.
+## Credits and corrections
+
+AI tools have assisted with transcription, translation, timing, animation code and review. The two scenes above were drawn and animated in code. The interpretations are independent and may contain mistakes.
+
+This guide contains credits, links and original visual studies. Music, lyrics and source artwork remain the work of their creators. A recording link identifies the version used. The person who uploaded it may differ from the performer or songwriter.
+
+[Send a correction](https://github.com/0xAell/Waypoint/issues) with the song and a public source or timestamp.

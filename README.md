@@ -1,156 +1,162 @@
 # Waypoint
 
-**Lyric films for listening across languages.** Follow the singer’s words as they light up alongside their translation. When the word order changes, the highlight follows the meaning.
+Lyric films for listening across languages. Follow the singer in one line and the translation in the next. When a sentence changes order, the colour follows the meaning.
 
-[Watch on YouTube](https://www.youtube.com/@0xAell) · [Browse by artist](#watch-the-films) · [More songs](#more-songs) · [Scores and studies](#scores-and-studies) · [How we make the films](docs/how-its-made.md)
-
-## Start here
-
-For a quiet city at dusk, try [Знаешь, бриз · лампабикт](https://www.youtube.com/watch?v=Kqj_b6VVpFY). For a winter tram ride, follow the lines on the glass in [снег · забей, лерочка](https://www.youtube.com/watch?v=hlCwt28yURs). For a story told in close-up, watch the clock in [Быль · лампабикт, Haydron](https://www.youtube.com/watch?v=p5wVMG61-60).
+[Watch on YouTube](https://www.youtube.com/@0xAell) · [Films by artist](#watch-the-films) · [By language](#by-language) · [More songs](#more-songs) · [Credits](#credits-and-rights)
 
 ## Selected visuals
 
-Four silent excerpts. Each **Watch** link opens the full film with sound.
+Two stills from the collection. The links below them open the artists’ recordings.
 
-| ![Topographic woodland contours on dark linen with a silver needle stitching a red thread around a dead-end trail](assets/dont-stray-trail-map.gif) | ![Golden sunrise and carried-beat corona ring reflected across dark canyon water](assets/little-sun-canyon.gif) |
+| ![A narrow beam of sunlight falls on a feather beside a wooden baseboard](assets/feather-in-sunlight.png) | ![Footprints cross a clearing towards a warm cabin in falling snow](assets/snow-at-the-window.png) |
 | :--- | :--- |
-| **Не сходи с дорожки (Don’t Stray from the Path)** · Green Apelsin<br>A red thread stitches its own route past a dead-end woodland trail map. · [Watch](https://www.youtube.com/watch?v=B2rdw37Ji6s) | **Солнышко (Little Sun)** · Settlers<br>Dawn light rises behind granite canyon cliffs over dark mirror water. · [Watch](https://www.youtube.com/watch?v=QCS4topzxc8) |
-| ![Winged golden sun and live musical pen trace drawn on warm rag paper](assets/sun-will-be-born-folio.gif) | ![Dark felled pine cross-section with annual growth rings and glowing radial fractures](assets/mistake-pine-rings.gif) |
-| **Родится солнце (The Sun Will Be Born)** · Green Apelsin<br>Winged suns and musical traces drawn in burnished gold ink on warm paper. · [Watch](https://www.youtube.com/watch?v=_qtK3dAkF6c) | **ошибка (Mistake)** · лампабикт<br>Annual growth rings and glowing fractures across a dark pine cross-section. · [Watch](https://www.youtube.com/watch?v=TdGiCJOkFTE) |
+| **лунный бард**<br>[Между стенкой и плинтусом](https://www.youtube.com/watch?v=nEI1PiGrAKk)<br>*Between the Wall and the Baseboard*<br><br>The singer remembers the warmth of someone’s hands. Light reaches a feather on the floor. | **Элли на маковом поле**<br>[без тебя](https://www.youtube.com/watch?v=406cNG-AcL0)<br>*Without You*<br><br>The singer asks the Earth to stop. The house stays still as snow fills the footprints leading home. |
+
+[Four silent animation studies](docs/gallery.md) · [How we make the films](docs/how-its-made.md)
+
+## Start here
+
+- **Russian and English** · [Знаешь, бриз — лампабикт](https://www.youtube.com/watch?v=Kqj_b6VVpFY). Watch the city lose its colour as the singer addresses the breeze.
+- **French and English** · [La Lune — L’Impératrice](https://www.youtube.com/watch?v=qmcZbf6RMmQ). Listen for the spaces in the acoustic arrangement.
+- **Spanish and English** · [Pero es locura — Fémina](https://www.youtube.com/watch?v=glX0XhJn3Qw). A live take from La Oreja Negra.
 
 <!-- catalog:start -->
 
+## By language
+
+**112 songs** · 88 lyric films · 109 source recordings
+
+[Russian + English (89)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
 
 ## Watch the films
 
-Choose a title to watch on YouTube. These 88 films are grouped by artist. Details include credits and edition notes.
+**Film** opens the lyric video. **Recording** opens the source performance, which may be a live take, remix or cover. Open **Notes** for credits and edition details.
 
-| Song | Artist | Languages | Notes |
-| --- | --- | --- | --- |
-| [Прости за любовь](https://www.youtube.com/watch?v=_9ruMx-FbHY) | Артем Пора Домой & Jahmal TGK | Russian · English | [Details](catalog/prosti-za-lyubov.json) |
-| [Люби меня, люби](https://www.youtube.com/watch?v=DF3Oe6srbIc) | Гречка | Russian · English | [Details](catalog/lyubi-menya-lyubi.json) |
-| [каждый, кто делал тебе больно](https://www.youtube.com/watch?v=RipE__Y6fPM) | забей, лерочка | Russian · English | [Details](catalog/kazhdyy-kto-delal-tebe-bolno.json) |
-| [ничего нет](https://www.youtube.com/watch?v=l1BM3wpAKpY) | забей, лерочка | Russian · English | [Details](catalog/nichego-net.json) |
-| [рельсы и поезда](https://www.youtube.com/watch?v=74lZxfEyT-4)<br><em>Rails & Trains</em> | забей, лерочка | Russian · English | [Details](catalog/relsy-i-poezda.json) |
-| [снег](https://www.youtube.com/watch?v=hlCwt28yURs)<br><em>Snow</em> | забей, лерочка | Russian · English | [Details](catalog/zabey-lerochka-sneg.json) |
-| [умирай на моих руках](https://www.youtube.com/watch?v=clWffBwNBvQ) | забей, лерочка | Russian · English | [Details](catalog/umiray-na-moikh-rukakh.json) |
-| [Дикая охота](https://www.youtube.com/watch?v=lsQq-nqDpFQ)<br><em>Wild Hunt</em> | Канцлер ГИ | Russian · English | [Details](catalog/wild-hunt.json) |
-| [Кэцхен](https://www.youtube.com/watch?v=h-ahVVfUcnw)<br><em>Mountain Witches</em> | Канцлер ГИ | Russian · English | [Details](catalog/ketchchen.json) |
-| [По лунному лучу](https://www.youtube.com/watch?v=4vfJWQoudKg)<br><em>Along a Moonbeam</em> | Канцлер ГИ | Russian · English | [Details](catalog/po-lunnomu-luchu.json) |
-| [Знаешь, бриз](https://www.youtube.com/watch?v=Kqj_b6VVpFY)<br><em>You Know, Breeze</em> | лампабикт | Russian · English | [Details](catalog/znayesh-briz.json) |
-| [ошибка](https://www.youtube.com/watch?v=TdGiCJOkFTE)<br><em>Mistake</em> | лампабикт | Russian · English | [Details](catalog/oshibka.json) |
-| [сменится круг](https://www.youtube.com/watch?v=-f135JNYfkI)<br><em>The Circle Will Shift</em> | лампабикт | Russian · English | [Details](catalog/smenitsya-krug.json) |
-| [страх](https://www.youtube.com/watch?v=hTLD53koavQ)<br><em>Fear</em> | лампабикт | Russian · English | [Details](catalog/strakh.json) |
-| [уши](https://www.youtube.com/watch?v=YpbWI7jaNdo)<br><em>Ears</em> | лампабикт | Russian · English | [Details](catalog/ushi.json) |
-| [немерено](https://www.youtube.com/watch?v=FQXWlxWnKN8) | лампабикт feat. Элли на маковом поле | Russian · English | [Details](catalog/nemereno.json) |
-| [Быль](https://www.youtube.com/watch?v=p5wVMG61-60)<br><em>A True Story</em> | лампабикт, Haydron | Russian · English | [Details](catalog/byl.json) |
-| [Волчья песня](https://www.youtube.com/watch?v=V_ncNdnbkOE) | лунный бард | Russian · English | [Details](catalog/volchya-pesnya.json) |
-| [До луны и обратно](https://www.youtube.com/watch?v=3yqeWYlWvEs) | лунный бард | Russian · English | [Details](catalog/do-luny-i-obratno.json) |
-| [Игла](https://www.youtube.com/watch?v=RK1QRv51hcE)<br><em>Needle</em> | лунный бард | Russian · English | [Details](catalog/igla.json) |
-| [Король воронья](https://www.youtube.com/watch?v=98DZ_ju37aE)<br><em>King of Crows</em> | лунный бард | Russian · English | [Details](catalog/korol-voronya.json) |
-| [Маленький принц](https://www.youtube.com/watch?v=AQQtnjhn0q4) | лунный бард | Russian · English | [Details](catalog/malenkiy-prints.json) |
-| [Метаморфоза II](https://www.youtube.com/watch?v=clPxIj2urSQ)<br><em>Metamorphosis II</em> | лунный бард | Russian · English | [Details](catalog/metamorfoza-ii.json) |
-| [темное королевство](https://www.youtube.com/watch?v=xdgItht7H-E)<br><em>Dark Kingdom</em> | лунный бард | Russian · English | [Details](catalog/temnoe-korolevstvo.json) |
-| [На исходе](https://www.youtube.com/watch?v=p-F-2pv7fRg)<br><em>Running Out</em> | лунный бард, Сны Саламандры | Russian · English | [Details](catalog/na-iskhode.json) |
-| [когда я крикнула](https://www.youtube.com/watch?v=23pjlbMBxTw)<br><em>When I Screamed</em> | мс улыбочка | Russian · English | [Details](catalog/kogda-ya-kriknula.json) |
-| [Заря](https://www.youtube.com/watch?v=ZoWFQiMVLsU)<br><em>Dawn</em> | Наадя & лампабикт | Russian · English | [Details](catalog/zarya.json) |
-| [Не переживай](https://www.youtube.com/watch?v=xo2pojTmNlE) | О!нет | Russian · English | [Details](catalog/ne-perezhivay.json) |
-| [Сердце](https://www.youtube.com/watch?v=LjR43vgoiQA) | Рубеж Веков, О! Марго | Russian · English | [Details](catalog/serdtse.json) |
-| [Половинка](https://www.youtube.com/watch?v=vVjRWtHCyss) | Танцы Минус | Russian · English | [Details](catalog/polovinka.json) |
-| [Баллада о трёх сыновьях](https://www.youtube.com/watch?v=0pLj3HiUxOU)<br><em>The Ballad of Three Sons</em> | Татьяна Шилова | Russian · English | [Details](catalog/ballad-of-three-sons.json) |
-| [ближе](https://www.youtube.com/watch?v=PYl4Cord8s0)<br><em>Closer</em> | Элли на маковом поле | Russian · English | [Details](catalog/blizhe.json) |
-| [Любовь моя](https://www.youtube.com/watch?v=Q5wdl2l9PDQ)<br><em>My Love</em> | Элли на маковом поле | Russian · English | [Details](catalog/lyubov-moya.json) |
-| [Море](https://www.youtube.com/watch?v=bnwNZo_WKf8)<br><em>The Sea</em> | Элли на маковом поле | Russian · English | [Details](catalog/more.json) |
-| [Обнимай](https://www.youtube.com/watch?v=ICT9U6qaA8c) | Элли на маковом поле | Russian · English | [Details](catalog/obnimay.json) |
-| [только любовь](https://www.youtube.com/watch?v=aEgoBTObssU) | Элли на маковом поле | Russian · English | [Details](catalog/tolko-lyubov.json) |
-| [где ты?](https://www.youtube.com/watch?v=XQ-msKWb9aY) | элли на маковом поле feat. лампабикт | Russian · English | [Details](catalog/gde-ty.json) |
-| [Sugar Glass](https://www.youtube.com/watch?v=nvLgLdYhuzM) | Anya Nami | English | [Details](catalog/sugar-glass.json) |
-| [Ведьмы](https://www.youtube.com/watch?v=QhbYddD26Ew) | BALKON | Russian · English | [Details](catalog/vedmy.json) |
-| [Must Have Been A Dream](https://www.youtube.com/watch?v=Rm9plzl-F74) | Computer Kill | English | [Details](catalog/must-have-been-a-dream.json) |
-| [Let You Down](https://www.youtube.com/watch?v=eVfzSKYtgFA) | Dawid Podsiadło | English | [Details](catalog/let-you-down.json) |
-| [Phantom Liberty](https://www.youtube.com/watch?v=NHWxvWopGYQ) | Dawid Podsiadło & P.T. Adamczyk | English | [Details](catalog/phantom-liberty.json) |
-| [TAKE ME THERE](https://www.youtube.com/watch?v=_zyqf-CPrqA) | excape. | English | [Details](catalog/take-me-there.json) |
-| [Enemy](https://www.youtube.com/watch?v=j8F0Ku8vH4k) | Father Of Peace | English · Spanish (Argentina) | [Details](catalog/enemy.json) |
-| [Pero es locura](https://www.youtube.com/watch?v=glX0XhJn3Qw) | Fémina | Spanish · English | [Details](catalog/pero-es-locura.json) |
-| [midnight love](https://www.youtube.com/watch?v=Wh70bvqVa0c) | girl in red | English | [Details](catalog/midnight-love.json) |
-| [If The Sun Burns Out Tonight](https://www.youtube.com/watch?v=qNfNzz9lp4U) | Grabbitz, Oli Sykes & Courtney LaPlante | English | [Details](catalog/if-the-sun-burns-out-tonight.json) |
-| [Не сходи с дорожки](https://www.youtube.com/watch?v=B2rdw37Ji6s)<br><em>Don’t Stray from the Path</em> | Green Apelsin | Russian · English | [Details](catalog/ne-skhodi-s-dorozhki.json) |
-| [Не твоя принцесса](https://www.youtube.com/watch?v=CM-a5GVK3t4)<br><em>Not Your Princess</em> | Green Apelsin | Russian · English | [Details](catalog/ne-tvoya-printsessa.json) |
-| [Охота на лисицу](https://www.youtube.com/watch?v=i1DyDr3nalE) | Green Apelsin | Russian · English | [Details](catalog/okhota-na-lisitsu.json) |
-| [Родится солнце](https://www.youtube.com/watch?v=_qtK3dAkF6c)<br><em>The Sun Will Be Born</em> | Green Apelsin | Russian · English | [Details](catalog/roditsya-solntse.json) |
-| [Труп невесты](https://www.youtube.com/watch?v=fOtt739-nGg) | Green Apelsin | Russian · English | [Details](catalog/trup-nevesty.json) |
-| [Я тебя найду](https://www.youtube.com/watch?v=Olyv7wwGoWc)<br><em>I Will Find You</em> | Green Apelsin | Russian · English | [Details](catalog/ya-tebya-naydu-acoustic.json) |
-| [Суккуб](https://www.youtube.com/watch?v=zykDzBfNZhg)<br><em>Succubus</em> | Green Apelsin, AFELIA | Russian · English | [Details](catalog/sukkub.json) |
-| [La Lune (Version acoustique)](https://www.youtube.com/watch?v=qmcZbf6RMmQ) | L’Impératrice | French · English | [Details](catalog/la-lune.json) |
-| [Once Upon a December](https://www.youtube.com/watch?v=ETc24K4HLPA)<br><em>Однажды в декабре</em> | Liz Callaway | English · Russian | [Details](catalog/once-upon-a-december.json) |
-| [I’ll Change for You](https://www.youtube.com/watch?v=dJibY6DAMdU) | Mitski | English | [Details](catalog/ill-change-for-you.json) |
-| [Белые вороны](https://www.youtube.com/watch?v=2Gt_d92Qjb8)<br><em>White Crows</em> | Norma Tale | Russian · English | [Details](catalog/white-crows.json) |
-| [Красиво](https://www.youtube.com/watch?v=qW6ug2-P_PA)<br><em>Beautiful</em> | Norma Tale | Russian · English | [Details](catalog/krasivo.json) |
-| [Последняя битва](https://www.youtube.com/watch?v=Iisp_d_4X8Q)<br><em>The Last Battle</em> | Norma Tale | Russian · English | [Details](catalog/poslednyaya-bitva.json) |
-| [Dance Macabre](https://www.youtube.com/watch?v=vPb8sxIaVKM) | Norma Tale | Russian · English | [Details](catalog/dance-macabre.json) |
-| [Сингулярность](https://www.youtube.com/watch?v=axS7GxKMnhs)<br><em>Singularity</em> | Norma Tale & гокки | Russian · English | [Details](catalog/singularity.json) |
-| [Повелители ветра](https://www.youtube.com/watch?v=1TA2UgPr4PY) | Norma Tale & лунный бард | Russian · English | [Details](catalog/poveliteli-vetra.json) |
-| [Ведьма и экзорцист](https://www.youtube.com/watch?v=yQhwkfxdHZk)<br><em>The Witch and the Exorcist</em> | Norma Tale & SATAROVA | Russian · English | [Details](catalog/witch-and-exorcist.json) |
-| [Не твоя вина](https://www.youtube.com/watch?v=YYPCFBIdsXs)<br><em>Not Your Fault</em> | Norma Tale & TINA R ADAMS | Russian · English | [Details](catalog/ne-tvoya-vina.json) |
-| [Вересковый мёд](https://www.youtube.com/watch?v=iRluKIrlMZ4)<br><em>Heather Ale</em> | Norma Tale, Артемизия, Марко Поло, LITHIUM, Fun Mode, Калевала, El Mental, Роман Бобров, лунный бард | Russian · English | [Details](catalog/vereskovyy-myod.json) |
-| [Joyride](https://www.youtube.com/watch?v=4HYj8AoPcFo) | Oliver Tree | English | [Details](catalog/joyride.json) |
-| [Кометы](https://www.youtube.com/watch?v=RosIEHl8iUE) | POLNALYUBVI | Russian · English | [Details](catalog/komety.json) |
-| [Твои глаза](https://www.youtube.com/watch?v=sh6Dm8tEmqY)<br><em>Your Eyes</em> | POLNALYUBVI | Russian · English | [Details](catalog/tvoi-glaza.json) |
-| [забытый бог](https://www.youtube.com/watch?v=IPq0_GGlwQY)<br><em>Forgotten God</em> | ray! | Russian · English | [Details](catalog/zabytyy-bog.json) |
-| [Папоротник](https://www.youtube.com/watch?v=_yyCoRHvFn8) | ray! | Russian · English | [Details](catalog/paporotnik.json) |
-| [Пожары](https://www.youtube.com/watch?v=xGHABxzb7-c) | ray! | Russian · English | [Details](catalog/pozhary.json) |
-| [Лестничная](https://www.youtube.com/watch?v=YEYyKdUFTck)<br><em>The Stairwell</em> | ray! & Loqiemean | Russian · English | [Details](catalog/lestnichnaya.json) |
-| [Друг](https://www.youtube.com/watch?v=wry2aGsGQwI) | REDCHINAWAVE | Russian · English | [Details](catalog/drug.json) |
-| [Отменяй](https://www.youtube.com/watch?v=Lup7HuFZuvA) | REDCHINAWAVE | Russian · English | [Details](catalog/otmenyai.json) |
-| [I Really Want to Stay at Your House (Hardstyle)](https://www.youtube.com/watch?v=omhjegHVFmY) | Rosa Walton & Hallie Coggins | English | [Details](catalog/i-really-want-to-stay-at-your-house-hardstyle.json) |
-| [В последний раз](https://www.youtube.com/watch?v=ujjPTD628aA)<br><em>One Last Time</em> | Settlers | Russian · English | [Details](catalog/v-posledniy-raz.json) |
-| [Лес](https://www.youtube.com/watch?v=3RUrg5G7g1Y)<br><em>The Forest</em> | Settlers | Russian · English | [Details](catalog/les.json) |
-| [Откуда ты](https://www.youtube.com/watch?v=RSfiytZU3kQ)<br><em>Where Are You From?</em> | Settlers | Russian · English | [Details](catalog/otkuda-ty.json) |
-| [По камушку](https://www.youtube.com/watch?v=KO34xa9sYnA) | Settlers | Russian · English | [Details](catalog/po-kamushku.json) |
-| [Разучимся плакать](https://www.youtube.com/watch?v=xbnay7kA-K8) | Settlers | Russian · English | [Details](catalog/razuchimsya-plakat.json) |
-| [Светлое чувство](https://www.youtube.com/watch?v=TqWIRHJe7og) | Settlers | Russian · English | [Details](catalog/svetloe-chuvstvo.json) |
-| [Солнышко](https://www.youtube.com/watch?v=QCS4topzxc8)<br><em>Little Sun</em> | Settlers | Russian · English | [Details](catalog/solnyshko.json) |
-| [призрак](https://www.youtube.com/watch?v=eBqiqs5Biok) | sotode 外で | Russian · Japanese · English | [Details](catalog/prizrak.json) |
-| [Закричу на весь мир (Remix)](https://www.youtube.com/watch?v=ZWBaldEgepk) | Tanisea & ksviety | Russian · English | [Details](catalog/zakrichu-na-ves-mir.json) |
-| [Leave It On](https://www.youtube.com/watch?v=1v7BU2-2y-Y) | Uncredited | English | [Details](catalog/leave-it-on.json) |
-| [Rainline](https://www.youtube.com/watch?v=PwcRFz088Mk) | Uncredited | English | [Details](catalog/rainline.json) |
-| [Roi × Did I Tell U That I Miss U](https://www.youtube.com/watch?v=92Jyd_tgdGE) | VIDEOCLUB × adore (mashup by Dj At) | French · English | [Details](catalog/roi-did-i-tell-u.json) |
+| Artist and song | Listen and read |
+| --- | --- |
+| **Артем Пора Домой &#38; Jahmal TGK** · Прости за любовь | [Film](https://www.youtube.com/watch?v=_9ruMx-FbHY) · [Recording](https://www.youtube.com/watch?v=wfFhw_eu1BI) · [Notes](docs/listening-notes.md#song-008)<br>Russian · English |
+| **Гречка** · Люби меня, люби | [Film](https://www.youtube.com/watch?v=DF3Oe6srbIc) · [Recording](https://www.youtube.com/watch?v=DBGCHjBSNzo) · [Notes](docs/listening-notes.md#song-016)<br>Russian · English |
+| **забей, лерочка** · каждый, кто делал тебе больно | [Film](https://www.youtube.com/watch?v=RipE__Y6fPM) · [Recording](https://www.youtube.com/watch?v=3yDdoi1c7-8) · [Notes](docs/listening-notes.md#song-011)<br>Russian · English |
+| **забей, лерочка** · ничего нет | [Film](https://www.youtube.com/watch?v=l1BM3wpAKpY) · [Recording](https://www.youtube.com/watch?v=ghRP43_z5N8) · [Notes](docs/listening-notes.md#song-036)<br>Russian · English |
+| **забей, лерочка** · рельсы и поезда<br><em>Rails &#38; Trains</em> | [Film](https://www.youtube.com/watch?v=74lZxfEyT-4) · [Recording](https://www.youtube.com/watch?v=pa_hok6mzv4) · [Notes](docs/listening-notes.md#song-068)<br>Russian · English |
+| **забей, лерочка** · снег<br><em>Snow</em> | [Film](https://www.youtube.com/watch?v=hlCwt28yURs) · [Recording](https://www.youtube.com/watch?v=5FkR0moMf8g) · [Notes](docs/listening-notes.md#song-109)<br>Russian · English |
+| **забей, лерочка** · умирай на моих руках | [Film](https://www.youtube.com/watch?v=clWffBwNBvQ) · [Recording](https://www.youtube.com/watch?v=II6P6TScdHs) · [Notes](docs/listening-notes.md#song-043)<br>Russian · English |
+| **Канцлер Ги** · По лунному лучу<br><em>Along a Moonbeam</em> | [Film](https://www.youtube.com/watch?v=4vfJWQoudKg) · [Recording](https://www.youtube.com/watch?v=-fiCDq5pa9Q) · [Notes](docs/listening-notes.md#song-065)<br>Russian · English |
+| **Канцлер ГИ** · Дикая охота<br><em>Wild Hunt</em> | [Film](https://www.youtube.com/watch?v=lsQq-nqDpFQ) · [Recording](https://www.youtube.com/watch?v=vrGHUsgY2WY) · [Notes](docs/listening-notes.md#song-058)<br>Russian · English |
+| **Канцлер ГИ** · Кэцхен<br><em>Mountain Witches</em> | [Film](https://www.youtube.com/watch?v=h-ahVVfUcnw) · [Recording](https://www.youtube.com/watch?v=YqNl9uc60tw) · [Notes](docs/listening-notes.md#song-060)<br>Russian · English |
+| **лампабикт** · Знаешь, бриз<br><em>You Know, Breeze</em> | [Film](https://www.youtube.com/watch?v=Kqj_b6VVpFY) · [Recording](https://www.youtube.com/watch?v=_q9_gBEDlXI) · [Notes](docs/listening-notes.md#song-110)<br>Russian · English |
+| **лампабикт** · ошибка<br><em>Mistake</em> | [Film](https://www.youtube.com/watch?v=TdGiCJOkFTE) · [Recording](https://www.youtube.com/watch?v=UuMYjkdx-Bc) · [Notes](docs/listening-notes.md#song-076)<br>Russian · English |
+| **лампабикт** · сменится круг<br><em>The Circle Will Shift</em> | [Film](https://www.youtube.com/watch?v=-f135JNYfkI) · [Recording](https://www.youtube.com/watch?v=OM8kmphrhK8) · [Notes](docs/listening-notes.md#song-093)<br>Russian · English |
+| **лампабикт** · страх<br><em>Fear</em> | [Film](https://www.youtube.com/watch?v=hTLD53koavQ) · [Recording](https://www.youtube.com/watch?v=DbYpNPitcUY) · [Notes](docs/listening-notes.md#song-067)<br>Russian · English |
+| **лампабикт** · уши<br><em>Ears</em> | [Film](https://www.youtube.com/watch?v=YpbWI7jaNdo) · [Recording](https://www.youtube.com/watch?v=yvMOm0hziXM) · [Notes](docs/listening-notes.md#song-073)<br>Russian · English |
+| **лампабикт feat. Элли на маковом поле** · немерено | [Film](https://www.youtube.com/watch?v=FQXWlxWnKN8) · [Recording](https://www.youtube.com/watch?v=sPw-_Of_LgQ) · [Notes](docs/listening-notes.md#song-034)<br>Russian · English |
+| **лампабикт, Haydron** · Быль<br><em>A True Story</em> | [Film](https://www.youtube.com/watch?v=p5wVMG61-60) · [Recording](https://www.youtube.com/watch?v=TulojJ4DKHQ) · [Notes](docs/listening-notes.md#song-106)<br>Russian · English |
+| **лунный бард** · Волчья песня | [Film](https://www.youtube.com/watch?v=V_ncNdnbkOE) · [Recording](https://www.youtube.com/watch?v=XSis8QjREr0) · [Notes](docs/listening-notes.md#song-032)<br>Russian · English |
+| **лунный бард** · До луны и обратно | [Film](https://www.youtube.com/watch?v=3yqeWYlWvEs) · [Recording](https://www.youtube.com/watch?v=-__UDpmpfjA) · [Notes](docs/listening-notes.md#song-042)<br>Russian · English |
+| **лунный бард** · Игла<br><em>Needle</em> | [Film](https://www.youtube.com/watch?v=RK1QRv51hcE) · [Recording](https://www.youtube.com/watch?v=n_Qot8O0GSg) · [Notes](docs/listening-notes.md#song-055)<br>Russian · English |
+| **лунный бард** · Король воронья<br><em>King of Crows</em> | [Film](https://www.youtube.com/watch?v=98DZ_ju37aE) · [Recording](https://www.youtube.com/watch?v=LhK7Hpvupgk) · [Notes](docs/listening-notes.md#song-048)<br>Russian · English |
+| **лунный бард** · Маленький принц | [Film](https://www.youtube.com/watch?v=AQQtnjhn0q4) · [Recording](https://www.youtube.com/watch?v=icTop80ZTYM) · [Notes](docs/listening-notes.md#song-040)<br>Russian · English |
+| **лунный бард** · Метаморфоза II<br><em>Metamorphosis II</em> | [Film](https://www.youtube.com/watch?v=clPxIj2urSQ) · [Recording](https://www.youtube.com/watch?v=aKXqheReUpc) · [Notes](docs/listening-notes.md#song-079)<br>Russian · English |
+| **лунный бард** · темное королевство<br><em>Dark Kingdom</em> | [Film](https://www.youtube.com/watch?v=xdgItht7H-E) · [Recording](https://www.youtube.com/watch?v=JH0lWbecB6E) · [Notes](docs/listening-notes.md#song-108)<br>Russian · English |
+| **лунный бард, Сны Саламандры** · На исходе<br><em>Running Out</em> | [Film](https://www.youtube.com/watch?v=p-F-2pv7fRg) · [Recording](https://www.youtube.com/watch?v=9S0yXxfW8nM) · [Notes](docs/listening-notes.md#song-057)<br>Russian · English |
+| **мс улыбочка** · когда я крикнула<br><em>When I Screamed</em> | [Film](https://www.youtube.com/watch?v=23pjlbMBxTw) · [Recording](https://www.youtube.com/watch?v=mPoYu7tchAM) · [Notes](docs/listening-notes.md#song-080)<br>Russian · English |
+| **Наадя &#38; лампабикт** · Заря<br><em>Dawn</em> | [Film](https://www.youtube.com/watch?v=ZoWFQiMVLsU) · [Recording](https://www.youtube.com/watch?v=ebqnPGmtx-o) · [Notes](docs/listening-notes.md#song-054)<br>Russian · English |
+| **О!нет** · Не переживай | [Film](https://www.youtube.com/watch?v=xo2pojTmNlE) · [Recording](https://www.youtube.com/watch?v=_gas7Ug2154) · [Notes](docs/listening-notes.md#song-046)<br>Russian · English |
+| **Рубеж Веков, О! Марго** · Сердце | [Film](https://www.youtube.com/watch?v=LjR43vgoiQA) · [Recording](https://www.youtube.com/watch?v=a_kxAyn-9Vk) · [Notes](docs/listening-notes.md#song-044)<br>Russian · English |
+| **Танцы Минус** · Половинка | [Film](https://www.youtube.com/watch?v=vVjRWtHCyss) · [Recording](https://www.youtube.com/watch?v=hqBBM7ioil8) · [Notes](docs/listening-notes.md#song-007)<br>Russian · English |
+| **Татьяна Шилова** · Баллада о трёх сыновьях<br><em>The Ballad of Three Sons</em> | [Film](https://www.youtube.com/watch?v=0pLj3HiUxOU) · [Recording](https://www.youtube.com/watch?v=oFKH0HOpRYY) · [Notes](docs/listening-notes.md#song-062)<br>Russian · English |
+| **Элли на маковом поле** · ближе<br><em>Closer</em> | [Film](https://www.youtube.com/watch?v=PYl4Cord8s0) · [Recording](https://www.youtube.com/watch?v=1nQ2o1QoC0s) · [Notes](docs/listening-notes.md#song-066)<br>Russian · English |
+| **Элли на маковом поле** · Любовь моя<br><em>My Love</em> | [Film](https://www.youtube.com/watch?v=Q5wdl2l9PDQ) · [Recording](https://www.youtube.com/watch?v=XQLgTFCl-jg) · [Notes](docs/listening-notes.md#song-069)<br>Russian · English |
+| **Элли на маковом поле** · Море<br><em>The Sea</em> | [Film](https://www.youtube.com/watch?v=bnwNZo_WKf8) · [Recording](https://www.youtube.com/watch?v=7_Zhjl3Ljk0) · [Notes](docs/listening-notes.md#song-094)<br>Russian · English |
+| **Элли на маковом поле** · Обнимай | [Film](https://www.youtube.com/watch?v=ICT9U6qaA8c) · [Recording](https://www.youtube.com/watch?v=sCbyEiBZyEo) · [Notes](docs/listening-notes.md#song-033)<br>Russian · English |
+| **Элли на маковом поле** · только любовь | [Film](https://www.youtube.com/watch?v=aEgoBTObssU) · [Recording](https://www.youtube.com/watch?v=wbYH_44MH3E) · [Notes](docs/listening-notes.md#song-039)<br>Russian · English |
+| **элли на маковом поле feat. лампабикт** · где ты? | [Film](https://www.youtube.com/watch?v=XQ-msKWb9aY) · [Recording](https://www.youtube.com/watch?v=Dpek_5Wh6IE) · [Notes](docs/listening-notes.md#song-030)<br>Russian · English |
+| **Anya Nami** · Sugar Glass | [Film](https://www.youtube.com/watch?v=nvLgLdYhuzM) · [Recording](https://www.youtube.com/watch?v=-NsQ8_WLq2s) · [Notes](docs/listening-notes.md#song-010)<br>English |
+| **BALKON** · Ведьмы | [Film](https://www.youtube.com/watch?v=QhbYddD26Ew) · [Recording](https://www.youtube.com/watch?v=VZfNfjhc8E8) · [Notes](docs/listening-notes.md#song-014)<br>Russian · English |
+| **Computer Kill** · Must Have Been A Dream | [Film](https://www.youtube.com/watch?v=Rm9plzl-F74) · [Recording](https://www.youtube.com/watch?v=AK6duyCPU50) · [Notes](docs/listening-notes.md#song-022)<br>English |
+| **Dawid Podsiadło** · Let You Down | [Film](https://www.youtube.com/watch?v=eVfzSKYtgFA) · [Recording](https://www.youtube.com/watch?v=BnnbP7pCIvQ) · [Notes](docs/listening-notes.md#song-023)<br>English |
+| **Dawid Podsiadło &#38; P.T. Adamczyk** · Phantom Liberty | [Film](https://www.youtube.com/watch?v=NHWxvWopGYQ) · [Recording](https://www.youtube.com/watch?v=u15tEo0wsQI) · [Notes](docs/listening-notes.md#song-028)<br>English |
+| **excape.** · TAKE ME THERE | [Film](https://www.youtube.com/watch?v=_zyqf-CPrqA) · [Recording](https://www.youtube.com/watch?v=CPznmfSbAiE) · [Notes](docs/listening-notes.md#song-020)<br>English |
+| **Father Of Peace** · Enemy | [Film](https://www.youtube.com/watch?v=j8F0Ku8vH4k) · [Recording](https://www.youtube.com/watch?v=FOY1Ua4Jr9Y) · [Notes](docs/listening-notes.md#song-045)<br>English · Argentine Spanish |
+| **Fémina** · Pero es locura | [Film](https://www.youtube.com/watch?v=glX0XhJn3Qw) · [Recording](https://www.youtube.com/watch?v=uvLVcEBIn-4) · [Notes](docs/listening-notes.md#song-013)<br>Spanish · English |
+| **girl in red** · midnight love | [Film](https://www.youtube.com/watch?v=Wh70bvqVa0c) · [Recording](https://www.youtube.com/watch?v=9256X67IQdQ) · [Notes](docs/listening-notes.md#song-005)<br>English |
+| **Grabbitz, Oli Sykes &#38; Courtney LaPlante** · If The Sun Burns Out Tonight | [Film](https://www.youtube.com/watch?v=qNfNzz9lp4U) · [Recording](https://www.youtube.com/watch?v=x8jAY2CoOBg) · [Notes](docs/listening-notes.md#song-017)<br>English |
+| **Green Apelsin** · Не сходи с дорожки<br><em>Don’t Stray from the Path</em> | [Film](https://www.youtube.com/watch?v=B2rdw37Ji6s) · [Recording](https://www.youtube.com/watch?v=eN0SVwt8KQE) · [Notes](docs/listening-notes.md#song-081)<br>Russian · English |
+| **Green Apelsin** · Не твоя принцесса<br><em>Not Your Princess</em> | [Film](https://www.youtube.com/watch?v=CM-a5GVK3t4) · [Recording](https://www.youtube.com/watch?v=sD0ED_oQjsA) · [Notes](docs/listening-notes.md#song-077)<br>Russian · English |
+| **Green Apelsin** · Охота на лисицу | [Film](https://www.youtube.com/watch?v=i1DyDr3nalE) · [Recording](https://www.youtube.com/watch?v=xzGnP0HKf5Y) · [Notes](docs/listening-notes.md#song-037)<br>Russian · English |
+| **Green Apelsin** · Родится солнце<br><em>The Sun Will Be Born</em> | [Film](https://www.youtube.com/watch?v=_qtK3dAkF6c) · [Recording](https://www.youtube.com/watch?v=e7wmuqFq97U) · [Notes](docs/listening-notes.md#song-070)<br>Russian · English |
+| **Green Apelsin** · Труп невесты | [Film](https://www.youtube.com/watch?v=fOtt739-nGg) · [Recording](https://www.youtube.com/watch?v=1CT57xZoYVg) · [Notes](docs/listening-notes.md#song-029)<br>Russian · English |
+| **Green Apelsin** · Я тебя найду<br><em>I Will Find You</em> | [Film](https://www.youtube.com/watch?v=Olyv7wwGoWc) · [Recording](https://www.youtube.com/watch?v=UObeTRsUmOE) · [Notes](docs/listening-notes.md#song-071)<br>Russian · English |
+| **Green Apelsin, AFELIA** · Суккуб<br><em>Succubus</em> | [Film](https://www.youtube.com/watch?v=zykDzBfNZhg) · [Recording](https://www.youtube.com/watch?v=D2KeAlR4FFc) · [Notes](docs/listening-notes.md#song-074)<br>Russian · English |
+| **L’Impératrice** · La Lune (Version acoustique) | [Film](https://www.youtube.com/watch?v=qmcZbf6RMmQ) · [Recording](https://www.youtube.com/watch?v=p3E731cu_nE) · [Notes](docs/listening-notes.md#song-012)<br>French · English |
+| **Liz Callaway** · Once Upon a December<br><em>Однажды в декабре</em> | [Film](https://www.youtube.com/watch?v=ETc24K4HLPA) · [Recording](https://www.youtube.com/watch?v=RpEoMe4a0IE) · [Notes](docs/listening-notes.md#song-052)<br>English · Russian |
+| **Mitski** · I’ll Change for You | [Film](https://www.youtube.com/watch?v=dJibY6DAMdU) · [Recording](https://www.youtube.com/watch?v=BPy1NIiKKW0) · [Notes](docs/listening-notes.md#song-019)<br>English |
+| **Norma Tale** · Белые вороны<br><em>White Crows</em> | [Film](https://www.youtube.com/watch?v=2Gt_d92Qjb8) · [Recording](https://www.youtube.com/watch?v=8bHyKsBluhI) · [Notes](docs/listening-notes.md#song-053)<br>Russian · English |
+| **Norma Tale** · Красиво<br><em>Beautiful</em> | [Film](https://www.youtube.com/watch?v=qW6ug2-P_PA) · [Recording](https://www.youtube.com/watch?v=TNNvB_XkNfo) · [Notes](docs/listening-notes.md#song-061)<br>Russian · English |
+| **Norma Tale** · Последняя битва<br><em>The Last Battle</em> | [Film](https://www.youtube.com/watch?v=Iisp_d_4X8Q) · [Recording](https://www.youtube.com/watch?v=_X66t0eF3ak) · [Notes](docs/listening-notes.md#song-049)<br>Russian · English |
+| **Norma Tale** · Dance Macabre | [Film](https://www.youtube.com/watch?v=vPb8sxIaVKM) · [Recording](https://www.youtube.com/watch?v=QBt_c1n7Lcw) · [Notes](docs/listening-notes.md#song-056)<br>Russian · English |
+| **Norma Tale &#38; гокки** · Сингулярность<br><em>Singularity</em> | [Film](https://www.youtube.com/watch?v=axS7GxKMnhs) · [Recording](https://www.youtube.com/watch?v=qXURkveN76U) · [Notes](docs/listening-notes.md#song-059)<br>Russian · English |
+| **Norma Tale &#38; лунный бард** · Повелители ветра | [Film](https://www.youtube.com/watch?v=1TA2UgPr4PY) · [Recording](https://www.youtube.com/watch?v=oQNe35Inzmw) · [Notes](docs/listening-notes.md#song-041)<br>Russian · English |
+| **Norma Tale &#38; SATAROVA** · Ведьма и экзорцист<br><em>The Witch and the Exorcist</em> | [Film](https://www.youtube.com/watch?v=yQhwkfxdHZk) · [Recording](https://www.youtube.com/watch?v=MuR6306CFeY) · [Notes](docs/listening-notes.md#song-051)<br>Russian · English |
+| **Norma Tale &#38; TINA R ADAMS** · Не твоя вина<br><em>Not Your Fault</em> | [Film](https://www.youtube.com/watch?v=YYPCFBIdsXs) · [Recording](https://www.youtube.com/watch?v=MR7Pl4K7VuE) · [Notes](docs/listening-notes.md#song-063)<br>Russian · English |
+| **Norma Tale, Артемизия, Марко Поло, LITHIUM, Fun Mode, Калевала, El Mental, Роман Бобров, лунный бард** · Вересковый мёд<br><em>Heather Ale</em> | [Film](https://www.youtube.com/watch?v=iRluKIrlMZ4) · [Recording](https://www.youtube.com/watch?v=vETh_4na1AA) · [Notes](docs/listening-notes.md#song-047)<br>Russian · English |
+| **Oliver Tree** · Joyride | [Film](https://www.youtube.com/watch?v=4HYj8AoPcFo) · [Recording](https://www.youtube.com/watch?v=TIipwQUU9mc) · [Notes](docs/listening-notes.md#song-006)<br>English |
+| **POLNALYUBVI** · Кометы | [Film](https://www.youtube.com/watch?v=RosIEHl8iUE) · [Recording](https://www.youtube.com/watch?v=76BmuIf0duw) · [Notes](docs/listening-notes.md#song-024)<br>Russian · English |
+| **POLNALYUBVI** · Твои глаза<br><em>Your Eyes</em> | [Film](https://www.youtube.com/watch?v=sh6Dm8tEmqY) · [Recording](https://www.youtube.com/watch?v=qC4sCCmvoXU) · [Notes](docs/listening-notes.md#song-009)<br>Russian · English |
+| **ray!** · забытый бог<br><em>Forgotten God</em> | [Film](https://www.youtube.com/watch?v=IPq0_GGlwQY) · [Recording](https://www.youtube.com/watch?v=Y4E8zWx--f4) · [Notes](docs/listening-notes.md#song-107)<br>Russian · English |
+| **ray!** · Папоротник | [Film](https://www.youtube.com/watch?v=_yyCoRHvFn8) · [Recording](https://www.youtube.com/watch?v=XemeSztsKKA) · [Notes](docs/listening-notes.md#song-038)<br>Russian · English |
+| **ray!** · Пожары | [Film](https://www.youtube.com/watch?v=xGHABxzb7-c) · [Recording](https://www.youtube.com/watch?v=ml9TqzvJLCg) · [Notes](docs/listening-notes.md#song-004)<br>Russian · English |
+| **ray! &#38; Loqiemean** · Лестничная<br><em>The Stairwell</em> | [Film](https://www.youtube.com/watch?v=YEYyKdUFTck) · [Recording](https://www.youtube.com/watch?v=RRhhNB54Lx4) · [Notes](docs/listening-notes.md#song-064)<br>Russian · English |
+| **REDCHINAWAVE** · Друг | [Film](https://www.youtube.com/watch?v=wry2aGsGQwI) · [Recording](https://www.youtube.com/watch?v=SXAReusgEC0) · [Notes](docs/listening-notes.md#song-031)<br>Russian · English |
+| **REDCHINAWAVE** · Отменяй | [Film](https://www.youtube.com/watch?v=Lup7HuFZuvA) · [Recording](https://www.youtube.com/watch?v=U9SYUPV0QrA) · [Notes](docs/listening-notes.md#song-003)<br>Russian · English |
+| **Rosa Walton &#38; Hallie Coggins** · I Really Want to Stay at Your House (Hardstyle) | [Film](https://www.youtube.com/watch?v=omhjegHVFmY) · [Recording](https://www.youtube.com/watch?v=tXFVl2Qb4zc) · [Notes](docs/listening-notes.md#song-015)<br>English |
+| **Settlers** · В последний раз<br><em>One Last Time</em> | [Film](https://www.youtube.com/watch?v=ujjPTD628aA) · [Recording](https://www.youtube.com/watch?v=kl05XVfEjOQ) · [Notes](docs/listening-notes.md#song-050)<br>Russian · English |
+| **Settlers** · Лес<br><em>The Forest</em> | [Film](https://www.youtube.com/watch?v=3RUrg5G7g1Y) · [Recording](https://www.youtube.com/watch?v=DlwKobSRp8M) · [Notes](docs/listening-notes.md#song-078)<br>Russian · English |
+| **Settlers** · Откуда ты<br><em>Where Are You From?</em> | [Film](https://www.youtube.com/watch?v=RSfiytZU3kQ) · [Recording](https://www.youtube.com/watch?v=EeXlnBkXAgM) · [Notes](docs/listening-notes.md#song-072)<br>Russian · English |
+| **Settlers** · По камушку | [Film](https://www.youtube.com/watch?v=KO34xa9sYnA) · [Recording](https://www.youtube.com/watch?v=oysjDP9Vqdg) · [Notes](docs/listening-notes.md#song-025)<br>Russian · English |
+| **Settlers** · Разучимся плакать | [Film](https://www.youtube.com/watch?v=xbnay7kA-K8) · [Recording](https://www.youtube.com/watch?v=24oIDKiYaFs) · [Notes](docs/listening-notes.md#song-035)<br>Russian · English |
+| **Settlers** · Светлое чувство | [Film](https://www.youtube.com/watch?v=TqWIRHJe7og) · [Recording](https://www.youtube.com/watch?v=UANr7uyRZ3w) · [Notes](docs/listening-notes.md#song-027)<br>Russian · English |
+| **Settlers** · Солнышко<br><em>Little Sun</em> | [Film](https://www.youtube.com/watch?v=QCS4topzxc8) · [Recording](https://www.youtube.com/watch?v=g3T3xAc0pjw) · [Notes](docs/listening-notes.md#song-075)<br>Russian · English |
+| **sotode 外で** · призрак | [Film](https://www.youtube.com/watch?v=eBqiqs5Biok) · [Recording](https://www.youtube.com/watch?v=Psp5vt8BwoY) · [Notes](docs/listening-notes.md#song-026)<br>Russian · Japanese · English |
+| **Tanisea &#38; ksviety** · Закричу на весь мир (Remix) | [Film](https://www.youtube.com/watch?v=ZWBaldEgepk) · [Recording](https://www.youtube.com/watch?v=dYraLlQzjAA) · [Notes](docs/listening-notes.md#song-001)<br>English |
+| **Uncredited** · Leave It On | [Film](https://www.youtube.com/watch?v=1v7BU2-2y-Y) · [Notes](docs/listening-notes.md#song-021)<br>English |
+| **Uncredited** · Rainline | [Film](https://www.youtube.com/watch?v=PwcRFz088Mk) · [Notes](docs/listening-notes.md#song-018)<br>English |
+| **VIDEOCLUB × adore (mashup by Dj At)** · Roi × Did I Tell U That I Miss U | [Film](https://www.youtube.com/watch?v=92Jyd_tgdGE) · [Recording](https://www.youtube.com/watch?v=11tjwUK2adU) · [Notes](docs/listening-notes.md#song-002)<br>French · English |
 
-[Back to top](#waypoint)
+[Back to top](#waypoint) · [Browse by language](#by-language)
 
 ## More songs
 
-These 24 songs include previews and alternate language editions without a public watch link. Languages may span separate versions.
+These songs have no public lyric film linked here. Where a recording is available, you can listen to the version that inspired the translation.
 
-| Song | Artist | Languages | Notes |
-| --- | --- | --- | --- |
-| Уйдёшь | забей, лерочка | Russian · English · Spanish (Argentina) | [Details](catalog/uydesh.json) |
-| Король воздуха<br><em>King of the Air</em> | Канцлер Ги | Russian · English | [Details](catalog/korol-vozdukha.json) |
-| Страшная сказка<br><em>A Dark Fairy Tale</em> | Канцлер Ги | Russian · English | [Details](catalog/strashnaya-skazka.json) |
-| Между стенкой и плинтусом<br><em>Between the Wall and the Baseboard</em> | лунный бард | Russian · English | [Details](catalog/mezhdu-stenkoy.json) |
-| последняя битва убийцы великанов<br><em>The Giant Slayer’s Last Battle</em> | лунный бард | Russian · English | [Details](catalog/poslednyaya-bitva-ubiytsy-velikanov.json) |
-| без тебя<br><em>Without You</em> | Элли на маковом поле | Russian · English | [Details](catalog/elli-bez-tebya.json) |
-| El Tesoro | Él Mató a un Policía Motorizado | Spanish · English | [Details](catalog/el-tesoro.json) |
-| Проклятие русалки<br><em>The Mermaid’s Curse</em> | Green Apelsin | Russian · English | [Details](catalog/proklyatie-rusalki.json) |
-| Северный ветер<br><em>North Wind</em> | Green Apelsin | Russian · English | [Details](catalog/severnyy-veter.json) |
-| Fairy | John Michael Howell | English · Spanish (Argentina) | [Details](catalog/fairy.json) |
-| 500 | Joker James | Russian · English | [Details](catalog/joker-james-500.json) |
-| Варшава<br><em>Warsaw</em> | Joker James | Russian · English | [Details](catalog/joker-james-varshava.json) |
-| Занавес<br><em>Curtain</em> | Joker James | Russian · English | [Details](catalog/joker-james-zanaves.json) |
-| Между<br><em>Between</em> | Joker James | Russian · English | [Details](catalog/joker-james-mezhdu.json) |
-| Осткройц<br><em>Ostkreuz</em> | Joker James | Russian · English | [Details](catalog/joker-james-ostkroyts.json) |
-| Родина<br><em>Motherland</em> | Joker James | Russian · English | [Details](catalog/joker-james-rodina.json) |
-| Спойлер<br><em>Spoiler</em> | Joker James | Russian · English | [Details](catalog/joker-james-spoyler.json) |
-| Тебе это не снится<br><em>You’re Not Dreaming This</em> | Joker James | Russian · English | [Details](catalog/joker-james-tebe-eto-ne-snitsya.json) |
-| Утро вдвоем<br><em>Morning Together</em> | Joker James feat. меня зовут маша, Pleurereme | Russian · English | [Details](catalog/joker-james-utro-vdvoem.json) |
-| Все переменится<br><em>Everything Will Change</em> | Joker James feat. Саша Гагарин | Russian · English | [Details](catalog/joker-james-vse-peremenitsya.json) |
-| Опять и опять<br><em>Again and Again</em> | Joker James feat. Pleurereme | Russian · English | [Details](catalog/joker-james-opyat-i-opyat.json) |
-| Life Letters | Never Get Used To People | Russian · Spanish (Argentina) | [Details](catalog/life-letters.json) |
-| A Girl Like You | Personality Disorder | English · Russian | [Details](catalog/a-girl-like-you.json) |
-| Не гори | REDCHINAWAVE × VSN7 | Russian · Spanish (Argentina) | [Details](catalog/ne-gori.json) |
+| Artist and song | Listen and read |
+| --- | --- |
+| **забей, лерочка** · Уйдёшь | [Recording](https://www.youtube.com/watch?v=Lxi7o5nWExs) · [Notes](docs/listening-notes.md#song-099)<br>Russian · English · Argentine Spanish |
+| **Канцлер Ги** · Король воздуха<br><em>King of the Air</em> | [Recording](https://www.youtube.com/watch?v=qRYhG9jd7lE) · [Notes](docs/listening-notes.md#song-105)<br>Russian · English |
+| **Канцлер Ги** · Страшная сказка<br><em>A Dark Fairy Tale</em> | [Recording](https://www.youtube.com/watch?v=Dl-BuqWQwcw) · [Notes](docs/listening-notes.md#song-104)<br>Russian · English |
+| **лунный бард** · Между стенкой и плинтусом<br><em>Between the Wall and the Baseboard</em> | [Recording](https://www.youtube.com/watch?v=nEI1PiGrAKk) · [Notes](docs/listening-notes.md#song-111)<br>Russian · English |
+| **лунный бард** · последняя битва убийцы великанов<br><em>The Giant Slayer’s Last Battle</em> | [Recording](https://www.youtube.com/watch?v=zzRz1TSf0bo) · [Notes](docs/listening-notes.md#song-103)<br>Russian · English |
+| **Элли на маковом поле** · без тебя<br><em>Without You</em> | [Recording](https://www.youtube.com/watch?v=406cNG-AcL0) · [Notes](docs/listening-notes.md#song-112)<br>Russian · English |
+| **Él Mató a un Policía Motorizado** · El Tesoro | [Recording](https://www.youtube.com/watch?v=vlneT-a-KkQ) · [Notes](docs/listening-notes.md#song-097)<br>Spanish · English |
+| **Green Apelsin** · Проклятие русалки<br><em>The Mermaid’s Curse</em> | [Recording](https://www.youtube.com/watch?v=BFVmGfkY0Z4) · [Notes](docs/listening-notes.md#song-101)<br>Russian · English |
+| **Green Apelsin** · Северный ветер<br><em>North Wind</em> | [Recording](https://www.youtube.com/watch?v=1Si5Eo0hBiU) · [Notes](docs/listening-notes.md#song-102)<br>Russian · English |
+| **John Michael Howell** · Fairy | [Recording](https://www.youtube.com/watch?v=Z2daIuVk0wY) · [Notes](docs/listening-notes.md#song-095)<br>English · Argentine Spanish |
+| **Joker James** · 500 | [Recording](https://www.youtube.com/watch?v=9kAiZTuAMfU) · [Notes](docs/listening-notes.md#song-087)<br>Russian · English |
+| **Joker James** · Варшава<br><em>Warsaw</em> | [Recording](https://www.youtube.com/watch?v=4D3f0sf8S0A) · [Notes](docs/listening-notes.md#song-085)<br>Russian · English |
+| **Joker James** · Занавес<br><em>Curtain</em> | [Recording](https://www.youtube.com/watch?v=S4efgN3knxk) · [Notes](docs/listening-notes.md#song-084)<br>Russian · English |
+| **Joker James** · Между<br><em>Between</em> | [Recording](https://www.youtube.com/watch?v=4PXB50gmCps) · [Notes](docs/listening-notes.md#song-082)<br>Russian · English |
+| **Joker James** · Осткройц<br><em>Ostkreuz</em> | [Recording](https://www.youtube.com/watch?v=-aLkP_UjonY) · [Notes](docs/listening-notes.md#song-092)<br>Russian · English |
+| **Joker James** · Родина<br><em>Motherland</em> | [Recording](https://www.youtube.com/watch?v=RNIcpmkMNnE) · [Notes](docs/listening-notes.md#song-083)<br>Russian · English |
+| **Joker James** · Спойлер<br><em>Spoiler</em> | [Recording](https://www.youtube.com/watch?v=EWJ9PZClIZ0) · [Notes](docs/listening-notes.md#song-090)<br>Russian · English |
+| **Joker James** · Тебе это не снится<br><em>You’re Not Dreaming This</em> | [Recording](https://www.youtube.com/watch?v=cZPk9EnFPbw) · [Notes](docs/listening-notes.md#song-089)<br>Russian · English |
+| **Joker James feat. меня зовут маша, Pleurereme** · Утро вдвоем<br><em>Morning Together</em> | [Recording](https://www.youtube.com/watch?v=ptqhPqyh790) · [Notes](docs/listening-notes.md#song-088)<br>Russian · English |
+| **Joker James feat. Саша Гагарин** · Все переменится<br><em>Everything Will Change</em> | [Recording](https://www.youtube.com/watch?v=YVGB7udB7e8) · [Notes](docs/listening-notes.md#song-091)<br>Russian · English |
+| **Joker James feat. Pleurereme** · Опять и опять<br><em>Again and Again</em> | [Recording](https://www.youtube.com/watch?v=of_LQW0bO-k) · [Notes](docs/listening-notes.md#song-086)<br>Russian · English |
+| **Never Get Used To People** · Life Letters | [Notes](docs/listening-notes.md#song-098)<br>Russian · Argentine Spanish |
+| **Personality Disorder** · A Girl Like You | [Recording](https://www.youtube.com/watch?v=wD5gdqoWXa8) · [Notes](docs/listening-notes.md#song-096)<br>English · Russian |
+| **REDCHINAWAVE × VSN7** · Не гори | [Recording](https://www.youtube.com/watch?v=9Fp5I1R1cqo) · [Notes](docs/listening-notes.md#song-100)<br>Russian · Argentine Spanish |
 
-[Back to top](#waypoint)
-
+[Back to top](#waypoint) · [Browse by language](#by-language)
 
 <!-- catalog:end -->
 
@@ -163,8 +169,8 @@ These 24 songs include previews and alternate language editions without a public
 
 ## Credits and rights
 
-Music, performances, lyrics and release artwork belong to their respective rights holders. Waypoint pairs the recordings with timed text, translations and, in selected films, original animation. The previews here are silent excerpts.
+The songs, performances, recordings and release artwork belong to their respective rights holders. Waypoint is an independent collection of timed lyrics, translations and visual interpretations. The [listening notes](docs/listening-notes.md) identify the versions used, including covers, duets and vocal mixes.
 
-For a credit correction or a broken link, [open an issue](https://github.com/0xAell/Waypoint/issues) with the song title and a supporting link.
+For a correction, [open an issue](https://github.com/0xAell/Waypoint/issues) with the artist, song title and a public reference. For a timing problem, include the time in the film.
 
-The [catalog format](catalog/README.md) documents each record. The [catalog tools](tools/) use the [MIT License](LICENSE). This license covers the code only.
+[Catalog format](catalog/README.md) · [Catalog tools](tools/) · [MIT License for the code](LICENSE)
