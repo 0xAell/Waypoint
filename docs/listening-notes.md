@@ -364,11 +364,11 @@ Music, lyrics and performance by Татьяна Шилова.
 
 ### без тебя — Элли на маковом поле
 
-*Without You* · Russian · English
+*Without You* · Russian · English · 2026-12-19
 
 Music and lyrics by Трунова Виктория Андреевна. From «колыбельные для взрослых». Snow fills a trail of footprints while six windows follow the music. ℗ Элли на маковом поле.
 
-[Recording](https://www.youtube.com/watch?v=406cNG-AcL0) · [Record 112](../catalog/elli-bez-tebya.json) · [Languages](#listening-notes)
+[Film](https://www.youtube.com/watch?v=poN4piu4BH8) · [TikTok](https://www.tiktok.com/@0xael/video/7721024127066328321) · [Recording](https://www.youtube.com/watch?v=406cNG-AcL0) · [Record 112](../catalog/elli-bez-tebya.json) · [Languages](#listening-notes)
 
 <a name="song-066"></a>
 

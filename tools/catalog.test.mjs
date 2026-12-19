@@ -36,6 +36,26 @@ test('a recording can stand alone, and a film can have no known source link', ()
   }
 });
 
+test('a portrait edition gets its own link without counting the film twice', t => {
+  const tiktok = 'https://www.tiktok.com/@0xael/video/1234567890123456789';
+  const paired = {...record, tiktok, file:'one.json'};
+  const vertical = {...paired, youtube:null};
+  for (const song of [paired,vertical]) {
+    assert.ok(valid({tiktok, youtube:song.youtube}));
+    const page = table([song,{...record,number:2,title:'B',youtube:url('1234567890c')}]);
+    assert.ok(page.includes('2 lyric films'));
+    assert.ok(page.split('## More songs')[0].includes('[TikTok](' + tiktok + ')'));
+    assert.ok(notes([song]).includes('[TikTok](' + tiktok + ')'));
+  }
+  for (const link of [null, tiktok + '?share=1', tiktok.replace('@0xael','@another'), tiktok.slice(0,-1)]) {
+    assert.ok(!valid({tiktok:link}));
+  }
+  const {dir,write}=fixture(t);
+  write('one',{...record,tiktok});
+  write('two',{...record,number:2,title:'B',youtube:null,recording:url('1234567890c'),tiktok});
+  assert.throws(()=>build(dir,false),/video already/);
+});
+
 test('publication dates retain honest precision', () => {
   for (const date of ['2024-02-29','2024-02',null]) assert.ok(valid({published:date}));
   for (const date of ['2023-02-29','2026-04-31','2026-00','2026-13','2026-2','yesterday',1]) {
@@ -103,7 +123,7 @@ test('every public song has exactly one note, link and local record', () => {
     for (const [haystack,needle] of [[page,'listening-notes.md#'+id+')'],[detail,'name="'+id+'"'],[detail,'../catalog/'+e.file+')']]) {
       assert.equal(haystack.split(needle).length,2,needle);
     }
-    for (const url of [e.recording,e.youtube].filter(Boolean)) {
+    for (const url of [e.recording,e.youtube,e.tiktok].filter(Boolean)) {
       assert.equal(page.split(url).length,2);
       assert.equal(detail.split(url).length,2);
     }

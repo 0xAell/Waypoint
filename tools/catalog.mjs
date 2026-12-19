@@ -10,11 +10,14 @@ const LANGUAGES = new Map([
   ['fr', 'French'], ['ja', 'Japanese'], ['ru', 'Russian'],
 ]);
 const REQUIRED = ['number', 'title', 'artist', 'languages', 'youtube', 'published', 'note'];
-const OPTIONAL = ['title_en', 'recording', 'vocal'];
+const OPTIONAL = ['title_en', 'recording', 'vocal', 'tiktok'];
 const START = '<!-- catalog:start -->';
 const END = '<!-- catalog:end -->';
 const watch = value => typeof value === 'string' &&
   /^https:\/\/www\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(value);
+const portrait = value => typeof value === 'string' &&
+  /^https:\/\/www\.tiktok\.com\/@0xael\/video\/[1-9]\d{18}$/.test(value);
+const hasFilm = entry => Boolean(entry.youtube || entry.tiktok);
 const oneLine = value => typeof value === 'string' && value.length > 0 &&
   value.length <= 240 && value === value.trim() &&
   !/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}<>]/u.test(value) &&
@@ -51,7 +54,8 @@ export function problems(entry, file) {
     say('vocal is only for a sung language absent from the screen');
   }
   if (entry.youtube !== null && !watch(entry.youtube)) say('invalid film link');
-  if (entry.youtube === null && entry.published !== null) say('a publication date requires a film link');
+  if ('tiktok' in entry && !portrait(entry.tiktok)) say('invalid TikTok link');
+  if (!hasFilm(entry) && entry.published !== null) say('a publication date requires a film link');
   if (!validDate(entry.published)) say('invalid publication date');
   if ('recording' in entry) {
     if (!watch(entry.recording)) say('invalid recording link');
@@ -82,7 +86,7 @@ export function readCatalog(directory = path.join(root, 'catalog')) {
     }
     unique(numbers, entry.number, 'number');
     unique(songs, [entry.artist, entry.title].join('\n').normalize('NFC').toLowerCase(), 'artist and title');
-    for (const url of [entry.youtube, entry.recording]) if (url) unique(urls, url, 'video');
+    for (const url of [entry.youtube, entry.tiktok, entry.recording]) if (url) unique(urls, url, 'video');
     entries.push({ ...entry, file });
   }
   if (!entries.length) found.push('catalog: no valid songs');
@@ -96,7 +100,7 @@ const byArtist = (a, b) => a.artist.localeCompare(b.artist, 'ru') ||
   a.title.localeCompare(b.title, 'ru') || a.number - b.number;
 const language = e => e.languages.map(code => LANGUAGES.get(code)).join(' · ');
 const group = e => [...e.languages].sort().join('-').toLowerCase();
-const film = e => e.youtube ? '[Film](' + e.youtube + ')' : '';
+const film = e => join([e.youtube && '[Film](' + e.youtube + ')', e.tiktok && '[TikTok](' + e.tiktok + ')']);
 const source = e => e.recording ? '[Recording](' + e.recording + ')' : '';
 const join = parts => parts.filter(Boolean).join(' · ');
 
@@ -123,8 +127,8 @@ function languages(entries, base) {
 
 export function table(entries) {
   const sorted = [...entries].sort(byArtist);
-  const films = sorted.filter(e => e.youtube);
-  const others = sorted.filter(e => !e.youtube);
+  const films = sorted.filter(hasFilm);
+  const others = sorted.filter(e => !hasFilm(e));
   const section = (label, desc, rows) => [
     '## ' + label, '', desc, '',
     '| Artist and song | Listen and read |', '| --- | --- |',
@@ -141,7 +145,7 @@ export function table(entries) {
       sorted.filter(e => e.recording).length + ' source recordings',
     languages(entries, 'docs/listening-notes.md'),
     section('Watch the films',
-      '**Film** opens the lyric video. **Recording** opens the source performance, which may be a live take, remix or cover. Open **Notes** for credits and edition details.', films),
+      '**Film** opens the YouTube video. **TikTok** opens the portrait edition where available. **Recording** opens the source performance, which may be a live take, remix or cover. Open **Notes** for credits and edition details.', films),
     section('More songs',
       'These songs have no public lyric film linked here. Where a recording is available, you can listen to the version that inspired the translation.', others),
   ].join('\n\n');
