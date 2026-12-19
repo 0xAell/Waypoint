@@ -6,7 +6,7 @@ Lyric films for listening across languages. Follow the singer in one line and th
 
 ## Selected visuals
 
-Two stills from the collection. The links below them open the artists’ recordings.
+The song titles open the artists’ recordings. Watch *Without You* on [YouTube](https://www.youtube.com/watch?v=poN4piu4BH8) or [TikTok](https://www.tiktok.com/@0xael/video/7721024127066328321).
 
 | ![A narrow beam of sunlight falls on a feather beside a wooden baseboard](assets/feather-in-sunlight.png) | ![Footprints cross a clearing towards a warm cabin in falling snow](assets/snow-at-the-window.png) |
 | :--- | :--- |
@@ -24,13 +24,13 @@ Two stills from the collection. The links below them open the artists’ recordi
 
 ## By language
 
-**112 songs** · 88 lyric films · 109 source recordings
+**112 songs** · 89 lyric films · 109 source recordings
 
 [Russian + English (89)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
 
 ## Watch the films
 
-**Film** opens the lyric video. **Recording** opens the source performance, which may be a live take, remix or cover. Open **Notes** for credits and edition details.
+**Film** opens the YouTube video. **TikTok** opens the portrait edition where available. **Recording** opens the source performance, which may be a live take, remix or cover. Open **Notes** for credits and edition details.
 
 | Artist and song | Listen and read |
 | --- | --- |
@@ -65,6 +65,7 @@ Two stills from the collection. The links below them open the artists’ recordi
 | **Рубеж Веков, О! Марго** · Сердце | [Film](https://www.youtube.com/watch?v=LjR43vgoiQA) · [Recording](https://www.youtube.com/watch?v=a_kxAyn-9Vk) · [Notes](docs/listening-notes.md#song-044)<br>Russian · English |
 | **Танцы Минус** · Половинка | [Film](https://www.youtube.com/watch?v=vVjRWtHCyss) · [Recording](https://www.youtube.com/watch?v=hqBBM7ioil8) · [Notes](docs/listening-notes.md#song-007)<br>Russian · English |
 | **Татьяна Шилова** · Баллада о трёх сыновьях<br><em>The Ballad of Three Sons</em> | [Film](https://www.youtube.com/watch?v=0pLj3HiUxOU) · [Recording](https://www.youtube.com/watch?v=oFKH0HOpRYY) · [Notes](docs/listening-notes.md#song-062)<br>Russian · English |
+| **Элли на маковом поле** · без тебя<br><em>Without You</em> | [Film](https://www.youtube.com/watch?v=poN4piu4BH8) · [TikTok](https://www.tiktok.com/@0xael/video/7721024127066328321) · [Recording](https://www.youtube.com/watch?v=406cNG-AcL0) · [Notes](docs/listening-notes.md#song-112)<br>Russian · English |
 | **Элли на маковом поле** · ближе<br><em>Closer</em> | [Film](https://www.youtube.com/watch?v=PYl4Cord8s0) · [Recording](https://www.youtube.com/watch?v=1nQ2o1QoC0s) · [Notes](docs/listening-notes.md#song-066)<br>Russian · English |
 | **Элли на маковом поле** · Любовь моя<br><em>My Love</em> | [Film](https://www.youtube.com/watch?v=Q5wdl2l9PDQ) · [Recording](https://www.youtube.com/watch?v=XQLgTFCl-jg) · [Notes](docs/listening-notes.md#song-069)<br>Russian · English |
 | **Элли на маковом поле** · Море<br><em>The Sea</em> | [Film](https://www.youtube.com/watch?v=bnwNZo_WKf8) · [Recording](https://www.youtube.com/watch?v=7_Zhjl3Ljk0) · [Notes](docs/listening-notes.md#song-094)<br>Russian · English |
@@ -136,7 +137,6 @@ These songs have no public lyric film linked here. Where a recording is availabl
 | **Канцлер Ги** · Страшная сказка<br><em>A Dark Fairy Tale</em> | [Recording](https://www.youtube.com/watch?v=Dl-BuqWQwcw) · [Notes](docs/listening-notes.md#song-104)<br>Russian · English |
 | **лунный бард** · Между стенкой и плинтусом<br><em>Between the Wall and the Baseboard</em> | [Recording](https://www.youtube.com/watch?v=nEI1PiGrAKk) · [Notes](docs/listening-notes.md#song-111)<br>Russian · English |
 | **лунный бард** · последняя битва убийцы великанов<br><em>The Giant Slayer’s Last Battle</em> | [Recording](https://www.youtube.com/watch?v=zzRz1TSf0bo) · [Notes](docs/listening-notes.md#song-103)<br>Russian · English |
-| **Элли на маковом поле** · без тебя<br><em>Without You</em> | [Recording](https://www.youtube.com/watch?v=406cNG-AcL0) · [Notes](docs/listening-notes.md#song-112)<br>Russian · English |
 | **Él Mató a un Policía Motorizado** · El Tesoro | [Recording](https://www.youtube.com/watch?v=vlneT-a-KkQ) · [Notes](docs/listening-notes.md#song-097)<br>Spanish · English |
 | **Green Apelsin** · Проклятие русалки<br><em>The Mermaid’s Curse</em> | [Recording](https://www.youtube.com/watch?v=BFVmGfkY0Z4) · [Notes](docs/listening-notes.md#song-101)<br>Russian · English |
 | **Green Apelsin** · Северный ветер<br><em>North Wind</em> | [Recording](https://www.youtube.com/watch?v=1Si5Eo0hBiU) · [Notes](docs/listening-notes.md#song-102)<br>Russian · English |

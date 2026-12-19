@@ -14,6 +14,7 @@ Each file describes one song. The recording and the film have different links so
 | `vocal` | Optional language of the performance when it is absent from the screen. |
 | `recording` | Optional public YouTube link to the recording used, including a particular live take, cover or remix. |
 | `youtube` | Public YouTube link to the lyric film, or `null` when none is confirmed. |
+| `tiktok` | Optional public link to the portrait edition on @0xael. Use the full post URL without tracking parameters. Both editions count as one film. |
 | `published` | Film publication date in UTC, as `YYYY-MM-DD`, `YYYY-MM` or `null`. Preserve the precision of the evidence. A record without a film link has a null date. |
 | `note` | Short, plain-text credit or edition note. Avoid quoted lyrics. |
 
