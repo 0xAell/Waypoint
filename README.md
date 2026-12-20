@@ -6,11 +6,11 @@ Lyric films for listening across languages. Follow the singer in one line and th
 
 ## Selected visuals
 
-The song titles open the artists’ recordings. Watch *Without You* on [YouTube](https://www.youtube.com/watch?v=poN4piu4BH8) or [TikTok](https://www.tiktok.com/@0xael/video/7721024127066328321).
+Watch each film in landscape on YouTube or in portrait on TikTok. The song titles open the original recordings.
 
 | ![A narrow beam of sunlight falls on a feather beside a wooden baseboard](assets/feather-in-sunlight.png) | ![Footprints cross a clearing towards a warm cabin in falling snow](assets/snow-at-the-window.png) |
 | :--- | :--- |
-| **лунный бард**<br>[Между стенкой и плинтусом](https://www.youtube.com/watch?v=nEI1PiGrAKk)<br>*Between the Wall and the Baseboard*<br><br>The singer remembers the warmth of someone’s hands. Light reaches a feather on the floor. | **Элли на маковом поле**<br>[без тебя](https://www.youtube.com/watch?v=406cNG-AcL0)<br>*Without You*<br><br>The singer asks the Earth to stop. The house stays still as snow fills the footprints leading home. |
+| **лунный бард**<br>[Между стенкой и плинтусом](https://www.youtube.com/watch?v=nEI1PiGrAKk)<br>*Between the Wall and the Baseboard*<br><br>The singer remembers the warmth of someone’s hands. Light reaches a feather on the floor.<br><br>[YouTube](https://www.youtube.com/watch?v=8dwbJW0tHks) · [TikTok](https://www.tiktok.com/@0xael/video/7721350005713308948) | **Элли на маковом поле**<br>[без тебя](https://www.youtube.com/watch?v=406cNG-AcL0)<br>*Without You*<br><br>The singer asks the Earth to stop. The house stays still as snow fills the footprints leading home.<br><br>[YouTube](https://www.youtube.com/watch?v=poN4piu4BH8) · [TikTok](https://www.tiktok.com/@0xael/video/7721024127066328321) |
 
 [Four silent animation studies](docs/gallery.md) · [How we make the films](docs/how-its-made.md)
 
@@ -24,7 +24,7 @@ The song titles open the artists’ recordings. Watch *Without You* on [YouTube]
 
 ## By language
 
-**112 songs** · 89 lyric films · 109 source recordings
+**112 songs** · 90 lyric films · 109 source recordings
 
 [Russian + English (89)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
 
@@ -56,6 +56,7 @@ The song titles open the artists’ recordings. Watch *Without You* on [YouTube]
 | **лунный бард** · Игла<br><em>Needle</em> | [Film](https://www.youtube.com/watch?v=RK1QRv51hcE) · [Recording](https://www.youtube.com/watch?v=n_Qot8O0GSg) · [Notes](docs/listening-notes.md#song-055)<br>Russian · English |
 | **лунный бард** · Король воронья<br><em>King of Crows</em> | [Film](https://www.youtube.com/watch?v=98DZ_ju37aE) · [Recording](https://www.youtube.com/watch?v=LhK7Hpvupgk) · [Notes](docs/listening-notes.md#song-048)<br>Russian · English |
 | **лунный бард** · Маленький принц | [Film](https://www.youtube.com/watch?v=AQQtnjhn0q4) · [Recording](https://www.youtube.com/watch?v=icTop80ZTYM) · [Notes](docs/listening-notes.md#song-040)<br>Russian · English |
+| **лунный бард** · Между стенкой и плинтусом<br><em>Between the Wall and the Baseboard</em> | [Film](https://www.youtube.com/watch?v=8dwbJW0tHks) · [TikTok](https://www.tiktok.com/@0xael/video/7721350005713308948) · [Recording](https://www.youtube.com/watch?v=nEI1PiGrAKk) · [Notes](docs/listening-notes.md#song-111)<br>Russian · English |
 | **лунный бард** · Метаморфоза II<br><em>Metamorphosis II</em> | [Film](https://www.youtube.com/watch?v=clPxIj2urSQ) · [Recording](https://www.youtube.com/watch?v=aKXqheReUpc) · [Notes](docs/listening-notes.md#song-079)<br>Russian · English |
 | **лунный бард** · темное королевство<br><em>Dark Kingdom</em> | [Film](https://www.youtube.com/watch?v=xdgItht7H-E) · [Recording](https://www.youtube.com/watch?v=JH0lWbecB6E) · [Notes](docs/listening-notes.md#song-108)<br>Russian · English |
 | **лунный бард, Сны Саламандры** · На исходе<br><em>Running Out</em> | [Film](https://www.youtube.com/watch?v=p-F-2pv7fRg) · [Recording](https://www.youtube.com/watch?v=9S0yXxfW8nM) · [Notes](docs/listening-notes.md#song-057)<br>Russian · English |
@@ -135,7 +136,6 @@ These songs have no public lyric film linked here. Where a recording is availabl
 | **забей, лерочка** · Уйдёшь | [Recording](https://www.youtube.com/watch?v=Lxi7o5nWExs) · [Notes](docs/listening-notes.md#song-099)<br>Russian · English · Argentine Spanish |
 | **Канцлер Ги** · Король воздуха<br><em>King of the Air</em> | [Recording](https://www.youtube.com/watch?v=qRYhG9jd7lE) · [Notes](docs/listening-notes.md#song-105)<br>Russian · English |
 | **Канцлер Ги** · Страшная сказка<br><em>A Dark Fairy Tale</em> | [Recording](https://www.youtube.com/watch?v=Dl-BuqWQwcw) · [Notes](docs/listening-notes.md#song-104)<br>Russian · English |
-| **лунный бард** · Между стенкой и плинтусом<br><em>Between the Wall and the Baseboard</em> | [Recording](https://www.youtube.com/watch?v=nEI1PiGrAKk) · [Notes](docs/listening-notes.md#song-111)<br>Russian · English |
 | **лунный бард** · последняя битва убийцы великанов<br><em>The Giant Slayer’s Last Battle</em> | [Recording](https://www.youtube.com/watch?v=zzRz1TSf0bo) · [Notes](docs/listening-notes.md#song-103)<br>Russian · English |
 | **Él Mató a un Policía Motorizado** · El Tesoro | [Recording](https://www.youtube.com/watch?v=vlneT-a-KkQ) · [Notes](docs/listening-notes.md#song-097)<br>Spanish · English |
 | **Green Apelsin** · Проклятие русалки<br><em>The Mermaid’s Curse</em> | [Recording](https://www.youtube.com/watch?v=BFVmGfkY0Z4) · [Notes](docs/listening-notes.md#song-101)<br>Russian · English |
