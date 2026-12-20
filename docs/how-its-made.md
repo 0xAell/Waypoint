@@ -14,7 +14,7 @@ The translation is a reading companion. We try to preserve tone, repetitions and
 
 ## What moves
 
-In [Между стенкой и плинтусом](https://www.youtube.com/watch?v=nEI1PiGrAKk) by лунный бард, a feather rests where the floor meets the wall. The window shadow moves in one direction. The small spectrum shows how the sound is distributed across 56 frequency bands.
+In [Между стенкой и плинтусом](https://www.youtube.com/watch?v=8dwbJW0tHks) by лунный бард, a feather rests where the floor meets the wall. The window shadow moves in one direction. The small spectrum shows how the sound is distributed across 56 frequency bands.
 
 In [без тебя](https://www.youtube.com/watch?v=poN4piu4BH8) by Элли на маковом поле, snow slowly fills a set of footprints. Compare the trail at [0:31](https://www.youtube.com/watch?v=poN4piu4BH8&t=31s) and [1:53](https://www.youtube.com/watch?v=poN4piu4BH8&t=113s). Six windows grow warmer as the music grows louder. The roof and horizon hold their positions. The smoke follows the wind. The [original recording](https://www.youtube.com/watch?v=406cNG-AcL0) appears on *колыбельные для взрослых*. The [album credits](https://www.qobuz.com/nz-en/album/-/z3higz2866mbb) name Трунова Виктория Андреевна as composer and lyricist.
 

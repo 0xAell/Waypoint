@@ -254,11 +254,11 @@ Recording ℗ 2026 UMASHU.
 
 ### Между стенкой и плинтусом — лунный бард
 
-*Between the Wall and the Baseboard* · Russian · English
+*Between the Wall and the Baseboard* · Russian · English · 2026-12-20
 
 The memory of warm hands brings sunlight to a single feather. The small spectrum measures the recording across 56 frequency bands. ℗ 2026 UMASHU.
 
-[Recording](https://www.youtube.com/watch?v=nEI1PiGrAKk) · [Record 111](../catalog/mezhdu-stenkoy.json) · [Languages](#listening-notes)
+[Film](https://www.youtube.com/watch?v=8dwbJW0tHks) · [TikTok](https://www.tiktok.com/@0xael/video/7721350005713308948) · [Recording](https://www.youtube.com/watch?v=nEI1PiGrAKk) · [Record 111](../catalog/mezhdu-stenkoy.json) · [Languages](#listening-notes)
 
 <a name="song-079"></a>
 
