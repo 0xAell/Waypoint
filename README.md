@@ -24,9 +24,9 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 
 ## By language
 
-**112 songs** · 90 lyric films · 109 source recordings
+**113 songs** · 91 lyric films · 110 source recordings
 
-[Russian + English (89)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
+[Russian + English (90)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
 
 ## Watch the films
 
@@ -99,6 +99,7 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 | **Norma Tale** · Dance Macabre | [Film](https://www.youtube.com/watch?v=vPb8sxIaVKM) · [Recording](https://www.youtube.com/watch?v=QBt_c1n7Lcw) · [Notes](docs/listening-notes.md#song-056)<br>Russian · English |
 | **Norma Tale &#38; гокки** · Сингулярность<br><em>Singularity</em> | [Film](https://www.youtube.com/watch?v=axS7GxKMnhs) · [Recording](https://www.youtube.com/watch?v=qXURkveN76U) · [Notes](docs/listening-notes.md#song-059)<br>Russian · English |
 | **Norma Tale &#38; лунный бард** · Повелители ветра | [Film](https://www.youtube.com/watch?v=1TA2UgPr4PY) · [Recording](https://www.youtube.com/watch?v=oQNe35Inzmw) · [Notes](docs/listening-notes.md#song-041)<br>Russian · English |
+| **Norma Tale &#38; Сны Саламандры** · Банши II<br><em>Banshee II</em> | [Film](https://www.youtube.com/watch?v=CAJ_qiPpwdI) · [TikTok](https://www.tiktok.com/@0xael/video/7722156379250674965) · [Recording](https://www.youtube.com/watch?v=CDmwaMlGVAQ) · [Notes](docs/listening-notes.md#song-113)<br>Russian · English |
 | **Norma Tale &#38; SATAROVA** · Ведьма и экзорцист<br><em>The Witch and the Exorcist</em> | [Film](https://www.youtube.com/watch?v=yQhwkfxdHZk) · [Recording](https://www.youtube.com/watch?v=MuR6306CFeY) · [Notes](docs/listening-notes.md#song-051)<br>Russian · English |
 | **Norma Tale &#38; TINA R ADAMS** · Не твоя вина<br><em>Not Your Fault</em> | [Film](https://www.youtube.com/watch?v=YYPCFBIdsXs) · [Recording](https://www.youtube.com/watch?v=MR7Pl4K7VuE) · [Notes](docs/listening-notes.md#song-063)<br>Russian · English |
 | **Norma Tale, Артемизия, Марко Поло, LITHIUM, Fun Mode, Калевала, El Mental, Роман Бобров, лунный бард** · Вересковый мёд<br><em>Heather Ale</em> | [Film](https://www.youtube.com/watch?v=iRluKIrlMZ4) · [Recording](https://www.youtube.com/watch?v=vETh_4na1AA) · [Notes](docs/listening-notes.md#song-047)<br>Russian · English |

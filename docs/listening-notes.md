@@ -4,7 +4,7 @@
 
 Choose the languages you want to read. Some songs have separate editions. Dates refer to lyric films, in UTC.
 
-[Russian + English (89)](#lang-en-ru) · [English (13)](#lang-en) · [Spanish + English (2)](#lang-en-es) · [English + Argentine Spanish (2)](#lang-en-es-ar) · [French + English (2)](#lang-en-fr) · [Russian + Argentine Spanish (2)](#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](#lang-en-ja-ru)
+[Russian + English (90)](#lang-en-ru) · [English (13)](#lang-en) · [Spanish + English (2)](#lang-en-es) · [English + Argentine Spanish (2)](#lang-en-es-ar) · [French + English (2)](#lang-en-fr) · [Russian + Argentine Spanish (2)](#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](#lang-en-ja-ru)
 
 <a name="lang-en-ru"></a>
 
@@ -709,6 +709,16 @@ Russian · English · 2026-10
 Released 30 January 2026 on UMASHU. Published here as a vocal mix, with the voice rebalanced against the instruments.
 
 [Film](https://www.youtube.com/watch?v=1TA2UgPr4PY) · [Recording](https://www.youtube.com/watch?v=oQNe35Inzmw) · [Record 041](../catalog/poveliteli-vetra.json) · [Languages](#listening-notes)
+
+<a name="song-113"></a>
+
+### Банши II — Norma Tale &#38; Сны Саламандры
+
+*Banshee II* · Russian · English · 2026-12-22
+
+At 0:27, listen for «мы» (“we”). A second light joins the first on the climb. Sixteen lights trace the changing sound across the ridge. Music and lyrics by Борис Куракин. ℗ 2024 UMASHU.
+
+[Film](https://www.youtube.com/watch?v=CAJ_qiPpwdI) · [TikTok](https://www.tiktok.com/@0xael/video/7722156379250674965) · [Recording](https://www.youtube.com/watch?v=CDmwaMlGVAQ) · [Record 113](../catalog/banshee-ii.json) · [Languages](#listening-notes)
 
 <a name="song-051"></a>
 
