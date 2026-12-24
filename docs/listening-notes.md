@@ -4,7 +4,7 @@
 
 Choose the languages you want to read. Some songs have separate editions. Dates refer to lyric films, in UTC.
 
-[Russian + English (90)](#lang-en-ru) · [English (13)](#lang-en) · [Spanish + English (2)](#lang-en-es) · [English + Argentine Spanish (2)](#lang-en-es-ar) · [French + English (2)](#lang-en-fr) · [Russian + Argentine Spanish (2)](#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](#lang-en-ja-ru)
+[Russian + English (93)](#lang-en-ru) · [English (13)](#lang-en) · [Spanish + English (2)](#lang-en-es) · [English + Argentine Spanish (2)](#lang-en-es-ar) · [French + English (2)](#lang-en-fr) · [Russian + Argentine Spanish (2)](#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](#lang-en-ja-ru)
 
 <a name="lang-en-ru"></a>
 
@@ -79,6 +79,16 @@ Russian · English · 2026-10
 Released 7 June 2024 (℗ Spooky music). Published here as a vocal mix.
 
 [Film](https://www.youtube.com/watch?v=clWffBwNBvQ) · [Recording](https://www.youtube.com/watch?v=II6P6TScdHs) · [Record 043](../catalog/umiray-na-moikh-rukakh.json) · [Languages](#listening-notes)
+
+<a name="song-114"></a>
+
+### Ведьма — Канцлер Ги
+
+*The Witch* · Russian · English · 2026-12-21
+
+At the first mention of leaves, one leaf falls. The recording comes from 13aang13’s upload.
+
+[Film](https://www.youtube.com/watch?v=4KbFOUqkBW4) · [TikTok](https://www.tiktok.com/@0xael/video/7721697995531488532) · [Recording](https://www.youtube.com/watch?v=-YaejeRh3yU) · [Record 114](../catalog/kantsler-gi-vedma.json) · [Languages](#listening-notes)
 
 <a name="song-105"></a>
 
@@ -329,6 +339,26 @@ Russian · English · 2026-10-30
 Recording ℗ 2023 embers.digital. Music by Arthur Urazgulov and Ramilia Timergazina, lyrics by Anita Gizzatullina.
 
 [Film](https://www.youtube.com/watch?v=xo2pojTmNlE) · [Recording](https://www.youtube.com/watch?v=_gas7Ug2154) · [Record 046](../catalog/ne-perezhivay.json) · [Languages](#listening-notes)
+
+<a name="song-116"></a>
+
+### Если будешь — Полярность
+
+*If You…* · Russian · English · 2026-12-24
+
+Listen for the line about fading eyes. The streetlamp dims the first time. When the line returns, the lamp goes out and the candle keeps burning.
+
+[Film](https://www.youtube.com/watch?v=ByhxCFy2UvA) · [TikTok](https://www.tiktok.com/@0xael/video/7722792934856379668) · [Recording](https://www.youtube.com/watch?v=YSimNAe4IJo) · [Record 116](../catalog/esli-budesh.json) · [Languages](#listening-notes)
+
+<a name="song-115"></a>
+
+### Привычка — Полярность
+
+*Habit* · Russian · English · 2026-12-23
+
+An unsent letter returns to the screen with each chorus. Follow the words in mint green as night falls outside the window.
+
+[Film](https://www.youtube.com/watch?v=D9X6FyPFC3M) · [TikTok](https://www.tiktok.com/@0xael/video/7722407370059713798) · [Recording](https://www.youtube.com/watch?v=7I_GmsSA-Ig) · [Record 115](../catalog/privychka.json) · [Languages](#listening-notes)
 
 <a name="song-044"></a>
 
