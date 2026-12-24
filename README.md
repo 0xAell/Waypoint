@@ -24,9 +24,9 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 
 ## By language
 
-**113 songs** · 91 lyric films · 110 source recordings
+**116 songs** · 94 lyric films · 113 source recordings
 
-[Russian + English (90)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
+[Russian + English (93)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
 
 ## Watch the films
 
@@ -41,6 +41,7 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 | **забей, лерочка** · рельсы и поезда<br><em>Rails &#38; Trains</em> | [Film](https://www.youtube.com/watch?v=74lZxfEyT-4) · [Recording](https://www.youtube.com/watch?v=pa_hok6mzv4) · [Notes](docs/listening-notes.md#song-068)<br>Russian · English |
 | **забей, лерочка** · снег<br><em>Snow</em> | [Film](https://www.youtube.com/watch?v=hlCwt28yURs) · [Recording](https://www.youtube.com/watch?v=5FkR0moMf8g) · [Notes](docs/listening-notes.md#song-109)<br>Russian · English |
 | **забей, лерочка** · умирай на моих руках | [Film](https://www.youtube.com/watch?v=clWffBwNBvQ) · [Recording](https://www.youtube.com/watch?v=II6P6TScdHs) · [Notes](docs/listening-notes.md#song-043)<br>Russian · English |
+| **Канцлер Ги** · Ведьма<br><em>The Witch</em> | [Film](https://www.youtube.com/watch?v=4KbFOUqkBW4) · [TikTok](https://www.tiktok.com/@0xael/video/7721697995531488532) · [Recording](https://www.youtube.com/watch?v=-YaejeRh3yU) · [Notes](docs/listening-notes.md#song-114)<br>Russian · English |
 | **Канцлер Ги** · По лунному лучу<br><em>Along a Moonbeam</em> | [Film](https://www.youtube.com/watch?v=4vfJWQoudKg) · [Recording](https://www.youtube.com/watch?v=-fiCDq5pa9Q) · [Notes](docs/listening-notes.md#song-065)<br>Russian · English |
 | **Канцлер ГИ** · Дикая охота<br><em>Wild Hunt</em> | [Film](https://www.youtube.com/watch?v=lsQq-nqDpFQ) · [Recording](https://www.youtube.com/watch?v=vrGHUsgY2WY) · [Notes](docs/listening-notes.md#song-058)<br>Russian · English |
 | **Канцлер ГИ** · Кэцхен<br><em>Mountain Witches</em> | [Film](https://www.youtube.com/watch?v=h-ahVVfUcnw) · [Recording](https://www.youtube.com/watch?v=YqNl9uc60tw) · [Notes](docs/listening-notes.md#song-060)<br>Russian · English |
@@ -63,6 +64,8 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 | **мс улыбочка** · когда я крикнула<br><em>When I Screamed</em> | [Film](https://www.youtube.com/watch?v=23pjlbMBxTw) · [Recording](https://www.youtube.com/watch?v=mPoYu7tchAM) · [Notes](docs/listening-notes.md#song-080)<br>Russian · English |
 | **Наадя &#38; лампабикт** · Заря<br><em>Dawn</em> | [Film](https://www.youtube.com/watch?v=ZoWFQiMVLsU) · [Recording](https://www.youtube.com/watch?v=ebqnPGmtx-o) · [Notes](docs/listening-notes.md#song-054)<br>Russian · English |
 | **О!нет** · Не переживай | [Film](https://www.youtube.com/watch?v=xo2pojTmNlE) · [Recording](https://www.youtube.com/watch?v=_gas7Ug2154) · [Notes](docs/listening-notes.md#song-046)<br>Russian · English |
+| **Полярность** · Если будешь<br><em>If You…</em> | [Film](https://www.youtube.com/watch?v=ByhxCFy2UvA) · [TikTok](https://www.tiktok.com/@0xael/video/7722792934856379668) · [Recording](https://www.youtube.com/watch?v=YSimNAe4IJo) · [Notes](docs/listening-notes.md#song-116)<br>Russian · English |
+| **Полярность** · Привычка<br><em>Habit</em> | [Film](https://www.youtube.com/watch?v=D9X6FyPFC3M) · [TikTok](https://www.tiktok.com/@0xael/video/7722407370059713798) · [Recording](https://www.youtube.com/watch?v=7I_GmsSA-Ig) · [Notes](docs/listening-notes.md#song-115)<br>Russian · English |
 | **Рубеж Веков, О! Марго** · Сердце | [Film](https://www.youtube.com/watch?v=LjR43vgoiQA) · [Recording](https://www.youtube.com/watch?v=a_kxAyn-9Vk) · [Notes](docs/listening-notes.md#song-044)<br>Russian · English |
 | **Танцы Минус** · Половинка | [Film](https://www.youtube.com/watch?v=vVjRWtHCyss) · [Recording](https://www.youtube.com/watch?v=hqBBM7ioil8) · [Notes](docs/listening-notes.md#song-007)<br>Russian · English |
 | **Татьяна Шилова** · Баллада о трёх сыновьях<br><em>The Ballad of Three Sons</em> | [Film](https://www.youtube.com/watch?v=0pLj3HiUxOU) · [Recording](https://www.youtube.com/watch?v=oFKH0HOpRYY) · [Notes](docs/listening-notes.md#song-062)<br>Russian · English |
