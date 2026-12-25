@@ -4,7 +4,7 @@
 
 Choose the languages you want to read. Some songs have separate editions. Dates refer to lyric films, in UTC.
 
-[Russian + English (93)](#lang-en-ru) · [English (13)](#lang-en) · [Spanish + English (2)](#lang-en-es) · [English + Argentine Spanish (2)](#lang-en-es-ar) · [French + English (2)](#lang-en-fr) · [Russian + Argentine Spanish (2)](#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](#lang-en-ja-ru)
+[Russian + English (94)](#lang-en-ru) · [English (13)](#lang-en) · [Spanish + English (2)](#lang-en-es) · [English + Argentine Spanish (2)](#lang-en-es-ar) · [French + English (2)](#lang-en-fr) · [Russian + Argentine Spanish (2)](#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](#lang-en-ja-ru)
 
 <a name="lang-en-ru"></a>
 
@@ -19,6 +19,16 @@ Russian · English · 2026-09
 Released through ONErpm (℗ А+/ФОРМАНТА/Monolit).
 
 [Film](https://www.youtube.com/watch?v=_9ruMx-FbHY) · [Recording](https://www.youtube.com/watch?v=wfFhw_eu1BI) · [Record 008](../catalog/prosti-za-lyubov.json) · [Languages](#listening-notes)
+
+<a name="song-117"></a>
+
+### в последних числах декабря — билборды
+
+*In the Last Days of December* · Russian · English · 2026-12-25
+
+The words appear on a roadside billboard. At 1:44, watch the last eight days of December pass, one per bar. The Russian text was transcribed by ear.
+
+[Film](https://www.youtube.com/watch?v=dqpp8vlZzmY) · [TikTok](https://www.tiktok.com/@0xael/video/7723161622130265364) · [Recording](https://www.youtube.com/watch?v=vwfl3UwM3Mg) · [Record 117](../catalog/v-poslednikh-chislakh-dekabrya.json) · [Languages](#listening-notes)
 
 <a name="song-016"></a>
 
