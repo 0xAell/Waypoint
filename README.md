@@ -24,9 +24,9 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 
 ## By language
 
-**116 songs** · 94 lyric films · 113 source recordings
+**117 songs** · 95 lyric films · 114 source recordings
 
-[Russian + English (93)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
+[Russian + English (94)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
 
 ## Watch the films
 
@@ -35,6 +35,7 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 | Artist and song | Listen and read |
 | --- | --- |
 | **Артем Пора Домой &#38; Jahmal TGK** · Прости за любовь | [Film](https://www.youtube.com/watch?v=_9ruMx-FbHY) · [Recording](https://www.youtube.com/watch?v=wfFhw_eu1BI) · [Notes](docs/listening-notes.md#song-008)<br>Russian · English |
+| **билборды** · в последних числах декабря<br><em>In the Last Days of December</em> | [Film](https://www.youtube.com/watch?v=dqpp8vlZzmY) · [TikTok](https://www.tiktok.com/@0xael/video/7723161622130265364) · [Recording](https://www.youtube.com/watch?v=vwfl3UwM3Mg) · [Notes](docs/listening-notes.md#song-117)<br>Russian · English |
 | **Гречка** · Люби меня, люби | [Film](https://www.youtube.com/watch?v=DF3Oe6srbIc) · [Recording](https://www.youtube.com/watch?v=DBGCHjBSNzo) · [Notes](docs/listening-notes.md#song-016)<br>Russian · English |
 | **забей, лерочка** · каждый, кто делал тебе больно | [Film](https://www.youtube.com/watch?v=RipE__Y6fPM) · [Recording](https://www.youtube.com/watch?v=3yDdoi1c7-8) · [Notes](docs/listening-notes.md#song-011)<br>Russian · English |
 | **забей, лерочка** · ничего нет | [Film](https://www.youtube.com/watch?v=l1BM3wpAKpY) · [Recording](https://www.youtube.com/watch?v=ghRP43_z5N8) · [Notes](docs/listening-notes.md#song-036)<br>Russian · English |
