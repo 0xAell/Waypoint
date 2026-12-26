@@ -24,9 +24,9 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 
 ## By language
 
-**117 songs** · 95 lyric films · 114 source recordings
+**118 songs** · 96 lyric films · 115 source recordings
 
-[Russian + English (94)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
+[Russian + English (95)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
 
 ## Watch the films
 
@@ -68,6 +68,7 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 | **Полярность** · Если будешь<br><em>If You…</em> | [Film](https://www.youtube.com/watch?v=ByhxCFy2UvA) · [TikTok](https://www.tiktok.com/@0xael/video/7722792934856379668) · [Recording](https://www.youtube.com/watch?v=YSimNAe4IJo) · [Notes](docs/listening-notes.md#song-116)<br>Russian · English |
 | **Полярность** · Привычка<br><em>Habit</em> | [Film](https://www.youtube.com/watch?v=D9X6FyPFC3M) · [TikTok](https://www.tiktok.com/@0xael/video/7722407370059713798) · [Recording](https://www.youtube.com/watch?v=7I_GmsSA-Ig) · [Notes](docs/listening-notes.md#song-115)<br>Russian · English |
 | **Рубеж Веков, О! Марго** · Сердце | [Film](https://www.youtube.com/watch?v=LjR43vgoiQA) · [Recording](https://www.youtube.com/watch?v=a_kxAyn-9Vk) · [Notes](docs/listening-notes.md#song-044)<br>Russian · English |
+| **Солова, Евтела** · мультики<br><em>Cartoons</em> | [Film](https://www.youtube.com/watch?v=NiWGHbys_Os) · [TikTok](https://www.tiktok.com/@0xael/video/7723729180508130612) · [Recording](https://www.youtube.com/watch?v=QIcbiermcUY) · [Notes](docs/listening-notes.md#song-118)<br>Russian · English |
 | **Танцы Минус** · Половинка | [Film](https://www.youtube.com/watch?v=vVjRWtHCyss) · [Recording](https://www.youtube.com/watch?v=hqBBM7ioil8) · [Notes](docs/listening-notes.md#song-007)<br>Russian · English |
 | **Татьяна Шилова** · Баллада о трёх сыновьях<br><em>The Ballad of Three Sons</em> | [Film](https://www.youtube.com/watch?v=0pLj3HiUxOU) · [Recording](https://www.youtube.com/watch?v=oFKH0HOpRYY) · [Notes](docs/listening-notes.md#song-062)<br>Russian · English |
 | **Элли на маковом поле** · без тебя<br><em>Without You</em> | [Film](https://www.youtube.com/watch?v=poN4piu4BH8) · [TikTok](https://www.tiktok.com/@0xael/video/7721024127066328321) · [Recording](https://www.youtube.com/watch?v=406cNG-AcL0) · [Notes](docs/listening-notes.md#song-112)<br>Russian · English |
