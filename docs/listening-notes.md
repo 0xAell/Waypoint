@@ -4,7 +4,7 @@
 
 Choose the languages you want to read. Some songs have separate editions. Dates refer to lyric films, in UTC.
 
-[Russian + English (94)](#lang-en-ru) · [English (13)](#lang-en) · [Spanish + English (2)](#lang-en-es) · [English + Argentine Spanish (2)](#lang-en-es-ar) · [French + English (2)](#lang-en-fr) · [Russian + Argentine Spanish (2)](#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](#lang-en-ja-ru)
+[Russian + English (95)](#lang-en-ru) · [English (13)](#lang-en) · [Spanish + English (2)](#lang-en-es) · [English + Argentine Spanish (2)](#lang-en-es-ar) · [French + English (2)](#lang-en-fr) · [Russian + Argentine Spanish (2)](#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](#lang-en-ja-ru)
 
 <a name="lang-en-ru"></a>
 
@@ -379,6 +379,16 @@ Russian · English · 2026-10
 A collaboration between Рубеж Веков and О! Марго.
 
 [Film](https://www.youtube.com/watch?v=LjR43vgoiQA) · [Recording](https://www.youtube.com/watch?v=a_kxAyn-9Vk) · [Record 044](../catalog/serdtse.json) · [Languages](#listening-notes)
+
+<a name="song-118"></a>
+
+### мультики — Солова, Евтела
+
+*Cartoons* · Russian · English · 2026-12-26
+
+At 1:39 the kittens settle in to watch cartoons. Listen for «раньше» at 1:46 and «а теперь» at 1:51. A list of childhood favourites turns into a love song.
+
+[Film](https://www.youtube.com/watch?v=NiWGHbys_Os) · [TikTok](https://www.tiktok.com/@0xael/video/7723729180508130612) · [Recording](https://www.youtube.com/watch?v=QIcbiermcUY) · [Record 118](../catalog/multiki.json) · [Languages](#listening-notes)
 
 <a name="song-007"></a>
 
