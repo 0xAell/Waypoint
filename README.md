@@ -24,9 +24,9 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 
 ## By language
 
-**118 songs** · 96 lyric films · 115 source recordings
+**119 songs** · 97 lyric films · 116 source recordings
 
-[Russian + English (95)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
+[Russian + English (96)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
 
 ## Watch the films
 
@@ -97,6 +97,7 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 | **Green Apelsin, AFELIA** · Суккуб<br><em>Succubus</em> | [Film](https://www.youtube.com/watch?v=zykDzBfNZhg) · [Recording](https://www.youtube.com/watch?v=D2KeAlR4FFc) · [Notes](docs/listening-notes.md#song-074)<br>Russian · English |
 | **L’Impératrice** · La Lune (Version acoustique) | [Film](https://www.youtube.com/watch?v=qmcZbf6RMmQ) · [Recording](https://www.youtube.com/watch?v=p3E731cu_nE) · [Notes](docs/listening-notes.md#song-012)<br>French · English |
 | **Liz Callaway** · Once Upon a December<br><em>Однажды в декабре</em> | [Film](https://www.youtube.com/watch?v=ETc24K4HLPA) · [Recording](https://www.youtube.com/watch?v=RpEoMe4a0IE) · [Notes](docs/listening-notes.md#song-052)<br>English · Russian |
+| **Marytale** · Не погасну<br><em>My Light Won’t Go Out</em> | [Film](https://www.youtube.com/watch?v=LMZkIgxFhOo) · [TikTok](https://www.tiktok.com/@0xael/video/7724274452493651221) · [Recording](https://www.youtube.com/watch?v=lOL6aQIX9yA) · [Notes](docs/listening-notes.md#song-119)<br>Russian · English |
 | **Mitski** · I’ll Change for You | [Film](https://www.youtube.com/watch?v=dJibY6DAMdU) · [Recording](https://www.youtube.com/watch?v=BPy1NIiKKW0) · [Notes](docs/listening-notes.md#song-019)<br>English |
 | **Norma Tale** · Белые вороны<br><em>White Crows</em> | [Film](https://www.youtube.com/watch?v=2Gt_d92Qjb8) · [Recording](https://www.youtube.com/watch?v=8bHyKsBluhI) · [Notes](docs/listening-notes.md#song-053)<br>Russian · English |
 | **Norma Tale** · Красиво<br><em>Beautiful</em> | [Film](https://www.youtube.com/watch?v=qW6ug2-P_PA) · [Recording](https://www.youtube.com/watch?v=TNNvB_XkNfo) · [Notes](docs/listening-notes.md#song-061)<br>Russian · English |

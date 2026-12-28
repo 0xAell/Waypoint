@@ -4,7 +4,7 @@
 
 Choose the languages you want to read. Some songs have separate editions. Dates refer to lyric films, in UTC.
 
-[Russian + English (95)](#lang-en-ru) · [English (13)](#lang-en) · [Spanish + English (2)](#lang-en-es) · [English + Argentine Spanish (2)](#lang-en-es-ar) · [French + English (2)](#lang-en-fr) · [Russian + Argentine Spanish (2)](#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](#lang-en-ja-ru)
+[Russian + English (96)](#lang-en-ru) · [English (13)](#lang-en) · [Spanish + English (2)](#lang-en-es) · [English + Argentine Spanish (2)](#lang-en-es-ar) · [French + English (2)](#lang-en-fr) · [Russian + Argentine Spanish (2)](#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](#lang-en-ja-ru)
 
 <a name="lang-en-ru"></a>
 
@@ -699,6 +699,16 @@ From «Rodina» (2025), featuring Pleurereme, Вера Олейникова (tru
 From the 1997 film Anastasia. Music by Stephen Flaherty, lyrics by Lynn Ahrens. English original, Russian translation.
 
 [Film](https://www.youtube.com/watch?v=ETc24K4HLPA) · [Recording](https://www.youtube.com/watch?v=RpEoMe4a0IE) · [Record 052](../catalog/once-upon-a-december.json) · [Languages](#listening-notes)
+
+<a name="song-119"></a>
+
+### Не погасну — Marytale
+
+*My Light Won’t Go Out* · Russian · English · 2026-12-28
+
+Listen for what comes just before the title in the chorus. At 1:02, three Russian words mean “no matter what.” At 1:15, one word takes their place and means “never.”
+
+[Film](https://www.youtube.com/watch?v=LMZkIgxFhOo) · [TikTok](https://www.tiktok.com/@0xael/video/7724274452493651221) · [Recording](https://www.youtube.com/watch?v=lOL6aQIX9yA) · [Record 119](../catalog/ne-pogasnu.json) · [Languages](#listening-notes)
 
 <a name="song-053"></a>
 
