@@ -39,6 +39,18 @@ export function lampSpread(area: number) {
   );
 }
 
+// Steel plates, utility covers and asphalt all receive the same beam.
+// Preserve the peak hue at grazing angles. Without the shared response a
+// brief glimpse of bare plate could wash out the entire bumper camera.
+export function roadLight(source: string) {
+  return source.replace('#include <lights_pars_begin>', lampSpread(92))
+    .replace('#include <aomap_fragment>', `
+      #include <aomap_fragment>
+      vec3 gleam = reflectedLight.directSpecular;
+      reflectedLight.directSpecular /= 1. + max(max(gleam.r,gleam.g),gleam.b) * 1.44;
+    `);
+}
+
 export function painted(mat: T.MeshLambertMaterial | T.MeshStandardMaterial, spread = 324) {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.paintTile = { value: (tile ??= pigment()) };

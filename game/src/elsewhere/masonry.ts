@@ -110,7 +110,10 @@ export function masonry(site:Site,plots:Plot[],rooms:T.Texture){
     }
   }
   const cube=()=>new Builder('indexed').box(1,1,1,0xffffff)
-  scatter(site,'Setback facades',new T.BoxGeometry(),windows,walls,{far:736,cast:true,mirror:true})
+  // The tinted facade instances need their own depth program. Give the
+  // approach pass the material early, before the first visible shadow.
+  const facades=scatter(site,'Setback facades',new T.BoxGeometry(),windows,walls,{far:736,cast:true,mirror:true})
+  facades.customDepthMaterial=site.material(new T.MeshDepthMaterial())
   scatter(site,'Masonry bands',cube(),site.paint,bands,{far:327,cast:true,mirror:true})
   scatter(site,'Limestone fins',cube(),site.paint,piers,{far:236,cast:true,mirror:true})
   scatter(site,'Crowns',cube(),site.paint,crown,{far:552,cast:true,mirror:true})

@@ -2,6 +2,8 @@
 
 [13M • Museum Mile](https://0xaell.github.io/Waypoint/#13M) · [13P • Park & Plaza](https://0xaell.github.io/Waypoint/#13P) · [13L • The long run](https://0xaell.github.io/Waypoint/#13L) · [Printable field guide · 12 pages](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/through-service-field-guide.pdf) · [Story and night services](long-aisle.md)
 
+[Drive the late service](https://0xaell.github.io/Waypoint/#13M/late) · [Ride at dusk](https://0xaell.github.io/Waypoint/#ride/13M/dusk) · [Watch the light move across the bus](https://0xaell.github.io/Waypoint/after-dark/)
+
 [![The new driving position, wheel and mirrors on Fifth Avenue.](media/through/dash.jpg)](https://0xaell.github.io/Waypoint/#13M)
 
 ## Your first two stops

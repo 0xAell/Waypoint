@@ -65,7 +65,7 @@ const groups = {
     guide-map hail hand-steer handover incidents interchange
     last-chance lenses lesson logbook loose-work mains
     motorpool museum nursery operation operator-cab outdoor
-    pavement-life payload plane-trees repeater reach request-live reverse
+    passing-lamps pavement-life payload plane-trees repeater reach request-live reverse
     rig-cab right-of-way rim road-pad roofs roster
     roster-run run-box salt-run schedule-card seat-and-mirrors shuttle-street
     signal-heads soundings stepwells street-recovery switch-clearance taxi-fare

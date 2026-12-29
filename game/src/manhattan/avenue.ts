@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type {PassingLamps} from '../bus/passingLamps'
 import {interiorTrees} from '../park/groves'
 import {hedge} from '../park/hedge'
 import {openSpace} from '../park/chart'
@@ -38,14 +39,16 @@ function lantern(b:Builder,lights:Builder,x:number,y:number,z:number){
  lights.ball(.256,cream,[x,y+3.98,z],[1,1.47,1],9,1.76)
  b.cyl(.07,.284,.239,iron,[x,y+4.35,z],undefined,9)
 }
-function light(b:Builder,glints:Builder,x:number,y:number,z:number,d:number){
+function light(b:Builder,glints:Builder,x:number,y:number,z:number,d:number,passing?:PassingLamps){
  b.cyl(.064,.134,7.8,'#555954',[x,y+3.9,z],undefined,8)
  b.cyl(.202,.243,.76,iron,[x,y+.4,z],undefined,8)
  b.cyl(.067,.09,2.78,'#585653',[x-d*1.259,y+7.83,z],[0,0,d*1.171],7)
  b.box(1.05,.207,.44,iron,[x-d*2.65,y+8.27,z])
- glints.box(.86,.11,.366,cream,[x-d*2.65,y+8.133,z],undefined,2.7)
+ const bulb:[number,number,number]=[x-d*2.65,y+8.133,z]
+ glints.box(.86,.11,.366,cream,bulb,undefined,2.7)
+ passing?.add(...bulb)
 }
-export function streetscape(scene:T.Scene,col:Colliders,lightUniforms:Record<string,T.IUniform>,register?:(batch:T.InstancedMesh)=>void){
+export function streetscape(scene:T.Scene,col:Colliders,lightUniforms:Record<string,T.IUniform>,register?:(batch:T.InstancedMesh)=>void,passing?:PassingLamps){
  const rng=new Rng(71190)
  const trees=streetTrees(lightUniforms)
  const grove=hedge(scene)
@@ -134,7 +137,7 @@ export function streetscape(scene:T.Scene,col:Colliders,lightUniforms:Record<str
         for(const dz of [-29,3,27]){
           const p=z+dz
           if(p<from+1.66||p>to-1.66)continue
-          light(b,lamps,at,elevation(p)+.17,p,d)
+          light(b,lamps,at,elevation(p)+.17,p,d,passing)
           col.post(at,p,.15)
           pools.setMatrixAt(pools.count++,new T.Matrix4().makeTranslation(at-d*2.7,elevation(p)+.073,p))
         }

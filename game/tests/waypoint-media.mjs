@@ -16,6 +16,8 @@ try {
     ['album/003.js', /Unreviewed/],
     ['album/003.m4a', /Unreviewed/],
     ['watch/recording.mp4', /Unreviewed/],
+    ['after-dark/recording.mp4', /Unreviewed/],
+    ['after-dark/sidecar.json', /Unreviewed/],
     ['sound/pip.mp3', /Sound changed/],
     ['orchestra/extra.mp3', /Unreviewed/],
     ['album/English.srt', /Unreviewed/],
@@ -27,7 +29,7 @@ try {
     await assert.rejects(checkMedia(root), reason);
   }
   await assert.rejects(checkMedia(await mkdtemp(join(scratch, 'empty-'))), /Missing/);
-  console.log('Public media checks passed with the current files and ten intentionally invalid samples.');
+  console.log('Public media checks passed with the current files and twelve intentionally invalid samples.');
 } finally {
   await rm(scratch, { recursive: true, force: true });
 }

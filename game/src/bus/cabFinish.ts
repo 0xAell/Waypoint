@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { softenHeadlights } from '../core/builder';
 import { Rng } from '../core/math';
+import { streetLit } from './passingLamps';
 import { painted } from '../core/pigment';
 
 type Cut = 'walnut' | 'hide' | 'brushed';
@@ -111,6 +112,7 @@ export function veneer() {
     timber.name = 'Quarter-cut walnut';
     timber.color.setRGB(1.17, 1.17, 1.17);
     painted(timber);
+    streetLit(timber, 'wood');
   }
   return timber;
 }
@@ -124,6 +126,7 @@ export function rubbedMetal() {
     metal.name = 'Hand-rubbed enamel and brass';
     metal.color.setRGB(1.072, 1.072, 1.072);
     softenHeadlights(metal);
+    streetLit(metal, 'brass');
   }
   return metal;
 }
@@ -135,6 +138,7 @@ export function gloveLeather() {
     leather.name = 'Oxblood driving leather';
     leather.color.setRGB(1.068, 1.068, 1.068);
     painted(leather, 23);
+    streetLit(leather, 'leather');
   }
   return leather;
 }

@@ -1,6 +1,6 @@
 # Waypoint
 
-[**Play in your browser**](https://0xaell.github.io/Waypoint/) · [Watch the trailer](https://0xaell.github.io/Waypoint/film/) · [Download for offline play](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/Waypoint.zip) · [Song and film catalog](../README.md#watch-the-films)
+[**Play in your browser**](https://0xaell.github.io/Waypoint/) · [Watch the trailer](https://0xaell.github.io/Waypoint/film/) · [Download for offline play](https://github.com/0xAell/Waypoint/releases/download/v0.1.1230/Waypoint.zip) · [Song and film catalog](../README.md#watch-the-films)
 
 ## One bus, three ways to travel
 
@@ -28,7 +28,7 @@ Eighty-nine destinations have their own arrangements of twelve original instrume
 
 ## Drive Manhattan
 
-**[Drive Museum Mile](https://0xaell.github.io/Waypoint/#13M)** · [Try the wheel](https://0xaell.github.io/Waypoint/#wheel) · [Watch the trailer · 1m 28s](https://0xaell.github.io/Waypoint/through/) · [Ride the Grand tour](https://0xaell.github.io/Waypoint/#ride/13L/tour/limited) · [Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/Waypoint.zip) · [Field guide · 12 pages](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/through-service-field-guide.pdf)
+**[Drive Museum Mile](https://0xaell.github.io/Waypoint/#13M)** · [Try the wheel](https://0xaell.github.io/Waypoint/#wheel) · [Watch the trailer · 1m 28s](https://0xaell.github.io/Waypoint/through/) · [Ride the Grand tour](https://0xaell.github.io/Waypoint/#ride/13L/tour/limited) · [Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1230/Waypoint.zip) · [Field guide · 12 pages](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/through-service-field-guide.pdf)
 
 [![A Fifth Avenue shift from the curb to the cab and out beyond Manhattan, captured in Waypoint](docs/media/through-service.webp)](https://0xaell.github.io/Waypoint/through/)
 
@@ -88,11 +88,15 @@ Press **Y** to visit Pip in the Long Aisle while March works the route. The [dep
 
 ## From the projection booth
 
+[![The night service on Fifth Avenue](public/after-dark/night.jpg)](https://0xaell.github.io/Waypoint/after-dark/)
+
+[**After Dark**](https://0xaell.github.io/Waypoint/after-dark/) follows a streetlamp’s reflection from the coachwork to the driver’s gloves. Drag the brass line, hold a frame or play the film at half speed. [Drive the late service](https://0xaell.github.io/Waypoint/#13M/late) · [Ride at dusk](https://0xaell.github.io/Waypoint/#ride/13M/dusk) · [Lighting notes](docs/after-dark.md)
+
 [One More Stop](docs/cinematography.md) follows the scarf, the conductor’s watch, and the last train over Amber Junction. The [trailer](https://0xaell.github.io/Waypoint/film/) has seven playable scene links. Choose an arrow to move from the film into the corresponding stop.
 
 ## Play offline or build locally
 
-The [standalone ZIP](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/Waypoint.zip) includes the game, typefaces, voices and effects. Extract the ZIP and open `Waypoint.html` in a WebGL 2 browser. Saves stay local to your browser and origin. Keep a story backup before moving devices. The Manhattan checkpoint stays in the original browser. Export your driving records separately.
+The [standalone ZIP](https://github.com/0xAell/Waypoint/releases/download/v0.1.1230/Waypoint.zip) includes the game, typefaces, voices and effects. Extract the ZIP and open `Waypoint.html` in a WebGL 2 browser. Saves stay local to your browser and origin. Keep a story backup before moving devices. The Manhattan checkpoint stays in the original browser. Export your driving records separately.
 
 Use Node 24 and npm. The game is written in TypeScript with Three.js and Vite.
 
@@ -123,4 +127,4 @@ npm run dev
 
 [Through Service notes and footage](docs/through-service.md) · [Survey and measurements](docs/manhattan.md) · [Collision model](docs/physics.md) · [Project history](docs/progress.md) · [Next development tickets](docs/roadmap.md) · [Credits and notices](public/licenses/)
 
-[Download the films, offline game and field guides](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1229) · [Source and media notes](NOTICE.md)
+[Latest game and lighting film](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1230) · [Earlier films and field guides](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1229) · [Source and media notes](NOTICE.md)

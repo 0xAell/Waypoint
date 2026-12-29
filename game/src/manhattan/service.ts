@@ -223,7 +223,12 @@ export class Manhattan {
    const line=services.findIndex(l=>route.toUpperCase()==='#'+l.code)
    if(line<0)return
    this.selected=line
-   this.choice=isChoice(kind)?kind:'chance'
+   // The lighting study opens a City only run card. Leave the saved
+   // timetable alone until the visitor chooses to start this shift.
+   if(kind==='late'||kind==='dusk'){
+      this.sky=kind==='late'?2:1
+      this.choice='local'
+   }else this.choice=isChoice(kind)?kind:'chance'
    this.pattern=isPattern(duty)?duty:'local'
    this.choose('',true)
    if(ride)this.selectSeat()
@@ -1040,6 +1045,7 @@ export class Manhattan {
     // All rendered layers now agree about the pose at this instant.
     D.scene.updateMatrixWorld()
     D.skylight.prepare(!eco&&renderer.shadowMap.enabled)
+    D.passing.follow(m.body.matrixWorld,eco||d.voyage.landscape.substituted?0:D.sky.night,this.settings.reduced)
     D.packing.away(d.voyage.away,d.voyage.place==='alpine')
     d.voyage.render(renderer,cam,eco)
     if(!d.voyage.landscape.substituted)D.park.render(renderer,cam,eco)

@@ -125,6 +125,9 @@ await inspect(724,408,async page=>{
     assert.ok(whole>15&&first<whole/3&&steps>=3,'Departure built '+place+' in a single frame')
     assert.equal(ready,whole,place+' was still building in the middle of the crossing')
     const {atHome,before,active,free,warmed,pending}=result
+    // This first view includes the full row of tinted facade instances.
+    // Their shadow variant used to link only after the street appeared.
+    if(place==='past')assert.equal(active[2],before[2],'Historic street linked a program on arrival')
     assert.ok(warmed>=5&&warmed>=pending,place+' left first-use program setup for the swap')
     assert.ok(before[2]-atHome[2]>=Math.max(5,(active[2]-free[2])*.55),place+' deferred shader compilation until the swap')
     assert.ok(before[1]-atHome[1]>=Math.max(2,(active[1]-free[1])*.62),place+' deferred its maps until the swap')

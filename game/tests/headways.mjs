@@ -23,6 +23,15 @@ try {
     const night = run(line, path, riders, 2);
     const winter = run(line, path, riders, 3);
     const reversal = run(line, path, [...riders].reverse(), 3);
+    const seasonal = run(line, path, riders, 0, false);
+    assert(rush.at(-1).due > seasonal.at(-1).due);
+    assert.equal(rush[0].extra, 0);
+    const quiet = manifest(line, 7, 0);
+    assert.deepEqual(run(line, path, quiet, 1), run(line, path, quiet, 1, false));
+    if (line.code === '13L') {
+      assert.equal(seasonal.at(-1).due, 1326);
+      assert.equal(rush.at(-1).due, 1382);
+    }
     assert.deepEqual(base, clean);
     assert.deepEqual(night, rush);
     assert.deepEqual(winter, reversal);
@@ -35,6 +44,9 @@ try {
     for (let i = 1; i <= stops; i++) {
       const leg = (p) => p[i].due - p[i - 1].due;
       assert.equal(winter[i].s, base[i].s);
+      assert(leg(rush) >= leg(seasonal) && leg(rush) - leg(seasonal) <= 3);
+      assert.equal(leg(winter) - leg(rush), 3);
+      assert.equal(leg(rain) - leg(rush), 1);
       assert.equal(winter[i].stop, base[i].stop);
       assert.ok(leg(base) <= leg(rush) && leg(rush) <= leg(rain) && leg(rain) <= leg(winter));
       assert.ok(leg(winter) - leg(base) <= 10);

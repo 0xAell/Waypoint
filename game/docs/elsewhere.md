@@ -48,6 +48,8 @@ The five streets use procedural Three.js geometry, local canvas drawing, seeded 
 
 [Site](../src/elsewhere/site.ts) owns one destination. A generator builds it in stages behind the cloud. During approach the renderer uploads one new texture per frame, warms materials against the duty lights, and checks up to two new shader programs per frame for uniform locations. Parallel shader compilation is used where available. A jump into an active event completes any remaining construction synchronously. This can cause a first-use pause on slower devices.
 
+The setback facades on the historic street cast instanced shadows. [Masonry](../src/elsewhere/masonry.ts) registers a depth material with the site so the approach warms that shader before the first visible shadow. [The startup test](../tests/elsewhere-startup.mjs) checks the transition with the full row in view.
+
 [Instance batches](../src/elsewhere/props.ts) restrict detail by distance from the coach. For opaque detailed batches, each camera draws a prefix of the active instances. The remainder can still cast shadows. [Terrain strips](../src/elsewhere/terrain.ts) select a draw range separately for the windscreen, mirrors and water. The reflection target is capped at 760 pixels on its long side. Small displays use shorter draw distances. The full depth-based light pass and reflection render are disabled in economy mode.
 
 Run `npm run typecheck` and `node tests/elsewhere.mjs` after installing dependencies. The geometric test covers 230 route calls across the five places, 920 wheel heights, every turn and the clearances and timing of the moving scenery.

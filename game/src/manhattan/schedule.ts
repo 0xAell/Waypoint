@@ -96,9 +96,15 @@ export function nextLight(plan:Signal[],r:Route,s:number){
 // queue at one stop doesn't become free running time on the next block.
 // These are simulator values, fitted to the boarding and traction models.
 export const weatherSeconds=(sky:number)=>sky===3?3:sky===1?1:0
-export function run(line:Service,r:Route,fares:readonly Fare[]=[],sky=0){
+// Closely spaced local stops share a signal progression. A succession
+// of full queues costs more than the extra door time at a single stop.
+// Budget 0–3 seconds per leg at sign-on, inside the ordinary 7s cap.
+// Keep yesterday's print for drivers returning to a saved shift.
+export function run(line:Service,r:Route,fares:readonly Fare[]=[],sky=0,allowRecovery=true){
  let due=0,through=false
  const n=r.stops.length
+ const local=!line.pattern||line.pattern==='local'
+ const recovery=allowRecovery&&local&&n>0?clamp(Math.round(4*(fares.length/n-2.5)),0,3):0
  const board=new Uint16Array(n),off=new Uint16Array(n+1)
  for(const t of fares){
     board[t.from]++
@@ -110,7 +116,7 @@ export function run(line:Service,r:Route,fares:readonly Fare[]=[],sky=0){
     const corners=line.calls[(i+n-1)%n].uptown!==stop.uptown
     // In-service seconds. Allow for boarding and one signal cycle on
     // the crosstown legs. Timing stops should never reward speeding.
-    const load=i?Math.min(line.pattern==='rush'?16:7,2*Math.max(0,board[i-1]-2)+Math.max(0,off[i-1]-3)):0
+    const load=i?Math.min(line.pattern==='rush'?16:7,recovery+2*Math.max(0,board[i-1]-2)+Math.max(0,off[i-1]-3)):0
     const extra=i?load+weatherSeconds(sky):0
     // A through call never budgets door cycles or a stationary dwell.
     if(i)due+=Math.round(d/8.85+(corners?71:19))+extra-(through?10:0)

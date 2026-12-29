@@ -11,7 +11,7 @@ import { manifest } from './schedule'
 import { ShiftNotes } from './notes'
 
 export interface Relief {
- version:1; turn?:Turn; slot?:number; yard?:YardSlip; entrances?:number; pattern?:Pattern; planned?:boolean; seed:number; line:number; sky:number; index:number; rest:boolean
+ version:1; turn?:Turn; slot?:number; yard?:YardSlip; entrances?:number; pattern?:Pattern; planned?:boolean; recovery?:boolean; seed:number; line:number; sky:number; index:number; rest:boolean
  passage?:PassageSave; plant?:MachineState; running?:number; reliefMetres?:number; reliefSeconds?:number; layover?:number
  time:number; inspection?:number; psi:number; calls:Landing[]; seats:number[]
  red:number; rough:number; speeding:number; crashes:number; tows:number
@@ -30,6 +30,7 @@ export function valid(q:Relief){
  if(q.yard!==undefined&&!validateSlip(q.yard))return false
  if(q.entrances!==undefined&&![1,2,3].includes(q.entrances))return false
  if(q.planned!==undefined&&typeof q.planned!=='boolean')return false
+ if(q.recovery!==undefined&&typeof q.recovery!=='boolean')return false
  if(q.passage!==undefined&&(!validPassage(q.passage)||q.passage.lift>.002))return false
  if(q.plant!==undefined&&!validMachine(q.plant))return false
  if(q.pattern!==undefined&&(!isPattern(q.pattern)||(!q.planned&&q.pattern!=='local')))return false
@@ -64,7 +65,7 @@ export function readRelief():Relief|undefined{
 }
 
 export function keepDuty(d:Duty){
- const q:Relief={version:1,turn:d.connection,slot:d.slot,yard:d.yard,entrances:d.model.stepwells.selection,pattern:d.line.pattern,planned:d.planned,passage:d.voyage.snapshot(),plant:d.operation.snapshot(),line:indexOfService(d.line),sky:d.sky,seed:d.seed,rest:d.rest,index:d.index,time:d.time,inspection:d.inspection,
+ const q:Relief={version:1,turn:d.connection,slot:d.slot,yard:d.yard,entrances:d.model.stepwells.selection,pattern:d.line.pattern,planned:d.planned,recovery:d.recovery,passage:d.voyage.snapshot(),plant:d.operation.snapshot(),line:indexOfService(d.line),sky:d.sky,seed:d.seed,rest:d.rest,index:d.index,time:d.time,inspection:d.inspection,
    running:d.running,reliefMetres:d.relief.metres,reliefSeconds:d.relief.seconds,layover:d.relief.waiting,
    calls:d.calls.map(v=>({...v})),red:d.red,rough:d.rough,speeding:d.speeding,crashes:d.crashes,tows:d.tows,
    seats:d.coach.seatNumbers(),asked:d.notes.asked,helped:d.notes.helped,read:d.notes.read,answer:d.notes.answer,psi:d.gear.psi}

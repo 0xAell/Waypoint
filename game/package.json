@@ -1,7 +1,7 @@
 {
   "name": "waypoint",
   "private": true,
-  "version": "0.1.1229",
+  "version": "0.1.1230",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -18,7 +18,8 @@
     "test:through": "node tests/through.mjs && node tests/grand-tour.mjs",
     "test:manhattan": "node tests/sheet.mjs && node tests/manhattan.mjs && node tests/avenues.mjs && node tests/lost-property.mjs && node tests/relief.mjs",
     "test": "npm run test:manhattan && node tests/geometry.mjs && node tests/physics.mjs && node tests/faces.mjs && node tests/destinations.mjs && node tests/letters.mjs && node tests/sound.mjs && node tests/play.mjs && node tests/story.mjs && node tests/aisle.mjs && node tests/press.mjs && node tests/controls.mjs && npm run test:picture && npm run test:render && npm run test:city",
-    "test:trailer": "npm run build && node tests/reel.mjs",
+    "test:trailer": "npm run build && node tests/reel.mjs && node tests/after-dark.mjs",
+    "test:lighting": "node tests/passing-lamps.mjs && node scripts/after-dark.mjs --meter",
     "test:picture": "node tests/picture.mjs",
     "test:render": "node tests/rendering.mjs",
     "test:city": "node tests/lamplighters.mjs && node tests/carriage.mjs && node tests/airports.mjs",

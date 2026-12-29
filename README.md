@@ -1,6 +1,6 @@
 # Waypoint
 
-[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch the trailer](https://0xaell.github.io/Waypoint/film/)　·　[Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/Waypoint.zip)　·　[Browse the films](#watch-the-films)
+[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch the trailer](https://0xaell.github.io/Waypoint/film/)　·　[Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1230/Waypoint.zip)　·　[Browse the films](#watch-the-films)
 
 [![A Line 13 bus and a yellow cab pass a dandelion taller than the trees at Lantern Marsh.](game/public/waypoint.jpg)](https://0xaell.github.io/Waypoint/)
 
@@ -9,6 +9,8 @@
 On Fifth Avenue, the job is to pull in close enough for a woman with a shopping cart. Two stops later she’s gone, the streetlights are growing in the reeds, and a passenger beside you has a tiny sun in her hands.
 
 *Waypoint* is a bus driving game about the lives you glimpse on a route. Take the wheel as Evelyn Price. Let Silas March, the ghost on relief duty, drive while you sit with the passengers. Or follow a clockwork courier named Pip past the last row.
+
+**[After Dark](https://0xaell.github.io/Waypoint/after-dark/) · 20 seconds.** Drag the brass line to see the same bus with and without the passing lamplight. Watch it run across the wheel, then [take the night shift](https://0xaell.github.io/Waypoint/#13M/late).
 
 ## Where to start
 

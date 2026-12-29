@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { canvasTexture } from '../core/builder';
+import { streetLit } from './passingLamps';
 import { Rng } from '../core/math';
 
 type Drawing = CanvasRenderingContext2D;
@@ -55,6 +56,7 @@ function jacquard(claret: boolean, road = false): T.MeshLambertMaterial {
         `);
     };
     fabric.customProgramCacheKey = () => 'service-moquette';
+    streetLit(fabric, 'seats');
     clothCache.set(key, fabric);
     return fabric;
   }

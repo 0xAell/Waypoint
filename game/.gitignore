@@ -57,6 +57,13 @@ captures/
 !/public/film/film.mp4
 !/public/film/en.vtt
 !/public/film/poster.jpg
+!/public/after-dark/lamps.mp4
+!/public/after-dark/avenue.jpg
+!/public/after-dark/wheel.jpg
+!/public/after-dark/aisle.jpg
+!/public/after-dark/turn.jpg
+!/public/after-dark/tail.jpg
+!/public/after-dark/night.jpg
 
 # A library a player brings, private packaging and unreleased film work
 # remain outside the public build, including tests that depend on them.

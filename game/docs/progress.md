@@ -1,6 +1,15 @@
 # Waypoint · Production log
 
-[Drive 13M](https://0xaell.github.io/Waypoint/#13M) · [Current release](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1229) · [Implementation and checks](through-service.md) · [Roadmap](roadmap.md)
+[Drive 13M](https://0xaell.github.io/Waypoint/#13M) · [Current release](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1230) · [Implementation and checks](through-service.md) · [Roadmap](roadmap.md)
+
+## 0.1.1230 · After Dark
+
+[Compare the lighting](https://0xaell.github.io/Waypoint/after-dark/) · [Drive](https://0xaell.github.io/Waypoint/#13M/late) · [Take a seat](https://0xaell.github.io/Waypoint/#ride/13M/late) · [Notes and tests](after-dark.md)
+
+- The lampposts along Fifth and Madison light the vehicle, the fabric and the people riding inside. Window posts shade the interior as the coach moves. Reduced motion softens the effect. Economy graphics turns it off.
+- Utility covers and steel plates now share the road’s headlight response. A low tracking camera can cross a temporary steel plate without a white flash.
+- A busy local run can budget up to three extra seconds per leg for a missed light. The time goes on the card at sign-on. The limit for boarding time, the allowance for weather and the scoring rules stay the same. Returning drivers keep their existing card.
+- On the historic cross street, the renderer prepares the facades’ shadow program during the approach.
 
 ## 0.1.1229 · Waypoint
 
@@ -85,7 +94,7 @@ Manhattan Duty targeted browsers and offline play. The [next work](roadmap.md) i
 
 ## Alderwick production notes
 
-[Play](https://0xaell.github.io/Waypoint/) · [Watch the current story film](https://0xaell.github.io/Waypoint/watch/) · [Download the offline build](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/Waypoint.zip) · [Story guide](long-aisle.md)
+[Play](https://0xaell.github.io/Waypoint/) · [Watch the current story film](https://0xaell.github.io/Waypoint/watch/) · [Download the offline build](https://github.com/0xAell/Waypoint/releases/download/v0.1.1230/Waypoint.zip) · [Story guide](long-aisle.md)
 
 [![Pip on a suitcase beside Line 13 at Central Station](media/central-station.jpg)](https://0xaell.github.io/Waypoint/watch/)
 

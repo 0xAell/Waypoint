@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { relief } from '../core/relief';
 import { registerCloth } from './distance';
+import { streetLit } from '../bus/passingLamps';
 import { lampSpread } from '../core/pigment';
 import { clamp01, Rng, smooth } from '../core/math';
 
@@ -95,6 +96,8 @@ puppet.onBeforeCompile = (shader) => {
     totalEmissiveRadiance += .146 * vFinish.z * nap * nap * sqrt(diffuseColor.rgb);`,
   ).replace('#include <lights_pars_begin>', lampSpread(784));
 };
+
+streetLit(puppet, 'rider');
 
 const colours = new Map<string, T.Color>();
 const ink = (c: string) => {

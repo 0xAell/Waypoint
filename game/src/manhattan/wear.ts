@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { canvasTexture } from '../core/builder';
 import { Rng } from '../core/math';
+import { roadLight } from '../core/pigment';
 import { elevation } from './line';
 import { ironwork } from './iron';
 import type { Snowpack } from './snowpack';
@@ -198,6 +199,10 @@ export function accessPlates(snow: Snowpack) {
     roughness: 0.65,
     alphaTest: 0.48,
   });
+  mat.customProgramCacheKey = () => 'avenue-iron-1';
+  mat.onBeforeCompile = (shader) => {
+    shader.fragmentShader = roadLight(shader.fragmentShader);
+  };
   snow.glaze(mat, 'tarmac');
   const mesh = new T.Mesh(g, mat);
   mesh.name = 'Utility covers and temporary plates';

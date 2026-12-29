@@ -6,6 +6,7 @@ import { PlanarCapture } from '../world/planarCapture';
 import { claret, type Metalwork } from './coachwork';
 import { pack } from './packing';
 import { WingMirror } from './mirror';
+import { streetLit } from './passingLamps';
 import { abraded, Scuffs, scuffUniforms } from './scuffs';
 
 const varyings = `
@@ -275,6 +276,7 @@ export class CoachFinish {
           .replace('#include <opaque_fragment>', shine + '\n#include <opaque_fragment>');
     };
     mat.customProgramCacheKey = () => paint ? 'coach-skin' : 'coach-glass';
+    if (paint) streetLit(mat, 'coach');
   }
 
   forget() { this.capture.forget(); this.wing.advance(1); this.curb.advance(1); }

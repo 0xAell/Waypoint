@@ -71,7 +71,7 @@ await shift(async (p, url) => {
   assert.match(body, /Mr\. March/);
   assert.match(body, /Water main/);
   await p.locator('.book .close').click();
-  assert.match(await p.title(), /Through Service/);
+  assert.equal(await p.title(), 'Waypoint · Line 13');
   // Real dispatch input. A deterministic seed keeps crossings and
   // boarding reproducible without touching player or coach positions.
   await p.locator('#hud .city-start').click();
@@ -156,6 +156,6 @@ await shift(async (p, url) => {
   assert(present[2] > 0 && present[2] === present[3]);
   assert.deepEqual(present, ['overview', 12, present[2], present[2], 0, 0, 0, 0, 'alpine', true]);
   assert.equal(browserErrors.length, 0);
-  console.log('3.0 → 4.0, same seats and clues', prior);
+  console.log('Legacy duty → Waypoint, same seats and clues', prior);
   console.log('Dispatch → Lake Vesper → wait outside → sign off', present);
 });

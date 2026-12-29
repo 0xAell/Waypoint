@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { lampSpread } from '../core/pigment';
+import { roadLight } from '../core/pigment';
 import { PlanarCapture } from './planarCapture';
 import type { Route } from './route';
 
@@ -84,14 +84,7 @@ export class WetRoad {
         vRoad = (modelMatrix * vec4(transformed, 1.)).xyz;
         vImage = uImage * vec4(vRoad, 1.);
       `);
-      const lights = lampSpread(92);
-      shader.fragmentShader = fragment + shader.fragmentShader
-        .replace('#include <lights_pars_begin>', lights)
-        .replace('#include <aomap_fragment>', `
-          #include <aomap_fragment>
-          vec3 gleam = reflectedLight.directSpecular;
-          reflectedLight.directSpecular /= 1. + max(max(gleam.r,gleam.g),gleam.b) * 1.44;
-        `)
+      shader.fragmentShader = fragment + roadLight(shader.fragmentShader)
         .replace('#include <roughnessmap_fragment>', `
           #include <roughnessmap_fragment>
           float grain = roughnessFactor;

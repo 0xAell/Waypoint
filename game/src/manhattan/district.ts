@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {east} from '../park/east'
+import {PassingLamps} from '../bus/passingLamps'
 import {Forecast,Skylight} from './daylight'
 import {Snowpack} from './snowpack'
 import {Windrows} from './windrows'
@@ -39,7 +40,8 @@ export class District{
  readonly wet=new WetRoad()
  readonly packing=new Snowpack(this.sky.uniforms.field.value)
  private readonly streets=pavement(this.scene,this.wet,this.col,this.packing)
- private readonly furniture=streetscape(this.scene,this.col,this.skylight.u,m=>this.batches.add(m,.7))
+ readonly passing=new PassingLamps(this.scene)
+ private readonly furniture=streetscape(this.scene,this.col,this.skylight.u,m=>this.batches.add(m,.7),this.passing)
  readonly leaves=new Windrows(this.col.all)
  private readonly sights=monuments(this.scene)
  private readonly city=new Blocks()

@@ -81,6 +81,7 @@ export class Duty {
  readonly plan
  readonly timetable
  planned=true
+ recovery=true
  readonly bus
  readonly coach
  readonly calls:Landing[]=[]
@@ -213,9 +214,11 @@ export class Duty {
     if(q.seats.some(k=>!this.model.seats[k]))return false
     // An old relief carries the timing card issued at sign-on. Never
     // compare calls already made with a later service revision.
-    if(!q.planned){
-       this.planned=false
-       this.timetable.splice(0,this.timetable.length,...run(this.line,this.route))
+    if(!q.planned||!q.recovery){
+       this.planned=!!q.planned
+       this.recovery=false
+       const issued=q.planned?run(this.line,this.route,this.boardings,this.sky,false):run(this.line,this.route)
+       this.timetable.splice(0,this.timetable.length,...issued)
        this.signals.reprint(this.timetable,this.start)
     }
     this.yard=q.yard
@@ -420,6 +423,7 @@ export class Duty {
     this.boardings=manifest(this.line,seed,this.circuits%2)
     this.notes=new ShiftNotes(this.line,this.boardings,seed,!!(this.circuits%2))
     this.coach.turnRound(this.boardings)
+    this.planned=this.recovery=true
     const schedule=run(this.line,this.route,this.boardings,this.sky)
     for(const stage of schedule)stage.due+=this.time
     this.timetable.splice(0,this.timetable.length,...schedule)

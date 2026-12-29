@@ -1,6 +1,6 @@
 # [Waypoint](https://0xaell.github.io/Waypoint/#aisle) · The Long Aisle
 
-**[Play in your browser →](https://0xaell.github.io/Waypoint/#aisle)** &nbsp; · &nbsp; [Watch the story trailer · 1:42](https://0xaell.github.io/Waypoint/watch/) &nbsp; · &nbsp; [Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/Waypoint.zip) &nbsp; · &nbsp; [Release notes](progress.md)
+**[Play in your browser →](https://0xaell.github.io/Waypoint/#aisle)** &nbsp; · &nbsp; [Watch the story trailer · 1:42](https://0xaell.github.io/Waypoint/watch/) &nbsp; · &nbsp; [Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1230/Waypoint.zip) &nbsp; · &nbsp; [Release notes](progress.md)
 
 [![A night bus outside Central. Climb aboard, follow a green scarf past the seats and walk out onto the quay at Alderwick.](media/long-aisle.webp)](https://0xaell.github.io/Waypoint/watch/)
 
@@ -160,7 +160,7 @@ Open [localhost:5183](http://localhost:5183/). The game uses TypeScript, Three.j
 
 ### Play offline
 
-Download [the single-file edition](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/Waypoint.zip) and open `Waypoint.html` from the extracted folder in a WebGL 2 browser. To build it locally, run `npm run portable` after `npm ci`. The output at `offline/Waypoint.html` includes the game, typefaces, music, voices and notices. The trailer stays separate.
+Download [the single-file edition](https://github.com/0xAell/Waypoint/releases/download/v0.1.1230/Waypoint.zip) and open `Waypoint.html` from the extracted folder in a WebGL 2 browser. To build it locally, run `npm run portable` after `npm ci`. The output at `offline/Waypoint.html` includes the game, typefaces, music, voices and notices. The trailer stays separate.
 
 ### Test and build
 

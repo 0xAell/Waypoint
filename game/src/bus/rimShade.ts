@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { streetLit } from './passingLamps';
 import { ContactShade } from './contactShade';
 import { enamel } from '../core/builder';
 
@@ -37,6 +38,7 @@ export class RimShade {
         );
     };
     this.material.customProgramCacheKey = () => 'worn-wheel-v1';
+    streetLit(this.material, 'wheel');
   }
   update(turn: number, left: T.Vector3, right: T.Vector3) {
     this.toWheel.makeRotationZ(-turn).multiply(this.tilt);

@@ -16,7 +16,13 @@ const audio = new Map([
   ...Object.entries(voices).map(([name, hash]) => ['sound/' + name, hash]),
 ]);
 const movie = /^(?:through|cab|watch|film)\/(?:film\.mp4|index\.html|en\.vtt)$/;
-const cinema = new Set(['watch/programme.js', 'film/cinema.js']);
+const cinema = new Set([
+  'watch/programme.js',
+  'film/cinema.js',
+  'after-dark/index.html',
+  'after-dark/study.js',
+  'after-dark/lamps.mp4',
+]);
 const delivery =
   /^(?:Records|recordings|captions|night-library|Waypoint Private|Play\.html|Guide\.html|Home(?:\.review)?\.html|Cinema\.html|Programme\.pdf)$/i;
 const privateExtensions =
