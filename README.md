@@ -24,9 +24,9 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 
 ## By language
 
-**119 songs** · 97 lyric films · 116 source recordings
+**120 songs** · 98 lyric films · 116 source recordings
 
-[Russian + English (96)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
+[Russian + English (97)](docs/listening-notes.md#lang-en-ru) · [English (13)](docs/listening-notes.md#lang-en) · [Spanish + English (2)](docs/listening-notes.md#lang-en-es) · [English + Argentine Spanish (2)](docs/listening-notes.md#lang-en-es-ar) · [French + English (2)](docs/listening-notes.md#lang-en-fr) · [Russian + Argentine Spanish (2)](docs/listening-notes.md#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](docs/listening-notes.md#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](docs/listening-notes.md#lang-en-ja-ru)
 
 ## Watch the films
 
@@ -48,6 +48,7 @@ Watch each film in landscape on YouTube or in portrait on TikTok. The song title
 | **Канцлер ГИ** · Кэцхен<br><em>Mountain Witches</em> | [Film](https://www.youtube.com/watch?v=h-ahVVfUcnw) · [Recording](https://www.youtube.com/watch?v=YqNl9uc60tw) · [Notes](docs/listening-notes.md#song-060)<br>Russian · English |
 | **лампабикт** · Знаешь, бриз<br><em>You Know, Breeze</em> | [Film](https://www.youtube.com/watch?v=Kqj_b6VVpFY) · [Recording](https://www.youtube.com/watch?v=_q9_gBEDlXI) · [Notes](docs/listening-notes.md#song-110)<br>Russian · English |
 | **лампабикт** · ошибка<br><em>Mistake</em> | [Film](https://www.youtube.com/watch?v=TdGiCJOkFTE) · [Recording](https://www.youtube.com/watch?v=UuMYjkdx-Bc) · [Notes](docs/listening-notes.md#song-076)<br>Russian · English |
+| **лампабикт** · пусть всё горит<br><em>Let It All Burn</em> | [Film](https://www.youtube.com/watch?v=Dyh1rPFUoAo) · [TikTok](https://www.tiktok.com/@0xael/video/7724610000030682369) · [Notes](docs/listening-notes.md#song-120)<br>Russian · English |
 | **лампабикт** · сменится круг<br><em>The Circle Will Shift</em> | [Film](https://www.youtube.com/watch?v=-f135JNYfkI) · [Recording](https://www.youtube.com/watch?v=OM8kmphrhK8) · [Notes](docs/listening-notes.md#song-093)<br>Russian · English |
 | **лампабикт** · страх<br><em>Fear</em> | [Film](https://www.youtube.com/watch?v=hTLD53koavQ) · [Recording](https://www.youtube.com/watch?v=DbYpNPitcUY) · [Notes](docs/listening-notes.md#song-067)<br>Russian · English |
 | **лампабикт** · уши<br><em>Ears</em> | [Film](https://www.youtube.com/watch?v=YpbWI7jaNdo) · [Recording](https://www.youtube.com/watch?v=yvMOm0hziXM) · [Notes](docs/listening-notes.md#song-073)<br>Russian · English |

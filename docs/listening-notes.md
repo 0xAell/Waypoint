@@ -4,7 +4,7 @@
 
 Choose the languages you want to read. Some songs have separate editions. Dates refer to lyric films, in UTC.
 
-[Russian + English (96)](#lang-en-ru) · [English (13)](#lang-en) · [Spanish + English (2)](#lang-en-es) · [English + Argentine Spanish (2)](#lang-en-es-ar) · [French + English (2)](#lang-en-fr) · [Russian + Argentine Spanish (2)](#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](#lang-en-ja-ru)
+[Russian + English (97)](#lang-en-ru) · [English (13)](#lang-en) · [Spanish + English (2)](#lang-en-es) · [English + Argentine Spanish (2)](#lang-en-es-ar) · [French + English (2)](#lang-en-fr) · [Russian + Argentine Spanish (2)](#lang-es-ar-ru) · [Russian + English + Argentine Spanish (1)](#lang-en-es-ar-ru) · [Russian + Japanese + English (1)](#lang-en-ja-ru)
 
 <a name="lang-en-ru"></a>
 
@@ -169,6 +169,16 @@ Colour drains from the city as the singer addresses the breeze.
 From «пни» (℗ S&#38;P Records). Growth rings and glowing fractures trace the song across a dark pine cross-section.
 
 [Film](https://www.youtube.com/watch?v=TdGiCJOkFTE) · [Recording](https://www.youtube.com/watch?v=UuMYjkdx-Bc) · [Record 076](../catalog/oshibka.json) · [Languages](#listening-notes)
+
+<a name="song-120"></a>
+
+### пусть всё горит — лампабикт
+
+*Let It All Burn* · Russian · English · 2026-12-29
+
+At 0:37 the middle word of the title means “everything.” Three seconds later it pairs with the next word to mean “still.” At 2:02 the forest on the matchbox fills the screen.
+
+[Film](https://www.youtube.com/watch?v=Dyh1rPFUoAo) · [TikTok](https://www.tiktok.com/@0xael/video/7724610000030682369) · [Record 120](../catalog/pust-vse-gorit.json) · [Languages](#listening-notes)
 
 <a name="song-093"></a>
 
