@@ -153,7 +153,28 @@ try {
       const wave = fx.noise.getChannelData(0);
       for (let i = 0; i < wave.length; i++) wave[i] = Math.sin(i * i * 0.17);
       fx.muted = name === 'muted';
-      fx.fx(fx.muted ? 'press' : name);
+      // The greeting is a real sample. Offline rendering can finish before
+      // the first network/decode task, so wait for the actual voice node.
+      if (name === 'punchCall') {
+        const makeSource = ctx.createBufferSource.bind(ctx);
+        const scheduled = new Promise((resolve, reject) => {
+          const safety = setTimeout(() => reject(new Error('Pip did not answer')), 5000);
+          ctx.createBufferSource = () => {
+            const node = makeSource();
+            const start = node.start.bind(node);
+            node.start = (...when) => {
+              start(...when);
+              clearTimeout(safety);
+              resolve(node.buffer.duration);
+            };
+            return node;
+          };
+        });
+        fx.fx(name);
+        check((await scheduled) > 0.5, 'Pip greeting is incomplete');
+      } else {
+        fx.fx(fx.muted ? 'press' : name);
+      }
       const pcm = (await ctx.startRendering()).getChannelData(0);
       let energy = 0;
       for (const v of pcm) energy += v * v;

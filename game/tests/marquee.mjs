@@ -120,11 +120,11 @@ export async function marquee(page) {
   const [angle, spread, night] = await page.evaluate(() => {
     waypoint.run(0.88);
     waypoint.draw();
-    const { wings, feet } = g.platform.pip;
-    return [wings[0].rotation.z, feet[1].position.x - feet[0].position.x, g.mode];
+    const { hands, feet } = g.platform.pip;
+    return [hands[0].rotation.z, feet[1].position.x - feet[0].position.x, g.mode];
   });
   assert.equal(night, 'title');
-  assert.ok(angle < -1.5 && spread > 0.22, 'Pip raises a wing with both feet planted');
+  assert.ok(angle < -1.5 && spread > 0.22, 'Pip waves with both feet planted');
   console.log(
     'Terminus ·',
     layouts.length,

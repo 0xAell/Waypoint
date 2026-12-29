@@ -2,7 +2,7 @@
 // and secondary joints. Sample the articulated skin, not a proxy cylinder.
 export function saddle(air) {
   const { flight, hero, tack, pilot } = air;
-  const { waypoint, frame } = tack;
+  const { pip, frame } = tack;
   const { mesh, fins } = hero.body;
   const bones = mesh.skeleton.bones,
     ids = fins.map((b) => bones.indexOf(b));
@@ -20,10 +20,10 @@ export function saddle(air) {
     const stop = i > 54 ? 1 : 0;
     pilot.rotation.set(pitch, 0.44, bank, 'YXZ');
     hero.swim(t, 0, true);
-    waypoint.ride(t, i % 2, pitch, bank, stop, i === 47);
+    pip.ride(t, i % 2, pitch, bank, stop, i === 47);
     pilot.updateMatrixWorld(true);
     inverse.copy(frame.matrixWorld).invert();
-    waypoint.arms.forEach(({ wrist }, j) => {
+    pip.arms.forEach(({ wrist }, j) => {
       const d = j ? 1 : -1;
       m.multiplyMatrices(inverse, wrist.matrixWorld);
       point.set(d * 0.047, -0.25, 0.066).applyMatrix4(m);
@@ -46,7 +46,7 @@ export function saddle(air) {
         }
       });
       out.tip = Math.max(out.tip, min);
-      waypoint.feet[j].traverse((piece) => {
+      pip.feet[j].traverse((piece) => {
         if (!piece.isMesh) return;
         m.multiplyMatrices(inverse, piece.matrixWorld);
         const pos = piece.geometry.attributes.position;
