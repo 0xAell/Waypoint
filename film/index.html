@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1a1016">
+  <title>Waypoint · One More Stop</title>
+  <meta name="description" content="Nell has lost a green scarf in row twelve. She only has eleven rows. Watch the Waypoint trailer, then board at any scene.">
+  <meta property="og:title" content="Waypoint · One More Stop">
+  <meta property="og:description" content="Drive the night bus. See where a song takes you.">
+  <meta property="og:image" content="https://0xaell.github.io/Waypoint/waypoint.jpg">
+  <meta property="og:image:alt" content="The night bus passes a luminous dandelion by a lake.">
+  <meta property="og:type" content="video.other">
+  <meta property="og:url" content="https://0xaell.github.io/Waypoint/film/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../waypoint-192.png">
+  <link rel="stylesheet" href="cinema.css">
+  <script src="cinema.js" defer></script>
+</head>
+<body>
+  <svg class="defs" width="0" height="0" aria-hidden="true"><symbol id="turn" viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6"/></symbol></svg>
+  <header>
+    <a class="brand" href="../"><img src="../waypoint.svg" alt="" width="51" height="51">Waypoint</a>
+    <a href="#programme" class="anchor">More films</a><a href="../" class="board">Play Waypoint <svg aria-hidden="true" viewBox="0 0 20 20"><use href="#turn"/></svg></a>
+  </header>
+  <main>
+    <div class="headline"><div><p class="kicker">Line 13 &nbsp;/&nbsp; The official trailer</p><h1>One More Stop</h1></div>
+      <p class="duration">1:28 &nbsp; · &nbsp; 60 fps &nbsp; · &nbsp; English CC</p></div>
+    <div class="show">
+      <div class="theatre">
+        <div class="screen">
+          <video preload="none" poster="../waypoint.jpg" controls playsinline width="1920" height="1080" aria-label="One More Stop, the Waypoint trailer" aria-describedby="synopsis">
+            <source type="video/mp4" src="film.mp4">
+            <track default kind="captions" label="English" srclang="en" src="en.vtt">
+            <a href="film.mp4">Open the trailer</a>
+          </video>
+          <button type="button" class="projector" hidden aria-label="Play One More Stop"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3v18l16-9z"/></svg></span></button>
+        </div>
+        <p hidden id="fault" role="status">The player couldn’t start. Use the video controls or <a href="film.mp4">open the film directly</a>.</p>
+        <div class="credits"><span>Visuals: Astra 6.3</span><a href="en.vtt" download="Waypoint.en.vtt">Captions</a>
+          <a href="https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/Waypoint-Trailer.mp4">Download HD</a></div>
+      </div>
+      <section class="ticket" aria-labelledby="route-heading">
+        <div class="stub"><h2 id="route-heading">Scene stops</h2><span>13</span></div>
+        <p>Choose a scene to watch. Follow its arrow to play.</p>
+        <ol>
+          <li id="scene-1">
+            <button type="button" data-frame="0" aria-label="Play from 0:00, Row twelve" disabled><time datetime="PT0S">0:00</time><span>Row twelve</span></button>
+            <a href="../#aisle" aria-label="Walk the Long Aisle" title="Walk the Long Aisle"><svg aria-hidden="true" viewBox="0 0 20 20"><use href="#turn"/></svg></a>
+          </li>
+          <li id="scene-2">
+            <button type="button" data-frame="780" aria-label="Play from 0:13, Fifth Avenue" disabled><time datetime="PT13S">0:13</time><span>Fifth Avenue</span></button>
+            <a href="../#13M/local" aria-label="Drive Museum Mile" title="Drive Museum Mile"><svg aria-hidden="true" viewBox="0 0 20 20"><use href="#turn"/></svg></a>
+          </li>
+          <li id="scene-3">
+            <button type="button" data-frame="1728" aria-label="Play from 0:28, The relief driver" disabled><time datetime="PT28.8S">0:28</time><span>The relief driver</span></button>
+            <a href="../#ride/13M/local" aria-label="Ride with Mr March" title="Ride with Mr March"><svg aria-hidden="true" viewBox="0 0 20 20"><use href="#turn"/></svg></a>
+          </li>
+          <li id="scene-4">
+            <button type="button" data-frame="2449" aria-label="Play from 0:40, A seat by the window" disabled><time datetime="PT40.81666666666667S">0:40</time><span>A seat by the window</span></button>
+            <a href="../#ride/68" aria-label="Ride to Amber Junction" title="Ride to Amber Junction"><svg aria-hidden="true" viewBox="0 0 20 20"><use href="#turn"/></svg></a>
+          </li>
+          <li id="scene-5">
+            <button type="button" data-frame="3318" aria-label="Play from 0:55, Two clocks" disabled><time datetime="PT55.3S">0:55</time><span>Two clocks</span></button>
+            <a href="../#songs/68" aria-label="Meet the conductor" title="Meet the conductor"><svg aria-hidden="true" viewBox="0 0 20 20"><use href="#turn"/></svg></a>
+          </li>
+          <li id="scene-6">
+            <button type="button" data-frame="3826" aria-label="Play from 1:03, Beyond the station" disabled><time datetime="PT63.766666666666666S">1:03</time><span>Beyond the station</span></button>
+            <a href="../#ride/68.87.23.12.103.39.84.107.119" aria-label="Take all nine stops" title="Take all nine stops"><svg aria-hidden="true" viewBox="0 0 20 20"><use href="#turn"/></svg></a>
+          </li>
+          <li id="scene-7">
+            <button type="button" data-frame="4728" aria-label="Play from 1:18, One more stop" disabled><time datetime="PT78.8S">1:18</time><span>One more stop</span></button>
+            <a href="../#ride/119" aria-label="Visit Lantern Marsh" title="Visit Lantern Marsh"><svg aria-hidden="true" viewBox="0 0 20 20"><use href="#turn"/></svg></a>
+          </li>
+        </ol>
+        <div class="tear"><a id="join" href="../#aisle">Walk the Long Aisle</a></div>
+      </section>
+    </div>
+    <section class="bill" id="synopsis" aria-label="About the film">
+      <div>
+        <p>“Evening, Pip. Have a look for a scarf in row twelve, would you?”</p>
+        <p>There are only eleven rows. While Pip walks to the back, Evelyn starts her shift on Fifth Avenue. A man in a conductor’s cap sits down with a watch that keeps time with a passing train.</p>
+      </div>
+      <a href="../#ride/68.87.23.12.103.39.84.107.119" class="through"><span>Window seat &nbsp; / &nbsp; 36 min</span>Ride the nine worlds in order<svg aria-hidden="true" viewBox="0 0 20 20"><use href="#turn"/></svg></a>
+    </section>
+    <section id="programme" aria-labelledby="festival">
+      <p class="kicker">The programme</p><h2 id="festival">More from the line</h2>
+      <div class="pictures">
+        <a href="https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/All-the-Stops.mp4"><figure><img loading="lazy" src="../Views/012.webp" alt="A glass observation vessel glides along the water."><span>4:30</span></figure><strong>All the Stops</strong>Download the 89-world tour in HD</a>
+        <a href="../watch/"><figure><img loading="lazy" src="../watch/poster.jpg" alt="Pip's original journey."><span>1:42</span></figure><strong>The Long Aisle</strong>Follow Pip into Alderwick</a>
+        <a href="../through/"><figure><img loading="lazy" src="../manhattan.jpg" alt="The night bus and a pod of whales on Fifth Avenue."><span>1:28</span></figure><strong>Through Service</strong>Five diversions with Silas March</a>
+        <a href="../cab/"><figure><img loading="lazy" src="../cab/poster.jpg" alt="A Line 13 driver's view of the wheel."><span>0:27</span></figure><strong>At the Wheel</strong>Learn the cab on Museum Mile</a>
+      </div>
+    </section>
+  </main>
+  <footer><a href="../#trips">Plan a trip</a><a href="https://github.com/0xAell/Waypoint/blob/main/docs/journeys.md">Timetable</a><a href="poster.jpg" download="Waypoint-Lantern-Marsh-4K.jpg">4K wallpaper</a><a href="https://github.com/0xAell/Waypoint">The film collection</a></footer>
+</body>
+</html>

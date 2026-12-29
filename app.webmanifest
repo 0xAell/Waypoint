@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Waypoint · Line 13",
+  "short_name": "Waypoint",
+  "description": "Drive Manhattan, explore the Long Aisle or take a window seat for Songs Between Stops.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#1a1016",
+  "background_color": "#1a1016",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "./waypoint-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./waypoint-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "./waypoint-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

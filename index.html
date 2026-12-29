@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Waypoint · Line 13</title>
+    <meta name="theme-color" content="#1a1016" />
+    <meta name="description" content="Drive Manhattan’s night bus, explore the town in the aisle or let a ghost take the wheel for a musical journey through 89 worlds." />
+    <meta property="og:title" content="Waypoint · Line 13" />
+    <meta property="og:description" content="Shift on Fifth Avenue. A town beyond the back row. Songs Between Stops takes you to 89 destinations on one night bus." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://0xaell.github.io/Waypoint/waypoint.jpg" />
+    <meta property="og:image:alt" content="Waypoint, a journey aboard the Line 13 night bus" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
+    <meta property="og:url" content="https://0xaell.github.io/Waypoint/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./waypoint-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./waypoint-180.png" />
+    <link rel="manifest" href="./app.webmanifest" />
+    <script type="module" crossorigin src="./assets/index-DWpMCU_Y.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CKh_vq-Z.css">
+  </head>
+  <body>
+    <img hidden loading="lazy" fetchpriority="low" data-riders src="./riders.webp" alt="" />
+    <img hidden loading="lazy" fetchpriority="low" data-dawn src="./dawn.webp" alt="" />
+    <img hidden loading="lazy" fetchpriority="low" data-break src="./tea.webp" alt="" />
+    <img hidden loading="lazy" fetchpriority="low" data-gifts src="./gifts.webp" alt="" />
+    <img hidden loading="lazy" fetchpriority="low" data-stamps src="./stamps.webp" alt="" />
+    <img hidden loading="lazy" fetchpriority="low" data-school src="./school.webp" alt="" />
+    <img hidden fetchpriority="low" data-clouds src="./cumulus.png" alt="" />
+    <canvas id="view" aria-label="Waypoint, a Manhattan driving simulator with a town inside the bus"></canvas>
+    <div id="flash"></div>
+    <div id="hud"></div>
+    <div id="platform" class="screen title on" aria-label="Waypoint">
+      <picture>
+        <source media="(max-aspect-ratio: 2/3)" srcset="./upright.jpg?cut=3" />
+        <source media="(max-aspect-ratio: 11/10)" srcset="./tablet.jpg?cut=3" />
+        <img class="first-frame" src="./preview.jpg?cut=3" alt="" fetchpriority="high" />
+      </picture>
+      <div class="t-wrap wpt-board">
+    <div class="wpt-mast">
+      <div class="brand"><svg viewBox="0 0 100 64" fill="none" class="wpt-mark" aria-hidden="true">
+ <path d="M8 10 31 54 50 21 69 54 92 10" stroke="#e9bb71" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+ <g fill="#fff2d6"><circle cx="8" cy="10" r="6"/><circle cx="92" cy="10" r="6"/></g>
+ <path d="M50 11 58 21 50 31 42 21Z" fill="#ef7048" stroke="#fff2d6" stroke-width="2"/>
+</svg><span>Line 13</span></div>
+      <h1><span>Waypoint</span><svg class="wpt-lettering" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 609 126" fill="none" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="wp-metal-station" x1="0" y1="0" x2=".06" y2="1">
+        <stop stop-color="#c7a06a"/><stop offset=".18" stop-color="#fff3d0"/><stop offset=".5" stop-color="#f4deaf"/><stop offset=".77" stop-color="#c49662"/><stop offset=".91" stop-color="#edce94"/><stop offset="1" stop-color="#aa764b"/>
+      </linearGradient>
+    </defs>
+    <path d="
+  M3 13 L33 13 30 16 Q26 17 29 25 L52 85 66 44 58 23 Q55 16 48 15 L47 13 79 13 78 15 Q70 16 74 26 L94 84 112 25 Q114 16 104 15 L103 13 129 13 128 15 Q121 17 118 25 L90 111 88 115 85 111 68 53 48 111 45 116 42 111 13 26 Q10 17 4 16 Z
+  M104 97 Q111 95 116 84 L142 26 145 21 148 26 174 85 Q178 94 184 96 L185 98 154 98 155 96 Q164 95 160 86 L154 72 127 72 121 86 Q117 94 127 96 L128 98 103 98 Z
+  M129 67 152 67 141 40 Z
+  M166 26 199 26 198 28 Q189 29 195 38 L213 65 228 38 Q234 28 223 28 L223 26 248 26 247 28 Q240 29 235 37 L215 70 215 92 Q215 102 223 106 L209 119 196 106 Q203 101 203 92 L203 71 181 39 Q175 29 167 28 Z
+  M248 26 H279 C317 26 316 68 284 71 L273 69 V67 C298 69 299 31 276 31 H269 V85 Q269 95 280 96 L281 98 247 98 248 96 Q257 95 257 85 V38 Q257 29 249 28 Z
+  M351 23 C400 23 405 99 349 100 C296 100 300 23 351 23 Z
+  M348 28 C311 28 319 95 352 95 C389 95 383 28 348 28 Z
+  M395 26 H428 L427 28 Q418 29 418 39 V85 Q418 95 427 96 L428 98 H395 L396 96 Q405 95 405 85 V39 Q405 29 396 28 Z
+  M433 26 H454 L506 78 505 38 Q505 29 495 28 L495 26 H522 L521 28 Q512 29 512 38 L511 101 508 101 450 42 451 85 Q451 95 462 96 L462 98 H434 L435 96 Q444 95 444 85 V39 Q444 29 434 28 Z
+  M530 22 Q536 26 549 26 H587 Q598 26 605 22 L601 43 599 42 Q599 32 586 32 H574 V86 Q574 95 585 96 L585 98 H550 L551 96 Q561 95 561 86 V32 H544 Q534 32 529 44 H527 Z" transform="translate(0 2)" fill="#5f3424" stroke="#2c1917" stroke-width="3" fill-rule="evenodd"/>
+    <path d="
+  M3 13 L33 13 30 16 Q26 17 29 25 L52 85 66 44 58 23 Q55 16 48 15 L47 13 79 13 78 15 Q70 16 74 26 L94 84 112 25 Q114 16 104 15 L103 13 129 13 128 15 Q121 17 118 25 L90 111 88 115 85 111 68 53 48 111 45 116 42 111 13 26 Q10 17 4 16 Z
+  M104 97 Q111 95 116 84 L142 26 145 21 148 26 174 85 Q178 94 184 96 L185 98 154 98 155 96 Q164 95 160 86 L154 72 127 72 121 86 Q117 94 127 96 L128 98 103 98 Z
+  M129 67 152 67 141 40 Z
+  M166 26 199 26 198 28 Q189 29 195 38 L213 65 228 38 Q234 28 223 28 L223 26 248 26 247 28 Q240 29 235 37 L215 70 215 92 Q215 102 223 106 L209 119 196 106 Q203 101 203 92 L203 71 181 39 Q175 29 167 28 Z
+  M248 26 H279 C317 26 316 68 284 71 L273 69 V67 C298 69 299 31 276 31 H269 V85 Q269 95 280 96 L281 98 247 98 248 96 Q257 95 257 85 V38 Q257 29 249 28 Z
+  M351 23 C400 23 405 99 349 100 C296 100 300 23 351 23 Z
+  M348 28 C311 28 319 95 352 95 C389 95 383 28 348 28 Z
+  M395 26 H428 L427 28 Q418 29 418 39 V85 Q418 95 427 96 L428 98 H395 L396 96 Q405 95 405 85 V39 Q405 29 396 28 Z
+  M433 26 H454 L506 78 505 38 Q505 29 495 28 L495 26 H522 L521 28 Q512 29 512 38 L511 101 508 101 450 42 451 85 Q451 95 462 96 L462 98 H434 L435 96 Q444 95 444 85 V39 Q444 29 434 28 Z
+  M530 22 Q536 26 549 26 H587 Q598 26 605 22 L601 43 599 42 Q599 32 586 32 H574 V86 Q574 95 585 96 L585 98 H550 L551 96 Q561 95 561 86 V32 H544 Q534 32 529 44 H527 Z" fill="url(#wp-metal-station)" fill-rule="evenodd" stroke="#fff2c9" stroke-width=".66" stroke-linejoin="bevel"/>
+    <g stroke="#995122" stroke-width="1" opacity=".67">
+      <path d="M17 19 46 101M62 18 89 98M145 31 172 92M188 37 208 70V106M261 31V93M409 31V93M454 33 505 85M565 33V93"/>
+    </g>
+    <g transform="translate(350 62) rotate(22)">
+      <path d="M0 -53 4 -8 0 2 -4 -8Z" fill="#fff3cd"/>
+      <path d="M0 51 4 7 0 -1 -4 7Z" fill="#c69a67"/>
+      <path d="M-18 0 -4 -2 0 -11 4 -2 18 0 4 2 0 11 -4 2Z" fill="#eeca8c"/>
+      <path d="M0 -6 4.6 0 0 6 -4.6 0Z" fill="#9a3332"/>
+      <path d="M0 -6 4.6 0 -0.9 -1.4 -4.6 0Z" fill="#eb9370"/>
+    </g>
+  </svg></h1>
+      <p class="t-tag">Drive the night bus.<br>See where a song takes you.</p>
+    </div>
+    <div class="wpt-boardings">
+      <button class="btn city-start" data-choice="city-start"><b>13</b><span>Drive Manhattan<small>Fifth Avenue &amp; Madison Avenue</small></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+      <button class="btn night-start" data-choice="night-start"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM5.5 12A6.5 6.5 0 0 1 12 5.5M18.5 12a6.5 6.5 0 0 1-6.5 6.5"/></svg><span>Songs Between Stops<small>89 worlds · Drive or ride</small></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+      <button class="btn primary story-start" data-choice="story-start"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 21V4l7-1v17zm16 0V4l-7-1v17z"/></svg><span>Start story<small>The Long Aisle</small></span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+    </div>
+    
+    <div class="t-actions">
+      <button class="btn secondary big" data-choice="big"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0M12 6v6l4 2"/></svg>Night shift</button>
+      <button class="btn secondary practice-start" data-choice="practice-start"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 11h20m-10 1v10m-9-9 7 5m11-5-7 5"/></svg>Free drive</button>
+    </div>
+    <div class="wpt-hand">
+      <button class="wpt-book" data-choice="wpt-book" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg><span>My passport</span><small aria-label="Journey stamps"></small></button>
+      <button class="wpt-seat" data-choice="wpt-seat" title="Let the ghost drive you through Between Banks, Amber Junction and Lantern Marsh">
+        <span class="wpt-seat-art" aria-hidden="true"></span>
+        <span>Take a window seat<small>3 stops · 9 min ride</small></span>
+        <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor"/><path d="M13 10v12l9-6z"/></svg>
+      </button>
+    </div>
+  </div>
+      <noscript>Enable JavaScript to play Waypoint.</noscript>
+    </div>
+    <script>
+      const platform = document.getElementById('platform');
+      // Give returning players the right verb even on a slow connection.
+      try {
+        const trip = JSON.parse(localStorage.getItem('waypoint-story-v2') || 'null');
+        if (trip?.version === 1 && trip.boarded === true) {
+          platform.querySelector('.story-start span').firstChild.textContent = 'Continue story';
+        }
+      } catch { /* The one-session game works with storage disabled. */ }
+      platform.addEventListener('click', function (event) {
+        const button = event.target.closest('[data-choice]');
+        if (!button) return;
+        this.dataset.choice = button.dataset.choice;
+        // An early tap can precede the main script. Unlock one silent
+        // context in the gesture and let the mixer adopt it at boarding.
+        if (event.isTrusted && typeof AudioContext !== 'undefined') {
+          try {
+            const profile = JSON.parse(localStorage.getItem('waypoint-profile-v1') || 'null');
+            const prefs = JSON.parse(localStorage.getItem('waypoint-preferences-v1') || 'null');
+            if (!profile?.settings?.muted && prefs?.mix?.overall !== 0) {
+              this.boardingContext ??= new AudioContext();
+              this.boardingContext.resume().catch(() => {});
+            }
+          } catch { /* A subsequent gesture can unlock sound. */ }
+        }
+        this.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      });
+    </script>
+    <div id="problem" hidden role="alert"></div>
+  </body>
+</html>

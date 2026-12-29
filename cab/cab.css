@@ -1,0 +1,21 @@
+#slow {
+  min-height: 44px;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.45rem;
+  color: var(--blue);
+  font-weight: 650;
+}
+#slow:hover,
+#slow[aria-pressed='true'] {
+  background: var(--gold);
+  color: var(--navy);
+}
+@media (max-width: 450px) {
+  footer p {
+    width: 100%;
+  }
+  footer {
+    justify-content: flex-start;
+    gap: 0 0.7rem;
+  }
+}
