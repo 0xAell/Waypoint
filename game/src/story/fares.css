@@ -1,0 +1,444 @@
+/* Let the front fit long messages. Always keep the proportions of Nina’s print on the back. */
+.story[data-phase='page'] .layer:has(.loose-fare) {
+  --ticket-top: max(calc(var(--top) + 2px), 3.8vh);
+  padding-top: var(--ticket-top);
+  background: radial-gradient(ellipse at 50% 45%, #2d1e2646, #181018ab 69%, #180f1ad6);
+}
+.loose-fare {
+  width: min(95vw, 100%, 86vh, 680px);
+  position: relative;
+  min-width: 0;
+  display: grid;
+  justify-items: stretch;
+  font: 560 clamp(15px, 1.3vw, 22px)/1.15 var(--reading);
+  color: var(--paper);
+  gap: clamp(12px, 2.75vh, 40px);
+  container-type: inline-size;
+}
+.fare-caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.9em;
+  font: 650 clamp(12px, 2.5cqi, 17px)/1.13 var(--mono);
+  text-shadow: 0 2px 6px #000;
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+}
+.fare-caption b {
+  color: var(--gold);
+  white-space: nowrap;
+}
+.fare-caption::before,
+.fare-caption::after {
+  content: '';
+  display: block;
+  align-self: center;
+  height: 1px;
+  width: min(14%, 4.5rem);
+  background: linear-gradient(to right, transparent, #e9c383a6);
+}
+.fare-caption::after {
+  transform: rotate(180deg);
+}
+.turn-table {
+  position: relative;
+  /* Keep the leading edge off the action row when the back turns up. */
+  perspective: max(1450px, 675cqi);
+  animation: lay-ticket 0.47s cubic-bezier(0.16, 0.86, 0.27, 1) both;
+  filter: drop-shadow(0 0.95em 1.62em #100b1384);
+}
+@keyframes lay-ticket {
+  from {
+    transform: translateY(3%) rotate(-5deg) scale(0.84);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) rotate(-1deg);
+    opacity: 1;
+  }
+}
+.little-slip {
+  --fare-edge: 15%;
+  display: grid;
+  width: 100%;
+  color: var(--print);
+  transform-style: preserve-3d;
+  transition: transform 0.475s cubic-bezier(0.28, 0.87, 0.32, 1);
+}
+.little-slip.face-down {
+  transform: rotateY(180deg);
+}
+.little-slip > span:not(.sr-fare) {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  grid-area: 1 / 1;
+  max-width: 100%;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.little-slip .slip-a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--fare-edge);
+  background:
+    repeating-linear-gradient(-27deg, #fae9c32b, #80482307 0.94px, transparent 2.15px 4.31px),
+    radial-gradient(ellipse farthest-side at center, #fcf1dbcc, transparent),
+    linear-gradient(111deg, #debe90, var(--paper-hue) 6%, #fae6c2 80%, #e1b883);
+  box-shadow:
+    inset 0 0 0 1px #e1c89b87,
+    inset 0 0 2.2em #86442338;
+  mask:
+    radial-gradient(circle at calc(100% - var(--fare-edge)) 0%, transparent 0 1.5cqi, black 1.7cqi),
+    radial-gradient(circle at calc(100% - var(--fare-edge)) 100%, transparent 0 1.5cqi, black 1.7cqi);
+  mask-composite: intersect;
+  min-height: 66.66cqi;
+  transform: translateZ(0.1px);
+}
+.sr-fare {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  width: 1px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.slip-a .receipt {
+  display: flex;
+  margin: 2cqi 2.8cqi 2cqi 2cqi;
+  border: 2px solid;
+  outline: 1px solid;
+  outline-offset: 0.56cqi;
+  padding: 2.4cqi 3.1cqi 2cqi;
+  flex-direction: column;
+  gap: 2.36cqi;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+}
+.souvenir-art {
+  display: block;
+  position: relative;
+  width: 98%;
+}
+.souvenir-art::before,
+.souvenir-art::after {
+  position: absolute;
+  content: '';
+  top: 47%;
+  left: 0;
+  width: 27%;
+  height: 1cqi;
+  border-block: 1px solid;
+  opacity: 0.65;
+}
+.souvenir-art::after {
+  right: 0;
+  left: auto;
+}
+.souvenir-art .fare-art {
+  display: block;
+  width: 30cqi;
+  margin: auto;
+}
+.slip-a strong {
+  font: 680 clamp(20px, 5.98cqi, 43px)/1.016 var(--display);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.ticket-reading {
+  font: 536 clamp(16px, 3.94cqi, 26px)/1.21 var(--reading);
+  color: #382a26;
+  letter-spacing: -0.016em;
+  max-width: 98%;
+  text-wrap: balance;
+}
+.ticket-heading,
+.ticket-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font: 660 clamp(12px, 2.27cqi, 17px)/1.1 var(--mono);
+  letter-spacing: 0.074em;
+  text-transform: uppercase;
+}
+.ticket-heading {
+  padding-bottom: 1.34cqi;
+  border-bottom: 0.36cqi solid;
+}
+.ticket-heading b {
+  width: 31%;
+  text-align: left;
+}
+.ticket-heading b:last-child {
+  text-align: right;
+}
+.ticket-heading .crest {
+  width: 11cqi;
+  max-height: 4.8cqi;
+}
+.ticket-foot {
+  border-top: 0.27cqi solid;
+  padding-top: 1.82cqi;
+  letter-spacing: 0.021em;
+}
+.slip-a .stub {
+  color: var(--paper-hue);
+  background:
+    linear-gradient(74deg, #d5946026, transparent 45%),
+    repeating-linear-gradient(33deg, transparent 0 3px, #fbeace0e 4px 5px), var(--print);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 3.8cqi 1.74cqi 2.6cqi;
+  border-left: 0.35cqi dashed #fae8c4af;
+  font: 650 2.57cqi/1 var(--mono);
+  gap: 1.32cqi;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.slip-a .stub {
+  flex-direction: column;
+}
+.stub b {
+  font: 800 6.9cqi/1 var(--display);
+  letter-spacing: -0.04em;
+}
+.stub span {
+  writing-mode: vertical-lr;
+  transform: rotate(180deg);
+}
+.stub i {
+  width: 3.66cqi;
+  aspect-ratio: 1/1;
+  border-radius: 50%;
+  background: #1a111a;
+  box-shadow:
+    inset 0 0.15em 0.4em #0e080e,
+    0 0.09em 0.04em #fffdcc9e;
+}
+.stub small {
+  letter-spacing: -0.02em;
+  font-size: 1.92cqi;
+  line-height: 1.2;
+}
+.slip-b {
+  position: relative;
+  transform: rotateY(180deg);
+  background: var(--paper-hue);
+  display: grid;
+  place-items: center;
+  mask:
+    radial-gradient(circle at var(--fare-edge) top, transparent 0 1.5cqi, black 1.7cqi),
+    radial-gradient(circle at var(--fare-edge) bottom, transparent 0 1.5cqi, black 1.7cqi);
+  mask-composite: intersect;
+}
+.slip-b:not(.failed) {
+  align-self: center;
+  aspect-ratio: 3/2;
+  width: 100%;
+}
+.slip-b.failed {
+  padding: 2rem;
+}
+.slip-b canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.slip-b small {
+  position: absolute;
+  left: auto;
+  bottom: 3cqi;
+  right: 3cqi;
+  color: #2a1f26;
+  background: #fbecd2de;
+  border-radius: 2px;
+  font: 700 clamp(12px, 2.37cqi, 15px)/1.2 var(--mono);
+  padding: 0.4em 0.6em 0.26em;
+}
+.ticket-controls {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(7px, 2.21cqi, 16px);
+}
+.ticket-turn,
+.ticket-exit {
+  display: contents;
+}
+.loose-fare[data-ticket='0'] .stub i::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: inherit;
+  box-shadow: inherit;
+  transform: translate(-1.43cqi, -4.67cqi);
+}
+.story .ticket-controls button {
+  font: 630 clamp(14px, 2.86cqi, 20px)/1 var(--reading);
+  letter-spacing: -0.02em;
+  text-wrap: nowrap;
+  min-height: 44px;
+  padding: 0.77em 1.1em;
+  gap: 0.48em;
+  border-radius: 2em;
+}
+.story .ticket-controls .round {
+  width: 2.77em;
+  min-width: 44px;
+  height: 2.77em;
+  padding: 0;
+}
+.story .ticket-controls button svg {
+  width: 1.32em;
+  height: 1.32em;
+}
+.story .ticket-controls .text-link {
+  padding: 0.65em 0.32em;
+  text-shadow: 0 1px 6px #09060a;
+}
+.story .ticket-controls .text-link:nth-last-child(3) {
+  min-width: 6.7em;
+}
+.story .ticket-controls .text-link svg {
+  transform: scaleX(-1);
+}
+.story .ticket-controls .text-link:hover {
+  color: var(--amber);
+}
+.fare-slip.found {
+  position: relative;
+}
+.fare-slip.found button.perforated::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.fare-slip.found .browse-link {
+  position: relative;
+  z-index: 1;
+}
+.fare-slip.found .way-type svg {
+  width: 1.21em;
+  height: 1.21em;
+  vertical-align: middle;
+}
+.fare-slip.found button.perforated:focus-visible {
+  outline-offset: -5px;
+}
+.fare-slip.found:has(.perforated:hover, .perforated:focus-visible) .fare-body {
+  background: #fcf1d84a;
+}
+.fare-slip.found:has(.perforated:hover, .perforated:focus-visible) .way-type svg {
+  transform: scale(1.15);
+}
+@container (max-width:470px) {
+  .ticket-heading b {
+    width: auto;
+  }
+  .ticket-heading .crest {
+    width: 15cqi;
+    max-height: none;
+  }
+  .ticket-foot {
+    font-size: clamp(10px, 2.7cqi, 12px);
+    letter-spacing: 0;
+  }
+  .souvenir-art .fare-art {
+    width: 34cqi;
+  }
+  .ticket-reading {
+    max-width: 100%;
+    line-height: 1.24;
+  }
+  .slip-a .receipt {
+    gap: 3cqi;
+    padding: 3.35cqi;
+  }
+  .stub span {
+    font-size: clamp(10px, 3cqi, 14px);
+  }
+  .stub small {
+    font-size: clamp(8px, 2.3cqi, 12px);
+  }
+  .story .ticket-controls {
+    flex-wrap: wrap;
+  }
+  .story .ticket-controls .btn {
+    padding: 0.77em 0.89em;
+  }
+  .story .ticket-controls .text-link {
+    padding: 0.78em 0.28em;
+    min-width: 0;
+  }
+  .ticket-controls:has(.secondary) :is(.ticket-turn, .ticket-exit) {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+}
+@container (max-width:332px) {
+  .story .ticket-controls button {
+    font-size: 13.5px;
+  }
+  .story .ticket-controls {
+    gap: 6px;
+  }
+}
+@media (max-height: 570px) and (min-width: 480px) {
+  .story[data-phase='page'] .layer:has(.loose-fare) {
+    padding-top: var(--top);
+  }
+  .loose-fare {
+    width: min(calc(100vw - 164px), 132vh);
+    margin-right: 100px;
+    gap: 9px;
+  }
+  .loose-fare .fare-caption {
+    display: none;
+  }
+  .loose-fare .ticket-controls:has(.secondary) :is(.ticket-turn, .ticket-exit) {
+    display: contents;
+  }
+  .loose-fare .ticket-controls {
+    flex-direction: column;
+    position: absolute;
+    left: calc(100% + 0.66rem);
+    bottom: 0;
+    width: 112px;
+    gap: 4px;
+  }
+  .story .loose-fare .ticket-controls button {
+    font-size: 13px;
+    min-height: 39px;
+    gap: 0.3em;
+    flex: 0 1 auto;
+    padding: 0.46em 0.62em;
+  }
+  .story .loose-fare .ticket-controls .round {
+    width: 40px;
+    min-width: 40px;
+  }
+  .story .loose-fare .ticket-controls .btn svg {
+    width: 1.05em;
+    height: 1.05em;
+  }
+  .loose-fare .slip-a .receipt {
+    gap: 1.7cqi;
+    padding: 2.75cqi;
+  }
+  .loose-fare .ticket-reading {
+    font-size: clamp(14px, 3.82cqi, 24px);
+    line-height: 1.13;
+  }
+  .loose-fare .souvenir-art .fare-art {
+    width: 27cqi;
+  }
+}

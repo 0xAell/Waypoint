@@ -1,0 +1,787 @@
+/* The counter, in two rows. A long voice line gets its own place under
+   the desk, even with large text. Every section scrolls inside the safe area. */
+.story:is([data-phase='post'], [data-phase='reply']) {
+  --sticker: #f8dca9;
+  --type: #30212a;
+  --rust: #8f2b35;
+  --flap: clamp(1rem, 1.85vw, 2.25rem);
+  --flag: clamp(14px, 0.48vw + 10px, 21px);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+  gap: 0.68rem;
+  align-items: center;
+  background: #18101980;
+  backdrop-filter: blur(6px);
+  pointer-events: auto;
+  font: 525 1rem/1.22 var(--reading);
+}
+.story:is([data-phase='post'], [data-phase='reply']) .layer {
+  grid-row: 1;
+  grid-column: 1/-1;
+  position: relative;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  display: grid;
+  place-items: safe center;
+  padding: 2px;
+}
+.story:is([data-phase='post'], [data-phase='reply']) .story-tools {
+  grid-row: 2;
+  grid-column: 2;
+  position: static;
+  z-index: 1;
+}
+.story:is([data-phase='post'], [data-phase='reply']) .subtitle {
+  grid-row: 2;
+  grid-column: 1;
+  position: relative;
+  transform: none;
+  inset: auto;
+  justify-self: center;
+  transform: translateX(min(54px, max(0px, (100vw - 48em)/2)));
+  font-weight: 540;
+  font-size: calc(var(--flag) * 1.1 * var(--cap-scale));
+  padding: 0.58em 0.87em;
+  max-width: min(38em, 100%);
+}
+.story .airmail {
+  display: grid;
+  width: min(100%, 48rem);
+  min-width: 0;
+  gap: 1em;
+  position: relative;
+  padding: var(--flap);
+  background: linear-gradient(124deg, #32212a, #231720 73%);
+  border-radius: 1em;
+  border: 1px solid #f6d49591;
+  box-shadow:
+    inset 0 -5px #1d141baa,
+    inset 0 0 0 3px #57736b5e;
+}
+.story .airmail:before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(var(--flap) * 0.8);
+  right: calc(var(--flap) * 0.8);
+  height: 0.41em;
+  background: repeating-linear-gradient(
+    -51deg,
+    #d85d46 0 0.85em,
+    #fcf1dd 0.85em 1.48em,
+    #5994a4 1.48em 2.33em,
+    #fcf1dd 2.33em 2.96em
+  );
+}
+.airmail .post-mast {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.38em;
+}
+.airmail .post-mast .mini {
+  color: var(--sticker);
+  min-width: 0;
+  gap: 0.8em;
+  letter-spacing: 0.1em;
+}
+.airmail .post-mast .crest {
+  width: 3.4em;
+}
+.story .airmail .post-mast h2 {
+  font: 720 2.17em/1.14 var(--display);
+  grid-column: 1;
+  padding: 0;
+  margin: 0;
+  letter-spacing: -0.042em;
+}
+.airmail .delivered {
+  grid-column: 2;
+  grid-row: 1/3;
+  display: grid;
+  align-self: stretch;
+  align-content: center;
+  justify-items: center;
+  padding-inline: 1.21em 0.31em;
+  border-left: 1px dashed #f7d79e80;
+  color: #e9ca92;
+  font-weight: 615;
+  gap: 0.16em;
+}
+.airmail .delivered b {
+  font: 610 1.25em/1 var(--mono);
+}
+.story .airmail p {
+  font: 510 1em/1.28 var(--reading);
+  margin: 0;
+  color: #fcf1dc;
+  text-wrap: pretty;
+}
+.story .airmail .departures {
+  display: grid;
+  gap: 0.59em;
+}
+.airmail .air-ticket {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  grid-template-columns: 18% minmax(0, 1fr) auto 5.15em;
+  grid-template-areas: 'stamp title best action';
+  gap: 0.57em 0.92em;
+  padding: 0.75em 0.67em 0.75em 0.8em;
+  position: relative;
+  border-radius: 0.52em;
+  color: var(--type);
+  background: linear-gradient(92deg, #fceed9, #fae8c8 62%, #ead2a7);
+  border: 1px solid #fcf1db;
+  box-shadow:
+    inset 0 -3px 3px #8e673743,
+    0 3px #1a1019;
+  transition: background 0.17s;
+}
+.airmail .stamp-cut {
+  --punch: 3px;
+  grid-area: stamp;
+  position: relative;
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 2px 1px #3a141836);
+}
+.airmail .postal-print {
+  width: 100%;
+  display: block;
+  padding: calc(var(--punch) * 1.4);
+  background: #fef9ef;
+  mask:
+    radial-gradient(circle var(--punch) at 0 50%, transparent 67%, #000 83%) left / calc(2 * var(--punch))
+      calc(2 * var(--punch)) repeat-y,
+    radial-gradient(circle var(--punch) at 100% 50%, transparent 67%, #000 83%) right / calc(2 * var(--punch))
+      calc(2 * var(--punch)) repeat-y,
+    radial-gradient(circle var(--punch) at 50% 0, transparent 67%, #000 83%) top / calc(2 * var(--punch))
+      calc(2 * var(--punch)) repeat-x,
+    radial-gradient(circle var(--punch) at 50% 100%, transparent 67%, #000 83%) bottom / calc(2 * var(--punch))
+      calc(2 * var(--punch)) repeat-x,
+    linear-gradient(#000 0 0) center / calc(100% - 4 * var(--punch) + 2px) calc(100% - 4 * var(--punch) + 2px) no-repeat;
+}
+.airmail .destination {
+  grid-area: title;
+  display: grid;
+  gap: 0.24em;
+}
+.airmail .destination small,
+.paper-letter small {
+  font: 620 0.72em/1.15 var(--mono);
+  text-transform: uppercase;
+  color: var(--rust);
+  letter-spacing: 0.052em;
+}
+.airmail .destination em {
+  font-style: normal;
+}
+.airmail .destination b {
+  font: 700 1.24em/1.08 var(--display);
+  letter-spacing: -0.018em;
+  color: #2f2029;
+}
+.airmail .destination > span {
+  font-size: 0.94em;
+  font-weight: 540;
+}
+.airmail .tally {
+  grid-area: best;
+  display: grid;
+  gap: 0.4em;
+  text-align: left;
+}
+.airmail .address-score {
+  font-weight: 605;
+  display: inline-flex;
+  gap: 0.24em;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.airmail .tally .address-score {
+  font-size: 0.9em;
+}
+.airmail .address-score i {
+  font-weight: 735;
+  min-width: 2.4em;
+  color: #812730;
+  font-style: normal;
+}
+.airmail .address-score small {
+  display: none;
+}
+.airmail .unflown {
+  font-size: 0.91em;
+  color: #71422d;
+  font-weight: 625;
+}
+.airmail .send-letter {
+  grid-area: action;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.66em;
+  background: #342229;
+  color: #fbebcf;
+  border-radius: 0.4em;
+  font-weight: 710;
+  font-size: 1em;
+  padding: 0.53em 0.4em;
+}
+.airmail .send-letter svg {
+  width: 0.93em;
+  height: 0.93em;
+  margin-left: 0.24em;
+}
+.airmail button:focus-visible {
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .airmail .air-ticket:hover {
+    background: #fcf0d7;
+  }
+  .airmail .air-ticket:hover .send-letter {
+    background: #902c36;
+    color: #fbefd5;
+  }
+}
+.story .airmail .mail-footer {
+  display: flex;
+  gap: 1.12em;
+  align-items: center;
+}
+.story .mail-footer p {
+  font-size: 0.95em;
+  line-height: 1.4;
+}
+.story .mail-footer kbd {
+  background: #353c50;
+  border: 1px solid #fae8c749;
+  border-radius: 0.25em;
+  color: #fbeccc;
+  padding: 0.18em 0.32em 0.05em;
+  font: 620 0.88em/1 var(--mono);
+}
+.mail-footer .town-link {
+  display: inline-flex;
+  align-items: center;
+  margin-right: auto;
+  padding-inline: 0.52em;
+  font-weight: 680;
+  min-height: 42px;
+}
+.mail-footer .town-link svg {
+  width: 1em;
+  height: 1em;
+}
+.story .airmail .mail-footer .btn {
+  font: 665 1em/1.1 var(--reading);
+  min-height: 44px;
+  gap: 0.32em;
+  padding: 0.64em 0.98em;
+}
+.story .airmail.letter {
+  width: min(100%, 39em);
+  gap: 1.12em;
+}
+.letter .paper-letter {
+  display: grid;
+  gap: 1.06em;
+  grid-template-columns: minmax(4.7em, 30%) minmax(0, 1fr);
+  align-items: center;
+  background: linear-gradient(96deg, #fae8c9, #fcf1dc);
+  border-radius: 0.4em;
+  padding: 1.24em;
+  box-shadow:
+    0 2px 0 #9f7143,
+    0 3px 0 #f4dbac;
+}
+.address-print {
+  position: relative;
+  transform: rotate(-3deg);
+}
+.address-print i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  left: -0.4em;
+  bottom: -0.63em;
+  width: 2.28em;
+  height: 2.28em;
+  border-radius: 50%;
+  border: 4px double;
+  font: bold 1.55em/1 var(--display);
+  color: #862730;
+  transform: rotate(-14deg);
+  background: #fbeacce3;
+}
+.story .paper-letter small {
+  font-size: 0.76em;
+  display: block;
+  margin-bottom: 0.63em;
+}
+.story .airmail .paper-letter p {
+  font: 610 1.11em/1.31 var(--display);
+  color: #34242f;
+  letter-spacing: -0.006em;
+}
+.mail-receipt {
+  display: grid;
+  gap: 0.88em;
+}
+.mail-counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5em;
+}
+.mail-counts span {
+  display: grid;
+  gap: 0.31em;
+  text-align: center;
+  font-size: 0.89em;
+  font-weight: 560;
+}
+.mail-counts span + span {
+  border-left: 1px dashed #f8dfb350;
+}
+.mail-counts b {
+  font: 645 1.42em/1 var(--mono);
+  color: #f6d99b;
+}
+.stamp-line {
+  display: flex;
+  gap: 0.35em;
+}
+.stamp-line span {
+  flex: 1;
+  padding: 0.44em 0;
+  text-align: center;
+  line-height: 1;
+  font-size: 1.06em;
+  color: #fcf4e0;
+  border-radius: 0.26em;
+  border: 1px solid #fcf3e082;
+  background: #1e141a;
+}
+.stamp-line .flag-centre {
+  background: #f1c988;
+  color: #23171f;
+}
+.stamp-line .flag-stamp {
+  background: #9ce0c8;
+  color: #25181d;
+}
+.stamp-line .flag-edge {
+  background: #8a373f;
+}
+.stamp-line .flag-miss {
+  color: #f9e2bc;
+}
+.record-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.38em;
+  align-items: center;
+}
+.record-label strong,
+.record-label .address-score i {
+  color: #f2d08c;
+}
+.record-label small {
+  font: 545 0.88em/1.16 var(--reading);
+}
+.record-label .address-score small {
+  display: inline;
+}
+.story .letter .mail-footer {
+  padding-top: 0.85em;
+  border-top: 1px dashed #f7deb36b;
+}
+
+@media (max-height: 760px), (max-width: 860px) {
+  .story:is([data-phase='post'], [data-phase='reply']) {
+    --flap: 1.2rem;
+    font-size: clamp(14px, min(1em, 1.22vw + 8px), 19px);
+  }
+  .story .airmail,
+  .story .airmail.letter {
+    gap: 0.74em;
+  }
+  .story .airmail .post-mast h2 {
+    font-size: 1.98em;
+  }
+  .airmail .air-ticket {
+    padding: 0.6em 0.7em;
+    grid-template-columns: 15.6% minmax(0, 1fr) auto 5.2em;
+    gap: 0.76em;
+  }
+  .story .airmail .mail-footer {
+    gap: 0.77em;
+  }
+}
+@media (max-width: 660px) {
+  .story:is([data-phase='post'], [data-phase='reply']) {
+    --flap: 1.08rem;
+    --flag: 14px;
+    gap: 0.4rem;
+  }
+  .story:is([data-phase='post'], [data-phase='reply']) .story-tools .round {
+    height: 39px;
+    width: 39px;
+  }
+  .story:is([data-phase='post'], [data-phase='reply']) .subtitle {
+    padding: 0.49em 0.56em;
+    font-size: calc(1em * var(--cap-scale));
+    text-wrap: pretty;
+  }
+  .airmail .air-ticket {
+    grid-template-columns: 20% minmax(0, 1fr) 5em;
+    grid-template-areas: 'stamp title action' 'stamp best action';
+    gap: 0.39em 0.78em;
+  }
+  .airmail .tally {
+    display: flex;
+    align-items: center;
+    gap: 0.6em 0.79em;
+    flex-wrap: wrap;
+    font-size: 0.96em;
+  }
+  .airmail .tally:has(.unflown) {
+    display: none;
+  }
+  .airmail .address-score {
+    gap: 0.25em;
+  }
+  .airmail .address-score i {
+    min-width: 0;
+  }
+  .story .airmail .post-mast h2 {
+    font-size: 1.79em;
+  }
+  .story .airmail .post-mast .mini {
+    font-size: 10px;
+    letter-spacing: 0.05em;
+  }
+  .airmail .destination em,
+  .story .airmail .delivered,
+  .story .airmail p > span:not([data-deck]) {
+    display: none;
+  }
+  .story .airmail .paper-letter {
+    padding: 1em;
+    grid-template-columns: 26% 1fr;
+    gap: 0.93em;
+  }
+  .story .airmail .paper-letter p {
+    font-size: 1.03em;
+  }
+  .address-print i {
+    font-size: 1.15em;
+  }
+  .story .airmail .mail-footer .btn {
+    padding: 0.6em 0.57em;
+    min-height: 39px;
+  }
+  .letter .record-label {
+    justify-content: center;
+    text-align: center;
+  }
+  .stamp-line {
+    gap: 0.22em;
+  }
+  .mail-counts b {
+    font-size: 1.22em;
+  }
+}
+@media (max-width: 440px) {
+  .story:is([data-phase='post'], [data-phase='reply']) {
+    --flap: 0.87rem;
+  }
+  .story:is([data-phase='post'], [data-phase='reply']) .layer {
+    padding-inline: 0;
+  }
+  .airmail .air-ticket {
+    padding: 0.64em 0.52em;
+    grid-template-columns: 20% minmax(0, 1fr) 3.8em;
+    gap: 0.31em 0.48em;
+  }
+  .airmail .destination {
+    gap: 0.22em;
+  }
+  .airmail .destination b {
+    font-size: 1.12em;
+  }
+  .airmail .destination small {
+    font-size: 0.71em;
+    letter-spacing: 0;
+  }
+  .airmail .send-letter {
+    font-size: 0.86em;
+    min-height: 38px;
+    padding: 0.34em;
+  }
+  .airmail .send-letter svg {
+    display: none;
+  }
+  .airmail .address-score {
+    font-size: 0.86em;
+  }
+  .story .airmail .mail-footer {
+    gap: 0.46em;
+  }
+  .story .airmail .mail-footer .btn {
+    font-size: 0.96em;
+  }
+  .story .mail-footer .town-link {
+    font-size: 0.96em;
+    padding-inline: 0;
+  }
+  .story .letter .mail-footer .btn svg {
+    display: none;
+  }
+  .stamp-line span {
+    font-size: 0.94em;
+  }
+  .mail-counts {
+    gap: 0.1em;
+  }
+  .mail-counts b {
+    font-size: 1.14em;
+    letter-spacing: -0.05em;
+  }
+  .mail-counts span {
+    font-size: 0.88em;
+  }
+  .story .airmail .paper-letter {
+    padding: 1em 0.75em;
+  }
+  .record-label .address-score small {
+    font-size: 0.92em;
+  }
+}
+@media (max-height: 590px) and (orientation: landscape) {
+  .story:is([data-phase='post'], [data-phase='reply']) {
+    --flap: 0.8rem;
+    padding: max(6px, env(safe-area-inset-top)) var(--right) max(6px, env(safe-area-inset-bottom)) var(--left);
+    gap: 0.45rem;
+    font-size: clamp(14px, 1.52vw, 17px);
+  }
+  .story:is([data-phase='post'], [data-phase='reply']) .story-tools .round {
+    height: 36px;
+    width: 36px;
+  }
+  .story:is([data-phase='post'], [data-phase='reply']) .subtitle {
+    font-size: calc(1em * var(--cap-scale));
+    padding: 0.36em 0.67em;
+  }
+  .story .airmail,
+  .story .airmail.letter {
+    width: min(100%, 62em);
+    gap: 0.5em;
+  }
+  .story .airmail .post-mast {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.8em;
+  }
+  .story .airmail .post-mast h2 {
+    order: -1;
+    font-size: 1.59em;
+  }
+  .story .airmail .post-mast .mini {
+    font-size: 0.74em;
+    gap: 0.36em;
+  }
+  .story .airmail .post-mast .mini svg {
+    width: 2.4em;
+  }
+  .airmail .delivered {
+    display: none;
+  }
+  .story .airmail .departures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5em;
+  }
+  .story .airmail .air-ticket {
+    grid-template-columns: 40% 1fr;
+    grid-template-areas: 'stamp action' 'title title' 'best best';
+    grid-template-rows: auto auto min-content;
+    padding: 0.52em;
+    gap: 0.36em 0.47em;
+    justify-content: center;
+  }
+  .airmail .stamp-cut {
+    max-width: 114px;
+  }
+  .airmail .send-letter {
+    padding: 0.5em;
+    min-height: 32px;
+    font-size: 0.95em;
+  }
+  .airmail .destination {
+    gap: 0.16em;
+  }
+  .airmail .destination small,
+  .airmail .tally .address-score {
+    font-size: 0.8em;
+    letter-spacing: 0;
+  }
+  .airmail .destination b {
+    font-size: 1.16em;
+  }
+  .airmail .destination em,
+  .airmail .unflown {
+    display: none;
+  }
+  .airmail .address-score i {
+    min-width: 0;
+  }
+  .airmail .tally {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45em;
+  }
+  .story .airmail .mail-footer .btn,
+  .story .airmail .town-link {
+    padding: 0.46em 0.71em;
+    min-height: 35px;
+  }
+  .story .airmail .paper-letter {
+    padding: 0.6em 0.9em;
+    grid-template-columns: minmax(4.66em, 15%) 1fr;
+  }
+  .story .airmail .paper-letter p {
+    font-size: 1.08em;
+  }
+  .story .airmail .paper-letter small {
+    margin-bottom: 0.19em;
+  }
+  .story .airmail .address-print i {
+    font-size: 0.99em;
+  }
+  .mail-receipt {
+    gap: 0.5em;
+  }
+  .mail-receipt .stamp-line span {
+    padding: 0.35em;
+  }
+  .mail-counts span {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.48em;
+  }
+  .mail-counts b {
+    font-size: 1.14em;
+  }
+  .story .letter .mail-footer {
+    padding-top: 0.46em;
+  }
+}
+@media (max-height: 385px) and (orientation: landscape) {
+  .story .airmail .post-mast .mini {
+    font-size: 10px;
+  }
+  .story .airmail .post-mast .mini svg,
+  .airmail .destination > span,
+  .story .airmail p > span:not([data-deck]),
+  .airmail .send-letter svg {
+    display: none;
+  }
+  .airmail .destination small {
+    font-size: 10px;
+  }
+  .airmail .destination b {
+    font-size: 1.03em;
+  }
+  .airmail .air-ticket .stamp-cut {
+    --punch: 2px;
+    max-width: 67px;
+  }
+  .airmail .mail-counts span {
+    font-size: 0.9em;
+  }
+  .airmail .mail-counts b {
+    font-size: 1.02em;
+  }
+  .story .letter .mail-receipt {
+    display: grid;
+    grid-template-columns: 55% 1fr;
+    align-items: center;
+  }
+  .story .letter .mail-counts {
+    grid-column: 1/-1;
+  }
+  .record-label {
+    display: block;
+    text-align: right;
+  }
+  .record-label small {
+    display: none;
+  }
+  .story .letter .mail-receipt .address-score small {
+    display: none;
+  }
+  .story .letter .stamp-line span {
+    padding: 0.23em 0;
+  }
+  .story .airmail .paper-letter p {
+    font-size: 1em;
+  }
+  .story .airmail .stamp-cut {
+    max-width: 83px;
+  }
+}
+
+.airmail .destination small span {
+  font-size: inherit;
+}
+@media (min-width: 806px) and (min-height: 591px) {
+  .airmail .tally .address-score small {
+    display: inline;
+    font-size: 0.92em;
+    color: #6a432e;
+  }
+  .airmail .tally .address-score small span {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .airmail .destination small span {
+    display: none;
+  }
+  .airmail .air-ticket {
+    padding: 0.59em 0.45em;
+    grid-template-columns: 18% minmax(0, 1fr) 3.47em;
+  }
+  .airmail .destination b {
+    font-size: 1.05em;
+  }
+  .airmail .tally {
+    gap: 0.41em;
+  }
+}
+@media (max-width: 375px) and (max-height: 635px) {
+  .story:is([data-phase='post'], [data-phase='reply']) {
+    --flap: 0.68rem;
+  }
+  .airmail.dispatch-mail .post-mast .mini,
+  .airmail .destination > span {
+    display: none;
+  }
+  .story .airmail .departures {
+    gap: 0.41em;
+  }
+  .airmail .air-ticket {
+    padding: 0.51em 0.42em;
+  }
+}

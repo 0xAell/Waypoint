@@ -1,0 +1,765 @@
+/* Clear sightline from the centre mirror to the brake lights. The left
+   edge carries the timetable, the right edge the passenger tickets. */
+.drive {
+  --deck: #1f141bf5;
+  --shade: #23171eee;
+  --edge: #dab6828c;
+  --driver: clamp(240px, 19.2vw, 330px);
+  --side: clamp(265px, 23vw, 392px);
+  --mirror: min(25vw, 43vh, 448px);
+  --dial: min(20vh, 14vw, 223px);
+  --pedal: 0px;
+  --route: min(29vw, 23rem);
+  --gutter: clamp(5px, 0.52vw, 10px);
+  --gauge: calc(var(--dial) + 3rem);
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.16s,
+    visibility 0.16s;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--reading);
+  font-weight: 540;
+  color: #fcf0d9;
+  line-height: 1.19;
+}
+.drive.on:not(.talking) {
+  opacity: 1;
+  visibility: visible;
+}
+.drive:not(.on) {
+  transition: none;
+}
+.drive.story-drive.into-town {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.46s;
+}
+.drive.story-drive.into-town button {
+  pointer-events: none;
+}
+.drive .mirror {
+  position: absolute;
+  top: var(--top);
+  left: 50%;
+  width: var(--mirror);
+  aspect-ratio: 3.3;
+  transform: translateX(-50%);
+  border-radius: 25px / 15px;
+  box-shadow:
+    0 0 0 3px #1a1117,
+    0 0 0 4px #c6995bcc,
+    0 0 0 6px #231921,
+    0 9px 17px #0007;
+}
+.drive .mirror.off {
+  visibility: hidden;
+}
+.dash .only-read {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.drive
+  :where(
+    .panel-tl,
+    .line,
+    .cue,
+    .prompt,
+    .bark,
+    .toast,
+    .speed,
+    .tool,
+    .assist,
+    .course,
+    .take-picture,
+    .bag-round,
+    .touch-pad button
+  ) {
+  background: var(--shade);
+  border: 1px solid var(--edge);
+  box-shadow:
+    inset 0 1px #ffffff1c,
+    inset 0 -2px #170f1856,
+    0 3px 8px #120b126b;
+  border-radius: 0.58rem;
+}
+.drive button:is(.on, .pressed) {
+  border-color: #edbd64;
+  color: var(--amber);
+  background-color: #291c21;
+}
+.drive :where(.blind-night, .stop-count, .stat span, .t-alight) {
+  font: 640 0.78em/1.15 var(--mono);
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
+}
+.docket {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  width: var(--driver);
+}
+.panel-tl {
+  overflow: hidden;
+}
+.blind {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65em;
+  padding: 0.42em 0.78em;
+  color: #fae6c5;
+  background: #191016;
+  box-shadow: 0 1px #f2d5a638;
+}
+.blind-clock {
+  font: 725 1.94em/1 var(--display);
+  color: #f0c97f;
+}
+.blind-night {
+  white-space: nowrap;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 5fr 6fr;
+  padding: 0.61em 0.8em 0.67em;
+  gap: 0.48em;
+}
+.stat {
+  display: grid;
+  align-content: start;
+  row-gap: 0.2em;
+}
+.stat span {
+  color: #d6dedc;
+}
+.stat b {
+  font: 660 1.16em/1.08 var(--mono);
+}
+.stat:first-child {
+  border-right: 1px solid #e2cd9540;
+}
+.stat .bar {
+  height: 3px;
+  margin-top: 0.04em;
+}
+.stat.low b {
+  color: #ff9b82;
+}
+.stat.low .bar i {
+  background: #ff866e;
+}
+.drive .bar {
+  background-color: #d1ded02b;
+  overflow: hidden;
+  border-radius: 12px;
+}
+.drive .bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: #8dd9b3;
+}
+.drive .tools {
+  display: flex;
+  width: 100%;
+  align-items: stretch;
+  gap: 0.3em;
+  margin-top: var(--gutter);
+}
+.drive .tools button {
+  flex: 1;
+  min-height: clamp(40px, 3vw, 50px);
+  min-width: 0;
+  height: auto;
+  width: auto;
+  background-color: var(--deck);
+  font-weight: 710;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.drive .tools button:hover,
+.drive .course-actions button:hover,
+.drive .line:hover {
+  border-color: #f1d59e;
+}
+.drive .tools svg {
+  width: clamp(19px, 1.52vw, 27px);
+  height: auto;
+}
+.drive .tools .slow,
+.drive.story-drive .tools :is(.assist, .slow) {
+  display: none;
+}
+.drive.practice:not(.story-drive) .tools .slow {
+  display: inline-flex;
+  font: 700 1.26em/1 var(--reading);
+}
+.drive:not(.practice) .tools .assist {
+  padding-inline: 0.39em;
+  gap: 0.37em;
+  flex: 1.9;
+  font: 720 0.9em/1 var(--reading);
+}
+.drive.practice .assist span {
+  display: none;
+}
+.drive .tools button.on {
+  background: #f0ca81;
+  color: #23171f;
+  box-shadow:
+    inset 0 -2px #af7338,
+    0 3px 7px #160f175e;
+  border-color: #eebf69;
+}
+.drive .tools .assist:not(.on) {
+  color: #d5cfc6;
+}
+.course-actions {
+  display: none;
+}
+.drive.practice .course-actions {
+  display: grid;
+  justify-items: stretch;
+  position: absolute;
+  top: var(--top);
+  right: var(--right);
+  gap: var(--gutter);
+}
+.drive .course-actions button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.68em;
+  min-height: 44px;
+  padding: 0.52em 0.85em;
+  color: var(--amber);
+  font-weight: 680;
+}
+.drive .course-actions .bag-round {
+  display: none;
+  color: #21181c;
+  background: #f1cb84;
+}
+.drive .course-actions .bag-round.offered {
+  display: flex;
+}
+.touch .drive :is(.course-actions, .dots) kbd {
+  display: none;
+}
+
+/* Perforated tram tickets. The two bars track the rider and the task
+   independently. Orange means there’s a reason to look over now. */
+.drive .carriage-rail {
+  display: contents;
+}
+.drive .tickets {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  right: var(--right);
+  top: var(--top);
+  width: var(--side);
+  max-height: calc(100% - var(--top) - var(--bottom) - var(--pedal) - var(--gauge));
+  gap: var(--gutter);
+  overflow: auto;
+  border-radius: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: #dab987aa transparent;
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+.drive .ticket {
+  flex: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.48em;
+  padding: 0.66em 0.85em 0.68em 1.03em;
+  position: relative;
+  font-size: clamp(14px, min(1.11vw, 1.91vh), 18px);
+  line-height: 1.24;
+  color: var(--ink);
+  border-radius: 0.44em;
+  text-align: left;
+  background:
+    linear-gradient(90deg, var(--c) 0.35em, transparent 0.35em), linear-gradient(112deg, #fbeacc, #fdf4e3 52%, #fae7c5);
+  mask: radial-gradient(circle at 100% 56%, transparent 0.33em, black 0.36em);
+  box-shadow: inset 0 -2px #7c511c4d;
+}
+.drive .ticket:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: -4px;
+}
+.drive .ticket:hover {
+  box-shadow: inset 0 0 0 3px #b8833a;
+}
+.drive .ticket.warn {
+  order: -1;
+  box-shadow: inset 0 0 0 3px #d43c20;
+}
+.t-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.68em;
+}
+.drive .ticket .sitter {
+  width: 3.28em;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: 100%;
+  outline: 1px solid #b69763;
+  outline-offset: 1px;
+}
+.t-name {
+  font-size: 0.95em;
+  color: #71472f;
+  font-weight: 640;
+}
+.t-rule {
+  font: 715 1.12em/1.09 var(--display);
+  letter-spacing: -0.018em;
+  margin-top: 0.11em;
+}
+.t-status {
+  font-weight: 565;
+  text-wrap: pretty;
+}
+.ticket.warn .t-status {
+  color: #962530;
+  font-weight: 680;
+}
+.t-meter,
+.t-mood {
+  display: flex;
+  align-items: center;
+  gap: 0.46em;
+  font-weight: 660;
+}
+.t-meter[hidden] {
+  display: none;
+}
+.t-meter {
+  font-size: 0.9em;
+  color: #27433d;
+}
+.t-mood {
+  font-size: 0.86em;
+  color: #245242;
+  padding-top: 0.47em;
+  border-top: 1px dashed #bca380;
+}
+.drive .t-alight {
+  font-size: 0.95em;
+  margin-left: auto;
+  color: #754b33;
+  letter-spacing: 0;
+}
+.t-alight::before {
+  content: '→ ';
+  color: #985438;
+}
+.t-pct {
+  font: 700 0.98em/1 var(--mono);
+}
+.drive .ticket .bar {
+  height: 0.36em;
+  background: #483f2c33;
+  flex: auto;
+}
+.drive .t-meter .bar i {
+  background: #3e4c72;
+}
+.drive .t-mood .bar {
+  max-width: 29%;
+}
+.drive .t-mood .bar i {
+  background: #327353;
+}
+.drive .unhappy .t-mood,
+.drive .warn .t-meter {
+  color: #932d37;
+}
+.drive .unhappy .t-mood .bar i,
+.drive .warn .t-meter .bar i {
+  background: #ab3843;
+}
+.drive .many .ticket {
+  gap: 0.35em;
+  padding-block: 0.55em;
+}
+.many .t-status {
+  display: none;
+}
+.many .ticket.warn .t-status {
+  display: block;
+}
+.drive .many .ticket .sitter {
+  width: 2.7em;
+}
+.drive .crowded .ticket .sitter {
+  width: 2.3em;
+}
+.crowded .t-rule {
+  font: 720 1.02em/1.05 var(--reading);
+}
+.crowded .t-name {
+  font-size: 0.91em;
+}
+.crowded .t-mood {
+  padding-top: 0.2em;
+  border: 0;
+}
+.crowded .t-meter {
+  font-size: 0.83em;
+}
+
+/* Road sign and turn cues share a single column. Extra feedback rises
+   from the top, leaving the door prompt and the road unobstructed. */
+.route-board {
+  position: absolute;
+  bottom: calc(var(--bottom) + var(--pedal));
+  left: var(--left);
+  width: var(--route);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gutter);
+}
+.drive .line {
+  width: 100%;
+  text-align: left;
+  padding: 0.74em 0.84em 0.85em;
+}
+.line-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  justify-content: space-between;
+}
+.drive .stop-count {
+  color: var(--amber);
+  flex: none;
+}
+.stop-meta {
+  color: #9de8be;
+  text-align: right;
+  font-weight: 690;
+  font-size: 0.91em;
+}
+.stop-meta.late {
+  color: #ffb291;
+}
+.lit-sign {
+  display: flex;
+  gap: 0.74em;
+  align-items: center;
+  margin-top: 0.38em;
+}
+.stop-name {
+  font: 700 clamp(21px, 1.66vw, 33px)/1.08 var(--display);
+  letter-spacing: -0.027em;
+  text-wrap: balance;
+}
+.stop-cut {
+  flex: none;
+  width: 17%;
+  aspect-ratio: 1.364;
+  display: block;
+}
+.stop-cut:empty {
+  display: none;
+}
+.stop-cut .stop-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.dots {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1em 0.28em 0.1em;
+  gap: 2px;
+}
+.dots::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1px);
+  height: 2px;
+  inset-inline: 0;
+  background: #d2cabe4d;
+}
+.dot {
+  display: block;
+  position: relative;
+  width: 0.54em;
+  height: 0.54em;
+  background: #697c7c;
+  border-radius: 50%;
+}
+.dot.done {
+  background: #dcb472;
+}
+.dot.next {
+  background: #f6d598;
+  box-shadow:
+    0 0 0 2px #21181d,
+    0 0 0 4px #e0be83;
+}
+.pips {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1px;
+}
+.pips i {
+  width: 0.35em;
+  height: 0.35em;
+  border-radius: 50%;
+}
+.dot.next .pips {
+  bottom: calc(100% + 5px);
+}
+.drive.practice .dots {
+  margin: 0.66em 0 0;
+  font-size: 0.9em;
+  text-align: left;
+}
+.drive.practice .dots::before,
+.touch .practice .dots {
+  display: none;
+}
+.drive .cue {
+  padding: 0.38em 0.76em;
+  font-weight: 730;
+  font-size: 1.09em;
+}
+.cue:empty,
+.drive .toasts:empty {
+  display: none;
+}
+.cue[data-type='green'] {
+  color: var(--green);
+}
+.drive .cue[data-type='red'] {
+  background: #9d353f;
+  color: white;
+}
+.cue[data-type='amber'],
+.cue[data-type='bay'] {
+  color: var(--amber);
+}
+.drive :is(.toasts, .cue, .prompt, .tickets):empty {
+  display: none;
+}
+.toasts {
+  display: grid;
+  justify-items: start;
+  gap: var(--gutter);
+  max-width: 100%;
+}
+.drive .toast {
+  font-weight: 610;
+  padding: 0.4em 0.7em;
+  animation: receipt-up 0.22s ease-out;
+  transition: opacity 0.42s;
+}
+.drive .toast.good {
+  background: #115247;
+}
+.drive .toast.bad {
+  background: #92333c;
+}
+.drive .toast.out {
+  opacity: 0;
+}
+@keyframes receipt-up {
+  from {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+.drive :is(.prompt, .bark) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.19s;
+  width: max-content;
+  max-width: min(37vw, 33rem);
+  padding: 0.54em 0.84em;
+  font-size: calc(1.05em * var(--cap-scale));
+  text-align: center;
+  text-wrap: pretty;
+  line-height: 1.26;
+  font-weight: 600;
+}
+.drive .bark {
+  top: calc(var(--top) + var(--mirror) / 3.3 + 1em);
+}
+.drive .bark b {
+  padding-right: 0.48em;
+}
+.drive .mirror.off ~ .carriage-rail .bark {
+  top: var(--top);
+}
+.drive .prompt {
+  left: calc(50vw - var(--left));
+  bottom: 0;
+  max-width: calc(98vw - 2 * (max(var(--left), var(--right)) + var(--route)));
+}
+.drive.on:not(.talking) :is(.bark, .prompt).on {
+  opacity: 1;
+  visibility: visible;
+}
+.drive .prompt kbd {
+  vertical-align: 1px;
+}
+
+/* Cab dial and pedals */
+.dash {
+  position: absolute;
+  right: var(--right);
+  bottom: var(--bottom);
+  text-align: center;
+}
+.dial {
+  width: var(--dial);
+  margin: 0 auto;
+  display: block;
+  filter: drop-shadow(0 4px 9px #100a0f70);
+}
+.dial text {
+  text-anchor: middle;
+}
+.dial .num {
+  fill: var(--paper);
+  font: 630 15px 'Barlow Condensed';
+}
+.dial .kmh {
+  fill: var(--amber);
+  font: 710 33px 'Barlow Condensed';
+}
+.dial .unit {
+  fill: #daece6;
+  font: 620 16px 'Barlow Condensed';
+}
+.dial .selector {
+  fill: #f2d28f;
+  font: 640 14px var(--mono);
+}
+.lamps {
+  display: flex;
+  gap: 4px;
+  margin-top: 0.45em;
+}
+.lamp {
+  padding: 0.25em 0.5em;
+  border-radius: 0.32em;
+  background: var(--deck);
+  color: #d1ceca;
+  font-size: 0.82em;
+  font-weight: 640;
+}
+.lamp.on {
+  color: var(--ink);
+  background: var(--amber);
+}
+.drive :is(.lamp, .speed).over {
+  color: white;
+  background: #a5303b;
+}
+.drive .speed {
+  display: none;
+  position: absolute;
+  bottom: calc(var(--bottom) + var(--pedal));
+  right: var(--right);
+  padding: 0.56em 0.64em;
+  font: 710 1.08em/1.12 var(--mono);
+}
+.drive .touch-pad {
+  display: none;
+  position: absolute;
+  inset: auto var(--right) var(--bottom) var(--left);
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.touch .drive {
+  --pedal: clamp(74px, 12vh, 98px);
+  --gauge: 58px;
+}
+.touch .drive .dash {
+  display: none;
+}
+.touch .drive .speed {
+  display: block;
+}
+.touch .drive .touch-pad {
+  display: flex;
+}
+.touch-pad .pedals,
+.touch-pad .turn {
+  display: flex;
+  gap: clamp(5px, 1.6vw, 12px);
+}
+.drive .touch-pad button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 725;
+  border-radius: 1em;
+  font-size: clamp(15px, 2.6vw, 20px);
+  width: clamp(48px, 14.6vw, 107px);
+  height: calc(var(--pedal) - 11px);
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.turn svg {
+  width: 30px;
+  height: 30px;
+}
+.drive .touch-pad .doors {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: clamp(62px, 18vw, 100px);
+}
+.drive .touch-pad .doors.on {
+  color: var(--amber);
+  border-color: var(--amber);
+}
+.drive .pedals button:first-child {
+  background: #773037ee;
+}
+.drive .pedals button:last-child {
+  background: #155946f7;
+}
+.drive .touch-pad button.pressed {
+  background: var(--amber);
+  color: var(--ink);
+  box-shadow: inset 0 2px 3px #603e1555;
+}
+@media (hover: hover) {
+  .drive button:not(.pressed):hover {
+    filter: brightness(1.11);
+  }
+  .drive button.line:hover {
+    border-color: #f1c884;
+  }
+}

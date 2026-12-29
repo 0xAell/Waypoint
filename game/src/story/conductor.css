@@ -1,0 +1,271 @@
+.inventory .round-register {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.88em;
+  align-items: center;
+  margin-top: 1rem;
+  padding: 0.77em 1em;
+  text-align: left;
+  background:
+    repeating-linear-gradient(37deg, transparent 0 2px, #f9e4bf06 2px 4px), linear-gradient(103deg, #2f2028, #284740);
+  border-radius: 6px;
+  color: #fbedd2;
+  box-shadow: var(--soft-edge);
+  border: 1px solid #2a1e22;
+  font-size: clamp(14px, 2.55cqi, 18px);
+}
+.round-register small {
+  display: block;
+  font: 530 0.96em/1.16 var(--reading);
+  color: #e0e6d1;
+}
+.round-register b {
+  display: block;
+  font: 670 1.21em/1.22 var(--display);
+  margin-bottom: 0.16em;
+}
+.round-register .register-hole {
+  width: 3.13em;
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+  border-radius: 50%;
+  color: var(--night);
+  background: #f7d89e;
+  outline: 1px dashed #f1c883;
+  outline-offset: 2px;
+  font: 690 1.02em/1 var(--mono);
+}
+.register-hole small {
+  color: inherit;
+  font: 600 0.79em/1 var(--mono);
+}
+.round-register svg {
+  width: 1.36em;
+  height: 1.36em;
+}
+.round-register + .file-title {
+  margin-top: 0.75em;
+}
+.pages:has(.night-record) {
+  container-type: inline-size;
+  padding: 1em;
+}
+.night-record {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1em;
+  font-size: clamp(14px, 1.94cqi, 18px);
+  line-height: 1.22;
+}
+.round-ticket > small {
+  display: block;
+  font: 600 0.87em/1.2 var(--mono);
+  color: var(--stamp);
+}
+.round-ticket h3 {
+  font: 690 2.06em/1.07 var(--display);
+  margin: 0.2em 0 0.43em;
+  letter-spacing: -0.04em;
+}
+.round-ticket canvas {
+  margin: 0 auto;
+  display: block;
+  width: min(100%, 365px);
+  height: auto;
+  border-radius: 4px;
+  outline: 1px solid #8a212c2e;
+  box-shadow:
+    0 1px 1px #79502866,
+    0 5px 12px #64390e30;
+}
+.round-report {
+  margin: 0.8em 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em;
+  align-items: center;
+  justify-content: space-between;
+}
+.round-report strong {
+  font: 750 1.09em/1.2 var(--reading);
+  color: var(--stamp);
+}
+.night-record .print-fare,
+.night-record .back-to-list,
+.farewell .read-round {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.44em;
+  font-weight: 680;
+  min-height: 41px;
+}
+.night-record .print-fare {
+  background: #312129;
+  color: #fbedd2;
+  font-size: 0.99em;
+  padding: 0.72em 0.85em;
+  border-radius: 5px;
+}
+.night-record .back-to-list {
+  text-decoration: underline;
+  text-underline-offset: 0.257em;
+  color: var(--stamp);
+  margin-top: 0.47em;
+}
+.night-record .print-fare svg,
+.night-record .back-to-list svg,
+.farewell .read-round svg {
+  width: 1.12em;
+  height: 1.12em;
+}
+.round-ticket p {
+  font: 510 1.095em/1.4 var(--display);
+  color: #51392d;
+}
+.round-ticket p b {
+  white-space: nowrap;
+}
+.night-stops h4 {
+  margin: 0.08em 0 0.67em;
+  font: 660 1.28em/1.26 var(--display);
+  letter-spacing: -0.036em;
+}
+.night-stops .task-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.67em;
+  width: 100%;
+  align-items: center;
+  color: #312129;
+  padding: 0.64em 0.29em;
+  text-align: left;
+  line-height: 1.24;
+  border-block-start: 1px dashed #865b3977;
+  scroll-margin: 0.35em;
+}
+.task-row i {
+  color: #794020;
+  width: 2.48em;
+  height: 2.48em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px dashed #9a7042;
+  background: #fbeacc;
+}
+.task-row i svg {
+  width: 64%;
+  height: 64%;
+}
+.task-row b {
+  display: block;
+  font-weight: 760;
+  font-size: 1.07em;
+}
+.task-row small {
+  display: block;
+  font: 530 0.97em/1.24 var(--reading);
+  margin-top: 0.19em;
+  color: #5b4028;
+}
+.task-row .punch-tally {
+  display: flex;
+  align-items: center;
+  gap: 0.29em;
+  font: 600 0.86em/1.07 var(--mono);
+  color: var(--stamp);
+}
+.task-row .punch-tally svg {
+  width: 1.36em;
+  height: 1.36em;
+}
+.night-stops .punched i {
+  color: #f6d495;
+  background: #24463e;
+  border: 0;
+  outline: 1px solid #24463e;
+  outline-offset: 1px;
+}
+.night-stops .punched .punch-tally {
+  color: #24463e;
+}
+.round-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.story .farewell .read-round {
+  margin: 0.45em 0 0;
+  min-height: 32px;
+  color: #f6d396;
+  border-bottom: 1px solid #f6d39677;
+  font-size: 0.97em;
+}
+@media (hover: hover) {
+  .night-stops button.task-row:hover {
+    background: #fffcdf7a;
+  }
+  .night-record .print-fare:hover,
+  .round-register:hover {
+    filter: brightness(1.15);
+  }
+  .story .farewell .read-round:hover {
+    color: white;
+  }
+}
+@container (min-width: 624px) {
+  .night-record {
+    grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.15fr);
+    gap: 2em;
+  }
+  .night-stops {
+    border-left: 1px solid #b08c5780;
+    padding-left: 1.08em;
+  }
+  .night-stops h4 {
+    padding-top: 0.4em;
+  }
+}
+@media (min-height: 735px) {
+  @container (min-width: 624px) {
+    .night-record .round-ticket {
+      position: sticky;
+      top: 0;
+    }
+  }
+}
+@container (max-width:325px) {
+  .night-stops .task-row {
+    gap: 0.45em;
+  }
+  .task-row .punch-tally {
+    flex-direction: column;
+  }
+  .task-row i {
+    width: 2.13em;
+    height: 2.13em;
+  }
+  .round-ticket h3 {
+    font-size: 1.81em;
+  }
+}
+
+.round-ticket button.reward-pocket {
+  display: flex;
+  justify-content: center;
+  gap: 0.5em;
+  width: 100%;
+  margin: 0.68em 0 0.57em;
+  color: #fbebd1;
+  background: #792d35;
+}
+.round-ticket button.reward-pocket:hover {
+  background: #a03b45;
+}

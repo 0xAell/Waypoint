@@ -1,0 +1,676 @@
+/* Kept inside the pause menu. The ticket is also the physical prop, down
+   to the perforations and the grain of the two-colour paper. */
+.night-tickets {
+  --nt-fg: #f8efde;
+  --nt-rule: #eaffef29;
+  --nt-gold: #f2d3a0;
+  position: fixed;
+  inset: 0;
+  background: #1e141b;
+  color: var(--nt-fg);
+  padding: 0;
+  border: 1px solid #ffffd42e;
+  margin: auto;
+  width: min(96vw, 1640px);
+  max-width: none;
+  max-height: 94vh;
+  max-height: 94dvh;
+  border-radius: 18px;
+  box-shadow: 0 20px 90px #0d080dc9;
+  user-select: none;
+  -webkit-user-select: none;
+  overscroll-behavior: contain;
+  font: 500 1rem/1.3 var(--reading);
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+.night-tickets::backdrop {
+  background: #110a10d4;
+}
+.night-tickets [hidden] {
+  display: none !important;
+}
+.night-tickets button {
+  cursor: pointer;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: inherit;
+  gap: 7px;
+  padding: 0;
+  border-radius: 10px;
+  font: inherit;
+  white-space: nowrap;
+  min-width: 0;
+  touch-action: manipulation;
+}
+.night-tickets button:focus-visible {
+  outline: 2.5px solid #f7d7a4;
+  outline-offset: 2px;
+  z-index: 6;
+}
+.night-tickets header,
+.night-tickets header > div,
+.nt-key,
+.nt-lower nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.night-tickets header {
+  padding: 10px clamp(16px, 2.6vw, 44px);
+  justify-content: space-between;
+  background: linear-gradient(115deg, #302229, #21171c);
+  border-bottom: 1px solid var(--nt-rule);
+  min-height: 68px;
+}
+.night-tickets header strong {
+  font: 520 clamp(24px, 2.3vw, 42px)/1.15 var(--display);
+  letter-spacing: -0.04em;
+}
+.night-tickets header button {
+  width: 40px;
+  height: 40px;
+  background: #160e1442;
+  border: 1px solid var(--nt-rule);
+}
+.nt-total,
+.nt-set {
+  font: 600 14px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  color: var(--nt-gold);
+}
+.nt-total {
+  background: #160e1452;
+  border: 1px solid #e7bb822e;
+  border-radius: 7px;
+  padding: 6px 11px;
+  white-space: nowrap;
+}
+.nt-pages {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(464px, 38vw, 640px);
+  min-height: min(650px, 79vh);
+}
+.nt-pages article {
+  min-width: 0;
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  padding: clamp(20px, 4vh, 52px) clamp(20px, 3vw, 65px) clamp(22px, 3.5vh, 44px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  border-right: 1px solid var(--nt-rule);
+}
+.nt-scene,
+.nt-scene img,
+.nt-scene:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.nt-scene {
+  z-index: -1;
+  background: radial-gradient(ellipse at center, #6a8c8b, #402e3e 75%);
+}
+.nt-scene img {
+  object-fit: cover;
+  object-position: 50% 38%;
+}
+.nt-scene:after {
+  content: '';
+  background: linear-gradient(180deg, #130b10eb, #1a101933 36%, #190f1736 52%, #191019d6 80%, #191019fa);
+}
+.nt-type {
+  text-align: center;
+  text-shadow: 0 2px 9px #150d14;
+}
+.nt-set {
+  text-transform: uppercase;
+}
+.nt-type h2 {
+  font: 510 clamp(36px, 3.15vw, 65px)/1 var(--display);
+  letter-spacing: -0.045em;
+  margin: 10px auto 0;
+  text-wrap: balance;
+}
+.nt-print {
+  width: 100%;
+  padding: clamp(25px, 5vh, 58px) 0;
+  max-width: 798px;
+  perspective: 1750px;
+}
+.night-tickets .nt-slip {
+  perspective: 1400px;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1184 /548;
+  transform: rotate(-2.6deg);
+  border: 0;
+  box-shadow: none;
+}
+.nt-slip:disabled {
+  cursor: default;
+}
+.nt-slip:not(:disabled):hover {
+  background: none;
+  transform: rotate(-2deg) translateY(-3px);
+}
+.nt-slip span,
+.nt-slip canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  transform-style: preserve-3d;
+}
+.nt-slip span.turning {
+  transition: transform 0.48s cubic-bezier(0.46, 0.05, 0.19, 1);
+}
+.nt-slip span.turned {
+  transform: rotateY(180deg);
+}
+.nt-slip canvas {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  filter: drop-shadow(0 13px 15px #0c070b80);
+}
+.nt-slip canvas + canvas {
+  transform: rotateY(180deg);
+}
+.nt-lower {
+  display: grid;
+  gap: 17px;
+  width: 100%;
+  place-items: center;
+}
+.nt-caption {
+  color: #f3ede2;
+  font-size: clamp(16px, 1.23vw, 26px);
+  text-shadow: 0 2px 8px #0f080e;
+  text-align: center;
+  max-width: 49ch;
+  text-wrap: balance;
+  line-height: 1.28;
+  min-height: 2.56em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nt-lower nav {
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: clamp(6px, 0.76vw, 14px);
+}
+.nt-lower nav button {
+  padding: 0 13px;
+  min-height: 44px;
+  min-width: 44px;
+  font-weight: 630;
+  color: #f9eedb;
+  border: 1px solid #f6f7d331;
+  background: #281c24ec;
+}
+.nt-lower nav button svg {
+  width: 20px;
+  height: 20px;
+}
+.nt-lower nav button[data-stub='turn'] {
+  color: #271c26;
+  background: var(--nt-gold);
+}
+.nt-lower nav :is(button:first-child, button:last-child) {
+  padding: 0 7px;
+}
+.nt-pages section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(18px, 3.2vh, 38px) clamp(20px, 2.25vw, 34px);
+  background: radial-gradient(120% 120% at 0 100%, #2f2128, #20161d);
+}
+.nt-key {
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.nt-key span {
+  font: 500 clamp(20px, 1.6vw, 32px)/1.15 var(--display);
+  letter-spacing: -0.035em;
+}
+.nt-line {
+  background: #ffffff21;
+  border-radius: 20px;
+  overflow: hidden;
+  flex: 1;
+  height: 4px;
+}
+.nt-line i {
+  display: block;
+  height: 4px;
+  border-radius: 20px;
+  background: #e3bc89;
+}
+.nt-key button {
+  font-size: 0.93rem;
+  color: #f7d9a6;
+  min-height: 36px;
+  padding-inline: 6px;
+}
+.nt-grid {
+  display: grid;
+  gap: 6px;
+}
+.nt-row {
+  display: grid;
+  grid-template-columns: minmax(95px, 1.05fr) minmax(0, 2.6fr);
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.nt-row > span {
+  font-size: clamp(14px, 1.06vw, 19px);
+  color: #f0eee0;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.nt-row > div {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 5px;
+}
+.nt-row button {
+  display: flex;
+  border: 1px dashed #e9decc2b;
+  color: #c6bfb6;
+  font: 500 clamp(12px, 0.93vw, 17px)/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 8px;
+  background: #140c134d;
+}
+.nt-row button.issued {
+  background: #ccdfcf;
+  color: #213833;
+  border-color: #fafeef;
+}
+.nt-row button svg {
+  width: 80%;
+  height: 80%;
+}
+.nt-row button[aria-current] {
+  background: var(--nt-gold);
+  border: 1px solid #f9e5be;
+  color: #261c26;
+  outline: 1px solid #ddba8a;
+  outline-offset: 2px;
+}
+.nt-row button:focus-visible {
+  outline-color: #fff;
+  outline-width: 2px;
+}
+.nt-after {
+  color: #c9c2b9;
+  font-size: 0.96rem;
+  max-width: 51ch;
+  text-wrap: pretty;
+  line-height: 1.3;
+  margin-top: 21px;
+}
+@media (hover: hover) {
+  .nt-pages section button:hover,
+  .night-tickets header button:hover,
+  .nt-lower nav button:hover {
+    color: #20181e;
+    background: #fae9cb;
+    outline: 1px solid #fae6c5;
+  }
+}
+@media (max-width: 1280px) {
+  .nt-lower nav button[data-stub='save'] {
+    padding: 0;
+  }
+  .nt-lower nav button[data-stub='save'] span {
+    display: none;
+  }
+}
+@media (max-width: 1090px) {
+  .nt-pages {
+    grid-template-columns: minmax(0, 1fr) 426px;
+  }
+  .nt-pages section {
+    padding-inline: 16px;
+  }
+  .nt-row > div {
+    gap: 4px;
+  }
+  .nt-lower nav button {
+    padding-inline: 10px;
+  }
+  .nt-lower nav button[data-stub='select'] span {
+    display: none;
+  }
+  .nt-pages article {
+    padding-inline: 14px;
+  }
+}
+@media (max-height: 720px) and (min-width: 921px) {
+  .nt-pages {
+    min-height: 0;
+  }
+  .nt-pages section {
+    padding-block: 10px;
+  }
+  .nt-grid {
+    gap: 4px;
+  }
+  .nt-row {
+    grid-template-columns: minmax(0, 1fr) clamp(276px, calc(51vh - 65px), 380px);
+  }
+  .nt-row button {
+    max-height: 39px;
+    aspect-ratio: auto;
+    height: clamp(29px, 5.06vh, 39px);
+  }
+  .nt-key {
+    margin-bottom: 6px;
+  }
+  .nt-after {
+    margin-top: 12px;
+    font-size: 0.9rem;
+  }
+  .nt-print {
+    max-width: min(118vh, 690px);
+  }
+  .nt-pages article {
+    padding-block: 18px;
+  }
+  .nt-lower {
+    gap: 12px;
+  }
+  .nt-type h2 {
+    font-size: clamp(33px, 4vh, 46px);
+  }
+}
+@media (max-width: 920px) {
+  .nt-pages {
+    display: block;
+  }
+  .nt-pages article {
+    padding: 20px clamp(15px, 5vw, 54px) 18px;
+    border: 0;
+    border-bottom: 1px solid var(--nt-rule);
+  }
+  .nt-print {
+    max-width: 600px;
+    padding: 24px 0;
+  }
+  .nt-lower {
+    gap: 10px;
+  }
+  .nt-caption {
+    font-size: 16px;
+  }
+  .nt-pages section {
+    padding: 20px clamp(16px, 4.5vw, 48px) 30px;
+  }
+  .nt-row {
+    grid-template-columns: minmax(120px, 1fr) minmax(0, 2.45fr);
+  }
+  .nt-lower nav button[data-stub='select'] span,
+  .nt-lower nav button[data-stub='save'] span {
+    display: block;
+  }
+  .nt-lower nav button[data-stub='save'] {
+    padding: 0 10px;
+  }
+  .nt-key {
+    margin-bottom: 10px;
+  }
+  .night-tickets header {
+    position: sticky;
+    top: 0;
+    min-height: 54px;
+    z-index: 10;
+    padding-block: 7px;
+  }
+}
+@media (max-width: 600px) {
+  .night-tickets {
+    width: 100vw;
+    max-height: 100dvh;
+    border: none;
+    border-radius: 0;
+  }
+  .nt-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .nt-grid {
+    gap: 17px;
+  }
+  .nt-row > span {
+    font-size: 16px;
+  }
+  .nt-key button {
+    font-size: 14px;
+  }
+  .nt-type h2 {
+    font-size: clamp(29px, 8vw, 38px);
+  }
+  .nt-set {
+    font-size: 12px;
+  }
+  .nt-total {
+    font-size: 12px;
+    letter-spacing: 0;
+    padding: 4px 7px;
+  }
+  .nt-key {
+    gap: 9px;
+  }
+  .nt-type h2 {
+    margin-top: 7px;
+  }
+  .nt-lower nav button[data-stub='select'] span,
+  .nt-lower nav button[data-stub='save'] span {
+    display: none;
+  }
+  .nt-lower nav button[data-stub='select'],
+  .nt-lower nav button[data-stub='save'] {
+    padding: 0;
+  }
+  .ns-tools button[data-night='tickets'] span {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .nt-lower nav button[data-stub='turn'] span {
+    display: none;
+  }
+  .nt-lower nav button {
+    padding-inline: 3px;
+    min-width: 38px;
+  }
+  .nt-row button {
+    font-size: 11px;
+    border-radius: 5px;
+  }
+  .nt-row > div {
+    gap: 3px;
+  }
+  .night-tickets header,
+  .nt-pages article,
+  .nt-pages section {
+    padding-inline: 9px;
+  }
+  .night-tickets header > div {
+    gap: 7px;
+  }
+  .nt-line {
+    display: none;
+  }
+  .nt-key {
+    justify-content: space-between;
+  }
+}
+@media (max-width: 1040px) and (min-width: 601px) {
+  .ns-tools button[data-night='tickets'] span {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nt-slip span.turning {
+    transition: none;
+  }
+}
+.reduced .nt-slip span.turning {
+  transition: none;
+}
+
+@media (max-width: 920px) {
+  .night-tickets {
+    scroll-padding-block: 66px 6px;
+  }
+}
+.nt-grid button {
+  scroll-margin-block: 4px;
+}
+
+/* A single sheet folded inside the cover. The hit area for a constellation
+   runs from just above its highest star to the bottom of the set name. */
+.night-tickets header .nt-tools {
+  gap: 10px;
+}
+.night-tickets header [data-stub='chart'],
+.nt-folio [data-stub='poster'] {
+  color: var(--nt-gold);
+  padding: 0 13px;
+  width: auto;
+  font-size: 15px;
+  font-weight: 600;
+}
+.nt-folio {
+  padding: 14px 20px 18px;
+  background: radial-gradient(ellipse at 50% 10%, #382631, #181017);
+}
+.nt-sky {
+  position: relative;
+  width: min(100%, max(552px, calc((94dvh - 190px) * 1.5)), 1456px);
+  aspect-ratio: 3/2;
+  box-shadow: 0 12px 34px #120b114d;
+  margin: 0 auto;
+}
+.nt-sky canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.nt-links {
+  position: absolute;
+  inset: 0;
+}
+.night-tickets .nt-links button {
+  position: absolute;
+  width: 22.55%;
+  height: 17.68%;
+  border-radius: 5px;
+}
+.nt-links button:focus-visible,
+.nt-links button:hover {
+  background-color: #fae7c110;
+  outline: 1px solid #f8ddae8f;
+}
+.nt-links button[data-full='true']:hover {
+  background-color: #f2d18b1a;
+}
+.nt-folio footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 20px;
+  margin: 14px auto 0;
+  position: relative;
+  text-align: center;
+  color: #f6ead2;
+}
+.nt-folio .nt-legend {
+  max-width: 72ch;
+  margin: 0;
+  text-wrap: balance;
+  font-size: 16px;
+}
+.nt-folio [data-stub='poster'] {
+  min-height: 42px;
+  background: #f8daab;
+  color: #251a23;
+}
+.night-tickets [data-stub='chart']:hover {
+  background: #3a2b31;
+}
+.nt-folio [data-stub='poster']:hover {
+  background: #fbeacf;
+}
+@media (max-width: 600px) {
+  .nt-folio {
+    padding: 9px 6px 18px;
+  }
+  .nt-folio .nt-legend {
+    font-size: 15px;
+    padding-inline: 7px;
+  }
+  .nt-folio footer {
+    gap: 12px;
+    flex-direction: column;
+  }
+  .night-tickets header .nt-tools {
+    gap: 6px;
+  }
+  .night-tickets header [data-stub='chart'] {
+    width: 40px;
+    padding: 0;
+  }
+  .night-tickets header [data-stub='chart'] span {
+    display: none;
+  }
+}
+@media (max-width: 399px) {
+  .night-tickets header,
+  .night-tickets header > div {
+    gap: 5px;
+    padding-inline: 0;
+  }
+  .night-tickets header {
+    padding-inline: 8px;
+  }
+  .night-tickets header strong {
+    font-size: clamp(18px, 6.7vw, 24px);
+  }
+  .night-tickets header .nt-total {
+    font-size: 11px;
+    padding: 4px;
+  }
+  .night-tickets header .nt-tools {
+    gap: 4px;
+  }
+}
+@media (max-width: 305px) {
+  .night-tickets header .nt-total {
+    font-size: 10px;
+    padding: 3px;
+  }
+  .night-tickets header button,
+  .night-tickets header [data-stub='chart'] {
+    width: 35px;
+  }
+}

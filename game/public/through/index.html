@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Waypoint · Line 13 · Watch Through Service</title>
+    <meta name="theme-color" content="#1a1016" />
+    <meta
+      name="description"
+      content="Take the wheel in Manhattan, give the key to a ghost and ride a city bus to another planet. Follow each scene to a playable route."
+    />
+    <meta property="og:title" content="Waypoint · Line 13 · Through Service" />
+    <meta
+      property="og:description"
+      content="Watch 88 seconds of real gameplay and pick a ride. March can handle the traffic."
+    />
+    <meta property="og:image" content="https://0xaell.github.io/Waypoint/manhattan.jpg?cut=4" />
+    <meta property="og:image:alt" content="Two whales float above the Museum Mile bus on an autumn afternoon." />
+    <meta property="og:type" content="video.other" />
+    <meta property="og:url" content="https://0xaell.github.io/Waypoint/through/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../waypoint-192.png" />
+    <link rel="stylesheet" href="../watch/marquee.css" />
+    <link rel="stylesheet" href="connection.css" />
+    <script src="../watch/programme.js?cut=4" defer></script>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Waypoint" class="wp-films"><a href="../film/">← Waypoint &nbsp; / &nbsp; Films</a></nav>
+      <header>
+        <div class="station">
+          <svg viewBox="0 0 112 44" fill="currentColor" aria-hidden="true">
+            <path d="M2 10h26l3 5H6zM9 20h24l3 5H13zM16 30h22l3 5H20zM110 10H84l-3 5h25zm-7 10H79l-3 5h23zm-7 10H74l-3 5h21z"/>
+             <path d="M31 7 44 37 56 15 68 37 81 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+             <circle cx="31" cy="7" r="4.5"/><circle cx="81" cy="7" r="4.5"/><path d="m56 7 6 8-6 8-6-8z"/></svg>
+          <h1>Line <b>13</b></h1>
+          <span>Through Service</span>
+        </div>
+        <a class="board" href="../#13M">
+          Drive 13M
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M3 10h14M10 3l7 7-7 7" />
+          </svg>
+        </a>
+      </header>
+
+      <section class="auditorium" aria-label="Game trailer">
+        <video
+          controls
+          playsinline
+          preload="none"
+          width="1280"
+          height="720"
+          poster="../manhattan.jpg?cut=4"
+          aria-label="Through Service, game trailer, 1 minute 28 seconds"
+          src="film.mp4?cut=4"
+        >
+          <track default kind="captions" src="en.vtt?cut=4" label="English" srclang="en" />
+          <a href="film.mp4?cut=4">Open the trailer</a>
+        </video>
+        <button type="button" id="play" hidden aria-label="Play the trailer">
+          <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <path d="M8 5Q8 2 11 4L28 14Q31 16 28 18L11 28Q8 30 8 27Z" />
+          </svg>
+        </button>
+      </section>
+      <p id="fallback" role="status" hidden>
+        Playback didn’t start. Try the video controls or <a href="film.mp4?cut=4">open the film directly</a>.
+      </p>
+
+      <nav id="showtimes" aria-label="Play from a chapter" hidden>
+        <button type="button" data-time="0" data-line="13M/local" data-ticket="Drive Museum Mile">
+          <time datetime="PT0S">0:00</time>Fifth Ave
+        </button>
+        <button type="button" data-time="12.1" data-line="13M/works" data-ticket="Pass the crew">
+          <time datetime="PT12.1S">0:12</time>Road crew
+        </button>
+        <button type="button" data-time="21.5" data-line="ride/13M/local" data-ticket="Ride with March">
+          <time datetime="PT21.5S">0:21</time>Relief
+        </button>
+        <button type="button" data-time="35.6" data-line="13M/whales" data-ticket="Find the calf">
+          <time datetime="PT35.6S">0:35</time>The calf
+        </button>
+        <button type="button" data-time="51.3" data-line="ride/13L/tour/limited" data-ticket="Ride the tour">
+          <time datetime="PT51.3S">0:51</time>1936
+        </button>
+        <button type="button" data-time="66.1" data-line="13M/tide" data-ticket="Take the helm">
+          <time datetime="PT66.1S">1:06</time>High water
+        </button>
+      </nav>
+
+      <footer>
+        <p><strong>Game trailer</strong><span aria-hidden="true"> · </span>1:28</p>
+        <button type="button" id="cc" aria-label="English captions" aria-pressed="false" hidden>
+          <b aria-hidden="true">CC</b>English<span aria-hidden="true">Off</span>
+        </button>
+        <nav aria-label="Downloads">
+          <a href="https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/through-service.mp4">Download 1080p</a>
+          <a href="en.vtt?cut=4" download="Through Service.en.vtt">Captions</a>
+        </nav>
+      </footer>
+
+      <div class="connection" id="route-choice">
+        <h2>Play this route</h2>
+        <a class="join" href="../#13M/local" id="connection">Drive Museum Mile</a>
+        <a href="../cab/">At the wheel · 0:27</a>
+        <a class="aisle" href="../watch/">The Long Aisle film</a>
+      </div>
+      <details id="transcript">
+        <summary>Read the trailer with scene descriptions</summary>
+        <article>
+          <h2>Fifth Avenue · 0:00</h2>
+          <p>
+            Afternoon passengers board the red and cream coach outside the park. The air doors hiss. Evelyn Price takes
+            the wheel and eases past a taxi. The Guggenheim rises across the street. She feeds the rim through her gloved hands on the turn.
+          </p>
+          <p><strong>PA</strong> Next stop, East Eighty-ninth Street. The Guggenheim.</p>
+          <h2>Water main · 0:12</h2>
+          <p>
+            Arrow boards shift the lane away from a road crew. Rain dots the windshield. The wipers clear a path through
+            the reflections of the traffic lights.
+          </p>
+          <p><strong>Kit</strong> Listen to that roof. It’s louder under the trees.</p>
+          <h2>A relief driver · 0:22</h2>
+          <p><strong>March</strong> Go on, Price. I’ve got the wheel.</p>
+          <p>
+            A conductor in a peaked cap appears in the driver’s seat. The blue light of his hands slides over the rim.
+            Vera looks down the aisle.
+          </p>
+          <p><strong>Vera</strong> Oh, look at that. I can see the whole seat right through him.</p>
+          <p><strong>March</strong> I’ll be right here when you get back.</p>
+          <p>
+            Evelyn steps back from the open door. March waits at the curb while she visits the Sand Inn. On another day,
+            snow falls on the roof.
+          </p>
+          <h2>Out of the last row · 0:36</h2>
+          <p>A low call from somewhere behind the seats. A small whale swims down the aisle.</p>
+          <p><strong>March</strong> She’s all the way up from the last row. Give her room.</p>
+          <p>
+            A much larger animal answers from above the rooftops. Two shadows drift over Fifth Avenue. The front grille
+            comes loose.
+          </p>
+          <p><strong>June</strong> That was part of the bus.</p>
+          <p><strong>March</strong> Keep her steady. I’ve got the other end.</p>
+          <p>March gets down to <a href="../#13M/break">put the coach back together</a>.</p>
+          <h2>Other skies · 0:51</h2>
+          <p>
+            The light turns gold. An early motorcar runs alongside the bus on
+            <a href="../#13M/past">Fifth Avenue in 1936</a>.
+          </p>
+          <p><strong>March</strong> See that kid selling papers? I still owe him a dime.</p>
+          <p>
+            There is snow on the road. A mountain rises on the far shore of
+            <a href="../#ride/13M/alpine">Lake Vesper</a>.
+          </p>
+          <p><strong>March</strong> That’s a good seat for watching the lake.</p>
+          <p>
+            The ice gives way to the red cliffs of <a href="../#13M/ember">Orison</a>. A ringed planet hangs above the
+            road.
+          </p>
+          <p><strong>Frank</strong> Well, that’s definitely outside my service area.</p>
+          <h2>High water · 1:06</h2>
+          <p>Water comes up the aisle. The wheels leave the road and a wake spreads behind the coach.</p>
+          <p><strong>Inez</strong> Feet up, folks. We’ve got water.</p>
+          <p><strong>March</strong> Easy now. Let her drift around.</p>
+          <p>
+            Up ahead, the platforms of <a href="../#13M/future">the Canopy District in 2316</a> shine through the trees.
+          </p>
+          <p><strong>March</strong> They finally finished that station.</p>
+          <p>The Guggenheim comes back into view.</p>
+          <p><strong>March</strong> There we are. Right where we left it.</p>
+          <p>The headlights shine against the street at night. Line 13 · Through Service.</p>
+        </article>
+      </details>
+    </main>
+  </body>
+</html>

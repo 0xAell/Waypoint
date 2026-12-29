@@ -1,0 +1,163 @@
+{
+  "data": {
+    "version": 1,
+    "line": 0,
+    "sky": 1,
+    "seed": 4,
+    "rest": false,
+    "index": 4,
+    "time": 221.0166666667347,
+    "inspection": 13.6,
+    "calls": [
+      {
+        "miss": false,
+        "meter": {
+          "mph": 0,
+          "wait": 0,
+          "brake": 0,
+          "side": 0,
+          "assists": 0,
+          "board": 2,
+          "exit": 0,
+          "tap": 2,
+          "load": 2
+        },
+        "early": -0.016666666666666666,
+        "exact": true,
+        "gap": 0.2900000000000009,
+        "seconds": 0.016666666666666666,
+        "dwell": 8.283333333333324
+      },
+      {
+        "miss": false,
+        "meter": {
+          "mph": 21.6,
+          "wait": 10.3,
+          "brake": 2.87,
+          "side": 0.27,
+          "assists": 3,
+          "board": 3,
+          "exit": 0,
+          "tap": 3,
+          "load": 5
+        },
+        "early": -8.8833333333315,
+        "exact": true,
+        "gap": 0.23636640932152098,
+        "seconds": 54.8833333333315,
+        "dwell": 11.483333333332688
+      },
+      {
+        "miss": false,
+        "meter": {
+          "mph": 21.8,
+          "wait": 0,
+          "brake": 2.78,
+          "side": 0.27,
+          "assists": 3,
+          "board": 5,
+          "exit": 1,
+          "tap": 5,
+          "load": 9
+        },
+        "early": -6.483333333329028,
+        "exact": true,
+        "gap": 0.23642486870920365,
+        "seconds": 98.48333333332903,
+        "dwell": 17.333333333332348
+      },
+      {
+        "miss": false,
+        "meter": {
+          "mph": 21.9,
+          "wait": 0,
+          "brake": 2.69,
+          "side": 0.27,
+          "assists": 3,
+          "board": 1,
+          "exit": 2,
+          "tap": 0,
+          "load": 8
+        },
+        "early": -9.233333333343438,
+        "exact": true,
+        "gap": 0.23666432029956042,
+        "seconds": 148.23333333334344,
+        "dwell": 5.466666666671017
+      },
+      {
+        "miss": false,
+        "meter": {
+          "mph": 21.9,
+          "wait": 11.4,
+          "brake": 2.67,
+          "side": 0.27,
+          "assists": 3,
+          "board": 2,
+          "exit": 4,
+          "tap": 1,
+          "load": 6
+        },
+        "early": -13.433333333391346,
+        "exact": true,
+        "gap": 0.23658795159021473,
+        "seconds": 208.43333333339135,
+        "dwell": 12.583333333343347
+      }
+    ],
+    "red": 0,
+    "rough": 0,
+    "speeding": 0,
+    "crashes": 0,
+    "tows": 0,
+    "seats": [
+      20,
+      18,
+      32,
+      5,
+      14,
+      26
+    ],
+    "asked": true,
+    "helped": false,
+    "read": 0,
+    "answer": -1,
+    "psi": 104.62335040507065
+  },
+  "before": {
+    "i": 4,
+    "time": 221,
+    "inspection": 13.6,
+    "entered": 13,
+    "exits": 7,
+    "clues": 2,
+    "visit": "Professor Tock",
+    "points": 100,
+    "seats": [
+      [
+        69081545,
+        20
+      ],
+      [
+        78809046,
+        18
+      ],
+      [
+        76381777,
+        32
+      ],
+      [
+        62375482,
+        5
+      ],
+      [
+        95359712,
+        14
+      ],
+      [
+        35002718,
+        26
+      ]
+    ]
+  }
+}

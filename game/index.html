@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Waypoint · Line 13</title>
+    <meta name="theme-color" content="#1a1016" />
+    <meta name="description" content="Drive Manhattan’s night bus, explore the town in the aisle or let a ghost take the wheel for a musical journey through 89 worlds." />
+    <meta property="og:title" content="Waypoint · Line 13" />
+    <meta property="og:description" content="Shift on Fifth Avenue. A town beyond the back row. Songs Between Stops takes you to 89 destinations on one night bus." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://0xaell.github.io/Waypoint/waypoint.jpg" />
+    <meta property="og:image:alt" content="Waypoint, a journey aboard the Line 13 night bus" />
+    <meta property="og:image:width" content="1920" />
+    <meta property="og:image:height" content="1080" />
+    <meta property="og:url" content="https://0xaell.github.io/Waypoint/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./waypoint-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./waypoint-180.png" />
+    <link rel="manifest" href="./app.webmanifest" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <img hidden loading="lazy" fetchpriority="low" data-riders src="./riders.webp" alt="" />
+    <img hidden loading="lazy" fetchpriority="low" data-dawn src="./dawn.webp" alt="" />
+    <img hidden loading="lazy" fetchpriority="low" data-break src="./tea.webp" alt="" />
+    <img hidden loading="lazy" fetchpriority="low" data-gifts src="./gifts.webp" alt="" />
+    <img hidden loading="lazy" fetchpriority="low" data-stamps src="./stamps.webp" alt="" />
+    <img hidden loading="lazy" fetchpriority="low" data-school src="./school.webp" alt="" />
+    <img hidden fetchpriority="low" data-clouds src="./cumulus.png" alt="" />
+    <canvas id="view" aria-label="Waypoint, a Manhattan driving simulator with a town inside the bus"></canvas>
+    <div id="flash"></div>
+    <div id="hud"></div>
+    <div id="platform" class="screen title on" aria-label="Waypoint">
+      <picture>
+        <source media="(max-aspect-ratio: 2/3)" srcset="./upright.jpg?cut=3" />
+        <source media="(max-aspect-ratio: 11/10)" srcset="./tablet.jpg?cut=3" />
+        <img class="first-frame" src="./preview.jpg?cut=3" alt="" fetchpriority="high" />
+      </picture>
+      <!-- boarding -->
+      <noscript>Enable JavaScript to play Waypoint.</noscript>
+    </div>
+    <script>
+      const platform = document.getElementById('platform');
+      // Give returning players the right verb even on a slow connection.
+      try {
+        const trip = JSON.parse(localStorage.getItem('waypoint-story-v2') || 'null');
+        if (trip?.version === 1 && trip.boarded === true) {
+          platform.querySelector('.story-start span').firstChild.textContent = 'Continue story';
+        }
+      } catch { /* The one-session game works with storage disabled. */ }
+      platform.addEventListener('click', function (event) {
+        const button = event.target.closest('[data-choice]');
+        if (!button) return;
+        this.dataset.choice = button.dataset.choice;
+        // An early tap can precede the main script. Unlock one silent
+        // context in the gesture and let the mixer adopt it at boarding.
+        if (event.isTrusted && typeof AudioContext !== 'undefined') {
+          try {
+            const profile = JSON.parse(localStorage.getItem('waypoint-profile-v1') || 'null');
+            const prefs = JSON.parse(localStorage.getItem('waypoint-preferences-v1') || 'null');
+            if (!profile?.settings?.muted && prefs?.mix?.overall !== 0) {
+              this.boardingContext ??= new AudioContext();
+              this.boardingContext.resume().catch(() => {});
+            }
+          } catch { /* A subsequent gesture can unlock sound. */ }
+        }
+        this.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+      });
+    </script>
+    <div id="problem" hidden role="alert"></div>
+  </body>
+</html>

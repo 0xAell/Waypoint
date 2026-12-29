@@ -1,0 +1,560 @@
+import { PerspectiveCamera, Vector3 } from 'three';
+import type { Duty } from './duty';
+import type { Input } from '../core/input';
+import type { Sound } from '../core/audio';
+import type { Seat } from '../bus/model';
+import { approach, clamp, damp, lerp, smooth, wrapAngle } from '../core/math';
+import { Stroll } from '../borough/stroll';
+
+const bay = -3.14;
+const deck = 2.047;
+const left = 0.62;
+const firstLook = -0.317;
+const onward = Math.PI;
+
+/** Movement, turning, the stop request and the wheel always take priority
+ * over a guided walk. Only a walk to a passenger seat needs a reservation. */
+export interface AisleGuide {
+  readonly eye: Vector3;
+  readonly yaw: number;
+  readonly tilt: number;
+  readonly fov: number;
+  readonly aiming: boolean;
+  step(dt: number, reduced: boolean): void;
+}
+export interface SeatGuide extends AisleGuide {
+  readonly seat: Seat;
+  release(): void;
+}
+
+/** The driving position, aisle and sidewalk use one vehicle. The only place
+ * ownership changes is the actual front step, with empty open doors. */
+export class Foot {
+  readonly walk: Stroll;
+  aisleView?: { shift(x: number, z: number, dt: number): number; end(): void };
+  private stride = 0;
+  private speed = 0;
+  private amount = 0;
+  private angle = left;
+  private tilt = firstLook;
+  private path = 0;
+  private intent = NaN;
+  private lift = 0;
+  private reserved?: Seat;
+  private viewing?: SeatGuide;
+  private returning?: AisleGuide;
+  private lens?: { from: number; tilt?: number; progress: number };
+  private sidestep?: { x: number; z: number; lift: number; forward: number; age: number };
+  /** A compact stop indicator and speech captions for a passenger. */
+  observing = false;
+  private get seated() {
+    return this.reserved;
+  }
+  private set seated(s: Seat | undefined) {
+    const guide = this.viewing ?? this.returning;
+    if (s) {
+      this.sidestep = undefined;
+      this.lens = undefined;
+    } else if (guide) {
+      // Lower an automatic reading angle toward the aisle. A window or
+      // hand-directed look keeps its pitch, even as the lens opens.
+      const tilt = guide.aiming && this.tilt > .1 ? this.tilt : undefined;
+      this.lens = { from: guide.fov, tilt, progress: 0 };
+      const neighbour = this.d.model.seats.find(p =>
+        p.taken && Math.abs(p.x) < .7 && p.x * this.x > 0 && Math.abs(p.z - this.z) < .38);
+      if (neighbour && Math.abs(this.x) > .7) {
+        this.sidestep = { x: this.x, z: this.z, lift: this.lift, forward: neighbour.z - .373, age: 0 };
+      }
+    }
+    if (this.reserved) delete this.reserved.visitor;
+    this.reserved = s;
+    this.viewing = undefined;
+    this.returning = undefined;
+    if (s) s.visitor = true;
+    else this.observing = false;
+  }
+  private readonly target = new Vector3();
+  private readonly eye = new Vector3();
+  private readonly outside = new Vector3();
+  private readonly threshold = new Vector3();
+  private readonly footrest = new Vector3();
+  private readonly gaze = new Vector3();
+  private readonly guide = new Vector3();
+  x = 0.131;
+  z = bay;
+  private lane = 0.131;
+  private standing = bay;
+  private height = deck;
+
+  constructor(
+    private d: Duty,
+    private audio: Sound,
+  ) {
+    const walk = (this.walk = new Stroll(d));
+    walk.cars = () => d.fleet.bodies();
+    walk.cue = (k, r) => {
+      if (k === 'glass' || k === 'crash') audio.impact(k === 'glass' ? 'glass' : 'timber', r * 7, true);
+      else if (k === 'door') audio.fx('gate');
+      else if (k === 'use') audio.fx('paper');
+      else if (k === 'snow') audio.fx('crunch', .72 + r * .46);
+      else if (k === 'water' && d.district.winter) audio.fx('slush', .69 + r * .36);
+      else if (k === 'water') audio.fx('splash', 1.18);
+      else audio.fx('step', k === 'wood' ? 0.86 : k === 'cloth' ? 0.77 : 1.08);
+    };
+  }
+
+  /** Always start a ticket in a real chair with a clear window. The positions
+   * around the centre doors have two mullions and the rear bench is next to
+   * a stair. Favour the unobstructed middle and forward sections first. */
+  window(side: -1 | 1) {
+    if (!this.d.relief.operating || this.walk.active || this.d.index !== 0) return;
+    const seats = this.d.model.seats;
+    const rank = (s: Seat) =>
+      (seats.some(p => p.taken && p.x * s.x > 0 && p.z === s.z) ? 10 : 0) +
+      (s.z > 4.7 ? 6 : 0) +
+      (side > 0 && s.z > 1 && s.z < 1.5 ? 4 : 0) +
+      Math.abs(s.z - (side > 0 ? 2.03 : .42));
+    const pane = seats.filter(s => !s.taken && !s.visitor && s.x * side > .7).sort((a,b) => rank(a) - rank(b))[0];
+    if (!pane) return;
+    this.seated = pane;
+    this.standing = pane.z;
+    this.lane = .065;
+    this.x = pane.x;
+    this.z = pane.z - .108;
+    this.height = deck - .39;
+    this.lift = 1;
+    this.angle = -side * 1.17;
+    this.tilt = .029;
+    this.intent = NaN;
+    this.observing = true;
+  }
+
+  private reset() {
+    this.seated = undefined;
+    this.sidestep = undefined;
+    this.lens = undefined;
+    this.lane = this.x = 0.131;
+    this.z = this.standing = bay;
+    this.angle = left;
+    this.tilt = firstLook;
+    this.height = deck;
+    this.intent = NaN;
+    this.speed = this.amount = this.stride = this.lift = this.path = 0;
+  }
+  stand() {
+    if (!this.d.relief.stand(this.d)) return false;
+    this.reset();
+    return true;
+  }
+  take() {
+    if (!this.d.relief.take(this.d)) return false;
+    this.reset();
+    return true;
+  }
+  get yaw(){return this.angle}
+  get y(){return this.height}
+  get sitting() {
+    return !!this.seated;
+  }
+  get passengerSeat() {
+    return this.seated;
+  }
+  get pitch() {
+    return this.tilt;
+  }
+  get seatGuide() {
+    return this.viewing;
+  }
+  get aisleGuide() {
+    return this.returning;
+  }
+  /** Input releases the guide at once. The eye still has to move out
+   * of the driver's seat. Keep the cab visible through that first step,
+   * then finish the handover as the passenger lens opens. */
+  get cabOverlap() {
+    if (!this.aisleView || this.walk.active) return 0;
+    if (this.viewing || this.returning) return 1;
+    return this.lens ? smooth(1, .56, this.lens.progress) : 0;
+  }
+  guideAisle(view: AisleGuide) {
+    const { relief } = this.d;
+    if (!this.d.active || this.path || this.walk.active || relief.position !== 'aisle' ||
+        relief.exitRequested || !this.aisleView || this.returning) return false;
+    this.seated = undefined;
+    this.sidestep = undefined;
+    this.lens = undefined;
+    this.intent = NaN;
+    this.returning = view;
+    return true;
+  }
+  releaseAisle(view: AisleGuide) {
+    if (this.returning === view) this.seated = undefined;
+  }
+  // A new walk can begin while the reading lens is still opening.
+  passengerFov(wide: number) {
+    if (this.viewing) return this.viewing.fov;
+    if (this.returning) return this.returning.fov;
+    return this.lens ? lerp(this.lens.from, wide, smooth(0, 1, this.lens.progress)) : wide;
+  }
+  reserveWindow(view: SeatGuide) {
+    const place = view.seat;
+    const { relief } = this.d;
+    if (!this.d.active || this.walk.active || this.path || relief.exitRequested || relief.position === 'street') return false;
+    if (!this.d.model.seats.includes(place) || place.taken || (place.visitor && place !== this.seated)) return false;
+    if (!relief.operating && !this.stand()) return false;
+    if (this.seated !== place) this.observing = true;
+    this.seated = place;
+    this.viewing = view;
+    this.intent = NaN;
+    view.step(0, false);
+    this.follow(view);
+    return true;
+  }
+  releaseWindow(view: SeatGuide, stand: boolean) {
+    if (this.viewing !== view) return;
+    if (stand) this.seated = undefined;
+    else this.viewing = undefined;
+  }
+  private follow(view: AisleGuide) {
+    this.x = view.eye.x;
+    this.z = view.eye.z;
+    this.height = view.eye.y;
+    this.standing = clamp(this.z, -3.88, 4.53);
+    this.lane = .065;
+    this.lift = clamp((deck - this.height) / .39, 0, 1);
+    this.speed = 0;
+    if (view.aiming) {
+      this.intent = NaN;
+      this.angle = view.yaw;
+      this.tilt = view.tilt;
+    }
+  }
+  get neighbour() {
+    return this.d.coach.company.near(this.x, this.z);
+  }
+  get front() {
+    return this.standing < -2.85;
+  }
+  get rear() {
+    return this.standing > 3.76;
+  }
+  // The walk starts on the simulation tick that locks the bus. The
+  // camera and the player's feet still have to clear the stepwell.
+  // Keep the visible action and the input guard on the same tick.
+  private get crossingStep() {
+    return this.walk.active ? this.path > 0.51 : this.path < -0.47;
+  }
+  get prompt() {
+    if (this.crossingStep) return '';
+    if (this.walk.active) return this.walk.prompt;
+    if (this.seated) return 'Stand';
+    if (this.rear) return 'Long Aisle';
+    if (this.front)
+      return this.d.relief.exitRequested ? 'Cancel stop' : this.d.relief.atDoor(this.d) ? 'Get off' : 'Get off next';
+    const free = this.chair();
+    return free ? 'Sit down' : this.neighbour ? 'Say hello' : '';
+  }
+  private chair() {
+    const seats = this.d.model.seats;
+    let close = 1.03,
+      chair: Seat | undefined;
+    for (const s of seats) {
+      if (s.taken || s.visitor || s.z > 4.72) continue;
+      // Favor an unoccupied window pair on the side we're looking toward.
+      const side = Math.sign(s.x);
+      if (
+        Math.abs(s.x) > 0.7 &&
+        seats.some((p) => p.z === s.z && Math.sign(p.x) === side && Math.abs(p.x) < 0.7 && (p.taken || p.visitor))
+      )
+        continue;
+      const reach =
+        Math.abs(s.z - this.standing) + 0.185 * Math.sin(this.angle) * side - (Math.abs(s.x) > 0.7 ? 0.073 : 0);
+      if (reach < close) {
+        close = reach;
+        chair = s;
+      }
+    }
+    return chair;
+  }
+  private greet() {
+    const who = this.neighbour;
+    if (!who) {
+      this.d.notice('Walk a little closer to a rider', 1.74);
+      return;
+    }
+    if (this.d.coach.company.greet(this.x, this.z)) this.d.notice(who.name, 1.67);
+  }
+  private request(input: Input) {
+    const d = this.d,
+      r = d.relief;
+    if (r.exitRequested) {
+      r.exitRequested = false;
+      d.notice('Staying aboard', 1.26);
+      return;
+    }
+    if (d.status === 'closing') {
+      // The parked coach may reopen before it releases the interlock.
+      d.status = 'loading';
+      d.model.doorTarget = 1;
+      d.gear.door();
+      this.audio.play('door');
+    }
+    const onTime = d.askForStop();
+    r.exitRequested = true;
+    d.queued = false;
+    this.seated = undefined;
+    input.clear();
+    if (this.standing > bay + 0.38) this.snap(0, -0.103);
+    if (!d.voyage.canLeave) d.notice('Getting off in Manhattan · March will wait', 3.28);
+    else if (!onTime) d.notice('Too close to stop safely · getting off at ' + d.runningTo.stop.name, 3.15);
+    else if (!r.atDoor(d))
+      d.notice(
+        d.status === 'approach' ? 'Mr. March will pull in at the next stop' : 'Let the passengers through first',
+        2.47,
+      );
+    this.leave(input);
+  }
+  private leave(input: Input) {
+    const d = this.d;
+    if (!d.relief.exitRequested || this.standing > bay + 0.124 || !d.relief.wait(d)) return;
+    this.walk.start();
+    // If a damaged object or a vehicle blocks the whole landing, the
+    // driver never crossed the sill. Leave the controls on the aisle.
+    if(!this.walk.active) {
+      d.relief.board();
+      input.clear();
+      return;
+    }
+    this.outside.set(this.walk.x, this.walk.y + 1.636, this.walk.z);
+    this.path = 1;
+    this.height = deck;
+    this.lift = 0;
+    input.clear();
+    d.notice('Mr. March will wait here', 2.87);
+  }
+  private board(input: Input) {
+    if (!this.walk.canBoard || !this.d.relief.board()) return;
+    this.outside.set(this.walk.x, this.walk.y + 1.636, this.walk.z);
+    this.walk.stop();
+    this.reset();
+    this.path = -1;
+    input.clear();
+    this.d.notice('Back on board', 1.23);
+  }
+  private freeLook() {
+    if (this.returning) this.seated = undefined;
+    this.viewing?.release();
+    if (this.lens) this.lens.tilt = undefined;
+  }
+  private snap(yaw: number, tilt: number) {
+    this.freeLook();
+    this.intent = yaw;
+    this.tilt = tilt;
+  }
+  use(key: string, input: Input) {
+    const w = this.walk,
+      d = this.d,
+      r = d.relief;
+    if ((key === 'doors' || key === 'enter') && this.crossingStep) return;
+    if (w.active) {
+      if (key === 'reset' || key === 'bags') {
+        if (w.canBoard) d.notice('The front door is open', 1.5);
+        else w.home();
+      } else if (key === 'remind') {
+        if (!w.strike()) d.notice('Look closer at a window or object', 1.5);
+      } else if (key === 'doors' || key === 'enter') {
+        const action = w.interact();
+        if (action === 'board') this.board(input);
+        if (action === 'none' && !w.prompt) d.notice(w.hint, 1.2);
+      }
+      return;
+    }
+    if (!r.operating) return;
+    if (this.returning) this.seated = undefined;
+    if (key === 'exit') {
+      this.request(input);
+      return;
+    }
+    if (key === 'seat-controls' && this.seated) {
+      this.observing = !this.observing;
+      return;
+    }
+    if (key === 'camera') {
+      if (this.observing && this.seated) {
+        const side = Math.sign(this.seated.x);
+        const outward = this.angle * side >= -.24;
+        this.snap(side * (outward ? -1.17 : 1.03), outward ? .029 : -.105);
+      } else if (this.seated) {
+        this.snap(Math.abs(this.angle) < 0.68 ? -Math.sign(this.seated.x) * 1.34 : 0, -0.128);
+      } else this.snap(Math.abs(this.angle) < 1.57 ? onward : 0, -0.143);
+    } else if (key === 'remind') this.greet();
+    else if (key === 'reset') {
+      this.snap(this.front ? left : 0, this.front ? firstLook : -0.12);
+    } else if (key === 'doors' || key === 'enter') {
+      if (this.seated) {
+        this.seated = undefined;
+        return;
+      }
+      if (this.front) {
+        this.request(input);
+        return;
+      }
+      const chair = this.chair();
+      if (!chair || r.exitRequested) {
+        this.greet();
+        return;
+      }
+      this.seated = chair;
+      input.clear();
+      this.snap(-Math.sign(chair.x) * 0.84, -0.17);
+    }
+  }
+
+  step(dt: number, input: Input, reduced: boolean, small: boolean, behind: boolean) {
+    const { relief: r } = this.d;
+    if (!this.walk.active) this.walk.drive(dt, reduced, small);
+    if (this.returning && (behind || !this.d.active || r.position !== 'aisle' ||
+        r.exitRequested || this.walk.active || !this.aisleView)) this.seated = undefined;
+    if (!r.operating || behind) return;
+    const c = input.controls();
+    const f = c.throttle - c.reverse,
+      right = -c.steer,
+      run = input.running;
+    const turn = -input.lookX,
+      look = -input.lookY;
+    input.lookX = input.lookY = 0;
+    this.path = reduced ? 0 : approach(this.path, 0, dt * 1.69);
+    if (this.walk.active) {
+      this.walk.step(dt, { forward: f, right, turn, look, run }, reduced, small);
+      return;
+    }
+    if (turn || look) {
+      this.intent = NaN;
+      this.freeLook();
+    }
+    if (!Number.isNaN(this.intent)) {
+      const span = wrapAngle(this.intent - this.angle);
+      this.angle = wrapAngle(this.angle + (reduced ? span : clamp(span, -dt * 8.8, dt * 8.8)));
+      if (Math.abs(span) < 0.001) this.intent = NaN;
+    }
+    this.angle = wrapAngle(this.angle - (turn % (2 * Math.PI)));
+    this.tilt = clamp(this.tilt + look, -1.21, 1.26);
+    const sin = Math.sin(this.angle),
+      cos = Math.cos(this.angle);
+    const moving = Math.hypot(f, right) > 0.14;
+    if (this.seated?.taken) {
+      this.seated = undefined;
+      this.d.notice('You make room for a passenger', 1.86);
+    }
+    if (moving) this.seated = undefined;
+    const guide = this.viewing ?? this.returning;
+    if (guide) {
+      guide.step(dt, reduced);
+      this.follow(guide);
+      return;
+    }
+    if (this.lens) {
+      const lens = this.lens;
+      lens.progress = reduced ? 1 : lens.progress + dt / .56;
+      if (lens.tilt !== undefined) this.tilt = lerp(lens.tilt, -.08, smooth(0, 1, lens.progress));
+      if (lens.progress >= 1) this.lens = undefined;
+    }
+    const prior = this.standing;
+    if (!this.seated) {
+      const stride = (dt * (run ? 2.52 : 1.61)) / Math.max(1, Math.hypot(f, right));
+      if (r.exitRequested) {
+        this.standing = approach(this.standing, bay, dt * 2.3);
+        this.lane = approach(this.lane, 0.131, dt * 0.73);
+      } else {
+        this.standing = clamp(this.standing + stride * (-f * cos - right * sin), -3.88, 4.53);
+        const entry = 1 - smooth(-3.83, -3.365, this.standing);
+        const centre = 0.065 + 0.105 * (smooth(2.12, 2.59, this.standing) - smooth(3.45, 3.96, this.standing));
+        this.lane = clamp(this.lane + stride * (right * cos - f * sin), centre - 0.128, centre + 0.113 + 0.31 * entry);
+      }
+    }
+    const distance = Math.abs(this.standing - prior);
+    this.speed = damp(this.speed, distance / Math.max(dt, 0.0001), 12, dt);
+    this.stride += distance;
+    this.amount += distance;
+    if (this.amount > 0.61) {
+      this.amount -= 0.61;
+      this.audio.fx('step', 0.94);
+    }
+    const target = this.seated;
+    let x = target?.x ?? this.lane;
+    let z = target ? target.z - .108 : this.standing;
+    let lift = target ? 1 : 0;
+    if (reduced) this.sidestep = undefined;
+    if (this.sidestep) {
+      // Rise in the footwell before moving across an occupied cushion.
+      // The aisle destination continues to track even a brief walking input.
+      const step = this.sidestep;
+      step.age += dt;
+      const up = smooth(0, .3, step.age);
+      lift = step.lift * (1 - up);
+      x = lerp(step.x, x, smooth(.17, .78, step.age));
+      z = lerp(lerp(step.z, step.forward, up), z, smooth(.6, .9, step.age));
+      if (step.age >= .9) this.sidestep = undefined;
+    }
+    let k = reduced ? 1 : 1 - Math.exp(-dt * 15);
+    if (this.aisleView && !reduced && !target) {
+      // Taking over the walk can happen while still halfway across a row.
+      const gap = Math.hypot(x - this.x, z - this.z, deck - .39 * lift - this.height);
+      if (gap > 0) k = Math.min(k, dt * 2.42 / gap);
+    }
+    this.lift += (lift - this.lift) * k;
+    this.x += (x - this.x) * k;
+    this.z += (z - this.z) * k;
+    const bob = reduced ? 0 : Math.sin(this.stride * 5.1) * 0.016 * Math.min(1, this.speed * 0.64);
+    this.height = deck - 0.39 * this.lift + bob;
+    if (this.aisleView && !this.seated && !reduced && !this.path && !r.exitRequested && this.lift < .05)
+      this.x = this.aisleView.shift(this.x, this.z, dt);
+    this.leave(input);
+  }
+
+  camera(cam: PerspectiveCamera) {
+    const matrix = this.d.model.body.matrixWorld;
+    const { eye, target, guide } = this;
+    if (this.walk.active && this.path === 0) {
+      this.walk.camera(cam);
+      return;
+    }
+    const cos = Math.cos(this.tilt);
+    eye.set(this.x, this.height, this.z).applyMatrix4(matrix);
+    target
+      .set(this.x - Math.sin(this.angle) * cos, this.height + Math.sin(this.tilt), this.z - Math.cos(this.angle) * cos)
+      .applyMatrix4(matrix);
+    if (this.path) {
+      const t = Math.abs(this.path);
+      const pct = this.path > 0 ? 1 - t : t;
+      const foot = this.footrest.set(0.26, deck, -4.38).applyMatrix4(matrix);
+      const door = this.threshold.set(1.23, deck - 0.13, -4.38).applyMatrix4(matrix);
+      if (this.walk.active) this.outside.set(this.walk.x, this.walk.y + 1.636, this.walk.z);
+      if (pct < 0.38) eye.lerp(foot, smooth(0, 0.38, pct));
+      else if (pct < 0.68) eye.copy(foot).lerp(door, smooth(0.38, 0.68, pct));
+      else eye.copy(door).lerp(this.outside, smooth(0.68, 1, pct));
+      // Eyes lead the body through the turn in the short vestibule.
+      const s = this.path > 0 ? 1 : -1;
+      const f = s > 0 ? smooth(0.04, 0.44, pct) : smooth(0.32, 0.85, pct);
+      const horizon = this.gaze.set(1.85 * s * f, -0.19, -s * (1 - f)).transformDirection(matrix);
+      if (s > 0) {
+        guide.set(-Math.sin(this.walk.yaw), Math.sin(this.walk.pitch), -Math.cos(this.walk.yaw));
+        horizon.lerp(guide, smooth(0.64, 1, pct)).normalize();
+      } else {
+        guide.set(-Math.sin(left), Math.sin(firstLook), -Math.cos(left)).transformDirection(matrix);
+        horizon.lerp(guide, 1 - smooth(0, 0.56, pct)).normalize();
+      }
+      target.copy(eye).add(horizon);
+    }
+    cam.position.copy(eye);
+    cam.lookAt(target);
+    cam.fov = this.passengerFov(cam.aspect < 0.95 ? 91 : 73);
+    cam.updateProjectionMatrix();
+    cam.updateMatrixWorld(true);
+  }
+  dispose() {
+    this.aisleView?.end();
+    this.seated = undefined;
+    this.walk.dispose();
+  }
+}

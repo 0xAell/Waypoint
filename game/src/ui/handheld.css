@@ -1,0 +1,805 @@
+/* Small laptops and tablets */
+@media (max-width: 1149px), (max-height: 710px) {
+  .drive {
+    --driver: min(25vw, 243px);
+    --route: min(30vw, 329px);
+    --side: min(26vw, 280px);
+    --dial: min(18vw, 19vh);
+    font-size: 14px;
+  }
+  .blind {
+    padding: 0.46em 0.69em;
+  }
+  .stats {
+    padding: 0.56em 0.68em;
+  }
+  .blind-clock {
+    font-size: 1.74em;
+  }
+  .drive .tools button {
+    min-height: 38px;
+  }
+  .drive:not(.practice) .tools .assist {
+    flex: 1;
+    padding: 0;
+  }
+  .drive .assist span {
+    display: none;
+  }
+  .drive .ticket {
+    padding: 0.53em 0.72em 0.6em 0.92em;
+    gap: 0.36em;
+  }
+  .drive .ticket .sitter {
+    width: 2.86em;
+  }
+  .drive .t-rule {
+    font-size: 1.06em;
+  }
+  .drive .t-alight {
+    font-size: 0.89em;
+  }
+  .t-heading {
+    gap: 0.5em;
+  }
+  .ticket .t-mood span:first-child {
+    display: none;
+  }
+  .t-meter .bar {
+    min-width: 18%;
+  }
+  .drive .crowded .t-alight {
+    display: none;
+  }
+  .drive .crowded .t-mood {
+    gap: 0.37em;
+  }
+  .drive .crowded .t-mood .bar {
+    max-width: 100%;
+  }
+  .drive .line {
+    padding: 0.63em 0.73em 0.74em;
+  }
+  .stop-name {
+    font-size: clamp(18px, 1.96vw, 22px);
+  }
+  .drive .t-status {
+    font-size: 0.96em;
+  }
+  .drive .line .stop-count {
+    font-size: 0.74em;
+  }
+  .drive .bark {
+    max-width: 37vw;
+  }
+  .drive .toast:nth-last-child(n + 4) {
+    display: none;
+  }
+  .drive .cue {
+    padding: 0.35em 0.6em;
+  }
+  .drive .course-actions button {
+    font-size: 1.04em;
+    padding: 0.4em 0.66em;
+  }
+  .drive .dots {
+    margin-top: 0.88em;
+  }
+}
+@media (max-width: 960px) {
+  .drive .stats {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.3em;
+  }
+  .stat {
+    display: flex;
+    gap: 0.42em;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stat:first-child {
+    border: 0;
+  }
+  .stat .bar {
+    display: none;
+  }
+  .stat b {
+    font-size: 1em;
+  }
+  .drive .stat span {
+    font-size: 0.82em;
+  }
+  .drive .t-alight {
+    display: none;
+  }
+  .drive .ticket .t-mood .bar {
+    max-width: 100%;
+  }
+  .drive .ticket .sitter {
+    width: 2.35em;
+  }
+  .drive .many .ticket .sitter {
+    display: none;
+  }
+  .drive .tools {
+    gap: 3px;
+  }
+  .drive .line .stop-cut {
+    display: none;
+  }
+}
+@media (max-width: 810px), (max-height: 600px) {
+  .drive {
+    --gauge: 54px;
+  }
+  .drive .dash {
+    display: none;
+  }
+  .drive .speed {
+    display: block;
+  }
+  .drive .t-rule {
+    font: 735 1.02em/1.12 var(--reading);
+  }
+  .drive .t-name {
+    font-size: 0.9em;
+  }
+  .drive .ticket {
+    font-size: 13px;
+  }
+  .t-meter {
+    font-size: 0.91em;
+  }
+  .drive .tools button {
+    min-height: 39px;
+  }
+  .drive .tools .horn {
+    display: none;
+  }
+  .drive .line .stop-meta {
+    font-size: 0.87em;
+  }
+  .drive .cue,
+  .drive .toast {
+    font-size: 14px;
+  }
+  .drive .lamp {
+    font-size: 0.87em;
+  }
+  .drive .course-actions button {
+    min-height: 41px;
+  }
+  .drive.practice .dots {
+    display: none;
+  }
+}
+
+/* Landscape phones. Reserve the space between the top and bottom
+   shelves for current instructions, never for an opaque full-width bar. */
+@media (max-height: 560px) and (min-aspect-ratio: 6/5) {
+  .drive {
+    --driver: clamp(144px, 25vw, 204px);
+    --route: clamp(148px, 27vw, 240px);
+    --mirror: min(24vw, 45vh);
+    --side: min(27vw, 231px);
+    --gutter: 4px;
+    --gauge: 44px;
+    --pad: 8px;
+  }
+  .touch .drive {
+    --pedal: clamp(56px, 18vh, 74px);
+    --gauge: 44px;
+  }
+  .drive .panel-tl {
+    display: flex;
+    align-items: stretch;
+    width: max-content;
+    min-width: 100%;
+  }
+  .drive .blind {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    padding: 4px 6px;
+    gap: 2px;
+  }
+  .drive .blind-clock {
+    font-size: 20px;
+  }
+  .drive .blind-night {
+    font-size: 10px;
+  }
+  .drive .stats {
+    display: grid;
+    flex: 1;
+    grid-template-columns: 1fr;
+    align-content: center;
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .drive .stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    border: 0;
+  }
+  .drive .stat span {
+    font: 620 12px/1 var(--reading);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .drive .stat b {
+    font-size: 12px;
+  }
+  .drive .stat .bar {
+    display: none;
+  }
+  .drive .tools button {
+    min-height: 36px;
+    border-radius: 7px;
+  }
+  .drive.practice:not(.story-drive) .tools {
+    min-width: 165px;
+  }
+  .drive.practice:not(.story-drive) .panel-tl {
+    min-width: max(165px, 100%);
+  }
+  .drive .tools .horn {
+    display: none;
+  }
+  .drive .tools svg {
+    width: 18px;
+  }
+  .drive .tools .assist span {
+    display: none;
+  }
+  .drive .course-actions button {
+    font-size: 13px;
+    min-height: 39px;
+  }
+  .drive .tickets {
+    width: var(--side);
+  }
+  .drive .ticket,
+  .drive .many .ticket {
+    padding: 5px 6px 5px 10px;
+    gap: 3px;
+  }
+  .drive .ticket .sitter,
+  .drive .ticket .t-status,
+  .drive .ticket .t-alight {
+    display: none;
+  }
+  .drive .ticket .t-mood {
+    padding: 0;
+    font-size: 11px;
+    border: 0;
+  }
+  .drive .t-meter {
+    font-size: 11px;
+    line-height: 1.06;
+  }
+  .drive .ticket .t-mood .bar {
+    max-width: 100%;
+    height: 4px;
+  }
+  .drive .ticket.warn .t-status {
+    display: block;
+  }
+  .drive .t-heading {
+    gap: 0;
+  }
+  .drive .line {
+    padding: 5px 7px;
+  }
+  .drive .line .stop-cut,
+  .drive .line .dots {
+    display: none;
+  }
+  .drive .line .stop-count {
+    font-size: 10px;
+  }
+  .drive .stop-name {
+    font: 740 16px/1.04 var(--reading);
+  }
+  .drive .lit-sign {
+    margin-top: 4px;
+  }
+  .drive .line .stop-meta {
+    font-size: 11px;
+  }
+  .drive .speed {
+    padding: 6px 8px;
+    font-size: 15px;
+  }
+  .drive .bark,
+  .drive .prompt {
+    padding: 5px 8px;
+    line-height: 1.12;
+    font-size: calc(14px * var(--cap-scale));
+    max-width: 36vw;
+  }
+  .drive .cue,
+  .drive .toast {
+    font-size: 13px;
+    line-height: 1.13;
+    padding: 4px 6px;
+  }
+  .drive .toast:nth-last-child(n + 3) {
+    display: none;
+  }
+  .drive .touch-pad button {
+    width: clamp(52px, 10.6vw, 93px);
+    border-radius: 11px;
+    font-size: 16px;
+  }
+  .drive .touch-pad button.doors {
+    flex-direction: row;
+    gap: 5px;
+    min-width: 71px;
+    width: auto;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 680px) and (max-height: 560px) and (min-aspect-ratio: 6/5) {
+  .drive.practice .panel-tl {
+    font-size: 12px;
+  }
+
+  .drive .blind-clock {
+    font-size: 18px;
+  }
+  .drive .stat b {
+    font-size: 11px;
+  }
+  .drive .mirror {
+    max-width: 21vw;
+  }
+  .drive .toasts .toast:nth-last-child(n + 2) {
+    display: none;
+  }
+}
+@media (max-width: 552px) and (max-height: 560px) and (min-aspect-ratio: 6/5) {
+  .drive {
+    --mirror: 0px;
+    --side: 28vw;
+  }
+  .drive .mirror {
+    display: none;
+  }
+  .drive .course-actions button {
+    font-size: 12px;
+  }
+  .drive .line .stop-count {
+    display: none;
+  }
+  .drive .bark,
+  .drive .prompt {
+    font-size: calc(13px * var(--cap-scale));
+    padding: 4px 6px;
+    max-width: 33vw;
+  }
+  .drive .t-heading .t-rule {
+    font-size: 12px;
+  }
+  .drive.practice .bark {
+    max-width: calc(100vw - 2 * (var(--left) + 172px));
+  }
+  .drive .panel-tl {
+    min-width: auto;
+  }
+  .drive.practice:not(.story-drive) .tools {
+    min-width: 148px;
+  }
+  .drive.practice:not(.story-drive) .panel-tl {
+    min-width: 148px;
+  }
+  .drive.practice:not(.story-drive) .stats {
+    padding-inline: 3px;
+  }
+  .drive.practice .stat span {
+    font-size: 11px;
+  }
+  .drive .blind {
+    padding-inline: 4px;
+  }
+}
+
+/* Upright. A thumb can inspect any portrait to freeze the road and
+   see the whole ticket, including when the shelf folds down to a row. */
+@media (max-width: 760px) and (min-height: 561px), (aspect-ratio < 6/5) {
+  .drive {
+    --mirror: 0px;
+    --gauge: 53px;
+    --driver: min(42vw, 226px);
+    --route: min(63vw, 344px);
+    --pad: 10px;
+    --gutter: 6px;
+  }
+  .drive .mirror,
+  .drive .dash {
+    display: none;
+  }
+  .drive .speed {
+    display: block;
+    padding: 0.63em 0.52em;
+    font-size: 15px;
+  }
+  .drive .docket {
+    width: auto;
+    right: var(--right);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .drive .panel-tl {
+    display: flex;
+    align-items: stretch;
+    width: max-content;
+    max-width: 54vw;
+    min-height: 50px;
+  }
+  .drive .blind {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    padding: 4px 7px;
+    gap: 2px;
+  }
+  .drive .blind-night {
+    font-size: 10px;
+  }
+  .drive .blind-clock {
+    font-size: 22px;
+  }
+  .drive .stats {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 3px;
+    align-content: center;
+    padding: 4px 7px;
+  }
+  .drive .stat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    border: 0;
+  }
+  .drive .stat .bar {
+    display: none;
+  }
+  .drive .stat span {
+    font: 670 12px/1 var(--reading);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .drive .stat b {
+    font-size: 13px;
+  }
+  .drive .tools {
+    width: auto;
+    margin: 0;
+    gap: 5px;
+  }
+  .drive:not(.practice) .tools button,
+  .drive.practice .tools button {
+    flex: none;
+    width: clamp(37px, 10.3vw, 50px);
+    height: 44px;
+    padding: 0;
+  }
+  .drive .tools .assist span {
+    display: none;
+  }
+  .drive .tools .horn {
+    display: none;
+  }
+  .drive.practice .docket {
+    display: grid;
+    gap: 5px;
+    justify-content: stretch;
+    right: auto;
+  }
+  .drive.practice .panel-tl {
+    min-width: 100%;
+    max-width: none;
+    justify-content: space-between;
+  }
+  .drive.practice .stats {
+    flex: 1;
+  }
+  .drive.practice .tools {
+    display: flex;
+    justify-content: space-between;
+  }
+  .drive .course-actions {
+    gap: 5px;
+  }
+  .drive .course-actions button {
+    min-height: 48px;
+    padding: 0.46em 0.66em;
+  }
+  .drive .carriage-rail {
+    position: absolute;
+    top: calc(var(--top) + 58px);
+    left: var(--left);
+    right: var(--right);
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .drive.practice .carriage-rail {
+    top: calc(var(--top) + 113px);
+  }
+  .drive .tickets {
+    width: 100%;
+    position: static;
+    display: grid;
+    gap: 5px;
+    grid-template-columns: 1fr 1fr;
+    max-height: min(136px, 20dvh);
+  }
+  .drive .ticket {
+    font-size: 13px;
+    gap: 3px;
+    padding: 6px 7px 6px 10px;
+  }
+  .drive .ticket:only-child {
+    grid-column: 1/-1;
+    width: min(100%, 334px);
+  }
+  .drive .ticket .sitter {
+    width: 2.55em;
+  }
+  .drive .ticket .t-status {
+    display: none;
+  }
+  .drive .ticket.warn .t-status {
+    display: block;
+  }
+  .drive .ticket .t-meter {
+    line-height: 1.06;
+  }
+  .drive .t-rule {
+    font-size: 1em;
+    font-family: var(--reading);
+    font-weight: 710;
+  }
+  .drive .ticket .t-mood {
+    padding: 0;
+    border: 0;
+  }
+  .drive .t-heading {
+    gap: 0.64em;
+  }
+  .drive .tickets.many .ticket {
+    padding: 6px 7px;
+    mask: none;
+  }
+  .drive .tickets.many .ticket .sitter {
+    display: block;
+    width: 2.37em;
+  }
+  .drive .tickets.many .ticket .t-status,
+  .drive .tickets.many .ticket .t-rule,
+  .drive .tickets.many .ticket .t-meter,
+  .drive .tickets.many .ticket .t-name {
+    display: none;
+  }
+  .drive .tickets.many {
+    display: flex;
+    flex-direction: row;
+  }
+  .drive .tickets.many .ticket {
+    display: grid;
+    justify-items: center;
+    min-width: 46px;
+  }
+  .drive .tickets.many .ticket .t-mood {
+    display: grid;
+    width: 100%;
+    gap: 2px;
+    text-align: center;
+  }
+  .drive .tickets.many .ticket .t-mood span,
+  .drive .tickets.many .ticket .t-alight {
+    display: none;
+  }
+  .drive .tickets.many .ticket .t-mood .bar {
+    width: 100%;
+    height: 4px;
+    max-width: none;
+  }
+  .drive .tickets.many .ticket .t-pct {
+    font-size: 11px;
+  }
+  .drive .tickets.many .ticket.warn {
+    display: grid;
+    justify-items: normal;
+    max-width: 164px;
+  }
+  .drive .tickets.many .ticket.warn .t-heading > div {
+    display: block;
+  }
+  .drive .tickets.many .ticket.warn .t-rule {
+    display: block;
+    font-size: 12px;
+  }
+  .drive .tickets.many .ticket.warn .t-meter {
+    display: flex;
+    font-size: 11px;
+  }
+  .drive .tickets.many .ticket.warn .sitter {
+    width: 1.9em;
+  }
+  .drive .tickets.many .ticket.warn .t-mood {
+    display: flex;
+  }
+  .drive .bark {
+    position: static;
+    transform: none;
+    font-size: calc(15px * var(--cap-scale));
+    max-width: min(88vw, 34rem);
+    line-height: 1.18;
+  }
+  .drive .line {
+    padding: 0.6em 0.76em;
+  }
+  .drive .lit-sign {
+    margin-top: 0.28em;
+  }
+  .drive .stop-name {
+    font-size: clamp(18px, 4.4vw, 23px);
+  }
+  .drive .route-board {
+    gap: 5px;
+  }
+  .drive .route-board .dots {
+    margin-block: 0.8em 0.14em;
+  }
+  .drive .route-board .stop-count {
+    font-size: 10px;
+  }
+  .drive .route-board .stop-meta {
+    font-size: 12px;
+  }
+  .drive .line .stop-cut {
+    display: none;
+  }
+  .drive .cue {
+    max-width: 100%;
+    font-size: 14px;
+  }
+  .drive .toast {
+    font-size: 13px;
+  }
+  .drive .toast:nth-last-child(n + 3) {
+    display: none;
+  }
+  .drive .prompt {
+    position: relative;
+    left: calc(50vw - var(--left));
+    bottom: auto;
+    max-width: min(95vw, 30rem);
+    font-size: calc(15px * var(--cap-scale));
+    padding: 0.4em 0.64em;
+    line-height: 1.16;
+  }
+  .drive .route-board:has(.prompt.on) .toast:nth-last-child(n + 2) {
+    display: none;
+  }
+}
+@media (aspect-ratio < 6/5) and (max-width: 539px) {
+  .drive.practice .tools {
+    gap: 4px;
+  }
+  .drive.practice .tools button {
+    width: clamp(34px, 9.5vw, 46px);
+    min-height: 40px;
+    flex: auto;
+  }
+  .drive .line .stop-count {
+    font-size: 10px;
+  }
+
+  .drive .tickets:not(.many) .ticket:not(:only-child) .sitter {
+    display: none;
+  }
+  .drive .tickets.many .t-heading {
+    gap: 0;
+    justify-content: center;
+  }
+  .drive .tickets.many .ticket.warn .sitter {
+    display: none;
+  }
+  .drive .tickets.many .ticket.warn .t-heading {
+    justify-content: start;
+  }
+  .drive .t-alight {
+    display: none;
+  }
+  .drive .ticket .t-mood .bar {
+    max-width: none;
+  }
+  .drive .ticket .t-mood span:first-child {
+    display: none;
+  }
+  .drive .ticket .t-meter {
+    font-size: 0.86em;
+  }
+  .drive .tools .tool {
+    border-radius: 9px;
+  }
+}
+@media (max-width: 369px) {
+  .drive .tools {
+    gap: 3px;
+  }
+  .drive .course-actions kbd {
+    display: none;
+  }
+  .drive:not(.practice) .tools button {
+    width: 34px;
+  }
+  .drive .stats {
+    padding-inline: 4px;
+  }
+  .drive .blind-clock {
+    font-size: 18px;
+  }
+  .drive .blind {
+    padding-inline: 5px;
+  }
+  .drive .stat span,
+  .drive .stat b {
+    font-size: 11px;
+  }
+  .drive.practice .tools {
+    gap: 3px;
+  }
+  .drive.practice .tools button {
+    width: 32px;
+  }
+  .drive .course-actions button {
+    padding-inline: 0.45em;
+  }
+  .drive .course-actions button {
+    font-size: 13px;
+  }
+  .drive .route-board .stop-count {
+    display: none;
+  }
+  .drive .speed {
+    font-size: 13px;
+  }
+  .drive {
+    --route: 61vw;
+  }
+  .drive .ticket {
+    font-size: 12px;
+  }
+}
+
+@media (min-width: 431px) and (aspect-ratio < 6/5) {
+  .drive .tools .horn {
+    display: flex;
+  }
+  .drive.practice .tools button {
+    width: min(9vw, 52px);
+  }
+}
+@media (min-width: 690px) and (max-height: 560px) {
+  .drive:not(.practice) .tools .horn,
+  .drive.story-drive .tools .horn {
+    display: flex;
+  }
+}
+@media (min-width: 860px) and (max-height: 560px) {
+  .drive.practice .tools .horn {
+    display: flex;
+  }
+}

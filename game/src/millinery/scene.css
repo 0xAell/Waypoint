@@ -1,0 +1,344 @@
+.story[data-phase='hatbox'] .vignette {
+  background:
+    linear-gradient(98deg, transparent 30%, #1b111b40 55%, #190f17bf 93%),
+    linear-gradient(#120c148a, transparent 23% 82%, #08081b8a);
+}
+.hat-scene {
+  position: absolute;
+  inset: var(--top) var(--right) var(--bottom) var(--left);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(min(46vw, 284px), 39vw);
+  font: 590 clamp(16px, min(1.42vw, 2.61vh), 31px)/1.22 var(--reading);
+  align-items: center;
+}
+.story .hat-scene > .btn {
+  grid-area: 1/1;
+  place-self: start;
+  padding: 0.694em 0.96em;
+  font: 650 1em/1 var(--reading);
+  border: var(--line);
+  background: #1c121beb;
+}
+.hat-swatch {
+  --rose: #99253f;
+  --dark: #284138;
+  grid-area: 1/2;
+  justify-self: start;
+  margin-top: 1.7em;
+  width: min(100%, 28em);
+  border: 0.178em solid #e7cd98;
+  box-shadow:
+    0 0.17em 0 #5f3631,
+    0 1em 2.71em #0b09188a,
+    inset 0 0 0 0.14em #fceed7;
+  color: var(--ink);
+  padding: 0.392em;
+  border-radius: 1.517em;
+  background:
+    radial-gradient(ellipse at 30% 30%, #fdf5e6, transparent 80%),
+    repeating-linear-gradient(107deg, #fae8c800 0 3px, #6f472c05 3.3px 4px), #f0dec1;
+  transform: rotate(0.83deg);
+  pointer-events: auto;
+}
+.hat-swatch > section {
+  border: 1.44px dashed #9c48519c;
+  border-radius: 1.065em;
+  padding: 1.08em;
+  display: grid;
+  gap: 1em;
+}
+.hat-swatch header {
+  display: grid;
+  grid-template-columns: 4.11em 1fr 2.6em;
+  align-items: center;
+  gap: 0.85em;
+  text-align: left;
+  color: var(--rose);
+}
+.hat-swatch strong,
+.hat-swatch small {
+  display: block;
+}
+.hat-swatch strong {
+  font: 805 1.989em/1.064 var(--display);
+  letter-spacing: -0.03em;
+}
+.hat-swatch small {
+  font: 600 max(11px, 0.684em)/1.8 var(--mono);
+  color: #436257;
+  letter-spacing: 0.134em;
+  text-transform: uppercase;
+}
+.hat-swatch svg {
+  display: block;
+  width: 1.24em;
+  height: 1.24em;
+  flex-shrink: 0;
+}
+.hat-swatch .hat-fruit {
+  width: 100%;
+  height: auto;
+}
+.hat-swatch button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.27em;
+  font: inherit;
+  border-radius: 0.527em;
+  border: 1px solid #ae866d9a;
+  padding: 0.24em 0.52em;
+  color: var(--dark);
+  background: #fdf3e3;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.hat-swatch .hat-repeat {
+  width: 100%;
+  padding: 0;
+  height: auto;
+  min-height: 38px;
+  aspect-ratio: 1;
+  border-radius: 100%;
+}
+.hat-voice {
+  display: grid;
+  align-items: center;
+  position: relative;
+  text-wrap: pretty;
+  font: 555 1.257em/1.344 var(--reading);
+  min-height: 4.62em;
+  border-top: 1px solid #bc9a73;
+  padding-top: 0.26em;
+}
+.singing .hat-voice {
+  font-style: italic;
+  color: #22564e;
+}
+.hat-choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1.367fr) minmax(0, 1fr);
+  gap: 0.41em;
+}
+.hat-choices button {
+  color: var(--paper);
+  font: 744 1em/1.064 var(--reading);
+  min-height: max(44px, 2.841em);
+  border: 0;
+  border-bottom: 0.18em solid #3c10244a;
+}
+.hat-choices .hat-ask {
+  background: var(--rose);
+}
+.hat-choices .hat-ask svg {
+  margin-right: -0.28em;
+}
+.hat-choices .hat-punchCall {
+  background: #274841;
+  gap: 0.39em;
+}
+.hat-punchCall .crest {
+  height: 1em;
+  width: 1.835em;
+}
+.hat-larks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.518em;
+  padding-top: 0.918em;
+  border-top: 1px solid #bc9a73;
+}
+.hat-larks button {
+  display: flex;
+  flex-direction: column;
+  min-height: max(40px, 2.8em);
+  padding: 0.48em 0.14em;
+  gap: 0.326em;
+  font: 730 0.928em/1 var(--reading);
+  border-radius: 1.26em 1.26em 0.56em 0.56em;
+  box-shadow: 0 0.1em 0 #c8a471;
+}
+.hat-larks svg {
+  width: 2.914em;
+  height: auto;
+  filter: drop-shadow(0 0.115em 0.06em #73482e55);
+}
+.hat-larks [aria-pressed='true'] {
+  background: #f2d8ac;
+  color: #501d22;
+  box-shadow: inset 0 0 0 0.097em var(--rose);
+}
+.hat-larks .calling {
+  border-color: var(--dark);
+  background: #edc262;
+  box-shadow: 0 0 0.92em #eaaa46;
+}
+@media (hover: hover) {
+  .hat-swatch button:hover {
+    background: #f2cf8f;
+    color: #521528;
+  }
+  .hat-choices .hat-ask:hover {
+    background: #b53e44;
+    color: white;
+  }
+  .hat-choices .hat-punchCall:hover {
+    background: #227466;
+    color: white;
+  }
+}
+@media (max-width: 960px), (max-height: 570px) {
+  .hat-swatch {
+    transform: none;
+  }
+  .hat-swatch > section {
+    gap: 0.651em;
+    padding: 0.784em;
+  }
+  .hat-swatch header {
+    grid-template-columns: 3.32em 1fr 2.57em;
+    gap: 0.36em;
+  }
+  .hat-swatch strong {
+    font-size: 1.693em;
+  }
+  .hat-voice {
+    font-size: 1.092em;
+  }
+  .hat-choices button {
+    font-size: 0.947em;
+    padding: 0.11em 0.327em;
+  }
+  .hat-punchCall .crest {
+    display: none;
+  }
+  .hat-larks {
+    padding-top: 0.643em;
+  }
+  .hat-larks svg {
+    width: 1.989em;
+  }
+}
+@media (orientation: portrait), (max-width: 644.98px) and (min-height: 480.01px) {
+  .story[data-phase='hatbox'] .vignette {
+    background: linear-gradient(#100c155c, transparent 18% 47%, #180e16eb);
+  }
+  .hat-scene {
+    grid-template-columns: 1fr;
+    margin-inline: auto;
+    font-size: clamp(15px, 2.79vw, 27px);
+  }
+  .hat-swatch {
+    grid-area: 1/1;
+    place-self: end center;
+    width: min(100%, 34.3em);
+    border-radius: 0.993em;
+    transform: none;
+  }
+  .hat-swatch > section {
+    gap: 0.429em;
+    padding: 0.58em 0.741em;
+    border-radius: 0.605em;
+  }
+  .hat-swatch header {
+    grid-template-columns: 2.863em 1fr 2.64em;
+    gap: 0.63em;
+  }
+  .hat-swatch strong {
+    font-size: 1.671em;
+  }
+  .hat-swatch small {
+    line-height: 1.35;
+  }
+  .hat-voice {
+    min-height: 3.956em;
+    font-size: 1.136em;
+    line-height: 1.218;
+  }
+  .hat-choices button {
+    font-size: 1.007em;
+  }
+  .hat-punchCall .crest {
+    display: block;
+  }
+  .hat-larks {
+    padding-top: 0;
+    border: 0;
+    gap: 0.292em;
+  }
+  .hat-larks button {
+    flex-direction: row;
+    border-radius: 0.52em;
+    gap: 0.26em;
+    font-size: 0.947em;
+  }
+  .hat-larks svg {
+    width: 1.591em;
+  }
+}
+@media (max-height: 465px), (max-width: 359px) {
+  .hat-scene {
+    font-size: clamp(14px, 2.404vw, 16px);
+  }
+  .story .hat-scene > .btn {
+    min-height: 38px;
+    padding: 0.54em 0.724em;
+  }
+  .hat-swatch {
+    padding: 0.24em;
+    border-width: 0.125em;
+    border-radius: 0.826em;
+  }
+  .hat-swatch > section {
+    gap: 0.39em;
+    padding: 0.455em;
+    border-radius: 0.601em;
+  }
+  .hat-swatch header {
+    grid-template-columns: 2.742em 1fr 2.51em;
+  }
+  .hat-swatch strong {
+    font-size: 1.519em;
+  }
+  .hat-swatch small {
+    font-size: 0.696em;
+    line-height: 1.181;
+  }
+  .hat-voice {
+    min-height: 3.798em;
+    line-height: 1.173;
+    font-size: 1.064em;
+    padding-top: 0.212em;
+  }
+  .hat-choices button {
+    min-height: 39px;
+    padding: 0.212em 0.247em;
+    font-size: 0.965em;
+  }
+  .hat-punchCall .crest {
+    display: none;
+  }
+  .hat-larks {
+    gap: 0.29em;
+    padding-top: 0;
+    border: 0;
+  }
+  .hat-larks button {
+    gap: 0.186em;
+    min-height: 36px;
+    flex-direction: row;
+    border-radius: 0.52em;
+    font-size: 0.944em;
+    padding: 0.492em 0.06em;
+  }
+  .hat-larks svg {
+    width: 1.406em;
+  }
+}
+@media (max-height: 333px) and (orientation: landscape) {
+  .hat-swatch {
+    margin-top: 3.14em;
+  }
+}

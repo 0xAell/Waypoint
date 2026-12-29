@@ -1,0 +1,861 @@
+.t-wrap .night-start {
+  width: var(--fare);
+  background: linear-gradient(110deg, #251a21f5, #37282ef2);
+  color: #f7d9a2;
+  font: 650 clamp(15px, 1.22vw, 23px)/1.1 var(--reading);
+  justify-content: flex-start;
+  margin-bottom: clamp(8px, 1.2vh, 16px);
+  min-height: 42px;
+  border: 1px solid #e6c78f69;
+  padding: 0.66em 0.8em;
+  gap: 0.82em;
+}
+.t-wrap .night-start i {
+  display: inline-block;
+  border-radius: 50%;
+  width: 1.3em;
+  height: 1.3em;
+  position: relative;
+  border: 2px solid currentColor;
+  background: radial-gradient(circle at center, currentColor 16%, transparent 20%);
+}
+.t-wrap .night-start span {
+  margin-left: auto;
+  font: 600 max(10px, 0.62em) var(--mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.t-wrap .night-start:hover {
+  background: #2b453f;
+}
+/* Keep the transfer, road service and the longest saved duty in frame
+   even when a wide monitor is divided horizontally between two apps. */
+@media (min-aspect-ratio: 21/10) and (max-height: 830px) {
+  .screen.title .t-wrap .city-start {
+    font-size: clamp(16px, 3.68vh, 29px);
+  }
+  .screen.title .t-wrap :is(.night-start, .story-start) {
+    font-size: clamp(15px, 2.84vh, 22px);
+  }
+  .screen.title .t-wrap .t-tag {
+    font-size: clamp(16px, 3.36vh, 30px);
+  }
+  .t-wrap .t-actions .btn {
+    min-height: clamp(38px, 7vh, 58px);
+    font-size: clamp(14px, 2.54vh, 21px);
+  }
+  .screen.title .t-wrap .brand {
+    font-size: clamp(11px, 2.16vh, 18px);
+  }
+  .t-wrap .brand .crest {
+    width: clamp(61px, 12vh, 105px);
+  }
+}
+@media (min-aspect-ratio: 1101/1000) and (max-width: 976px) {
+  .t-wrap .night-start span {
+    display: none;
+  }
+  .t-wrap .night-start i {
+    flex-shrink: 0;
+  }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 630px) {
+  .screen.title .t-wrap .city-start {
+    padding-block: 0.38em;
+  }
+  .screen.title .city-start small {
+    display: none;
+  }
+}
+.night-rail {
+  position: fixed;
+  z-index: 4;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  --base: rgba(7, 24, 34, 0.94);
+  --accent: #f1ca85;
+  color: var(--paper);
+  font: 580 clamp(14px, 1.04vw, 23px)/1.21 var(--reading);
+}
+.nr-strip,
+.nr-view,
+.nr-listen,
+.nr-warning,
+.nr-copy {
+  position: absolute;
+  background: var(--base);
+  border: 1px solid #d9d2c647;
+  box-shadow:
+    0 4px 11px #0002,
+    0 1px 3px #0004;
+  border-radius: 9px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+.nr-strip,
+.nr-listen,
+.nr-view {
+  pointer-events: auto;
+}
+.nr-strip,
+.nr-view,
+.nr-listen {
+  transition: opacity 0.48s ease;
+}
+.nr-strip {
+  right: var(--right);
+  top: calc(var(--top) + clamp(53px, 4.45vw, 96px));
+  max-width: calc(100vw - 2 * var(--pad));
+}
+.nr-strip:after {
+  content: '';
+  height: 2px;
+  position: absolute;
+  bottom: -1px;
+  left: 7px;
+  right: 7px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(var(--played, 0));
+  border-radius: 2px;
+}
+.night-rail button {
+  min-width: 2.6em;
+  padding: 0 0.55em;
+  min-height: max(38px, 2.5em);
+  font-weight: 650;
+}
+.night-rail button svg {
+  width: 1.23em;
+  height: 1.23em;
+}
+.night-rail button[aria-pressed='true'],
+.night-rail button[aria-expanded='true'] {
+  color: var(--accent);
+  background: #ccbfad1a;
+}
+.night-rail .nr-info {
+  color: var(--accent);
+  padding-left: 0.55em;
+  gap: 0.64em;
+  max-width: 19em;
+}
+.nr-info > span {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 0.21em;
+  min-width: 0;
+}
+.nr-info b {
+  font-weight: 680;
+  line-height: 1.12;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.nr-info small {
+  font: 550 max(10px, 0.75em)/1.12 var(--mono);
+  color: #d5cfc6;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.nr-preview .nr-info small {
+  color: #f6d29b;
+}
+.nr-view {
+  bottom: var(--bottom);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.night-rail:not([data-role='seat']) .nr-view {
+  display: none;
+}
+.nr-listen {
+  right: var(--right);
+  top: calc(var(--top) + clamp(53px, 4.45vw, 96px) + max(45px, 3.1em) + 12px);
+  padding: 9px;
+  display: grid;
+  gap: 4px;
+  grid-template-columns: 1fr;
+  background: #20151ef7;
+  z-index: 2;
+}
+.nr-extra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  min-width: 0;
+}
+.nr-extra > span,
+.nr-extra > b {
+  font: 600 0.87em/1.2 var(--mono);
+}
+.nr-extra input {
+  cursor: pointer;
+  min-width: 0;
+  flex: 1;
+  width: 100%;
+  accent-color: var(--accent);
+}
+.nr-warning,
+.nr-copy {
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  color: white;
+  font: 600 clamp(18px, 1.48vw, 29px)/1.26 var(--reading);
+  max-width: min(67vw, 930px);
+  width: max-content;
+  background: #181119ee;
+  white-space: pre-line;
+  text-wrap: balance;
+  padding: 0.48em 0.82em;
+  border-color: #d9cca745;
+  text-shadow: 1px 1px 5px #0005;
+}
+.nr-copy {
+  /* The token spans form a sentence, including spaces and duet breaks.
+     Flex layout drops whitespace and squeezes it into a single row. */
+  display: block;
+  overflow-wrap: anywhere;
+  bottom: calc(var(--bottom) + clamp(115px, 9.6vw, 210px));
+}
+.night-rail[data-role='seat'] .nr-copy {
+  bottom: calc(var(--bottom) + 3.7em);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .night-rail[data-role='seat'] .nr-copy {
+    transition: bottom 0.53s ease-out;
+  }
+}
+.night-rail[data-role='seat'].nr-dim .nr-copy {
+  bottom: max(calc(2 * var(--bottom)), 4vh);
+  padding-inline: 1.1em;
+  background: linear-gradient(110deg, #130d12de, #130c12eb);
+  border-color: #eee8de36;
+}
+.nr-warning {
+  font-size: 0.95em;
+  top: 23%;
+  padding: 1em;
+  color: #f6d7a5;
+}
+.night-rail[data-role='seat'] .nr-strip {
+  top: auto;
+  bottom: var(--bottom);
+}
+.night-rail[data-role='seat'] .nr-listen {
+  top: auto;
+  bottom: calc(var(--bottom) + 3.25em + 9px);
+}
+.night-rail[data-role='seat'] .nr-view {
+  left: var(--left);
+  transform: none;
+}
+#manhattan.night-seated :is(.ms-utility, .ms-compass) {
+  transition: opacity 0.2s ease;
+}
+.night-rail.nr-dim :is(.nr-strip, .nr-view),
+body.listening #manhattan.night-seated :is(.ms-utility, .ms-compass) {
+  opacity: 0;
+  transition-duration: 1.05s;
+}
+.night-rail.nr-dim :is(.nr-strip, .nr-view),
+.night-rail.nr-dim :is(.nr-strip, .nr-view) *,
+body.listening #manhattan.night-seated :is(.ms-utility, .ms-compass),
+body.listening #manhattan.night-seated :is(.ms-utility, .ms-compass) * {
+  pointer-events: none !important;
+}
+body.listening,
+body.listening canvas,
+body.listening #manhattan {
+  cursor: none;
+}
+#manhattan.night-on .ms-conversation,
+#manhattan.night-seated .ms-footbar,
+#manhattan.night-seated .ms-pad,
+#manhattan.night-seated .ms-sight {
+  display: none !important;
+}
+/* When the last line fades, the riders' controls remain on screen while
+   Manhattan starts calling stops again. Reserve both rows on narrow phones. */
+#manhattan.night-seated .window .ms-conversation {
+  bottom: calc(var(--bottom) + 66px);
+  max-width: min(40em, calc(100vw - var(--left) - var(--right) - 8px));
+  overflow-wrap: anywhere;
+}
+@media (max-width: 610px) and (min-height: 556px) {
+  #manhattan.night-seated .window .ms-conversation {
+    bottom: calc(var(--bottom) + 115px);
+  }
+}
+#manhattan.night-service .ms-walk .ms-compass {
+  pointer-events: none;
+}
+[data-text-size='large'] .nr-copy {
+  font-size: clamp(22px, 1.86vw, 34px);
+}
+[data-text-size='extra'] .nr-copy {
+  font-size: clamp(26px, 2.12vw, 40px);
+}
+@media (max-height: 628px) {
+  .t-wrap .night-start {
+    min-height: 36px;
+    padding: 0.32em 0.76em;
+    gap: 0.54em;
+    font-size: 16px;
+  }
+  .nr-strip {
+    top: calc(var(--top) + 43px);
+  }
+  .nr-copy {
+    bottom: calc(var(--bottom) + 92px);
+    font-size: 16px;
+  }
+  .nr-listen {
+    top: calc(var(--top) + 99px);
+  }
+  .nr-warning {
+    top: 30%;
+  }
+}
+@media (max-width: 940px) {
+  .night-rail .nr-view button {
+    flex-direction: column;
+    gap: 2px;
+    padding: 0.2em 0.68em;
+  }
+  .night-rail .nr-view button span {
+    font-size: 11px;
+  }
+  .night-rail .nr-strip [data-night='switch'] span {
+    display: none;
+  }
+  .nr-copy {
+    font-size: 17px;
+  }
+  .night-rail .nr-info {
+    max-width: 14em;
+  }
+}
+@media (max-width: 780px) {
+  .night-rail .nr-view button {
+    padding: 0.15em 0.28em;
+    min-width: 32px;
+  }
+  .night-rail .nr-strip button {
+    padding: 0 0.36em;
+  }
+  .night-rail .nr-info {
+    max-width: 11em;
+  }
+  .night-rail .nr-info svg {
+    display: none;
+  }
+  .nr-copy {
+    max-width: 90vw;
+    font-size: 16px;
+  }
+}
+@media (max-width: 610px) {
+  .night-rail .nr-strip button {
+    min-height: 34px;
+    min-width: 32px;
+    padding: 0 0.28em;
+  }
+  .night-rail .nr-info b {
+    font-size: 12px;
+  }
+  .night-rail .nr-info {
+    max-width: 8.1em;
+  }
+  .night-rail[data-role='seat'] .nr-view,
+  .night-rail[data-role='seat'] .nr-strip {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+  .night-rail[data-role='seat'] .nr-view {
+    bottom: calc(var(--bottom) + 49px);
+  }
+  .night-rail[data-role='seat'] .nr-view button {
+    /* Nine actions including a guest and the walk back to the cab. */
+    min-width: min(41px, calc((100vw - 52px) / 9));
+    white-space: nowrap;
+  }
+  .night-rail[data-role='seat'] .nr-copy {
+    bottom: calc(var(--bottom) + 102px);
+  }
+  .night-rail[data-role='seat'] .nr-listen {
+    bottom: calc(var(--bottom) + 113px);
+  }
+  .nr-listen {
+    max-width: calc(100vw - 2 * var(--pad));
+  }
+  .nr-extra {
+    gap: 1px;
+  }
+  .nr-extra button {
+    padding: 0 0.34em;
+    min-width: 32px;
+  }
+  .nr-copy {
+    bottom: calc(185px + var(--bottom));
+    font-size: 17px;
+  }
+  .nr-warning {
+    top: 29%;
+    max-width: 90vw;
+  }
+}
+@media (max-width: 610px) and (max-height: 555px) {
+  .night-rail[data-role='seat'] .nr-view {
+    bottom: var(--bottom);
+    left: var(--left);
+    transform: none;
+    gap: 2px;
+  }
+  .night-rail[data-role='seat'] .nr-view button {
+    min-width: 30px;
+  }
+  .night-rail[data-role='seat'] .nr-strip {
+    left: auto;
+    right: var(--right);
+    transform: none;
+  }
+  .night-rail .nr-info {
+    max-width: 6em;
+  }
+  .night-rail [data-night='next'] {
+    display: none;
+  }
+  .nr-listen {
+    font-size: 13px;
+    top: calc(var(--top) + 90px);
+  }
+  .nr-copy {
+    bottom: calc(var(--bottom) + 85px);
+    font-size: 14px;
+  }
+}
+
+/* Keep the passenger deck clear of the live pedals, door keys, pause,
+   timetable and signal countdown on phones held upright. */
+@media (max-width: 604px) and (min-height: 531px) {
+  .night-rail:not([data-role='seat']) {
+    --album-reach: clamp(144px, 21.5vh, 174px);
+  }
+  .night-rail:not([data-role='seat']) .nr-strip {
+    top: auto;
+    bottom: calc(var(--bottom) + var(--album-reach));
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - var(--left) - var(--right));
+  }
+  .night-rail:not([data-role='seat']) .nr-info {
+    max-width: min(39vw, 12.5em);
+  }
+  .night-rail:not([data-role='seat']) .nr-copy {
+    bottom: calc(var(--bottom) + var(--album-reach) + 51px);
+    font-size: clamp(14px, min(2.35vh, 4.45vw), 17px);
+  }
+  .night-rail:not([data-role='seat']) .nr-listen {
+    top: auto;
+    bottom: calc(var(--bottom) + var(--album-reach) + 50px);
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(316px, 91vw);
+  }
+}
+@media (max-height: 473px) {
+  .night-rail .nr-listen {
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: clamp(280px, 36vw, 300px);
+    padding: 4px 6px;
+    gap: 2px 5px;
+  }
+  .night-rail .nr-extra:first-child {
+    grid-column: 1/-1;
+  }
+  .night-rail .nr-extra {
+    gap: 2px;
+  }
+  .night-rail .nr-extra button {
+    min-width: 32px;
+    min-height: 32px;
+    padding: 0.18em;
+  }
+  .night-rail .nr-extra button span {
+    display: none;
+  }
+  .night-rail .nr-extra > span,
+  .night-rail .nr-extra > b {
+    font-size: 12px;
+  }
+  .night-rail:not([data-role='seat']) .nr-listen {
+    top: calc(var(--top) + 88px);
+  }
+  .night-rail[data-role='seat'] .nr-listen {
+    bottom: calc(var(--bottom) + max(54px, 2.5em + 19px));
+  }
+}
+
+.night-rail .nr-extra [aria-pressed='mixed'] {
+  color: var(--accent);
+}
+@media (min-width: 941px) and (max-width: 1140px) {
+  .night-rail .nr-view button {
+    flex-direction: column;
+    font-size: 12px;
+    gap: 2px;
+    min-width: 45px;
+  }
+}
+@media (max-width: 1330px) and (min-width: 941px) {
+  .night-rail .nr-view:has([data-night='guest']:not([hidden])) button {
+    gap: 0.3em;
+    padding-inline: 0.42em;
+  }
+}
+@media (max-width: 427px), (max-height: 555px) and (max-width: 610px) {
+  .night-rail .nr-view button span {
+    display: none;
+  }
+  .night-rail .nr-extra button {
+    padding-inline: 0.2em;
+  }
+}
+
+/* The bottom of the wheel is below both thumbs. Keep the driving line in
+   the clear central lane between the instruments and the door controls. */
+@media (min-width: 605px), (min-width: 480px) and (max-height: 530px) {
+  .night-rail[data-role='drive'] .nr-copy {
+    bottom: var(--bottom);
+    max-width: min(43vw, 940px);
+    text-wrap: balance;
+    padding: 0.36em 0.76em;
+    line-height: 1.2;
+    letter-spacing: 0.004em;
+    border-color: #e6d8c24a;
+    background: linear-gradient(165deg, #221822eb, #180f17ed);
+  }
+}
+@media (min-width: 480px) and (max-height: 530px), (min-width: 605px) and (max-width: 765px) {
+  .night-rail[data-role='drive'] .nr-copy {
+    max-width: min(39vw, calc(100vw - 2 * max(14.4em, 25vw) - 22px));
+    font-size: clamp(14px, 1.9vw, 17px);
+    padding: 0.3em 0.43em;
+  }
+}
+@media (min-width: 480px) and (max-height: 530px) {
+  .night-rail[data-role='drive'] .nr-copy {
+    max-width: calc(36vw - var(--left) - var(--right) - 9px);
+    white-space: normal;
+    font-size: clamp(13px, 1.9vw, 17px);
+  }
+}
+
+/* When the compact cab's keys stack in the right corner, dock the
+   record controls beneath the route plate. A wide cue costs fewer lines. */
+@media (max-width: 479px) and (max-height: 530px) {
+  .night-rail[data-role='drive'] .nr-strip {
+    top: calc(var(--top) + 67px);
+    left: var(--left);
+    right: auto;
+  }
+  .night-rail[data-role='drive'] .nr-listen {
+    left: var(--left);
+    top: calc(var(--top) + 115px);
+  }
+  .night-rail[data-role='drive'] .nr-copy {
+    bottom: calc(var(--bottom) + 104px);
+    white-space: normal;
+    max-width: calc(100vw - var(--left) - var(--right) - 4px);
+    font-size: clamp(13px, 3.3vw, 15px);
+    padding: 0.25em 0.48em;
+    line-height: 1.15;
+  }
+}
+
+@media (max-width: 514px) and (max-height: 555px) {
+  .night-rail[data-role='seat'] .nr-strip {
+    top: calc(var(--top) + 54px);
+    left: var(--left);
+    right: auto;
+    bottom: auto;
+  }
+  .night-rail[data-role='seat'] .nr-view {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .night-rail[data-role='seat'] .nr-copy {
+    bottom: calc(var(--bottom) + 58px);
+  }
+  .night-rail[data-role='seat'] .nr-info,
+  .night-rail[data-role='drive'] .nr-info {
+    max-width: min(6em, 22vw);
+  }
+}
+
+/* The main HUD gives the instruments their wide label at 501px. Hold
+   the short layout for the last 30px while the lyric lane is visible. */
+@media (min-width: 480px) and (max-width: 620px) and (min-height: 501px) and (max-height: 530px) {
+  #manhattan.night-on .ms-road:not(:is(.walk, .open-desk, .leaning, .minimal)) {
+    grid-template-columns: min(16.7em, 31vw) 1fr clamp(163px, 32vw, 310px);
+  }
+}
+
+@media (min-width: 605px) and (max-width: 620px) and (min-height: 531px) {
+  #manhattan.night-on .ms-road:not(:is(.walk, .open-desk, .leaning, .minimal)) > .ms-utility {
+    display: flex;
+  }
+}
+
+/* Timed phrases keep their typesetting while the deck plays. */
+.nr-copy .nr-warm {
+  color: #f0c57e;
+}
+.night-rail .nr-extra:has([data-night='follow']) {
+  gap: 3px;
+}
+@media (max-width: 440px), (max-height: 470px) {
+  .night-rail .nr-extra [data-night='lighter'] span {
+    display: none;
+  }
+}
+
+/* The offered place shares the usual portrait key, even on a small phone. */
+.night-rail button.nr-invite {
+  color: #f8ddae;
+  background-color: #f8dda912;
+}
+@media (min-width: 1060px) {
+  .nr-view .nr-invite span::before {
+    content: 'Join ';
+  }
+}
+
+/* A visible warm edge survives the city sunlight and the dimmed cabin. */
+.gamepad .night-rail :is(button, input):focus,
+.gamepad .night-shelf select:focus,
+.night-rail :is(button, input):focus-visible {
+  outline: 2px solid #f2d28f;
+  outline-offset: -1px;
+  box-shadow: 0 0 0 1px #271e26;
+}
+
+/* On a short windscreen share that top row. Leave the pedal aids and
+   horn completely exposed even while seeking through a recording. */
+@media (min-width: 480px) and (max-height: 342px) {
+  .night-rail[data-role='drive'] .nr-strip:has([aria-expanded='true']) {
+    top: calc(var(--top) + 47px);
+    right: calc(var(--right) + clamp(280px, 36vw, 300px) + 5px);
+  }
+  .night-rail[data-role='drive'] .nr-strip:has([aria-expanded='true']) > :not([data-night='scope']) {
+    display: none;
+  }
+  .night-rail[data-role='drive'] .nr-listen {
+    top: calc(var(--top) + 47px);
+  }
+}
+
+/* The headsign stays clear. Only passengers on an ordinary last stop
+   receive the offer. Never put the choice over subtitles or a lyric TV. */
+.night-rail .nr-return:not([hidden]) {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  top: var(--top);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px;
+  gap: 4px;
+  pointer-events: auto;
+  background: var(--base);
+  border: 1px solid #f2d09185;
+  border-radius: 10px;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px #0003;
+}
+.night-rail .nr-return > span {
+  padding: 0 0.68em;
+  color: #f6d69c;
+}
+.night-rail .nr-return button[data-night='stay'] {
+  background: #f2d091;
+  color: #221820;
+}
+.night-rail .nr-return button[data-night='stay']:hover {
+  background: #fae5c0;
+}
+@media (max-width: 1040px) {
+  .night-rail .nr-return:not([hidden]) {
+    top: calc(var(--top) + 86px);
+    font-size: 13px;
+  }
+}
+@media (max-width: 450px) {
+  .night-rail .nr-return button svg {
+    display: none;
+  }
+  .night-rail .nr-return > span {
+    padding: 0 0.24em;
+  }
+}
+
+/* The two listening levels occupy the same drawer as the transport. */
+.nr-balance {
+  min-width: 0;
+  width: min(21.2em, 80vw);
+  display: grid;
+  gap: 5px;
+  grid-column: 1/-1;
+}
+.nr-balance header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nr-balance b {
+  margin-inline: 5px auto;
+  font-size: 0.91em;
+  color: #f0d6aa;
+}
+.nr-balance label {
+  display: grid;
+  grid-template-columns: 6.8em minmax(45px, 1fr) 3.3em;
+  align-items: center;
+  gap: 0.55em;
+  min-height: 2.5em;
+  padding-inline: 5px;
+  font-size: 0.91em;
+}
+.nr-balance output {
+  text-align: right;
+  font: 600 0.93em/1 var(--mono);
+}
+.nr-balance input {
+  width: 100%;
+  min-width: 0;
+  height: 2em;
+  accent-color: var(--accent);
+  margin: 0;
+  cursor: pointer;
+}
+.night-rail .nr-extra[hidden],
+.night-rail .nr-balance[hidden] {
+  display: none;
+}
+@media (max-height: 473px) {
+  .nr-balance {
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 8px;
+  }
+  .nr-balance header {
+    grid-column: 1/-1;
+  }
+  .nr-balance label {
+    grid-template-columns: 1fr auto;
+    column-gap: 2px;
+    padding: 0 3px;
+    font-size: 12px;
+  }
+  .nr-balance label input {
+    grid-row: 2;
+    grid-column: 1/-1;
+    height: 18px;
+  }
+  .nr-balance label output {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .nr-balance header button {
+    min-height: 30px;
+    font-size: 12px;
+    padding: 2px 0.5em;
+  }
+}
+@media (max-width: 410px), (max-height: 473px) {
+  .nr-balance header button[data-night='neutral'] span {
+    display: none;
+  }
+}
+
+/* Below landscape-phone width the pedals fill the entire bottom edge.
+   A boarding instruction needs a line of its own under the route card. */
+@media (max-width: 479px) and (max-height: 530px) {
+  #manhattan.night-on .ms-road:not(:is(.walk, .leaning, .open-desk, .minimal)) > .ms-center {
+    top: calc(var(--top) + 114px);
+    bottom: auto;
+    width: max-content;
+    max-width: calc(100% - var(--left) - var(--right));
+    display: flex;
+    align-items: center;
+    gap: 0.38em;
+  }
+  #manhattan.night-on .ms-road:not(.walk) .ms-center .ms-note {
+    padding: 0.36em 0.52em;
+    margin: 0;
+    line-height: 1.16;
+    text-wrap: balance;
+  }
+  #manhattan.night-on .ms-road:not(.walk) .ms-center .ms-note:not([hidden]) ~ .ms-routine .ms-explain {
+    display: none;
+  }
+  #manhattan.night-on .ms-road:not(.walk) .ms-center .ms-routine:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    padding: 0.38em 0.68em;
+    text-wrap: balance;
+    font-size: 11px;
+  }
+  #manhattan.night-on .ms-road .ms-explain {
+    margin: 0;
+  }
+  #manhattan.night-on .ms-road :is(.ms-instruments, .ms-commands) {
+    max-width: calc((100% - var(--left) - var(--right) - 4px) / 2);
+  }
+  #manhattan.night-on .ms-road .ms-face {
+    padding-inline: 0.56em;
+    gap: 0.4em;
+  }
+}
+@media (max-width: 479px) and (max-height: 349px) {
+  #manhattan.night-on .ms-road:not(.walk) .ms-center .ms-routine:not([hidden]) {
+    font-size: 10px;
+    padding-block: 0.23em;
+  }
+  #manhattan.night-on .ms-road:not(:is(.walk, .leaning, .open-desk, .minimal)) > .ms-center {
+    top: calc(var(--top) + 104px);
+  }
+  .night-rail[data-role='drive'] .nr-strip {
+    top: calc(var(--top) + 62px);
+  }
+  .night-rail[data-role='drive'] .nr-strip button {
+    min-height: 29px;
+    font-size: 11px;
+    padding-block: 0;
+  }
+  .night-rail[data-role='drive'] .nr-info b {
+    font-size: 11px;
+  }
+  .night-rail[data-role='drive'] .nr-info small {
+    font-size: 9px;
+  }
+  .night-rail[data-role='drive'] .nr-copy {
+    padding-block: 0.17em;
+  }
+}

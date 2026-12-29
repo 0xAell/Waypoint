@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Waypoint · Line 13 · At the wheel</title>
+    <meta name="theme-color" content="#1a1016" />
+    <meta
+      name="description"
+      content="Follow a cold start and a full Manhattan turn from Evelyn’s seat. A silent 27-second cab film with optional control cues."
+    />
+    <meta property="og:title" content="Waypoint · Line 13 · At the wheel" />
+    <meta
+      property="og:description"
+      content="See the hands, pedals and working controls in 27 seconds of real gameplay."
+    />
+    <meta property="og:image" content="https://0xaell.github.io/Waypoint/cab/poster.jpg" />
+    <meta property="og:image:alt" content="Evelyn turns the wheel at East 79th Street." />
+    <meta property="og:type" content="video.other" />
+    <meta property="og:url" content="https://0xaell.github.io/Waypoint/cab/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../waypoint-192.png" />
+    <link rel="stylesheet" href="../watch/marquee.css" />
+    <link rel="stylesheet" href="../through/connection.css" />
+    <link rel="stylesheet" href="cab.css" />
+    <script src="../watch/programme.js?cut=4b" defer></script>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Waypoint" class="wp-films"><a href="../film/">← Waypoint &nbsp; / &nbsp; Films</a></nav>
+      <header>
+        <div class="station">
+          <svg viewBox="0 0 112 44" fill="currentColor" aria-hidden="true">
+            <path d="M2 10h26l3 5H6zM9 20h24l3 5H13zM16 30h22l3 5H20zM110 10H84l-3 5h25zm-7 10H79l-3 5h23zm-7 10H74l-3 5h21z"/>
+             <path d="M31 7 44 37 56 15 68 37 81 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+             <circle cx="31" cy="7" r="4.5"/><circle cx="81" cy="7" r="4.5"/><path d="m56 7 6 8-6 8-6-8z"/></svg>
+          <h1>Line <b>13</b></h1>
+          <span>At the wheel</span>
+        </div>
+        <a class="board" href="../#wheel">
+          Try the wheel
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M3 10h14M10 3l7 7-7 7" />
+          </svg>
+        </a>
+      </header>
+
+      <section class="auditorium" aria-label="Driver’s cab film">
+        <video
+          controls
+          playsinline
+          preload="none"
+          width="1280"
+          height="720"
+          poster="poster.jpg"
+          aria-label="At the wheel, silent gameplay, 27 seconds"
+          src="film.mp4?cut=4"
+        >
+          <track kind="captions" src="en.vtt?cut=4" label="English controls" srclang="en" />
+          <a href="film.mp4?cut=4">Open the cab film</a>
+        </video>
+        <button type="button" id="play" hidden aria-label="Play At the wheel">
+          <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <path d="M8 5Q8 2 11 4L28 14Q31 16 28 18L11 28Q8 30 8 27Z" />
+          </svg>
+        </button>
+      </section>
+      <p id="fallback" role="status" hidden>
+        Playback didn’t start. Try the video controls or <a href="film.mp4?cut=4">open the film directly</a>.
+      </p>
+
+      <nav id="showtimes" aria-label="Jump to a control" hidden>
+        <button type="button" data-time="0"><time datetime="PT0S">0:00</time>Ignition</button>
+        <button type="button" data-time="2.4"><time datetime="PT2.4S">0:02</time>Brake test</button>
+        <button type="button" data-time="4.25"><time datetime="PT4.25S">0:04</time>Boarding</button>
+        <button type="button" data-time="7.3"><time datetime="PT7.3S">0:07</time>Drive</button>
+        <button type="button" data-time="8.7"><time datetime="PT8.7S">0:08</time>Signal</button>
+        <button type="button" data-time="13"><time datetime="PT13S">0:13</time>Full turn</button>
+      </nav>
+      <footer>
+        <p><strong>At the wheel</strong> · 0:27 · Silent</p>
+        <button type="button" id="cc" aria-label="Show control cues in English" aria-pressed="false" hidden>
+          <b aria-hidden="true">CC</b>Keys<span aria-hidden="true">Off</span>
+        </button>
+        <button type="button" id="slow" aria-label="Half speed" aria-pressed="false" hidden>½ speed</button>
+        <nav aria-label="Downloads">
+          <a href="https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/at-the-wheel.mp4">Download 1080p</a>
+          <a href="en.vtt?cut=4" download="At the wheel.en.vtt">Key cues</a>
+        </nav>
+      </footer>
+      <div class="connection">
+        <h2>Next stop</h2>
+        <a class="join" href="../#13M">Drive Museum Mile</a>
+        <a class="aisle" href="../through/">Watch Through Service</a>
+      </div>
+      <details id="transcript">
+        <summary>Follow the controls from the driver’s seat</summary>
+        <article>
+          <h2>0:00 · A cold start</h2>
+          <p>
+            In Dispatch, choose <strong>Operator shift</strong>. Evelyn turns the key with her right hand. Start in
+            neutral with <strong>3</strong>. Once the engine catches, hold <strong>Space</strong> for a second and
+            release it. Watch the air pressure fall as the service brake comes on.
+          </p>
+          <h2>0:04 · The first passenger</h2>
+          <p>
+            Her left hand turns the door valve. A woman in a gold scarf steps aboard. Use <strong>E</strong> to
+            open, then again to close after the last passenger is clear. The film skips the rest of the queue.
+          </p>
+          <h2>0:07 · Pulling out</h2>
+          <p>
+            Press <strong>6</strong> for Drive, check the mirror and signal left with <strong>1</strong>. Hold
+            <strong>S</strong> as you release the parking brake with <strong>T</strong>. The horn is on the hub. In
+            the cab you can also press <strong>H</strong>.
+          </p>
+          <h2>0:13 · East 79th Street</h2>
+          <p>
+            Later in the run, follow the full turn onto Madison Avenue. One glove draws the rim around as the other
+            reaches for the next grip. Both settle as the road straightens. This take uses wheel assist. Press
+            <strong>G</strong> to switch it off, then steer with <strong>A</strong> and <strong>D</strong> or drag
+            the rim.
+          </p>
+          <p>
+            The camera moves in for the film. Try <strong>P → Keys → Seat &amp; mirrors → Full wheel</strong> in the
+            game.
+          </p>
+        </article>
+      </details>
+    </main>
+  </body>
+</html>

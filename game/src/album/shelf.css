@@ -1,0 +1,1465 @@
+/* A conductor's record sleeve, shared by dispatch and the live turntable. */
+.night-shelf {
+  --gold: #e8c891;
+  --fine: #bbb4ab;
+  --paper: #faf1e0;
+  --rim: #e7dcc924;
+  --panel: #20171f;
+  --gutter: clamp(18px, 3.2vw, 70px);
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  max-width: none;
+  color: var(--paper);
+  border: 0;
+  background: radial-gradient(85% 85% at 24% 19%, #291d24, transparent), #191018;
+  font: 500 1rem/1.32 var(--reading);
+  overscroll-behavior: contain;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.night-shelf[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  padding: max(0px, env(safe-area-inset-top)) max(0px, env(safe-area-inset-right))
+    max(0px, env(safe-area-inset-bottom)) max(0px, env(safe-area-inset-left));
+}
+.night-shelf::backdrop {
+  background: #170f15;
+}
+.night-shelf :is(button, select, input) {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.night-shelf input {
+  cursor: text;
+}
+.night-shelf button,
+.night-rail button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.56em;
+  line-height: 1.12;
+  min-height: 40px;
+  border-radius: 7px;
+}
+.night-shelf button svg,
+.night-rail svg {
+  width: 1.3em;
+  height: 1.3em;
+  flex-shrink: 0;
+}
+.night-shelf button,
+.night-rail button,
+.night-shelf select {
+  transition:
+    background-color 0.16s,
+    color 0.16s;
+}
+.night-shelf button:hover,
+.night-shelf select:not(:disabled):hover,
+.night-rail button:hover {
+  background-color: #e6d8c114;
+  color: #fff;
+}
+.night-shelf :is(button, select, input):focus-visible,
+.night-rail button:focus-visible {
+  outline: 2px solid var(--gold, #f2ce91);
+  outline-offset: -2px;
+}
+.night-shelf [hidden],
+.night-rail [hidden],
+.night-rail[hidden] {
+  display: none !important;
+}
+.ns-top,
+.ns-tools,
+.ns-seal,
+.ns-play,
+.ns-ticket,
+.ns-custom,
+.ns-foot,
+.ns-begin,
+.ns-sides,
+.ns-tabs,
+.ns-filter,
+.ns-progress {
+  display: flex;
+  align-items: center;
+}
+.ns-top {
+  min-height: clamp(66px, 10vh, 108px);
+  gap: clamp(13px, 1.6vw, 32px);
+  padding: 9px var(--gutter);
+  border-bottom: 1px solid var(--rim);
+}
+.ns-seal {
+  gap: 9px;
+  color: var(--gold);
+  font: 700 clamp(19px, 1.55vw, 27px)/1 'Barlow Condensed';
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.ns-seal b {
+  font: 800 1em/1 'Barlow Condensed';
+  letter-spacing: 0;
+  display: grid;
+  place-items: center;
+  width: 1.63em;
+  height: 1.63em;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #221820;
+}
+.ns-top h1 {
+  border-left: 1px solid #f3e4c958;
+  padding-left: clamp(13px, 1.6vw, 32px);
+  font: 480 clamp(22px, 2.3vw, 49px)/1.17 var(--display);
+  letter-spacing: -0.04em;
+}
+.ns-tools {
+  gap: 0.48em;
+  margin-left: auto;
+  color: #d4deda;
+}
+.ns-tools button,
+.ns-play button {
+  min-width: 40px;
+  padding: 0 0.6em;
+  font-size: 0.92rem;
+}
+.ns-tools .ns-rejoin {
+  color: var(--gold);
+}
+.ns-tools .ns-back {
+  border: 1px solid var(--rim);
+  margin-left: 0.4em;
+}
+.ns-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(370px, 35vw, 720px);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+.ns-portrait {
+  --pad-x: calc(var(--gutter) + 0.4vw);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  justify-content: flex-end;
+  flex-direction: column;
+  background: #251922;
+}
+.ns-plate,
+.ns-portrait::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.ns-plate {
+  background: radial-gradient(ellipse at 67% 34%, #bb854b91 0%, #3a2933 38%, #211620 74%) center center/cover
+    no-repeat;
+}
+.ns-plate img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
+.ns-portrait::after {
+  content: '';
+  background: linear-gradient(180deg, #1a111808 18%, #18101833 39%, #180f17a6 61%, #150e14f0 91%, #160e14);
+}
+.ns-post {
+  padding: clamp(12px, 3vh, 48px) var(--pad-x) clamp(21px, 3.3vh, 66px);
+  text-shadow: 0 2px 14px #0e090eab;
+}
+.ns-eyebrow,
+.ns-ticket,
+.ns-index,
+.ns-duration,
+.ns-details,
+.ns-custom label > span,
+.ns-n {
+  font: 600 0.77rem/1.4 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+.ns-ticket {
+  gap: 0.9em;
+  letter-spacing: 0.13em;
+  color: var(--gold);
+  text-shadow: 0 1px 6px #000;
+}
+.ns-order {
+  background: var(--place, var(--gold));
+  border-radius: 3px;
+  color: #191018;
+  letter-spacing: 0.03em;
+  font-size: 1.08em;
+  padding: 0.21em 0.66em 0.12em;
+  text-shadow: none;
+}
+.ns-locale {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+}
+.ns-locale:before {
+  content: '';
+  width: clamp(30px, 4.1vw, 90px);
+  height: 1px;
+  background: currentColor;
+  opacity: 0.72;
+}
+.ns-post h2 {
+  letter-spacing: -0.061em;
+  font: 470 clamp(47px, min(5.2vw, 9.35vh), 132px)/1.04 var(--display);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  margin: 0.16em 0 0.21em;
+}
+.ns-desc {
+  font-size: clamp(16px, 1.32vw, 26px);
+  max-width: 40em;
+  color: #ede7dc;
+  line-height: 1.33;
+  text-wrap: pretty;
+}
+.ns-play {
+  margin: clamp(18px, 3.6vh, 74px) 0 12px;
+  border-top: 1px solid #bcddd548;
+  padding: clamp(11px, 2.3vh, 42px) 0 0;
+  gap: clamp(10px, 1.05vw, 24px);
+}
+.ns-round {
+  width: clamp(44px, 4vw, 76px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--place);
+  background: #f2d09013;
+}
+.ns-round svg {
+  width: 70%;
+  height: 70%;
+  stroke-width: 1;
+}
+.ns-song {
+  min-width: 0;
+  flex: 1;
+}
+.ns-song b,
+.ns-song span,
+.ns-info b,
+.ns-info span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ns-song b {
+  font-size: clamp(19px, 1.6vw, 36px);
+  letter-spacing: -0.035em;
+  line-height: 1.19;
+}
+.ns-song span {
+  font-size: clamp(14px, 1.12vw, 21px);
+  color: #d1ccc3;
+  margin-top: 0.24em;
+}
+.ns-play button {
+  font-size: 1rem;
+  border: 1px solid #c9bcaa4f;
+  padding: 0 0.7em;
+}
+[data-night='heart'][aria-pressed='true'],
+.ns-check {
+  color: var(--gold);
+}
+[data-night='heart'][aria-pressed='true'] svg,
+.ns-check svg {
+  fill: currentColor;
+}
+.ns-details {
+  color: #c0cfc8;
+  letter-spacing: 0.05em;
+  text-transform: none;
+  font-size: clamp(11px, 0.88vw, 16px);
+}
+.ns-nav {
+  border-left: 1px solid var(--rim);
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr auto;
+  padding: clamp(15px, 3vh, 46px) clamp(15px, 2vw, 52px) 0;
+  align-items: stretch;
+}
+.ns-filter {
+  position: relative;
+  color: var(--fine);
+}
+.ns-filter > svg {
+  position: absolute;
+  left: 15px;
+  width: 20px;
+}
+.ns-filter input {
+  width: 100%;
+  min-width: 0;
+  border-radius: 7px;
+  border: 1px solid #c0ded333;
+  background: #d0b79709;
+  padding: 0.76em 1em 0.76em 45px;
+  color: var(--paper);
+  font: 500 max(16px, 1rem)/1.3 var(--reading);
+}
+.ns-filter input::placeholder {
+  color: #c8c0b5;
+}
+.ns-tabs {
+  justify-content: space-between;
+  margin: 9px 0 7px;
+  gap: 0.4em;
+  border-bottom: 1px solid var(--rim);
+}
+.ns-tabs button {
+  font-size: 0.88rem;
+  white-space: nowrap;
+  border-radius: 0;
+  padding: 0 0.18em;
+  color: var(--fine);
+  min-height: 44px;
+}
+.ns-tabs button[aria-pressed='true'] {
+  color: var(--gold);
+  box-shadow: inset 0 -2px currentColor;
+}
+.ns-n {
+  color: var(--fine);
+  font-size: 0.78rem;
+}
+.ns-sides {
+  padding: 0 0 6px;
+  color: var(--gold);
+  justify-content: space-between;
+}
+.ns-sides label {
+  display: flex;
+  align-items: center;
+  gap: 0.22em;
+  min-width: 0;
+}
+.ns-sides label svg {
+  width: 1.14em;
+  flex-shrink: 0;
+}
+.ns-sides span {
+  color: var(--fine);
+  font-size: 0.81rem;
+  white-space: nowrap;
+}
+.ns-sides select,
+.ns-custom select {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: 630 0.94rem/1.2 var(--reading);
+  border-radius: 4px;
+  max-width: 100%;
+  padding: 0.46em 0.36em;
+  min-height: 36px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.night-shelf option {
+  background: #20161f;
+  color: var(--paper);
+}
+.ns-list {
+  min-height: 0;
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #696d7a #191018;
+  scroll-padding-block: 15px;
+}
+.night-shelf .ns-row {
+  display: grid;
+  text-align: left;
+  width: 100%;
+  max-width: 100%;
+  grid-template-columns: 2.45em minmax(0, 1fr) 1em 3.4em;
+  gap: 0.33em;
+  padding: 0.74em 0.52em;
+  justify-content: normal;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  border-bottom-color: #ead9b715;
+  align-items: center;
+}
+.ns-row[aria-current='true'] {
+  background: linear-gradient(100deg, #e0bf861d, #dfb27510);
+  border: 1px solid #dbb6776e;
+}
+.ns-row[aria-current='true'] .ns-info b,
+.ns-row[aria-current='true'] .ns-index {
+  color: var(--gold);
+}
+.ns-info {
+  min-width: 0;
+}
+.ns-info b {
+  color: #f3f0e8;
+  font-weight: 630;
+  font-size: 1.01rem;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+}
+.ns-info span {
+  color: var(--fine);
+  font-size: 0.86rem;
+  line-height: 1.14;
+  margin-top: 0.3em;
+}
+.ns-empty .ns-index,
+.ns-empty .ns-duration {
+  color: #a89b8d;
+}
+.ns-index,
+.ns-duration {
+  color: var(--fine);
+  letter-spacing: 0;
+  font-size: 0.8rem;
+}
+.ns-duration {
+  text-transform: none;
+  text-align: right;
+}
+.ns-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.83;
+  font-size: 0.8em;
+}
+.ns-progress {
+  color: var(--fine);
+  min-height: clamp(39px, 6.3vh, 76px);
+  border-top: 1px solid var(--rim);
+  font-size: clamp(12px, 0.92vw, 18px);
+  line-height: 1.15;
+}
+.ns-list p {
+  padding: 25px 0;
+  color: var(--fine);
+  line-height: 1.42;
+}
+.ns-foot {
+  gap: 14px;
+  justify-content: space-between;
+  border-top: 1px solid var(--rim);
+  padding: clamp(10px, 2vh, 24px) var(--gutter);
+  background: #241922;
+}
+.ns-select {
+  min-width: 0;
+}
+.ns-custom {
+  gap: clamp(10px, 2vw, 33px);
+}
+.ns-custom label {
+  display: flex;
+  align-items: center;
+  gap: 0.64em;
+  min-width: 0;
+}
+.ns-custom label > span {
+  color: var(--fine);
+  font-size: 0.73rem;
+}
+.ns-custom select {
+  padding: 0.5em 0.48em;
+  border: 1px solid #cac1b52e;
+  min-width: 0;
+  max-width: 18vw;
+}
+.ns-custom select:disabled {
+  opacity: 0.72;
+  cursor: default;
+}
+.ns-fine {
+  font-size: 0.84rem;
+  color: #c2bbb1;
+  margin-top: 0.63em;
+}
+.ns-begin {
+  gap: 12px;
+  flex: none;
+}
+.night-shelf .ns-begin button {
+  font-size: clamp(16px, 1.26vw, 26px);
+  font-weight: 680;
+  min-height: clamp(48px, 7.4vh, 79px);
+  padding: 0.8em clamp(14px, 2vw, 48px);
+  border: 1px solid #b7aea275;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+.night-shelf [data-night='seat'] {
+  background: linear-gradient(125deg, #f8deae, #e1b674);
+  color: #261b26;
+  border: 0;
+  box-shadow: 0 2px 12px #0a120f36;
+}
+.night-shelf [data-night='seat']:hover {
+  color: #1b1417;
+  background: #f9e1b6;
+}
+.ns-files {
+  position: absolute;
+  inset: 0;
+  background: #130c12d1;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 1em;
+  z-index: 2;
+  backdrop-filter: blur(8px);
+}
+.ns-files > div {
+  width: min(100%, 480px);
+  border: 1px solid #96c6bc66;
+  padding: clamp(17px, 2.5vw, 44px);
+  border-radius: 16px;
+  background: #281c25;
+  box-shadow: 0 15px 45px #0008;
+  position: relative;
+}
+.ns-files h3 {
+  font: 460 1.8em/1.1 var(--display);
+  letter-spacing: -0.036em;
+  margin: 0.55em 0;
+}
+.ns-files p {
+  color: #c3d0cc;
+  margin: 0.7em 0;
+  font-size: 0.96em;
+}
+.ns-files .ns-current {
+  font-weight: 700;
+  color: var(--gold);
+  margin: 1.2em 0 0.4em;
+}
+.ns-files button {
+  padding: 0.7em 0.85em;
+  background: #d3cbbf14;
+  border: 1px solid #ebd8b33d;
+  margin: 0.3em 0.3em 0.3em 0;
+}
+.ns-files [data-night='done'] {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+}
+.ns-report {
+  pointer-events: none;
+  position: absolute;
+  bottom: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #f2e2c3;
+  color: #271c27;
+  padding: 0.8em 1.1em;
+  box-shadow: 0 0.5em 1.7em #120b12aa;
+  font-weight: 620;
+  max-width: 90%;
+  text-align: center;
+  border-radius: 9px;
+  z-index: 3;
+}
+@media (max-width: 1240px) {
+  .ns-custom label > span {
+    display: none;
+  }
+  .ns-custom {
+    gap: 0.55em;
+  }
+  .ns-custom select {
+    max-width: 16vw;
+  }
+  .ns-tabs button {
+    font-size: 0.84rem;
+  }
+}
+@media (max-width: 1020px) {
+  .ns-main {
+    grid-template-columns: minmax(0, 1fr) 342px;
+  }
+  .ns-foot {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .ns-custom select {
+    font-size: 0.87rem;
+    max-width: 15.5vw;
+    padding-left: 0.15em;
+    padding-right: 0.15em;
+  }
+  .ns-fine {
+    font-size: 0.8rem;
+    margin-top: 0.42em;
+  }
+  .ns-desc {
+    font-size: 15px;
+  }
+  .ns-post h2 {
+    font-size: clamp(36px, 5vw, 56px);
+  }
+  .ns-tools button span {
+    display: none;
+  }
+  .ns-play {
+    gap: 0.5em;
+  }
+  .ns-round {
+    display: none;
+  }
+}
+@media (max-width: 830px) and (min-aspect-ratio: 1/1) {
+  .ns-tools {
+    gap: 0;
+  }
+  .ns-main {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  .ns-sides select {
+    font-size: 0.87rem;
+  }
+  .ns-top h1 {
+    font-size: 21px;
+  }
+  .ns-seal span,
+  .ns-n {
+    display: none;
+  }
+  .ns-portrait {
+    --pad-x: 16px;
+  }
+  .ns-begin {
+    gap: 0.5em;
+  }
+  .ns-begin button span {
+    font-size: 0.93em;
+  }
+  .ns-begin button svg {
+    display: none;
+  }
+  .ns-custom select {
+    max-width: 15vw;
+    font-size: 12px;
+    padding-right: 0;
+  }
+  .ns-fine {
+    font-size: 0.75rem;
+  }
+  .ns-post h2 {
+    font-size: 33px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .night-shelf {
+    --gutter: clamp(14px, 4.2vw, 40px);
+  }
+  .ns-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 47fr) minmax(0, 53fr);
+  }
+  .ns-portrait {
+    --pad-x: var(--gutter);
+  }
+  .ns-post {
+    padding: 12px var(--pad-x) 14px;
+  }
+  .ns-post h2 {
+    font-size: clamp(31px, 5.9vw, 60px);
+    margin: 0.19em 0 0.14em;
+  }
+  .ns-desc {
+    font-size: clamp(14px, 2.4vw, 19px);
+  }
+  .ns-song b {
+    font-size: clamp(16px, 3.5vw, 28px);
+  }
+  .ns-play {
+    margin: 1.45vh 0 5px;
+    padding-top: 1.1vh;
+  }
+  .ns-nav {
+    padding: 12px var(--gutter) 0;
+    border: 0;
+    border-top: 1px solid var(--rim);
+  }
+  .ns-filter input {
+    padding-block: 9px;
+  }
+  .ns-tabs {
+    margin: 1px 0;
+  }
+  .ns-tabs button {
+    font-size: 14px;
+    min-height: 36px;
+  }
+  .ns-row {
+    padding: 7px;
+  }
+  .ns-progress {
+    min-height: 32px;
+  }
+  .ns-sides {
+    padding: 0;
+  }
+  .ns-sides select {
+    font-size: 14px;
+    padding: 0.26em;
+    min-height: 30px;
+  }
+  .ns-foot {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 10px var(--gutter) 15px;
+  }
+  .ns-custom {
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .ns-custom label {
+    flex: 1;
+  }
+  .ns-custom label:first-of-type {
+    flex: 1.24;
+  }
+  .ns-custom select {
+    font-size: 14px;
+    max-width: 100%;
+    width: 100%;
+    min-height: 36px;
+    padding: 0.32em 0.38em;
+  }
+  .ns-fine {
+    font-size: 12px;
+  }
+  .ns-begin {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .night-shelf .ns-begin button {
+    padding: 0.5em 0.4em;
+    min-height: 44px;
+    gap: 0.41em;
+  }
+  .ns-top {
+    min-height: 54px;
+    gap: 9px;
+    padding-block: 7px;
+  }
+  .ns-top h1 {
+    padding-left: 12px;
+    font-size: clamp(20px, 3.4vw, 32px);
+  }
+  .ns-report {
+    bottom: 19%;
+    width: max-content;
+  }
+}
+@media (max-width: 600px) and (max-aspect-ratio: 1/1) {
+  .ns-seal {
+    font-size: 17px;
+  }
+  .ns-seal span,
+  .ns-n,
+  .ns-progress,
+  .ns-tools button span {
+    display: none;
+  }
+  .ns-main {
+    grid-template-rows: minmax(0, 44fr) minmax(0, 56fr);
+  }
+  .ns-top {
+    gap: 8px;
+  }
+  .ns-top h1 {
+    white-space: nowrap;
+    padding: 0;
+    border: none;
+    letter-spacing: -0.045em;
+  }
+  .ns-tools,
+  .ns-play {
+    gap: 3px;
+  }
+  .ns-tools button,
+  .ns-play button {
+    padding: 0;
+    min-height: 36px;
+    min-width: 36px;
+  }
+  .ns-tools .ns-back {
+    margin: 0;
+    border: 0;
+  }
+  .ns-play button {
+    margin-left: 4px;
+  }
+  .ns-fine {
+    white-space: normal;
+    margin: 0.5em 0 0;
+  }
+  .ns-post h2 {
+    line-height: 1;
+  }
+  .ns-desc {
+    font-size: 14px;
+  }
+  .ns-index,
+  .ns-duration {
+    font-size: 0.78rem;
+  }
+  .ns-details {
+    letter-spacing: 0;
+    font-size: 11px;
+    white-space: normal;
+  }
+  .ns-portrait::after {
+    background: linear-gradient(180deg, #19101800, #150d14bc 45%, #160e14f5);
+  }
+  .ns-plate {
+    background-position: center 39%;
+  }
+  .ns-nav {
+    padding-top: 8px;
+  }
+  .ns-tools button.ns-rejoin {
+    color: #e5c796;
+  }
+}
+@media (max-width: 410px) and (max-aspect-ratio: 1/1) {
+  .ns-top {
+    gap: 5px;
+    min-height: 48px;
+  }
+  .ns-top h1 {
+    font-size: 18px;
+  }
+  .ns-fine {
+    font-size: 11.5px;
+  }
+  .ns-song span {
+    font-size: 13px;
+  }
+  .ns-tools button {
+    min-width: 33px;
+  }
+  .ns-seal b {
+    font-size: 15px;
+  }
+  .ns-ticket {
+    font-size: 0.72rem;
+  }
+  .ns-play {
+    margin-top: 0.8vh;
+  }
+  .ns-begin button span {
+    font-size: 15px;
+  }
+}
+@media (max-width: 366px) and (max-aspect-ratio: 1/1) {
+  .ns-top h1 {
+    font-size: 16px;
+  }
+  .ns-seal {
+    display: none;
+  }
+  .ns-begin button svg {
+    display: none;
+  }
+  .ns-desc,
+  .ns-fine {
+    display: none;
+  }
+}
+@media (max-height: 735px) and (max-aspect-ratio: 1/1) {
+  .ns-desc,
+  .ns-fine,
+  .ns-progress {
+    display: none;
+  }
+  .ns-play {
+    margin: 7px 0 4px;
+    padding-top: 7px;
+  }
+  .ns-post h2 {
+    font-size: clamp(24px, 7.7vw, 32px);
+  }
+  .ns-top,
+  .ns-foot {
+    padding-block: 5px;
+  }
+  .ns-post {
+    padding-block: 9px;
+  }
+}
+@media (max-height: 580px) and (min-aspect-ratio: 1/1) {
+  .ns-main {
+    grid-template-columns: minmax(0, 1fr) min(42vw, 410px);
+  }
+  .ns-top {
+    min-height: 44px;
+    padding: 4px 16px;
+  }
+  .ns-top h1 {
+    font-size: 20px;
+  }
+  .ns-top button {
+    min-height: 34px;
+  }
+  .ns-nav {
+    padding: 8px 10px 0;
+  }
+  .ns-post {
+    padding: 11px 16px;
+  }
+  .ns-play {
+    padding-top: 8px;
+    margin: 9px 0 4px;
+  }
+  .ns-post h2 {
+    font-size: clamp(24px, 7.9vh, 44px);
+  }
+  .ns-desc {
+    font-size: 14px;
+  }
+  .ns-song b {
+    font-size: 17px;
+  }
+  .ns-song span {
+    font-size: 13px;
+  }
+  .ns-details {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .ns-filter input {
+    padding-block: 6px;
+    font-size: 15px;
+  }
+  .ns-tabs {
+    margin: 0;
+    gap: 2px;
+  }
+  .ns-tabs button {
+    font-size: 13px;
+    padding: 0;
+    min-height: 31px;
+  }
+  .ns-sides {
+    padding: 0;
+  }
+  .ns-sides select {
+    min-height: 30px;
+    font-size: 13px;
+    padding-block: 2px;
+  }
+  .ns-fine,
+  .ns-progress,
+  .ns-n,
+  .ns-tools button span,
+  .ns-round {
+    display: none;
+  }
+  .night-shelf .ns-row {
+    padding: 0.55em 0.39em;
+    font-size: 0.87rem;
+  }
+  .ns-info b,
+  .ns-info span {
+    font-size: 1em;
+  }
+  .ns-begin {
+    gap: 7px;
+  }
+  .night-shelf .ns-begin button {
+    font-size: 14px;
+    padding: 0.52em 0.72em;
+    min-height: 38px;
+  }
+  .ns-custom select {
+    max-width: 17vw;
+    min-height: 35px;
+    font-size: 12px;
+    padding: 0.3em;
+  }
+  .ns-foot {
+    padding: 7px 12px;
+  }
+}
+@media (max-height: 410px) and (min-aspect-ratio: 1/1) {
+  .ns-desc {
+    display: none;
+  }
+  .ns-top {
+    min-height: 38px;
+    padding-block: 2px;
+  }
+  .ns-post h2 {
+    font-size: clamp(24px, 7.4vh, 32px);
+  }
+  .ns-play {
+    margin: 6px 0 2px;
+    padding-top: 6px;
+  }
+  .ns-begin button svg {
+    display: none;
+  }
+}
+@media (max-width: 720px) and (min-aspect-ratio: 1/1) {
+  .ns-main {
+    grid-template-columns: minmax(0, 1fr) 260px;
+  }
+  .ns-top h1 {
+    font-size: 18px;
+  }
+  .ns-sides span,
+  .ns-seal span,
+  .ns-index,
+  .ns-check,
+  .ns-details,
+  .ns-fine,
+  .ns-tabs [data-filter='missing'] {
+    display: none;
+  }
+  .ns-tools button,
+  .ns-play button {
+    padding: 0;
+    min-width: 32px;
+    min-height: 34px;
+  }
+  .night-shelf .ns-row {
+    grid-template-columns: 1fr 3em;
+  }
+  .ns-custom {
+    gap: 4px;
+  }
+  .ns-custom select {
+    max-width: 15.7vw;
+  }
+  .ns-foot {
+    column-gap: 5px;
+  }
+}
+
+/* A split-screen window can be both short and narrow. Preserve the
+   artwork and a scrollable list by putting search and set side by side. */
+@media (max-width: 532px) and (max-height: 540px),
+  (max-width: 540px) and (max-height: 540px) and (max-aspect-ratio: 1/1) {
+  .night-shelf {
+    --gutter: 10px;
+  }
+  .ns-top {
+    min-height: 36px;
+    padding: 3px var(--gutter);
+    gap: 5px;
+  }
+  .ns-top h1 {
+    font-size: 18px;
+    border: none;
+    padding: 0;
+  }
+  .ns-tools button,
+  .ns-play button {
+    padding: 0;
+    min-width: 32px;
+    min-height: 32px;
+  }
+  .ns-main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(87px, 24vh, 125px) minmax(0, 1fr);
+  }
+  .ns-post {
+    padding: 4px var(--gutter);
+  }
+  .ns-ticket {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    gap: 0.3em;
+  }
+  .ns-order {
+    padding: 0.14em 0.34em;
+  }
+  .ns-post h2 {
+    margin: 0 0 2px;
+    font-size: clamp(19px, 5vh, 26px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ns-seal,
+  .ns-desc,
+  .ns-n,
+  .ns-round,
+  .ns-details,
+  .ns-index,
+  .ns-sides span,
+  .ns-fine,
+  .ns-tools button span,
+  .ns-progress {
+    display: none;
+  }
+  .ns-play {
+    padding: 0;
+    border: 0;
+    margin: 0;
+    gap: 3px;
+  }
+  .ns-song b {
+    font-size: 14px;
+  }
+  .ns-song span {
+    font-size: 12px;
+  }
+  .ns-nav {
+    border-top: 1px solid var(--rim);
+    display: grid;
+    padding: 4px var(--gutter) 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 40%);
+    grid-template-rows: 32px 30px minmax(0, 1fr);
+    gap: 0 6px;
+  }
+  .ns-filter {
+    grid-area: 1/1;
+  }
+  .ns-filter input {
+    min-width: 0;
+    font-size: 14px;
+    padding-block: 3px;
+  }
+  .ns-sides {
+    grid-area: 1/2;
+    min-width: 0;
+    padding: 0;
+    margin: 0;
+  }
+  .ns-sides label,
+  .ns-sides select {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .ns-sides select {
+    font-size: 12px;
+    min-height: 28px;
+    padding: 0;
+  }
+  .ns-tabs {
+    grid-area: 2/1/3/-1;
+    margin: 0;
+  }
+  .ns-tabs button {
+    font-size: 13px;
+    min-height: 28px;
+    padding: 0;
+  }
+  .ns-list {
+    grid-area: 3/1/4/-1;
+  }
+  .night-shelf .ns-row {
+    padding: 0.3em 0.4em;
+    font-size: 14px;
+  }
+  .ns-foot {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: 5px var(--gutter);
+    gap: 6px;
+  }
+  .ns-custom {
+    display: grid;
+    grid-template-columns: auto repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .ns-custom label {
+    min-width: 0;
+  }
+  .ns-custom span,
+  .ns-begin button span {
+    display: none;
+  }
+  .ns-custom select {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    padding: 0.24em;
+    min-height: 34px;
+    font-size: 12px;
+  }
+  .ns-begin {
+    display: flex;
+    gap: 6px;
+  }
+  .night-shelf .ns-begin button {
+    min-height: 36px;
+    min-width: 46px;
+    padding: 0.35em;
+  }
+  .night-shelf .ns-begin button svg {
+    display: block;
+  }
+}
+
+.ns-files .ns-keep {
+  display: flex;
+  font: 650 0.94em/1.35 var(--reading);
+  align-items: flex-start;
+  gap: 0.72em;
+  margin: 1em 0 0.65em;
+  padding: 0.78em;
+  border: 1px solid var(--rim);
+  border-radius: 10px;
+  background: #18101664;
+  cursor: pointer;
+}
+.ns-keep input {
+  width: 1.2em;
+  height: 1.2em;
+  margin: 0.1em 0 0;
+  accent-color: var(--gold);
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.ns-keep small {
+  display: block;
+  font: 450 0.9em/1.32 var(--reading);
+  color: #cec8c0;
+  margin-top: 0.3em;
+}
+.ns-files [data-night='here'] {
+  color: #1c1319;
+  background: var(--gold);
+  font-weight: 700;
+}
+.ns-files .ns-discard {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+.ns-files .ns-discard button {
+  font-size: 0.9em;
+  padding: 0.55em 0.68em;
+}
+.ns-files .ns-extra {
+  color: var(--gold);
+}
+.night-shelf[aria-busy='true'] .ns-files :is([data-night='here'], [data-night='many'], .ns-keep) {
+  opacity: 0.65;
+  pointer-events: none;
+}
+@media (max-width: 470px), (max-height: 610px) {
+  .ns-files {
+    padding: 7px;
+  }
+  .ns-files > div {
+    padding: 17px 14px;
+    font-size: 14px;
+  }
+  .ns-files button {
+    padding: 0.68em;
+  }
+  .ns-files h3 {
+    margin: 0.58em 0 0.32em;
+  }
+}
+
+/* The saved ride stays available even with both extra buttons in the row. */
+@media (max-width: 720px) {
+  .ns-tools button span {
+    display: none;
+  }
+  .ns-tools {
+    gap: 3px;
+  }
+}
+@media (max-width: 418px) {
+  .ns-top:has(.ns-rejoin:not([hidden])) .ns-seal {
+    display: none;
+  }
+  .ns-top:has(.ns-rejoin:not([hidden])) h1 {
+    font-size: clamp(15px, 4.55vw, 18px);
+    border: 0;
+    padding: 0;
+  }
+}
+@media (max-width: 335px) {
+  .ns-tools button {
+    min-width: 30px;
+  }
+  .ns-tools {
+    gap: 1px;
+  }
+  .ns-top {
+    padding-inline: 8px;
+  }
+  .ns-top:has(.ns-rejoin:not([hidden])) h1 {
+    font-size: clamp(13px, 4.65vw, 15px);
+  }
+}
+
+.ns-files > div {
+  width: min(100%, 900px);
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: clamp(18px, 2.5vw, 38px);
+}
+.ns-files .ns-input {
+  padding-left: clamp(18px, 2.5vw, 38px);
+  border-left: 1px solid #a6bfb946;
+}
+.ns-transfer :is(.ns-local, .ns-save-note) {
+  color: #efce91;
+}
+.ns-files p.ns-local {
+  font-size: 0.92em;
+  margin-top: 1.35em;
+}
+.ns-transfer .ns-confirm label {
+  display: flex;
+  gap: 0.65em;
+  align-items: center;
+  margin-block: 1em;
+}
+.ns-confirm input {
+  width: 1.1em;
+  height: 1.1em;
+  accent-color: var(--gold);
+}
+.ns-transfer button:is([data-night='save'], [data-night='accept']) {
+  background: var(--gold);
+  color: #1c1319;
+  font-weight: 700;
+}
+.ns-files .ns-transfer .ns-save-note {
+  font-size: 0.95em;
+  line-height: 1.4;
+}
+.ns-files .ns-transfer button:focus-visible {
+  outline-offset: 2px;
+}
+.ns-files .ns-transfer .ns-save-note:empty {
+  display: none;
+}
+@media (max-width: 770px) {
+  .ns-files > div {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 472px);
+  }
+  .ns-files .ns-input {
+    padding: 1.25em 0 0;
+    border: none;
+    border-top: 1px solid #a6bfb946;
+  }
+}
+
+.night-shelf [data-night='route'] {
+  flex: 0 0 35px;
+  height: 36px;
+  width: 35px;
+  padding: 0;
+  border: 1px solid var(--rim, #cac1b533);
+  color: var(--gold, #f2c98b);
+  margin-right: min(0px, calc((1240px - 100vw) / 48));
+}
+.night-shelf [data-night='route'] svg {
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 480px), (max-height: 420px) {
+  .night-shelf [data-night='route'] {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 31px;
+  }
+}
+
+/* Abbreviate the three closed dials where a full service name cannot fit.
+   A real select spans every visible pixel, including the brass chevron. */
+.ns-dial {
+  display: none;
+}
+@media (max-width: 1240px) and (min-aspect-ratio: 1/1), (max-width: 680px), (max-height: 420px) {
+  .ns-custom label {
+    position: relative;
+  }
+  .ns-custom label > span {
+    display: none;
+  }
+  .ns-custom select,
+  .ns-custom select:disabled {
+    opacity: 0;
+    width: 100%;
+  }
+  .ns-custom .ns-dial {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border: 1px solid #c4ae8d4d;
+    border-radius: 4px;
+    padding: 0 clamp(5px, 1.25vw, 10px);
+    color: #fff2df;
+    font: 630 clamp(11px, 3.2vw, 14px)/1.2 var(--reading);
+  }
+  .ns-dial::after {
+    content: '';
+    width: 0.36em;
+    height: 0.36em;
+    flex-shrink: 0;
+    margin: 0 0.14em 0.15em 0;
+    transform: rotate(45deg);
+    border: solid #dec08b;
+    border-width: 0 1.6px 1.6px 0;
+  }
+  .ns-custom select:disabled + .ns-dial {
+    opacity: 0.7;
+  }
+  .ns-custom select:focus-visible + .ns-dial {
+    outline: 2px solid #f5d495;
+    outline-offset: 1px;
+  }
+}
+@media (max-width: 650px) and (min-aspect-ratio: 1/1) {
+  .ns-custom .ns-dial {
+    font-size: 11px;
+    padding: 0 5px;
+  }
+}

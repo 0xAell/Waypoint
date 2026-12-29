@@ -1,0 +1,336 @@
+/* Pages from the driver's pocket guide. The key legends are live, even
+   while the book is open during a change of input. */
+.pages:has(.office) {
+  padding: var(--paper-edge) calc(var(--paper-edge) + 2px) 1.28rem;
+}
+.office {
+  --sep: 1px dashed #86653885;
+  --hair: 1px solid #78402466;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-areas: 'knobs knobs' 'settings guide' 'credit credit';
+  gap: 1.04em 1.46em;
+  color: var(--type);
+  font: 520 1rem/1.3 var(--reading);
+}
+.office .counter-dials {
+  grid-area: knobs;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.46em;
+}
+.office button:not(.text-link) {
+  border-radius: 0.34em;
+  font: 660 1em/1.2 var(--reading);
+  display: flex;
+  align-items: center;
+  text-align: left;
+}
+.office button:is(.counter-open, .counter-link) {
+  gap: 0.72em;
+  background: #2d1d23;
+  color: #fbebcf;
+  padding: 0.82em 1em;
+  border: 1px solid #271b22;
+  box-shadow: inset 0 -2px 0 #190f16c9;
+}
+.office button svg {
+  width: 1.4em;
+  height: 1.4em;
+  flex-shrink: 0;
+}
+.office .counter-open svg:first-child {
+  width: 2.04em;
+  height: 2.04em;
+  color: #f1c983;
+}
+.counter-open span {
+  display: grid;
+  gap: 0.2em;
+}
+.counter-open strong {
+  font: 650 1.33em/1.09 var(--display);
+}
+.counter-open small {
+  font-size: 0.91em;
+  font-weight: 550;
+  color: #ebeadb;
+}
+.office button svg:last-child {
+  margin-left: auto;
+  width: 1em;
+}
+.office button.counter-link {
+  background: #30202812;
+  color: #2f2025;
+  box-shadow: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.56em 0.71em;
+  border-color: #2c202488;
+}
+.office button[role='switch'] {
+  width: 100%;
+  gap: 0.83em;
+  padding: 0.58em 0.62em;
+  min-height: 2.78em;
+  border-radius: 0;
+  border-block-end: var(--sep);
+}
+.office button[role='switch'] b {
+  margin-left: auto;
+  font: 640 0.85em/1 var(--mono);
+  text-transform: uppercase;
+  color: #754735;
+}
+.office button[role='switch'] i {
+  width: 2.21em;
+  height: 1.19em;
+  box-shadow: inset 0 2px 3px #3c1f162e;
+  background: #93795850;
+  border: 1px solid #6a4437;
+  border-radius: 4em;
+  position: relative;
+  flex-shrink: 0;
+}
+.office button[role='switch'] i::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 50%;
+  width: 0.85em;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: #6b4230;
+}
+.office button[aria-checked='true'] b {
+  color: #0d5848;
+}
+.office button[aria-checked='true'] i {
+  border-color: #2d1e23;
+  background: #264f46;
+}
+.office button[aria-checked='true'] i::after {
+  left: auto;
+  right: 2px;
+  background: #fbeccd;
+}
+.office .toggle-sheet {
+  grid-area: settings;
+}
+.office .little-guide {
+  grid-area: guide;
+  box-shadow:
+    -1px 0 #c6a36a73,
+    -2px 0 #faf0dd93;
+  padding-inline: 0.8em;
+}
+.office .index-heading {
+  display: flex;
+  gap: 0.48em;
+  align-items: center;
+  color: var(--type);
+  letter-spacing: -0.012em;
+  font: 710 1.39em/1.24 var(--display);
+  margin: 1em 0 0.34em;
+}
+.office .index-heading::after {
+  content: '';
+  flex: auto;
+  border-top: var(--hair);
+}
+.office p {
+  color: #2d2126;
+  font: 525 1em/1.28 var(--reading);
+  margin: 0 0 0.75em;
+}
+.office kbd {
+  color: #302127;
+  font: 620 0.89em/1.24 var(--mono);
+  background: #fcf0d8;
+  box-shadow: 0 1px #77573c73;
+  padding: 0.1em 0.4em 0;
+  border: 1px solid #735a4066;
+  border-radius: 0.29em;
+}
+.office .little-keys {
+  margin: 0 0 0.79em;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.92em;
+}
+.little-keys div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.31em;
+  min-height: 2.4em;
+  padding: 0.31em 0.2em;
+  border-block-end: var(--sep);
+}
+.little-keys dt {
+  font-weight: 625;
+}
+.little-keys dd {
+  margin: 0;
+}
+.office .by-touch,
+.touch:not(.gamepad) .office :is(.by-key, .little-keys) {
+  display: none;
+}
+.touch:not(.gamepad) .office .by-touch {
+  display: block;
+}
+.office .counter-actions {
+  display: flex;
+  align-items: center;
+  column-gap: 1em;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 0.66em;
+}
+.office .counter-replay {
+  min-height: 42px;
+  color: #243d38;
+  border: var(--hair);
+  padding: 0.5em 0.7em;
+}
+.office button.text-link {
+  font-size: 0.93em;
+  padding: 0.65em 0.25em;
+  color: #842932;
+}
+.office .counter-credit {
+  grid-area: credit;
+  border-top: 1px double #9b754d;
+  padding-top: 1em;
+  font-size: 0.9em;
+}
+.office .counter-credit h3 {
+  font-size: 1.24em;
+}
+.office .counter-credit p {
+  margin-top: 0.4em;
+  margin-bottom: 0.24em;
+}
+.office h3:first-child {
+  margin-top: 0;
+}
+
+@media (hover: hover) {
+  .office button.counter-open:hover {
+    background: #2b4640;
+  }
+  .office button.counter-link:hover,
+  .office button.counter-switch:hover,
+  .office button.counter-replay:hover {
+    background: #be803c33;
+  }
+  .office button.text-link:hover {
+    background: #92212c19;
+  }
+}
+@media (max-width: 940px) {
+  .office,
+  .office .counter-dials {
+    column-gap: 1.02em;
+  }
+  .office .little-guide {
+    padding-inline: 0.62em 0;
+  }
+  .office .little-keys {
+    column-gap: 0.55em;
+    font-size: 0.935em;
+  }
+}
+@media (max-width: 759px) {
+  .office {
+    grid-template-areas: 'knobs' 'settings' 'guide' 'credit';
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.16em;
+  }
+  .office .little-guide {
+    box-shadow: none;
+    padding: 0;
+  }
+  .office .counter-dials {
+    gap: 0.55em;
+  }
+  .office .counter-open small {
+    font-size: 0.86em;
+  }
+  .office button.counter-open {
+    padding: 0.77em;
+  }
+  .office .counter-switch {
+    min-height: 43px;
+  }
+  .office .counter-actions {
+    justify-content: space-between;
+  }
+  .office .index-heading {
+    font-size: 1.35em;
+  }
+}
+@media (max-width: 719px) and (min-width: 510px) {
+  .office .toggle-sheet > div:first-of-type {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 1em;
+  }
+  .office button[role='switch'] {
+    font-size: 0.96em;
+    gap: 0.5em;
+  }
+}
+@media (max-width: 509px) {
+  .office .counter-dials {
+    grid-template-columns: 1fr;
+  }
+  .office button.counter-open {
+    padding: 0.65em 0.88em;
+  }
+  .office .counter-open strong {
+    font-size: 1.19em;
+  }
+  .office button.counter-open svg:first-child {
+    width: 1.72em;
+    height: 1.72em;
+  }
+  .office .little-keys {
+    font-size: 1em;
+  }
+  .office .counter-actions {
+    column-gap: 0.4em;
+  }
+  .office button.counter-replay {
+    font-size: 0.94em;
+    padding-inline: 0.44em;
+  }
+}
+@media (max-width: 390px) {
+  .office .little-keys {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (min-width: 760px) {
+  .office:has([data-do='photos']) {
+    grid-template-areas: 'knobs knobs' 'settings guide' 'credit guide';
+    grid-auto-rows: max-content max-content 1fr;
+  }
+  .office .by-key .index-heading {
+    margin-top: 0.7em;
+  }
+  .office:not(:has([data-do='photos'])) .counter-credit {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+    column-gap: 1.5em;
+  }
+  .office:not(:has([data-do='photos'])) .counter-credit p {
+    grid-column: 2;
+    margin-block: 0 0.28em;
+  }
+}

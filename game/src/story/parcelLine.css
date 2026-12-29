@@ -1,0 +1,312 @@
+.rail-pass {
+  position: absolute;
+  inset: 0;
+  color: #fae9ca;
+  pointer-events: none;
+  font: 650 19px/1.2 var(--reading);
+}
+.rail-invite {
+  position: absolute;
+  left: var(--left);
+  top: 50%;
+  transform: translateY(-50%);
+  width: clamp(280px, 26vw, 362px);
+  padding: 18px;
+  border: 1px solid #f8e3b4;
+  box-shadow:
+    0 0 0 4px #231a1e,
+    0 0 0 6px #c07739,
+    0 13px 35px #120e17a3;
+  border-radius: 8px;
+  background: linear-gradient(131deg, #223934, #2a1c28 66%, #231722);
+  pointer-events: auto;
+}
+.rail-invite header,
+.ride-card,
+.rail-lower {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+.rail-pass small:not(.line-choice small) {
+  display: block;
+  text-transform: uppercase;
+  font: 630 13px/1.2 var(--mono);
+  letter-spacing: 0.06em;
+  color: #f0c881;
+}
+.rail-invite header > svg,
+.ride-card > svg {
+  width: 47px;
+  flex-shrink: 0;
+  color: #f0c881;
+}
+.rail-invite h2 {
+  margin: 5px 0 0;
+  color: #fae9ca;
+  font: 745 clamp(20px, 1.86vw, 28px)/1.15 var(--display);
+}
+.rail-invite p {
+  margin: 16px 0 13px;
+  font-weight: 530;
+}
+.rail-choices {
+  display: grid;
+  gap: 8px;
+}
+.rail-pass .line-choice {
+  width: 100%;
+  padding: 11px 10px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: linear-gradient(109deg, #e1c697, #fae8c7 56%, #f7d79f);
+  color: #281b21;
+  text-align: left;
+  border-radius: 6px;
+  border-bottom: 3px solid #c2a171;
+}
+.rail-pass .line-choice:hover,
+.rail-pass .line-choice[aria-pressed='true'] {
+  background: #edb862;
+  border-bottom-color: #bb682a;
+}
+.line-numeral {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font: 700 25px/1 var(--mono);
+  background: #7e2b33;
+  color: #fae6c3;
+  box-shadow:
+    inset 0 0 0 3px #792931,
+    inset 0 0 0 4px #e5c691;
+}
+.line-choice b {
+  display: block;
+  font: 740 19px/1.2 var(--display);
+}
+.line-choice small {
+  display: block;
+  margin-top: 3px;
+  font: 500 14px/1.2 var(--reading);
+}
+.line-choice svg {
+  width: 19px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.waiting-rule {
+  border-top: 1px dashed #ccad79;
+  margin: 17px 0 6px;
+}
+.rail-lower {
+  justify-content: space-between;
+}
+.approach-info {
+  color: #faebca;
+  font: 620 15px/1.3 var(--reading);
+}
+.rail-lower .text-link {
+  padding: 9px;
+  color: #f1c685;
+  font-size: 18px;
+}
+.ride-options {
+  position: absolute;
+  bottom: var(--bottom);
+  right: var(--right);
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+.ride-options .btn {
+  background: #241820eb;
+  font-size: 17px;
+  min-height: 41px;
+}
+.ride-card {
+  position: absolute;
+  left: var(--left);
+  top: var(--top);
+  width: min(315px, calc(100% - 157px));
+  padding: 12px;
+  background: linear-gradient(116deg, #2c202efa, #271b1fe8);
+  border: 1px solid #e1b47b;
+  border-radius: 9px;
+  box-shadow: 0 6px 18px #1311174f;
+}
+.ride-card > div {
+  min-width: 0;
+  flex: 1;
+}
+.ride-card strong {
+  display: block;
+  font: 650 20px/1.2 var(--display);
+  margin: 4px auto;
+}
+.rail-pass .ride-card small {
+  font-size: 11px;
+}
+.ride-measure {
+  height: 4px;
+  border-radius: 3px;
+  margin-top: 8px;
+  background: #f6d69940;
+}
+.ride-measure > div {
+  height: 100%;
+  transform-origin: left;
+  border-radius: inherit;
+  background: #efc076;
+}
+@media (max-width: 980px) {
+  .rail-invite {
+    padding: 14px;
+  }
+  .rail-invite header {
+    gap: 8px;
+  }
+  .rail-pass .line-choice {
+    gap: 10px;
+    padding: 11px 8px;
+  }
+  .line-choice b {
+    font-size: 18px;
+  }
+  .rail-pass small:not(.line-choice small) {
+    font-size: 11px;
+  }
+  .rail-invite p {
+    font-size: 17px;
+  }
+  .line-choice small {
+    font-size: 13px;
+  }
+}
+@media (max-width: 690px) and (min-height: 502px) {
+  .rail-invite {
+    left: var(--left);
+    right: var(--right);
+    bottom: max(13px, var(--bottom));
+    width: auto;
+    max-width: 465px;
+    margin: 0 auto;
+    top: auto;
+    transform: none;
+    padding: 10px;
+  }
+  .rail-invite p,
+  .waiting-rule {
+    display: none;
+  }
+  .rail-invite .rail-choices {
+    margin-top: 8px;
+    gap: 5px;
+  }
+  .rail-invite .line-choice {
+    padding: 5px 9px;
+    border-width: 2px;
+  }
+  .rail-invite .line-numeral {
+    font-size: 19px;
+    width: 31px;
+    height: 31px;
+  }
+  .line-choice small {
+    margin-top: 1px;
+  }
+  .rail-invite .rail-lower {
+    margin: 4px 0 -5px;
+  }
+}
+@media (max-width: 650px), (max-height: 440px) {
+  .ride-card {
+    padding: 9px;
+    gap: 8px;
+    width: min(267px, 100% - 122px);
+  }
+  .ride-card > svg {
+    display: none;
+  }
+  .ride-card strong {
+    font-size: 15px;
+    margin: 2px auto;
+  }
+  .rail-pass .ride-card small {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .story .rail-pass .ride-options .btn {
+    min-height: 39px;
+    padding: 9px 12px;
+    font-size: 16px;
+  }
+  .ride-options {
+    gap: 5px;
+  }
+  .ride-options kbd {
+    display: none;
+  }
+}
+@media (max-height: 501px) {
+  .rail-invite header > svg {
+    width: 33px;
+  }
+  .rail-invite p,
+  .waiting-rule {
+    display: none;
+  }
+  .rail-pass .rail-invite {
+    width: clamp(204px, 37.8vw, 264px);
+    padding: 8px;
+  }
+  .rail-invite h2 {
+    margin: 2px 0 0;
+    font-size: 17px;
+  }
+  .rail-invite .rail-choices {
+    margin-top: 6px;
+    gap: 5px;
+  }
+  .rail-pass .line-choice {
+    padding: 6px 9px;
+    gap: 6px;
+    border-bottom-width: 1px;
+  }
+  .rail-pass .line-numeral {
+    font-size: 18px;
+    width: 29px;
+    height: 29px;
+  }
+  .line-choice small {
+    font-size: 12px;
+    line-height: 1;
+    margin-top: 1px;
+  }
+  .line-choice b {
+    font-size: 16px;
+  }
+  .rail-lower {
+    margin: 4px 0 -2px;
+    gap: 4px;
+  }
+  .rail-lower .text-link {
+    font-size: 16px;
+    padding: 8px;
+  }
+  .approach-info {
+    font-size: 13px;
+  }
+}
+@media (max-height: 348px), (max-height: 501px) and (max-width: 620px) {
+  .line-choice small {
+    display: none;
+  }
+  .line-choice b {
+    font-size: 15px;
+  }
+}

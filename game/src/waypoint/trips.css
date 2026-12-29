@@ -1,0 +1,182 @@
+.wpt-desk {
+ --gold:#e9ca95; --ivory:#fcefd8; --sky:#291c25;
+ width:min(993px,96vw);max-width:calc(100vw - var(--left) - var(--right));
+ max-height:calc(100dvh - var(--top) - var(--bottom));
+ margin:auto; padding:0; border:1px solid #d8cab663; border-radius:16px;
+ background:var(--sky); color:var(--ivory);box-shadow:0 8px 55px #150d159c;
+ font:490 clamp(14px,1.14vw,17px)/1.33 var(--reading);text-align:left;
+ overflow:auto;overscroll-behavior:contain;
+}
+.wpt-desk::backdrop { background:#120b12e6; }
+.wpt-paper-map header,.wpt-desk button,.wpt-desk .wpt-minutes,.wpt-desk .wpt-pool,.wpt-desk .wpt-ride {
+ display:flex; align-items:center; gap:.54em;
+}
+.wpt-desk button, .wpt-desk select, .wpt-desk input { font:inherit; color:inherit;cursor:pointer }
+.wpt-paper-map header {padding:.68em 1.23em; border-bottom:1px solid #f3dbb326; gap:.92em;}
+.wpt-paper-map header svg.wpt-mark {width:2.1em}
+.wpt-paper-map h2 {font:580 1.5em var(--display);letter-spacing:-.04em;}
+.wpt-desk button { border:1px solid #e6d3b14a; border-radius:8px;justify-content:center;
+ color:var(--ivory);background:#1f1720a6;padding:.6em;min-height:40px;font-weight:590; }
+.wpt-desk button[aria-pressed=true] {border-color:#f6d599;color:#291c26;background:#edd3a6}
+.wpt-desk button:disabled{ opacity:.5;cursor:default }
+.wpt-desk header button {margin-left:auto;width:38px;height:38px;min-height:38px;padding:0;border-radius:40px}
+.wpt-columns {display:grid; grid-template-columns:minmax(0,40fr) minmax(0,60fr)}
+.wpt-itineraries {padding:1.1em 1.2em;display:flex;flex-direction:column;gap:.78em}
+.wpt-itineraries h3,.wpt-frontispiece small {
+ font:600 .8em/1.24 var(--mono); color:var(--gold);letter-spacing:.085em;text-transform:uppercase;
+}
+.wpt-index { display:grid; gap:.31em; }
+.wpt-index button {
+ padding:.32em .7em .32em .35em;gap:.82em;justify-content:flex-start;
+ text-align:left;font-size:.94em;line-height:1.1;min-height:2.77em;
+}
+.wpt-index button img{width:3.28em;height:2.22em;object-fit:cover;border-radius:.25em;flex:none}
+.wpt-index time,.wpt-stations time {font:600 .89em/1 var(--mono);margin-left:auto;}
+.wpt-clock {border-top:1px solid #fae6c247; padding-top:.86em;margin-top:auto;}
+.wpt-clock h3 {margin-bottom:.75em;}
+.wpt-minutes {font-size:.9em}
+.wpt-minutes label {display:flex;align-items:center;gap:.63em;white-space:nowrap;}
+.wpt-desk input,.wpt-desk select {background:#1f151c;color:#fcefd8;border:1px solid #fae6c247;height:40px;border-radius:.52em;padding:.42em .56em}
+.wpt-desk input {width:4.65em;cursor:text}
+.wpt-desk :is(input,select):focus-visible {outline:2px solid #f5d298;outline-offset:1px}
+.wpt-desk input[aria-invalid=true] {border-color:#fda58d}
+.wpt-minutes button{flex:1;padding:.3em;min-width:32px}
+.wpt-pool {margin-top:.6em;}
+.wpt-pool select {flex:1;min-width:0;font-size:.94em;}
+.wpt-pool button {padding:.26em .7em}
+.wpt-schedule {
+ display:flex;flex-direction:column;min-width:0;
+ background:#f6ebd5;color:#2b1e28;border-left:1px solid #3e4352;
+}
+.wpt-frontispiece {position:relative;height:clamp(117px,24vh,244px); background:#221620;flex:none; }
+.wpt-frontispiece img {width:100%;height:100%;object-fit:cover;object-position:50% 51%}
+.wpt-frontispiece div {
+ position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
+ background:linear-gradient(transparent 20%,#1c121bf1);padding:1.12em 1.55em;gap:.51em;
+}
+.wpt-frontispiece h3 {font:650 clamp(26px,2.68vw,42px)/1.01 var(--display);letter-spacing:-.045em;color:#fcf0da}
+.wpt-prose {font:470 1.07em/1.33 var(--display);margin:1em 1.4em .7em;}
+.wpt-stations {list-style:none;margin:0 1.48em .64em;padding:0 .52em 0 .05em;min-height:4.67em;height:clamp(108px,20vh,226px);flex:1 0 auto;overflow-y:auto;scrollbar-color:#bda77b transparent;scrollbar-width:thin;color:#2a1d26}
+.wpt-stations:focus-visible,.wpt-schedule button:focus-visible {outline:2px solid #243563;outline-offset:2px}
+.wpt-stations li {position:relative;display:flex;align-items:center;gap:.7em;padding:.55em 0;font-weight:650;}
+.wpt-stations li::before {content:""; border-radius:50%;border:.16em solid #a13f49;background:#f7e9cf;width:.54em;height:.54em;flex:none;z-index:1}
+.wpt-stations li:not(:last-child)::after {content:""; position:absolute;left:calc(.43em - 1px);top:50%;height:100%;width:2px;background:#bb6346}
+.wpt-stations small {display:inline-block;color:#735743;font-size:.87em;font-weight:480;margin-left:.65em}
+.wpt-breaks {margin:auto 1.74em 0;font-size:.85em;color:#685743}
+.wpt-ride {margin:1em 1.4em 1.3em;}
+.wpt-desk .wpt-ride button {padding:.68em;flex:1;font-size:.94em;white-space:nowrap;border-color:#bae0ce72;background:#32212d}
+.wpt-ride button svg {width:1.3em;height:auto}
+.wpt-desk .wpt-ride [data-stage="seat"] {flex:1.6;background:#944324;}
+.wpt-desk .wpt-ride [data-stage="edit"] {background:none;color:#30202c;border-color:#906f43ba}
+@media(hover:hover) {
+ .wpt-desk button:enabled:hover {outline:1px solid currentColor;outline-offset:-4px;}
+ .wpt-desk .wpt-ride button:enabled:hover {outline:2px solid #86401d;outline-offset:1px;}
+}
+@media(max-width:833px){
+ .wpt-itineraries {padding:.8em}
+ .wpt-ride {margin:.8em}
+ .wpt-index button {gap:.54em;}
+ .wpt-minutes label {gap:.33em}
+ .wpt-minutes {gap:.27em!important}
+}
+@media(max-width:700px) {
+ .wpt-desk {width:min(95vw,480px);font-size:14px}
+ .wpt-paper-map header {padding:.33em 1em;}
+ .wpt-columns {display:flex;flex-direction:column;}
+ .wpt-index {display:grid;grid-template-columns:1fr 1fr;gap:.3em}
+ .wpt-itineraries h3 {display:none;}
+ .wpt-index button {font-size:.91em;line-height:1.06;padding:.3em .43em;letter-spacing:-.023em;}
+ .wpt-index button img {display:none}
+ .wpt-clock {margin:0;padding:0;border:none;}
+ .wpt-pool {margin-top:.44em}
+ .wpt-frontispiece {height:clamp(78px,11.5dvh,125px)}
+ .wpt-frontispiece div {padding:.75em 1.08em;gap:.32em}
+ .wpt-frontispiece h3 {font-size:24px}
+ .wpt-prose {margin:.73em .96em .42em;font-size:1.02em;}
+ .wpt-stations {height:clamp(93px,14.86dvh,135px);flex:auto;margin:0 .98em .52em}
+ .wpt-stations li {padding:.38em 0}
+ .wpt-breaks {margin-inline:1.18em;font-size:.82em;}
+ .wpt-desk .wpt-ride button {padding:.48em .28em;font-size:.94em}
+ .wpt-ride button svg {width:1.1em}
+ .wpt-ride {gap:.36em!important}
+}
+@media(max-width:360px){.wpt-ride button svg{display:none}.wpt-index button{font-size:12px}}
+@media(max-height:621px) and (min-width:701px) {
+ .wpt-desk {font-size:14px}
+ .wpt-desk .wpt-paper-map header {padding:.3em 1em}
+ .wpt-frontispiece {height:clamp(82px,22vh,121px)}
+ .wpt-index button {padding:.24em .5em .24em .25em; min-height:2.54em;}
+ .wpt-index button img {height:1.84em;}
+ .wpt-itineraries {padding:.8em;gap:.5em;}
+ .wpt-stations {height:98px;}
+}
+.night-shelf .ns-tools [data-night="plan"] {color:var(--gold)}
+@media(max-width:1110px){.night-shelf .ns-tools button span {display:none}}
+@media(max-width:540px){.night-shelf .ns-tools {gap:3px;flex-wrap:nowrap}.night-shelf .ns-tools button {padding:0;min-width:29px;width:33px;}.night-shelf .ns-tools svg {width:19px}.night-shelf .ns-top h1 {font-size:17px}}
+@media(max-width:384px){.night-shelf .ns-top {padding-inline:9px;gap:5px}.night-shelf .ns-tools button{min-width:26px;width:27px;}.night-shelf .ns-tools{gap:1px}.night-shelf .ns-top h1{font-size:15px}}
+
+/* A phone held sideways gets both leaves of the timetable at once. */
+@media (min-width:536px) and (max-height:518px) and (orientation:landscape) {
+  .wpt-desk {
+    font-size:clamp(12.5px,1.92vw,14px); width:min(98vw,854px);
+    max-height:calc(100dvh - max(var(--top),4px) - max(var(--bottom),4px));
+  }
+  .wpt-desk .wpt-paper-map header {padding:.26em .83em}
+  .wpt-desk header button {min-height:30px; width:30px; height:30px}
+  .wpt-desk .wpt-columns {display:grid;grid-template-columns:minmax(244px,46fr) minmax(0,54fr)}
+  .wpt-desk .wpt-itineraries {padding:.66em;gap:.62em;min-width:0;}
+  .wpt-index {grid-template-columns:repeat(2,minmax(0,1fr));gap:.39em;}
+  .wpt-itineraries h3,.wpt-index button img {display:none}
+  .wpt-index button {
+    display:grid;grid-template-columns:auto 1fr;align-content:center;justify-content:start;
+    padding:.27em .47em;min-height:clamp(42px,13vh,62px);gap:.2em;
+    font-size:.98em;letter-spacing:-.021em;
+  }
+  .wpt-index time {margin:0 0 0 auto;font-weight:470}
+  .wpt-minutes label {gap:.26em}
+  .wpt-minutes button {min-width:28px;}
+  .wpt-desk input,.wpt-desk select,.wpt-clock button {height:34px;min-height:34px}
+  .wpt-desk input {width:4.3em;padding:.25em}
+  .wpt-clock {padding:0;border:0;margin-top:auto;}
+  .wpt-frontispiece {height:clamp(59px,18dvh,92px)}
+  .wpt-frontispiece div {padding:.51em .98em;gap:.12em}
+  .wpt-frontispiece h3 {font-size:1.64em;}
+  .wpt-prose {font-size:1em;margin:.6em 1em .4em;line-height:1.2;}
+  .wpt-stations {height:clamp(66px,21dvh,124px);margin:0 1em .28em}
+  .wpt-stations li {padding:.22em 0;}
+  .wpt-breaks {font-size:.85em;line-height:1.12;margin-inline:1.12em;}
+  .wpt-desk .wpt-ride {gap:.35em;margin:.55em .86em .72em;}
+  .wpt-desk .wpt-ride button {padding:.35em;font-size:.97em;min-height:34px;}
+  .wpt-ride button svg {display:none}
+}
+@media (min-width:536px) and (max-width:705px) and (max-height:518px) and (orientation:landscape) {
+  .wpt-index button {display:flex;flex-direction:column;align-items:start;justify-content:center;line-height:1}
+  .wpt-index time {margin-left:0;font-size:.84em;}
+}
+@media(max-width:450px){
+ .night-shelf .ns-top {padding-inline:12px;gap:7px}
+ .night-shelf .ns-top .ns-seal .wpt-mark {width:1.65em;}
+ .night-shelf .ns-top h1 {text-wrap:pretty;font-size:clamp(14px,3.94vw,17px)}
+}
+@media(max-width:370px), (max-width:425px) and (orientation:portrait){
+ .night-shelf .ns-top:has(.ns-rejoin:not([hidden])) .ns-seal{display:none;}
+}
+@media(max-width:370px) { .night-shelf .ns-top .ns-seal {display:none} }
+
+@media (max-height:690px) and (max-width:535px) and (orientation:portrait) {
+  .wpt-desk {width:96vw;font-size:13px;max-height:calc(100dvh - max(var(--top),4px) - max(var(--bottom),4px));}
+  .wpt-desk .wpt-paper-map header {padding:.32em .9em;}
+  .wpt-desk header button {min-height:32px;height:32px;width:32px}
+  .wpt-itineraries {padding:.6em;gap:.52em}
+  .wpt-index button {min-height:clamp(32px,5.9dvh,39px)}
+  .wpt-clock :is(button,select,input) {min-height:33px;height:33px}
+  .wpt-clock button {min-width:28px;}
+  .wpt-frontispiece {height:clamp(50px,10dvh,80px)}
+  .wpt-frontispiece div {padding:.48em 1em;}
+  .wpt-frontispiece h3 {font-size:21px;}
+  .wpt-prose {margin:.53em 1em .39em;}
+  .wpt-stations {height:clamp(66px,13.5dvh,98px);}
+  .wpt-stations li {padding:.27em 0;}
+  .wpt-ride {margin:.6em .9em .77em;}
+  .wpt-ride button {min-height:34px;}
+}

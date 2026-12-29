@@ -1,0 +1,14 @@
+[
+  {"name": "By winter light", "description": "A year turns over on the last bus.", "tracks": [119, 117, 109, 52, 102, 118, 75, 100]},
+  {"name": "Last train home", "description": "Rail yards, stairwells and the long way back.", "tracks": [68, 92, 85, 64, 87, 84, 111]},
+  {"name": "After hours", "description": "Keep a window cracked for the city.", "tracks": [1, 2, 5, 6, 11, 10, 3]},
+  {"name": "The high pass", "description": "Winding roads into the north.", "tracks": [41, 47, 62, 49, 103, 48, 105]},
+  {"name": "Off the path", "description": "Stories carried out of the woods.", "tracks": [78, 81, 38, 37, 14, 51, 114, 104]},
+  {"name": "Soundings", "description": "A coast, a crossing, a voice on the water.", "tracks": [101, 94, 25, 13, 71, 76, 31]},
+  {"name": "Little orbit", "description": "A view from the far side of the moon.", "tracks": [79, 42, 65, 40, 70, 12, 93]},
+  {"name": "Second shadows", "description": "The passengers you only notice after dark.", "tracks": [23, 15, 74, 9, 113, 107, 108]},
+  {"name": "Letters never sent", "description": "Words that stayed in a coat pocket.", "tracks": [63, 35, 50, 115, 99, 98, 21]},
+  {"name": "Windows at dawn", "description": "The same streets in a new light.", "tracks": [116, 112, 90, 89, 88, 91, 86]},
+  {"name": "Signal fires", "description": "For the ones who found their voice.", "tracks": [4, 77, 45, 43, 36, 120, 80, 44, 16]},
+  {"name": "Along for the ride", "description": "A last round of introductions before the sun comes up.", "tracks": [7, 39, 82, 83, 106, 34, 110, 46]}
+]

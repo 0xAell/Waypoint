@@ -1,4 +1,5 @@
-# Waypoint holds links, metadata and a little code. Nothing below belongs in it.
+# The film catalog holds links and metadata. game/.gitignore lists the
+# game originals allowed in that tree. Keep recording libraries private.
 
 # Audio and video
 *.wav
@@ -52,6 +53,15 @@ build/
 *.zip
 *.tar
 *.tar.gz
+
+# Personal listening editions can also carry music and captions inside scripts or HTML.
+Waypoint Private/
+Records/
+Play.html
+Guide.html
+Cinema.html
+Home.review.html
+Programme.pdf
 
 # Secrets and local settings
 .env

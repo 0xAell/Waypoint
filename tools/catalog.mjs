@@ -2,6 +2,7 @@
 /** Build both listener guides from local, public metadata. No network or dependencies. */
 import fs from 'node:fs';
 import path from 'node:path';
+import {fieldBook, rideLink} from './journeys.mjs';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -134,7 +135,7 @@ export function table(entries) {
     '| Artist and song | Listen and read |', '| --- | --- |',
     ...rows.map(e => {
       const title = plain(e.title) + (e.title_en ? '<br><em>' + plain(e.title_en) + '</em>' : '');
-      const links = join([film(e), source(e), '[Notes](docs/listening-notes.md#' + name(e) + ')']);
+      const links = join([film(e), source(e), '[Notes](docs/listening-notes.md#' + name(e) + ')', rideLink(e)]);
       return '| **' + plain(e.artist) + '** · ' + title + ' | ' + links + '<br>' + language(e) + ' |';
     }),
     '', '[Back to top](#waypoint) · [Browse by language](#by-language)',
@@ -164,7 +165,7 @@ export function notes(entries) {
         join([e.title_en && '*' + plain(e.title_en) + '*', language(e),
               e.vocal && 'Sung in ' + LANGUAGES.get(e.vocal), e.published]), '',
         plain(e.note), '',
-        join([film(e), source(e), '[Record ' + String(e.number).padStart(3,'0') + '](../catalog/' + e.file + ')', '[Languages](#listening-notes)']), '',
+        join([film(e), source(e), rideLink(e), '[Record ' + String(e.number).padStart(3,'0') + '](../catalog/' + e.file + ')', '[Languages](#listening-notes)']), '',
       ]),
     ]),
   ].join('\n');
@@ -181,10 +182,12 @@ export function withTable(text, entries) {
 export function build(directory, check) {
   const {entries, problems: found} = readCatalog(path.join(directory, 'catalog'));
   if (found.length) throw new Error(found.join('\n'));
+  const {linked, paper} = fieldBook(directory,entries);
   const readme = path.join(directory,'README.md');
   const products = new Map([
-    [readme, withTable(fs.readFileSync(readme,'utf8'), entries)],
-    [path.join(directory,'docs/listening-notes.md'),notes(entries)],
+    [readme, withTable(fs.readFileSync(readme,'utf8'), linked)],
+    [path.join(directory,'docs/listening-notes.md'),notes(linked)],
+    ...(paper ? [[path.join(directory,'docs/journeys.md'),paper]] : []),
   ]);
   for (const [file, data] of products) {
     if (fs.existsSync(file) && fs.readFileSync(file,'utf8') === data) continue;
@@ -198,7 +201,7 @@ export function build(directory, check) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     if (process.argv.slice(2).some(a => a !== '--check')) throw new Error('Usage: node tools/catalog.mjs [--check]');
-    console.log(build(root, process.argv.includes('--check')) + ' songs. Both listener guides are current.');
+    console.log(build(root, process.argv.includes('--check')) + ' songs. Catalog and journey guides are current.');
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

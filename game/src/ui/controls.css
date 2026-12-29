@@ -1,0 +1,499 @@
+/* Fold-out instruction card, with a live drawing of the paired controller. */
+.bindings-card {
+  --panel-gutter: clamp(14px, 2.6vw, 30px);
+  --sea: #2e2026;
+  --foam: #fcefd9;
+  --page: #f2e4ca;
+  --fibre: #b98b52;
+  --hint: #574435;
+  --border: #a6713e63;
+  color: var(--sea);
+  background: var(--sea);
+  border-radius: 19px 19px 13px 13px;
+  border: 1px solid #dab682;
+  width: min(784px, calc(100% - var(--left) - var(--right)));
+  max-width: none;
+  margin: auto;
+  max-height: min(870px, calc(100% - var(--top) - var(--bottom)));
+  max-height: min(870px, calc(100dvh - var(--top) - var(--bottom)));
+  padding: 0;
+  font: 520 clamp(15px, 1.11vw, 18px)/1.4 var(--reading);
+  box-shadow:
+    0 18px 68px #180e1981,
+    inset 0 0 0 4px #1f1419;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.bindings-card::backdrop {
+  background: #130b11a3;
+  backdrop-filter: blur(6px);
+}
+.bindings-card[open] {
+  display: flex;
+  flex-direction: column;
+}
+.bindings-card :is(header, footer, nav) {
+  flex: none;
+  display: flex;
+  align-items: center;
+  color: var(--foam);
+}
+.bindings-card header {
+  padding: 1.2em var(--panel-gutter) 0.95em;
+  gap: 1em;
+}
+.bindings-card .crest {
+  width: 4.2em;
+  color: #efc174;
+}
+.bindings-card header small,
+.bindings-sheet h3 {
+  font: 600 0.75em/1.31 var(--mono);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+  color: #f0c77f;
+}
+.bindings-card h2 {
+  font: 620 clamp(26px, 2.52vw, 36px)/1.09 var(--display);
+  letter-spacing: -0.04em;
+}
+.bindings-close {
+  margin-left: auto;
+  border-radius: 50%;
+  border: 1px solid #f9e6c266;
+  display: grid;
+  width: 42px;
+  height: 42px;
+  place-items: center;
+}
+.bindings-card nav {
+  margin-inline: 6px;
+  padding-inline: var(--panel-gutter);
+  gap: clamp(6px, 1.06vw, 19px);
+  box-shadow: inset 0 -1px #ccae82;
+}
+.bindings-card nav button {
+  padding: 0.72em 0.91em 0.64em;
+  background: #21141a;
+  color: #f4e1c0;
+  font-weight: 690;
+  border-radius: 8px 8px 0 0;
+  letter-spacing: -0.022em;
+}
+.bindings-card nav button[aria-pressed='true'] {
+  color: var(--sea);
+  background: var(--page);
+}
+.bindings-sheet {
+  overflow: auto;
+  padding: 1.26em var(--panel-gutter) 1.52em;
+  margin-inline: 6px;
+  scroll-padding: 0.9em;
+  background:
+    repeating-linear-gradient(142deg, #a3622903 0 1px, transparent 1px 5px),
+    radial-gradient(ellipse at 11% 10%, #fcf2dd, var(--page) 60%);
+  scrollbar-color: #97623e9c transparent;
+  overscroll-behavior: contain;
+  touch-action: pan-y pinch-zoom;
+}
+.bindings-sheet:focus-visible {
+  outline-offset: -4px;
+  outline-color: #a55521;
+}
+.bindings-sheet button:focus-visible {
+  outline: 3px solid #a04c18;
+  outline-offset: 1px;
+}
+.bindings-sheet section + section,
+.bindings-sheet article + section,
+.bindings-sheet section + p {
+  margin-top: 1.46em;
+}
+.bindings-sheet h3 {
+  color: #7b3038;
+  display: flex;
+  align-items: center;
+  gap: 0.95em;
+  margin-bottom: 0.84em;
+  font-size: 0.82em;
+}
+.bindings-sheet h3::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px dashed var(--border);
+}
+.bindings-sheet p + p {
+  margin-top: 0.69em;
+}
+.bindings-sheet p {
+  font-size: 0.97em;
+  color: #4e4137;
+  max-width: 71ch;
+}
+.bindings-intro {
+  display: flex;
+  align-items: center;
+  gap: 1.29em;
+  padding: 0.98em 1.14em;
+  color: var(--foam);
+  background: linear-gradient(144deg, #302028, #2c4842);
+  border-radius: 9px;
+  box-shadow:
+    inset 0 0 0 3px #322029,
+    inset 0 0 0 4px #f0cd8a82;
+}
+.bindings-intro strong {
+  font: 600 1.24em/1.2 var(--display);
+  letter-spacing: -0.034em;
+}
+.bindings-intro p {
+  color: #f0e7d4;
+  margin-top: 0.38em;
+}
+.keys-rose {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 5px;
+  margin-left: auto;
+}
+.keys-rose kbd,
+.key-list kbd {
+  font: 700 1.04em/1.15 var(--mono);
+  display: inline-grid;
+  place-items: center;
+  min-height: 2.18em;
+  min-width: 2.2em;
+  text-align: center;
+  color: var(--sea);
+  background: #fcf3e1;
+  border: 1px solid #bd8e5b;
+  border-radius: 5px;
+  padding: 0.31em 0.45em 0.24em;
+  box-shadow:
+    0 2px 0 #ba8651,
+    0 3px 4px #4b271c2e;
+}
+.keys-rose kbd:first-child {
+  grid-column: 2;
+}
+.keys-rose kbd:nth-child(2) {
+  grid-column: 1;
+}
+.key-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65em;
+}
+.key-list button,
+.binding-property {
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: space-between;
+  gap: 0.75em;
+  padding: 0.76em 0.97em;
+  border-radius: 0.41em;
+  background: #fffee642;
+  box-shadow: 0 2px 1px #7f50220c;
+}
+.key-list strong,
+.binding-property strong {
+  display: block;
+  font: 750 1.065em/1.2 var(--reading);
+  letter-spacing: -0.03em;
+}
+.key-list button small,
+.binding-property small {
+  display: block;
+  color: var(--hint);
+  font-size: 0.89em;
+  line-height: 1.25;
+  margin-top: 0.23em;
+}
+.key-list button[data-wait='true'] {
+  outline: 2px solid #8a4b26;
+  background: #f8e1ae;
+}
+.key-list button[data-wait='true'] kbd,
+.key-capture button:focus {
+  color: #fcf4e0;
+  background: #773411;
+}
+.key-capture {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45em;
+  margin-top: 0.58em;
+  justify-content: space-around;
+}
+.key-capture button,
+.restore-defaults button,
+.binding-property b,
+.key-step button {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0.36em 0.68em;
+  border: 1px solid var(--border);
+  color: #33232b;
+  background: #fbedd4;
+  border-radius: 6px;
+  font-weight: 680;
+}
+.pad-intro {
+  padding-block: 0.71em;
+}
+.pad-intro .handset {
+  width: 14.6em;
+  flex: none;
+  padding: 0.51em 0;
+}
+.pad-contact rect {
+  fill: #f9e2b8;
+  stroke: #8d5b2c;
+}
+.pad-contact text {
+  fill: #261b1f;
+  font: 700 10px var(--reading);
+  letter-spacing: -0.04em;
+}
+.pad-contact.live rect {
+  fill: #fb6934;
+  stroke: #ffbc86;
+}
+.pad-contact.live text {
+  fill: #fff;
+}
+.pad-list button {
+  padding-block: 0.62em;
+}
+.binding-property {
+  width: 100%;
+  margin-bottom: 0.62em;
+}
+.binding-property b {
+  min-width: 3.48em;
+  min-height: 34px;
+  padding: 0.25em 0.65em;
+}
+.binding-property[aria-pressed='true'] b,
+.restore-defaults [data-keep] {
+  color: #fcf3de;
+  background: #294942;
+}
+.key-step {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 0.48em;
+}
+.key-step button {
+  padding: 0.32em 0.49em;
+  font-size: 1.23em;
+}
+.key-step output {
+  min-width: 3.4em;
+  text-align: center;
+  font: 600 0.95em var(--mono);
+}
+.restore-defaults button {
+  display: inline-flex;
+  margin: 0.96em 0.91em 0 0;
+}
+.bindings-card footer {
+  gap: 1em;
+  padding: 0.83em var(--panel-gutter) 0.97em;
+}
+.bindings-card footer button {
+  font-weight: 670;
+  min-height: 41px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.56em;
+  letter-spacing: -0.03em;
+}
+.bindings-card footer button[data-dismiss] {
+  color: #213632;
+  background: #f2cc8b;
+  padding: 0.58em 0.96em;
+  border-radius: 7px;
+}
+.bindings-card footer button[data-defaults] {
+  font-size: 0.94em;
+}
+.bindings-status {
+  color: #fbedd3;
+  margin-right: auto;
+  font-size: 0.91em;
+}
+@media (hover: hover) {
+  .key-list button:hover,
+  .key-capture button:hover,
+  .key-step button:not(:disabled):hover,
+  button.binding-property:hover {
+    background: #fcf4e2;
+  }
+  .bindings-card footer button:hover,
+  .bindings-card .bindings-close:hover,
+  .bindings-card nav button:hover {
+    box-shadow: inset 0 0 0 1px #efbf73;
+  }
+}
+@media (max-width: 665px) {
+  .bindings-card nav {
+    padding-inline: 6px;
+    gap: 4px;
+  }
+  .bindings-card nav button {
+    font-size: 0.92em;
+    flex-grow: 1;
+    padding: 0.82em 0.38em;
+  }
+  .bindings-card {
+    width: calc(100% - max(12px, env(safe-area-inset-left) + env(safe-area-inset-right)));
+    --panel-gutter: 13px;
+  }
+  .key-list {
+    grid-template-columns: 1fr;
+  }
+  .keys-rose {
+    display: none;
+  }
+  .bindings-card header {
+    padding: 1em 1.33em;
+  }
+  .pad-intro {
+    flex-direction: column;
+    gap: 0.4em;
+  }
+  .bindings-card footer {
+    flex-wrap: wrap;
+    gap: 0.26em 1em;
+    justify-content: space-between;
+    padding: 0.78em 1.08em 0.85em;
+  }
+  .bindings-status {
+    flex: 1 1 100%;
+    min-height: 1.39em;
+  }
+  .binding-property:has(.key-step) {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 370px) {
+  .bindings-card nav button {
+    font-size: 0.855em;
+    padding-inline: 0.32em;
+  }
+  .bindings-card .crest {
+    width: 2.77em;
+  }
+  .bindings-sheet {
+    margin-inline: 3px;
+  }
+  .bindings-sheet button small {
+    font-size: 0.86em;
+  }
+  .bindings-sheet button kbd {
+    font-size: 0.91em;
+  }
+}
+@media (max-height: 510px) {
+  .bindings-card {
+    --panel-gutter: 12px;
+    max-height: calc(100dvh - 10px);
+  }
+  .bindings-card header small {
+    display: none;
+  }
+  .bindings-card header {
+    padding: 0.32em 1em;
+  }
+  .bindings-card h2 {
+    font-size: 20px;
+  }
+  .bindings-card .crest {
+    width: 3em;
+  }
+  .bindings-close {
+    height: 33px;
+    width: 33px;
+  }
+  .bindings-card nav button {
+    padding: 0.38em 0.95em;
+    min-height: 34px;
+    font-size: 0.913em;
+  }
+  .bindings-sheet {
+    padding-block: 0.67em 0.94em;
+  }
+  .bindings-sheet section + section,
+  .bindings-sheet article + section,
+  .bindings-sheet section + p {
+    margin-top: 1em;
+  }
+  .bindings-card footer {
+    padding: 0.42em 1em;
+    gap: 0.68em;
+    flex-wrap: nowrap;
+  }
+  .bindings-status {
+    font-size: 0.855em;
+    flex: 1;
+  }
+  .bindings-card footer button[data-dismiss] {
+    min-height: 36px;
+    padding: 0.35em 0.68em;
+  }
+  .bindings-intro {
+    flex-direction: row;
+    padding: 0.74em 1.18em;
+    gap: 1em;
+  }
+  .bindings-intro .handset {
+    width: 31%;
+  }
+  .key-list button {
+    padding: 0.51em 0.78em;
+  }
+  .key-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .key-list button strong {
+    font-size: 0.96em;
+  }
+  .key-list button small {
+    font-size: 0.81em;
+  }
+  .key-list button kbd {
+    font-size: 0.86em;
+  }
+}
+
+.key-list kbd {
+  flex: none;
+}
+.key-list button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A pad synthesizes no keyboard events, so focus-visible alone can
+   leave a player navigating a low-contrast screen without a cursor. */
+html.gamepad :is(button, a[href], input, [role='button']):focus,
+html :is(button, a[href], input, [role='button']):focus-visible {
+  outline: 3px solid #f1cc84 !important;
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 3px #291d23,
+    0 0 0 7px #291d23,
+    0 3px 13px #271a2266 !important;
+  scroll-margin-block: 10px;
+}
+html.gamepad .inset-key:focus,
+html.gamepad .chase .slip:focus {
+  z-index: 4;
+}

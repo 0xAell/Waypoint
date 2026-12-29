@@ -1,0 +1,389 @@
+/* A ticket is pinned beside the person on the step. Keep the buttons in
+   their own footer so large captions can scroll independently of a choice. */
+.dialog {
+  --ticket-x: clamp(16px, 1.64vw, 32px);
+  --ticket-y: clamp(12px, 1.36vw, 25px);
+  --rail: #23443d;
+  position: absolute;
+  right: max(var(--right), 5.4vw, calc((100vw - 95rem) / 2));
+  top: 50%;
+  width: min(43.8vw, 35rem);
+  max-height: min(92dvh, calc(100dvh - var(--top) - var(--bottom)));
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 0.62rem;
+  font: 515 1rem/1.33 var(--reading);
+  box-shadow:
+    0 0.9rem 2rem #0e0a0980,
+    0 0.2rem 0.25rem #0f0a096b,
+    0 2px 0 #c8b48e;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 -50%;
+  transform: translateY(22px) rotate(1.2deg);
+  transition:
+    opacity 0.175s,
+    transform 0.25s ease-out,
+    visibility 0.25s;
+  color-scheme: light;
+}
+.dialog.on {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.d-main {
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  scrollbar-width: thin;
+  scrollbar-color: #816b46 #ebdcc2;
+  min-height: 0;
+}
+.d-strip {
+  display: flex;
+  gap: 0.66em;
+  align-items: center;
+  padding: 0.65em var(--ticket-x);
+  color: var(--paper);
+  background: var(--rail);
+  box-shadow: inset 0 -0.18rem #2a1c2180;
+}
+.d-strip b {
+  font: 900 1.28em/1 var(--display);
+  color: var(--ink);
+  background: var(--amber);
+  padding: 0.11em 0.35em 0.15em;
+  border-radius: 0.22em;
+}
+.d-strip strong {
+  font-weight: 740;
+}
+.d-strip small {
+  font: 670 0.83em/1 var(--mono);
+  color: #f8ddaa;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.d-from {
+  display: flex;
+  gap: 0.54em;
+  align-items: center;
+  font-weight: 510;
+  color: #ceeae2;
+}
+.d-from svg {
+  width: 1.25em;
+}
+.d-paper {
+  padding: var(--ticket-y) var(--ticket-x) 0;
+}
+.d-heading {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  justify-content: space-between;
+}
+.d-kind {
+  color: #90343d;
+  font: 700 0.78em/1.3 var(--mono);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 0.32em;
+}
+.d-heading h2 {
+  font: 740 2.15em/1.05 var(--display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.d-listen {
+  flex: 0 0 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--rail);
+  border: 1.5px solid #547c6f85;
+}
+.d-listen[hidden] {
+  display: none;
+}
+.d-listen svg {
+  width: 23px;
+  height: auto;
+}
+.d-greet {
+  margin-top: 0.65em;
+  font-size: calc(1.21em * var(--cap-scale));
+  font-weight: 510;
+  line-height: 1.34;
+  text-wrap: pretty;
+}
+.d-greet::before {
+  content: '“';
+}
+.d-greet::after {
+  content: '”';
+}
+.d-rule {
+  margin-top: 1em;
+  background: #eadec7;
+  border-radius: 0.33em;
+  border-left: 0.27em solid var(--rail);
+  padding: 0.64em 0.85em 0.7em;
+  position: relative;
+  text-wrap: pretty;
+}
+.d-rule b {
+  display: block;
+  color: #1c3a33;
+  font-weight: 780;
+  font-size: 1.04em;
+  line-height: 1.2;
+  margin-bottom: 0.2em;
+}
+.d-cost {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.88em 0.1em;
+  font: 600 0.92em/1.2 var(--mono);
+}
+.d-cost b {
+  color: #1f4039;
+  font-weight: 730;
+}
+.d-btns {
+  position: relative;
+  display: flex;
+  gap: 0.7em;
+  align-items: stretch;
+  flex: none;
+  border-top: 2px dashed #beaa85;
+  margin: 0;
+  padding: var(--ticket-y) var(--ticket-x);
+  background: linear-gradient(#e6d6ba67, transparent);
+}
+.d-btns .btn {
+  text-align: left;
+  gap: 0.6em;
+  padding: 0.74em 0.78em;
+  font: 700 1em/1.18 var(--reading);
+  text-wrap: balance;
+  flex: 1 1 45%;
+  min-height: 3.35em;
+  justify-content: flex-start;
+  border-radius: 0.4em;
+}
+.d-btns small {
+  display: block;
+  font: 700 0.79em/1.15 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 0.24em;
+}
+.d-btns .yes {
+  color: #fdf4e5;
+  background: #a63641;
+  box-shadow: inset 0 -3px #79252d;
+}
+.d-btns .yes small {
+  color: #f9e4be;
+}
+.d-btns .no {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px #856d4c;
+}
+.d-btns .no small {
+  color: #6d4d34;
+}
+.d-btns .yes kbd {
+  background: var(--paper);
+  color: #6f282f;
+}
+.d-btns kbd {
+  font-size: 1em;
+}
+.dialog button:focus-visible {
+  outline: 3px solid #1d4139;
+  outline-offset: 3px;
+}
+.dialog button:active {
+  transform: translateY(2px);
+}
+.touch:not(.gamepad) .d-btns kbd {
+  display: none;
+}
+@media (hover: hover) {
+  .d-listen:hover {
+    background: var(--rail);
+    color: var(--paper);
+  }
+  .d-btns .yes:hover {
+    background: #862933;
+  }
+  .d-btns .no:hover {
+    background: #e4d6bd;
+    color: var(--ink);
+  }
+}
+@media (max-width: 1120px), (max-height: 700px) {
+  .dialog {
+    width: min(47.5vw, 35rem);
+    right: max(3.75vw, var(--right));
+    --ticket-x: 16px;
+    --ticket-y: 14px;
+  }
+  .d-from {
+    display: none;
+  }
+  .d-btns .btn {
+    gap: 0.48em;
+    padding: 0.65em 0.55em;
+  }
+  .d-greet {
+    font-size: calc(1.18em * var(--cap-scale));
+  }
+}
+@media (max-width: 920px), (max-height: 580px) {
+  .dialog {
+    --ticket-x: 14px;
+    --ticket-y: 12px;
+    width: min(51vw, 34rem);
+    right: var(--right);
+  }
+  .d-heading h2 {
+    font-size: 1.84em;
+  }
+  .d-strip {
+    padding-block: 0.56em;
+  }
+  .d-rule {
+    margin-top: 0.72em;
+    padding: 0.5em 0.68em;
+  }
+  .d-cost {
+    padding-block: 0.66em;
+  }
+  .d-btns {
+    gap: 0.64em;
+  }
+  .d-greet {
+    margin-top: 0.46em;
+  }
+}
+@media (max-width: 439px), (aspect-ratio < 6/5) {
+  .dialog {
+    width: min(42rem, calc(100vw - var(--left) - var(--right)));
+    left: 50%;
+    translate: -50% 0;
+    top: auto;
+    bottom: var(--bottom);
+    max-height: 66dvh;
+    right: auto;
+  }
+}
+@media (max-width: 745px), (max-height: 520px) {
+  .dialog {
+    --ticket-x: 12px;
+    --ticket-y: 10px;
+    font-size: clamp(14px, 2.1vw, 15px);
+  }
+  .d-kind {
+    letter-spacing: 0.025em;
+    margin-bottom: 0.2em;
+  }
+  .d-heading h2 {
+    font-size: 1.74em;
+  }
+  .d-rule {
+    line-height: 1.25;
+  }
+  .d-btns .btn {
+    padding: 0.5em;
+    min-height: 46px;
+  }
+  .d-btns kbd {
+    font-size: 0.8em;
+  }
+}
+@media (max-width: 362px), (max-height: 400px), (max-width: 600px) and (max-height: 690px) {
+  .dialog {
+    --ticket-x: 10px;
+    --ticket-y: 8px;
+    font-size: 14px;
+  }
+  .d-kind {
+    display: none;
+  }
+  .d-greet {
+    margin-top: 0.25em;
+    line-height: 1.2;
+    font-size: calc(1.1em * var(--cap-scale));
+  }
+  .d-heading h2 {
+    font-size: 1.54em;
+  }
+  .d-strip {
+    padding-block: 0.36em;
+  }
+  .d-strip b {
+    font-size: 1.08em;
+  }
+  .d-listen {
+    height: 40px;
+    flex-basis: 40px;
+  }
+  .d-rule {
+    margin-top: 0.55em;
+    padding: 0.38em 0.55em;
+  }
+  .d-rule b {
+    display: inline;
+    margin: 0;
+    font-size: 1em;
+  }
+  .d-rule b::after {
+    content: '.';
+  }
+  .d-cost {
+    padding-block: 0.55em;
+  }
+  .d-btns .btn {
+    padding: 0.5em;
+    line-height: 1.13;
+  }
+}
+@media (max-height: 425px) and (min-aspect-ratio: 6/5) {
+  .dialog {
+    width: min(56vw, 35rem);
+    --ticket-y: 7px;
+  }
+  .d-greet {
+    margin-top: 0.05em;
+  }
+  .d-heading h2 {
+    font-size: 1.46em;
+  }
+  .d-btns small {
+    display: inline;
+    font-size: 0.72em;
+    letter-spacing: 0;
+    margin-right: 0.52em;
+  }
+  .d-rule {
+    font-size: 0.98em;
+  }
+}
+@media (max-height: 365px) and (min-aspect-ratio: 6/5) {
+  .d-btns .btn {
+    font-size: 13px;
+  }
+  .d-main {
+    scrollbar-width: thin;
+  }
+}

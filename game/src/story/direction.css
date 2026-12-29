@@ -1,0 +1,695 @@
+/* A conductor's card. Fold the lower half away to leave the square clear. */
+.story[data-phase='walk'] {
+  --leather: #23171ef4;
+  --trim: #f2cf9080;
+  --target: clamp(42px, 3.34vw, 53px);
+  --jacket: clamp(270px, 22.7vw, 385px);
+  font-family: var(--reading);
+  font-weight: 525;
+  line-height: 1.18;
+}
+.story[data-phase='walk'] .mission {
+  max-width: var(--jacket);
+  width: max-content;
+  padding: 0.82em 0.86em 0.89em;
+  font-size: clamp(15px, 1.1vw, 20px);
+  background: linear-gradient(115deg, #2d1d25f8, #221720f5 72%);
+  border: 1px solid var(--trim);
+  border-radius: 0.83em;
+  box-shadow:
+    inset 0 1px #ffffef29,
+    inset 0 -2px #120b1230,
+    0 4px 19px #19101766;
+}
+.story[data-phase='walk'] .mission header {
+  display: flex;
+  align-items: center;
+  gap: 0.92em;
+  justify-content: space-between;
+}
+.story[data-phase='walk'] .district {
+  display: grid;
+  gap: 0.29em;
+  padding-bottom: 0.17em;
+  text-shadow: 0 1px 2px #0003;
+  min-height: 42px;
+  align-content: center;
+}
+.story[data-phase='walk'] .mission .mini {
+  font: 610 0.745em/1.09 var(--mono);
+  color: #f1c983;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.story[data-phase='walk'] .district strong {
+  font: 700 clamp(22px, 1.85vw, 34px)/1.04 var(--display);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.story[data-phase='walk'] .ask {
+  display: flex;
+  gap: 0.64em;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.48em;
+  color: #f2f1e1;
+  font-size: 0.99em;
+}
+.story[data-phase='walk'] .ask b {
+  font-weight: 625;
+  font-size: 0.92em;
+  flex: none;
+  color: #f7dba7;
+  letter-spacing: 0.035em;
+}
+.story[data-phase='walk'] .ask b:empty {
+  display: none;
+}
+.mission .fold-list {
+  display: grid;
+  place-items: center;
+  border: 1px solid #dfc39141;
+  border-radius: 50%;
+  background: #1b11198a;
+  height: 36px;
+  width: 36px;
+  flex: none;
+  color: #f8ddad;
+}
+.mission .fold-list svg {
+  transform: rotate(-90deg);
+  width: 18px;
+  transition: transform 0.16s;
+}
+.rolled .mission .fold-list svg {
+  transform: rotate(90deg);
+}
+.story[data-phase='walk'] .rolled :is(.ask, .slips) {
+  display: none;
+}
+.story[data-phase='walk'] .rolled .mission {
+  padding-block: 0.57em;
+}
+.story[data-phase='walk'] .slips {
+  display: flex;
+  column-gap: 0.41em;
+  row-gap: 0.45em;
+  margin-top: 0.71em;
+}
+.story[data-phase='walk'] .mission :is(.slip, .visit) {
+  background: #1c1218cf;
+  border: 1px solid #f0d4a150;
+  border-radius: 0.5em;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  color: #fbedd1;
+  gap: 0.44em;
+  font-weight: 650;
+  min-height: 40px;
+  padding: 0.41em 0.72em;
+  transition:
+    background 0.14s,
+    border-color 0.14s;
+}
+.story[data-phase='walk'] .slip {
+  flex: auto;
+  justify-content: center;
+  line-height: 1.12;
+  font-size: 0.91em;
+}
+.story[data-phase='walk'] .slip svg {
+  width: 1.38em;
+  height: 1.38em;
+  flex: none;
+}
+.story[data-phase='walk'] .slip.mail {
+  color: #9be7cc;
+}
+.story[data-phase='walk'] :is(.slip.road, .slip.quay) {
+  background: #f1c982;
+  color: #23181f;
+  box-shadow: inset 0 -2px #c2873d;
+}
+.story[data-phase='walk'] .mission .visit {
+  flex: 1 1 28%;
+  font-size: 0.85em;
+  min-width: 0;
+  padding: 0.32em 0.41em 0.37em;
+  flex-direction: column;
+  gap: 0.32em;
+  justify-content: flex-start;
+  text-align: center;
+}
+.story[data-phase='walk'] .mission .visit :last-child {
+  line-height: 1.06;
+  text-wrap: balance;
+}
+.story[data-phase='walk'] .visit .sitter {
+  width: 2.56em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #ebcc92;
+}
+.story[data-phase='walk'] .visit:only-child {
+  font-size: 1em;
+  flex-direction: row;
+  text-align: left;
+  gap: 0.68em;
+  padding: 0.32em 0.6em;
+}
+.story[data-phase='walk'] .visit:only-child .sitter {
+  width: 2.34em;
+}
+.story[data-phase='walk'] .mission .slip:has(+ .visit) {
+  flex-basis: 100%;
+  justify-content: center;
+}
+.story[data-phase='walk'] .mission .slip.wool:has(+ .visit) {
+  min-height: 37px;
+}
+.story[data-phase='walk'] .visit + .slip.mail {
+  flex-basis: 100%;
+  min-height: 36px;
+}
+.story[data-phase='walk'] .mission :is(.slip, .visit, .fold-list):is(:hover, :focus-visible) {
+  background: #2a4a43;
+  color: #fbefd6;
+  border-color: #f6d495;
+}
+.story[data-phase='walk'] .mission .district:hover strong {
+  color: #f6d69a;
+}
+.story[data-phase='walk'] .story-tools {
+  gap: 7px;
+}
+.story[data-phase='walk'] .story-tools button {
+  display: inline-flex;
+  width: var(--target);
+  height: var(--target);
+  align-items: center;
+  justify-content: center;
+  background: var(--leather);
+  border: 1px solid var(--trim);
+  min-height: 0;
+  box-shadow:
+    inset 0 1px #faeac826,
+    0 2px 7px #150e1773;
+}
+.story[data-phase='walk'] .story-tools .journal {
+  font-size: 0.95rem;
+  font-weight: 655;
+  width: auto;
+  min-width: var(--target);
+}
+.story[data-phase='walk'] .story-tools button:hover {
+  background: #402d34;
+}
+.story[data-phase='walk'] .story-tools button svg {
+  width: 1.28rem;
+  height: 1.28rem;
+}
+
+.story[data-phase='walk'] .points .tag {
+  visibility: hidden;
+  border-color: #f6dfb494;
+  color: #fcf4e0;
+  font: 650 clamp(14px, 1.03vw, 21px)/1.18 var(--reading);
+  min-height: 32px;
+  padding: 0.4em 0.81em;
+  border-radius: 0.67em;
+}
+.story[data-phase='walk'] .points .tag.pinned {
+  visibility: visible;
+}
+.story[data-phase='walk'] .points .tag:active {
+  filter: brightness(1.4);
+}
+.story[data-phase='walk'] :is(.kit, .learn, .walking, .subtitle, .toastline) {
+  border-radius: 0.66em;
+  letter-spacing: 0;
+  box-shadow: 0 3px 13px #130d1550;
+}
+.story[data-phase='walk'] .kit {
+  background: var(--leather);
+  border: 1px solid var(--trim);
+  padding: 0.72rem 0.89rem;
+  min-height: 44px;
+}
+.story[data-phase='walk'] .kit span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.39em;
+}
+.story[data-phase='walk'] .kit .mini {
+  font: 610 0.81rem/1.08 var(--mono);
+  letter-spacing: 0.026em;
+  color: #f6d69d;
+}
+.story[data-phase='walk'] .kit span svg {
+  height: 1.16em;
+  width: 1.16em;
+}
+.story[data-phase='walk'] .kit:hover {
+  border-color: var(--amber);
+}
+.story[data-phase='walk'] .learn {
+  font: 600 0.91rem/1.17 var(--reading);
+  border: 1px solid #eedab655;
+  background: var(--leather);
+  bottom: var(--bottom);
+  padding: 0.81em 0.84em;
+}
+.story[data-phase='walk'] .learn kbd {
+  font-size: 0.9em;
+  background: #32222d;
+}
+.story[data-phase='walk'] .near {
+  display: flex;
+  gap: 0.58em;
+  align-items: center;
+  bottom: var(--bottom);
+}
+.story[data-phase='walk'] .near .btn {
+  font-size: 1.035em;
+  min-height: 47px;
+  line-height: 1.15;
+  font-weight: 710;
+}
+.story[data-phase='walk'] .walking {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) 4.3em auto;
+  align-items: center;
+  padding: 0.64em 0.88em 0.8em;
+  font-size: 1rem;
+  font-weight: 630;
+  border: 1px solid var(--trim);
+  color: #fcf2dd;
+  background: var(--leather);
+  gap: 0.74em;
+  min-height: 49px;
+  overflow: hidden;
+}
+.walking .to-go {
+  font: 610 0.9em/1 var(--mono);
+  color: #9ee6c1;
+  font-variant-numeric: tabular-nums;
+}
+.walking .stop-walk {
+  color: #f6d395;
+  display: flex;
+  align-items: center;
+  gap: 0.42em;
+  font-size: 0.9em;
+  border-left: 1px solid var(--trim);
+  padding-inline-start: 0.79em;
+}
+.walking .stop-walk svg {
+  width: 1.09em;
+  height: 1.09em;
+}
+.walking .walk-track {
+  display: block;
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: #f6d69c42;
+}
+.walking .walk-track i {
+  display: block;
+  height: 100%;
+  transform-origin: 0 50%;
+  background: #8be2bc;
+}
+.story[data-phase='walk'] .walking:hover {
+  border-color: #fae9c5;
+}
+.story[data-phase='walk'] .subtitle {
+  font: 540 calc(clamp(17px, 1.34vw, 24px) * var(--cap-scale))/1.23 var(--reading);
+  max-width: min(40em, 87vw);
+  text-wrap: balance;
+  border-color: #f7d79e75;
+  background: #1c121aef;
+}
+.story[data-phase='walk'] .toastline {
+  font: 705 1rem/1.15 var(--reading);
+  background: var(--paper);
+  color: var(--ink);
+  max-width: 34vw;
+}
+.touch .story[data-phase='walk'] .near {
+  left: calc(var(--left) + clamp(98px, 22vmin, 138px) + 5px);
+  right: calc(var(--right) + clamp(71px, 16vmin, 109px) + 5px);
+  transform: none;
+  justify-content: center;
+}
+@media (min-width: 631px) {
+  .touch .story[data-phase='walk'] .near {
+    right: calc(var(--right) + clamp(98px, 22vmin, 138px) + 5px);
+  }
+}
+.touch .story[data-phase='walk'] .joystick {
+  border-color: #f8ddae78;
+  background:
+    radial-gradient(#26182188 18%, #21141dce),
+    linear-gradient(transparent calc(50% - 1px), #f8e0b363 50%, transparent calc(50% + 1px)),
+    linear-gradient(90deg, transparent calc(50% - 1px), #f8e0b363 50%, transparent calc(50% + 1px));
+  box-shadow: 0 3px 8px #1e162246;
+}
+.touch .story[data-phase='walk'] .joystick div {
+  width: 53%;
+  height: 53%;
+  background: radial-gradient(at 36% 26%, #f8dfb1, #d49647);
+  border: 3px double #906437;
+  box-shadow: 0 3px 6px #1b121c69;
+}
+.touch .story[data-phase='walk'] .leap {
+  background: #261822de;
+  font-size: 16px;
+  color: #f7dba8;
+  border-color: #e8c689b3;
+}
+.touch .story[data-phase='walk'] .leap:active {
+  background: #223833;
+}
+@media (max-width: 1280px) {
+  .story[data-phase='walk']:has(.learn:not([hidden])) .kit {
+    display: none;
+  }
+}
+@media (max-width: 1140px) {
+  .story[data-phase='walk'] .mission {
+    font-size: 14px;
+  }
+  .story[data-phase='walk'] .story-tools .journal {
+    padding: 0.58em 0.9em;
+  }
+  .story[data-phase='walk'] .story-tools {
+    gap: 5px;
+  }
+  .story[data-phase='walk'] .kit .mini {
+    font-size: 12px;
+  }
+  .story[data-phase='walk'] .kit {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 968px) {
+  .story[data-phase='walk'] .story-tools .journal span {
+    display: none;
+  }
+  .story[data-phase='walk'] .story-tools .journal {
+    padding: 0;
+    width: var(--target);
+  }
+  .story[data-phase='walk'] .learn {
+    font-size: 13px;
+  }
+  .story[data-phase='walk'] .layer:has(.near:not(:empty)) .kit {
+    display: none;
+  }
+  .story[data-phase='walk'] .mission {
+    max-width: min(282px, 41vw);
+  }
+  .story[data-phase='walk'] .toastline {
+    right: var(--right);
+    top: calc(var(--top) + 65px);
+    left: auto;
+    transform: none;
+    max-width: 43vw;
+  }
+}
+@media (max-width: 870px), (max-height: 584px) {
+  .story[data-phase='walk'] .mission {
+    padding: 9px 10px 10px;
+  }
+  .story[data-phase='walk'] .mission header {
+    gap: 0.61em;
+  }
+  .story[data-phase='walk'] .mission .mini {
+    font-size: 10px;
+  }
+  .story[data-phase='walk'] .district {
+    min-height: 35px;
+    gap: 4px;
+  }
+  .story[data-phase='walk'] .district strong {
+    font-size: 20px;
+  }
+  .mission .fold-list {
+    width: 33px;
+    height: 33px;
+  }
+  .story[data-phase='walk'] .ask {
+    font-size: 13px;
+    margin-top: 6px;
+  }
+  .story[data-phase='walk'] .slips {
+    margin-top: 0.55em;
+    gap: 4px;
+  }
+  .story[data-phase='walk'] .mission :is(.slip, .visit) {
+    min-height: 34px;
+    font-size: 13px;
+  }
+  .story[data-phase='walk'] .points .tag {
+    min-height: 30px;
+  }
+  .story[data-phase='walk'] .near .btn,
+  .story[data-phase='walk'] .walking {
+    font-size: 15px;
+    min-height: 43px;
+  }
+  .story[data-phase='walk'] .toastline {
+    top: calc(var(--top) + 65px);
+    font-size: 14px;
+    max-width: 30vw;
+  }
+}
+@media (max-width: 715px), (max-height: 584px) {
+  .story[data-phase='walk'] .mission .visit {
+    justify-content: center;
+    padding: 4px 0.5em;
+  }
+  .story[data-phase='walk'] .mission .visit .sitter {
+    width: 30px;
+  }
+  .story[data-phase='walk'] .mission .visit:not(:only-child) span:last-child {
+    display: none;
+  }
+  .story[data-phase='walk'] .mission .visit:only-child {
+    padding-inline: 6px;
+  }
+  .story[data-phase='walk'] .mission .slip {
+    padding: 6px 7px;
+  }
+  .story[data-phase='walk'] .mission .slip.wool:has(+ .visit) {
+    flex-basis: 100%;
+    min-height: 33px;
+  }
+  .story[data-phase='walk'] .mission .slip.mail {
+    min-height: 34px;
+  }
+  .story[data-phase='walk'] .learn {
+    display: none;
+  }
+}
+@media (max-width: 716px) {
+  .story[data-phase='walk'] {
+    --target: 39px;
+  }
+  .story[data-phase='walk'] .mission {
+    max-width: min(251px, 100vw - var(--left) - var(--right) - 147px);
+  }
+  .story[data-phase='walk'] .story-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .story[data-phase='walk'] .story-tools button:last-child:nth-child(odd) {
+    grid-column: 2;
+  }
+  .story[data-phase='walk'] .toastline {
+    top: calc(var(--top) + 190px);
+    max-width: min(68vw, 245px);
+    right: var(--right);
+    left: auto;
+    transform: none;
+  }
+}
+@media (max-width: 550px) {
+  .story[data-phase='walk'] .mission,
+  .story[data-parked='true'][data-phase='walk'] .mission {
+    max-width: min(251px, 100vw - var(--left) - var(--right) - 96px);
+  }
+  .story[data-phase='walk'] .district strong {
+    font-size: clamp(17px, 5vw, 21px);
+  }
+  .story[data-phase='walk'] .mission .slips .slip.wool {
+    flex-basis: 100%;
+  }
+  .story[data-phase='walk'] .subtitle {
+    font-size: calc(15px * var(--cap-scale));
+    max-width: calc(100vw - var(--left) - var(--right));
+    padding: 0.5em 0.7em;
+  }
+  .story[data-phase='walk'] .near .btn {
+    font-size: 15px;
+    min-height: 42px;
+  }
+  .story[data-phase='walk'] .toastline {
+    top: calc(var(--top) + 198px);
+  }
+  .touch .story[data-phase='walk'] .near {
+    flex-direction: column;
+    gap: 4px;
+    bottom: calc(var(--bottom) + 7px);
+    max-height: 100px;
+  }
+  .touch .story[data-phase='walk'] .near .btn {
+    font-size: 15px;
+    width: 100%;
+    flex: auto;
+    min-height: 39px;
+    padding: 0.48em 0.46em;
+    gap: 4px;
+  }
+  .touch .story[data-phase='walk'] .walking {
+    display: grid;
+    padding: 0.58em 0.55em 0.75em;
+    width: 100%;
+    grid-template-columns: auto 1fr;
+    gap: 0.53em 0.26em;
+    white-space: normal;
+    font-size: 14px;
+  }
+  .touch .walking .name-flag {
+    grid-column: 1/-1;
+    font-size: 15px;
+  }
+  .touch .walking .to-go {
+    font-size: 12px;
+  }
+  .touch .walking .stop-walk {
+    font-size: 13px;
+    justify-self: end;
+    padding-left: 0.46em;
+  }
+  .touch .walking .stop-walk svg {
+    width: 0.87em;
+  }
+}
+@media (max-height: 519px) and (orientation: landscape) {
+  .story[data-phase='walk'] .mission {
+    max-width: min(310px, 46vw);
+    padding: 7px 9px 8px;
+  }
+  .story[data-phase='walk'] .mission .slip.wool:has(+ .visit) {
+    flex: 1 1 29%;
+    min-height: 36px;
+  }
+  .story[data-phase='walk'] .mission .slips .slip.wool {
+    flex-basis: 29%;
+  }
+  .story[data-phase='walk'] .mission .slip {
+    font-size: 12px;
+    padding: 4px 6px;
+    min-height: 32px;
+  }
+  .story[data-phase='walk'] .slip svg {
+    display: none;
+  }
+  .story[data-phase='walk'] .mission .visit {
+    padding: 3px 1px;
+    flex: 1 1 34px;
+  }
+  .story[data-phase='walk'] .mission .visit .sitter {
+    height: 28px;
+    width: 28px;
+  }
+  .story[data-phase='walk'] .mission .slip.mail {
+    flex: 1 1 auto;
+    min-height: 32px;
+  }
+  .story[data-phase='walk'] .story-tools {
+    display: flex;
+  }
+  .story[data-phase='walk'] .district strong {
+    font-size: 18px;
+  }
+  .story[data-phase='walk'] .mission .mini {
+    font-size: 10px;
+  }
+  .story[data-phase='walk'] .mission .ask {
+    margin-top: 4px;
+  }
+  .story[data-phase='walk'] .mission .slips {
+    margin-top: 5px;
+  }
+  .story[data-phase='walk'] .story-tools .journal {
+    padding: 0;
+    width: var(--target);
+  }
+  .story[data-phase='walk'] .story-tools .journal span {
+    display: none;
+  }
+  .story[data-phase='walk'] .near {
+    flex-direction: row;
+    bottom: var(--bottom);
+    gap: 4px;
+  }
+  .touch .story[data-phase='walk'] .near {
+    flex-direction: row;
+    bottom: var(--bottom);
+  }
+  .story[data-phase='walk'] .walking,
+  .touch .story[data-phase='walk'] .walking {
+    display: flex;
+    gap: 0.58em;
+    white-space: nowrap;
+    min-height: 41px;
+    padding: 8px;
+  }
+  .touch .story[data-phase='walk'] .walking {
+    width: auto;
+  }
+  .touch .story[data-phase='walk'] .walking :is(.name-flag, .to-go, .stop-walk) {
+    font-size: 13px;
+  }
+  .touch .story[data-phase='walk'] .subtitle,
+  .story[data-phase='walk'] .subtitle {
+    bottom: calc(var(--bottom) + 53px);
+    max-width: calc(100vw - var(--left) - var(--right) - 2 * clamp(98px, 22vmin, 138px) - 12px);
+    font-size: calc(14px * var(--cap-scale));
+    padding: 0.41em 0.58em;
+    line-height: 1.15;
+  }
+  .story[data-phase='walk'] .toastline {
+    right: var(--right);
+    left: auto;
+    top: calc(var(--top) + 50px);
+    max-width: 32vw;
+    transform: none;
+  }
+}
+
+@media (max-height: 519px) and (max-width: 570px) and (orientation: landscape) {
+  .story[data-phase='walk'] .mission.aisle-card {
+    max-width: 55vw;
+  }
+  .story[data-phase='walk'] .mission.aisle-card .slips :is(.slip, .slip.wool) {
+    flex: 1 1 27%;
+    white-space: normal;
+    padding-inline: 2px;
+    min-height: 35px;
+  }
+  .story[data-phase='walk'] .mission.aisle-card .slips .slip.read {
+    flex-basis: 33%;
+  }
+  .story[data-phase='walk'] .mission.aisle-card .slips .slip.quay {
+    flex-basis: 22%;
+  }
+  .story[data-phase='walk'] .mission .slip.road {
+    min-height: 32px;
+  }
+}

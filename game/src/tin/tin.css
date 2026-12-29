@@ -1,0 +1,861 @@
+/* A brass-keyed fare box. The clear rectangle at the left is also the
+   aperture used by Mrs Moss's close camera and the four switch targets. */
+.story[data-phase='tin'] .vignette {
+  background:
+    linear-gradient(#130d14d1, transparent 21%, transparent 80%, #111016a1),
+    linear-gradient(90deg, #110c1266, transparent 12% 56%, #150d15dd 95%);
+}
+.tin-room {
+  --edge: #cba76e;
+  --parchment: #fae8c5;
+  --face: #281922;
+  --air: clamp(12px, 1.05vw, 24px);
+  --gut: clamp(10px, min(1.4vw, 2.45vh), 32px);
+  --topper: clamp(46px, 3.5vw, 68px);
+  position: absolute;
+  inset: 0;
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(41vw, clamp(345px, 27.1vw, 570px));
+  grid-template-rows: var(--topper) minmax(0, 1fr);
+  gap: var(--air);
+  color: var(--parchment);
+  font: 560 clamp(1rem, 1.2vw, 24px)/1.34 var(--reading);
+}
+.tin-space {
+  grid-area: 2/1;
+  margin-bottom: clamp(0px, calc(21vh - 114px), var(--topper));
+}
+.tin-title {
+  grid-area: 1/1/2/3;
+  display: flex;
+  align-items: center;
+  gap: var(--air);
+  padding-right: 114px;
+  min-width: 0;
+}
+.tin-title button {
+  color: var(--paper);
+  line-height: 1.1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.47em;
+  height: 100%;
+  border-radius: 6px;
+  font-weight: 640;
+  padding: 0 0.8em;
+}
+.tin-title > button:first-child,
+.tin-room nav {
+  background: #201520f5;
+  border: 1px solid #f6d59c70;
+  box-shadow:
+    inset 0 0 0 2px #1c151c,
+    0 4px 18px #150c1526;
+}
+.tin-room nav {
+  margin-left: auto;
+  height: 100%;
+  padding: 3px;
+  gap: 2px;
+  display: flex;
+  align-items: center;
+  border-radius: 7px;
+}
+.tin-title nav button {
+  min-width: 1.98em;
+  padding: 0 0.64em;
+  font: 670 1.12em/1 var(--display);
+}
+.tin-title [aria-current] {
+  background: var(--parchment);
+  color: #291d2d;
+  border-radius: 3px;
+}
+.tin-title > [data-do='moss-story'] {
+  text-shadow: 0 2px 6px #130815;
+  padding: 0 0.4em;
+  font: 620 1.59em/1 var(--display);
+  letter-spacing: -0.025em;
+  gap: 0.42em;
+}
+.tin-title .guild-seal {
+  width: 1.34em;
+  height: 1.34em;
+  color: #f0c881;
+}
+.tin-guide {
+  --border: 1px solid #cda97788;
+  position: relative;
+  grid-area: 2/2;
+  pointer-events: auto;
+  align-self: center;
+  margin-bottom: clamp(0px, calc(23vh - 149px), var(--topper));
+  max-height: calc(100% - clamp(0px, calc(23vh - 149px), var(--topper)));
+  padding: var(--gut);
+  background: linear-gradient(145deg, #392631, #251820 39%, #1a1119 96%);
+  border: 2px solid var(--edge);
+  outline: 1px solid #22201d;
+  outline-offset: -4px;
+  border-radius: 12px;
+  box-shadow:
+    0 5px 0 #563225,
+    0 8px 32px #0d0a1073,
+    inset 0 0 0 5px #20141c,
+    inset 0 0 0 6px #cdaa7691;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: #cca570 #2b1e25;
+}
+.tin-guide header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.36em;
+  padding: 0.23em 0 0.76em;
+}
+.tin-guide small {
+  display: flex;
+  align-items: center;
+  gap: 0.8em;
+  color: #f1c687;
+  font: 600 0.78em/1.22 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.112em;
+  white-space: pre;
+}
+.tin-guide small::before,
+.tin-guide small::after {
+  content: '';
+  width: 1.7em;
+  height: 5px;
+  border-block: 1px solid #f8dcac82;
+}
+.tin-guide h2 {
+  margin: 0;
+  font: 610 2.04em/1.08 var(--display);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  color: #fbedd0;
+}
+.tin-stops {
+  display: grid;
+  gap: 2px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.tin-stops li {
+  padding: 0.33em 0.84em 0.33em 0.54em;
+  background: linear-gradient(80deg, #f8ddaa, #faeacb 50%, #f0ddbc);
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  color: #432024;
+}
+.tin-stops li b {
+  font-weight: 670;
+  font-size: 1.06em;
+  line-height: 1.13;
+  letter-spacing: -0.025em;
+}
+.tin-stops li > span {
+  width: 1.74em;
+  padding: 0.09em 0.7em 0 0.04em;
+  text-align: center;
+  font: 620 0.94em/1.4 var(--mono);
+  border-right: 1px dashed #8d6738a8;
+}
+.tin-stops li > span:empty {
+  display: none;
+}
+.tin-stops .tin-stamp {
+  color: #842e36;
+  width: 1.82em;
+  height: 1.82em;
+}
+.tin-stops li .tin-stamp:last-of-type {
+  flex-shrink: 0;
+}
+.tin-stops .visited {
+  background: #acdabb;
+  color: #133a33;
+}
+.tin-stops li.visited .tin-stamp {
+  color: #175947;
+}
+.tin-stops .visited svg:last-child {
+  margin-left: auto;
+}
+.tin-stops .missed {
+  background: #ffc0a6;
+  color: #6a232a;
+}
+.tin-copy {
+  color: #f7e9d0;
+  margin: 0;
+  font: 470 calc(1.035em * var(--cap-scale, 1))/1.33 var(--reading);
+  padding: 0.84em 0;
+  min-height: 4.35em;
+  text-wrap: pretty;
+}
+.tin-copy[data-highlight='yes'] {
+  color: #b3f8ce;
+}
+.tin-copy[data-highlight='miss'] {
+  color: #ffcfad;
+}
+.tin-room[data-ready='true'] .tin-guide {
+  border-color: #b5eec6;
+}
+.tin-room .switches {
+  display: grid;
+  gap: 0.39em;
+}
+.tin-room :is(.set-fork, .tin-peg) {
+  padding: 0.57em 0.77em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 5px;
+  color: #f2e7d5;
+  background: linear-gradient(#3b2732, #31212b);
+  box-shadow:
+    inset 0 0 0 1px #b0a59867,
+    0 2px 0 #191018;
+}
+.tin-room .set-fork :is(span, b) {
+  display: flex;
+  align-items: center;
+  line-height: 1.22;
+  gap: 0.58em;
+  letter-spacing: -0.018em;
+}
+.tin-room .set-fork b {
+  color: #f7d8a0;
+  font-weight: 675;
+}
+.tin-room .set-fork i {
+  font: 600 1.23em/1 var(--reading);
+}
+.tin-room .set-fork kbd {
+  color: #fbebcd;
+  font-size: 0.75em;
+}
+.tin-room :is(.set-fork, .tin-peg):disabled {
+  opacity: 1;
+  box-shadow: inset 0 0 0 1px #afa4965c;
+  background: #291c25;
+}
+.tin-room .set-fork.pinned {
+  box-shadow: inset 0 0 0 1.5px #dbb87d;
+}
+.tin-room .tin-peg {
+  background: #352c29;
+  color: #f6d296;
+  box-shadow:
+    inset 0 0 0 1px #dbb87d96,
+    0 2px 0 #191018;
+  font-size: 0.95em;
+  padding: 0.48em 0.77em;
+  justify-content: center;
+  gap: 0.48em;
+  min-height: 41px;
+}
+.tin-peg svg,
+.tin-guide footer svg {
+  width: 1.42em;
+  height: 1.42em;
+}
+.tin-guide footer {
+  border-top: var(--border);
+  margin-top: var(--air);
+  padding-top: var(--air);
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 0.48em;
+}
+.tin-guide footer button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.12;
+  min-height: clamp(44px, 3.57vw, 72px);
+  min-width: 2.69em;
+  gap: 0.37em;
+  padding: 0.56em;
+  font-weight: 665;
+  background: transparent;
+  border: 1px solid #ffffff47;
+  border-radius: 6px;
+  text-wrap: balance;
+}
+.tin-guide footer button[aria-pressed='true'] {
+  background: #28463f;
+  border-color: #99e5c4;
+  color: #cbf9d8;
+}
+.tin-guide footer .tin-go {
+  color: #281806;
+  letter-spacing: -0.019em;
+  background: linear-gradient(#f6d595, #eeb96b);
+  box-shadow:
+    inset 0 0 0 2px #f9e7bf88,
+    0 3px 0 #974914;
+  border-color: #f7d9a4;
+  min-width: 0;
+  font-weight: 765;
+}
+.tin-room[data-running='true'] .tin-go {
+  background: var(--paper-2);
+  box-shadow: none;
+}
+.tin-room[data-ready='true'] .tin-go {
+  background: #9de3b6;
+  box-shadow: 0 2px 0 #567b64;
+  border-color: #d5fce4;
+}
+.tin-room button:focus-visible {
+  outline-color: #f2d18e;
+  outline-offset: 2px;
+}
+.story .tin-hit {
+  position: absolute;
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+  transition: opacity 0.14s;
+  border: 2px dashed #faeac7;
+  pointer-events: auto;
+  box-shadow:
+    0 0 0 3px #541d229e,
+    0 0 12px 1px #f7dca599,
+    inset 0 0 15px #f2d58b42;
+}
+.story .tin-hit:disabled {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .tin-room .tin-hit:enabled:hover {
+    opacity: 1;
+  }
+  .tin-room :is(.tin-title, .tin-guide) button:enabled:hover {
+    filter: brightness(1.14);
+    box-shadow: inset 0 0 0 1.5px #f2d191;
+  }
+}
+@media (pointer: coarse) {
+  .tin-room .set-fork kbd {
+    display: none;
+  }
+}
+html.gamepad .tin-room .set-fork kbd {
+  display: none;
+}
+html.legible .tin-guide h2 {
+  font-family: var(--reading);
+}
+/* Keep all three destinations in view when there is less paper. */
+@media (max-height: 785px), (max-width: 980px) {
+  .tin-room {
+    --air: 10px;
+    --gut: 15px;
+    font-size: clamp(14px, 1.34vw, 17px);
+  }
+  .tin-guide {
+    margin-bottom: 0;
+    max-height: 100%;
+  }
+  .tin-guide header {
+    padding: 0 0 0.53em;
+    gap: 0.29em;
+  }
+  .tin-guide h2 {
+    font-size: 1.81em;
+  }
+  .tin-stops li {
+    padding-block: 0.21em;
+  }
+  .tin-stops .tin-stamp {
+    width: 1.57em;
+    height: 1.57em;
+  }
+  .tin-copy {
+    padding: 0.61em 0;
+    min-height: 3.9em;
+  }
+  .tin-room .set-fork {
+    padding-block: 0.54em;
+    min-height: 39px;
+  }
+  .tin-room .tin-peg {
+    min-height: 37px;
+  }
+}
+@media (max-height: 615px), (max-aspect-ratio: 11/10) {
+  .tin-room {
+    --air: 9px;
+    --gut: 13px;
+    --topper: 43px;
+    font-size: clamp(14px, 1.9vw, 16px);
+  }
+  .tin-guide header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .tin-guide h2 {
+    font-size: 1.52em;
+  }
+  .tin-guide small::before,
+  .tin-guide small::after {
+    display: none;
+  }
+  .tin-guide small {
+    font-size: 0.76em;
+    letter-spacing: 0.036em;
+    white-space: normal;
+  }
+  .tin-stops {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tin-stops li {
+    gap: 0.4em;
+    padding: 0.35em 0.37em;
+  }
+  .tin-stops li:only-child {
+    grid-column: 1/-1;
+  }
+  .tin-stops li b {
+    font-size: 1em;
+  }
+  .tin-stops li span {
+    width: 1.2em;
+    font-size: 0.87em;
+    padding: 0 0.28em 0 0;
+  }
+  .tin-stops .tin-stamp {
+    width: 1.4em;
+    height: 1.4em;
+  }
+  .tin-stops li .tin-stamp + b + svg {
+    display: none;
+  }
+  .tin-stops li.visited span {
+    font-size: 0;
+  }
+  .tin-stops li.visited span::before {
+    content: '✓';
+    font: 700 13px/1 var(--reading);
+  }
+  .tin-copy {
+    padding: 0.57em 0;
+    font-size: calc(1em * var(--cap-scale, 1));
+    min-height: 3.6em;
+    line-height: 1.25;
+  }
+  .tin-room .switches {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tin-room .set-fork {
+    min-height: 40px;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0.38em 0.19em;
+  }
+  .tin-room .set-fork :is(span, b) {
+    gap: 0.22em;
+  }
+  .tin-room .set-fork span {
+    font-size: 0.88em;
+  }
+  .tin-room .set-fork i {
+    font-size: 0.93em;
+  }
+  .tin-room .set-fork kbd {
+    display: none;
+  }
+  .tin-room .tin-peg {
+    padding: 0.3em;
+    min-height: 38px;
+    line-height: 1.12;
+    font-size: 0.97em;
+  }
+  .tin-room .tin-peg b {
+    text-wrap: balance;
+  }
+  .tin-room .set-fork:last-child {
+    grid-column: 1/-1;
+    flex-direction: row;
+    gap: 1em;
+    min-height: 36px;
+  }
+  .tin-guide footer {
+    gap: 0.4em;
+  }
+  .tin-guide footer button {
+    padding: 0.48em 0.54em;
+    min-height: 41px;
+  }
+}
+@media (max-width: 770px), (max-height: 440px) {
+  .tin-room {
+    --air: 7px;
+  }
+  .tin-title {
+    padding-right: 103px;
+    gap: 5px;
+  }
+  .tin-title button {
+    padding: 0 0.56em;
+  }
+  .tin-title > button:first-child b {
+    display: none;
+  }
+  .tin-title > button:first-child {
+    min-width: 42px;
+  }
+  .tin-title > [data-do='moss-story'] {
+    font-size: 1.37em;
+    gap: 0.32em;
+    padding: 0 0.34em;
+  }
+  .tin-title nav button {
+    padding: 0 0.36em;
+    min-width: 2.1em;
+  }
+}
+@media (max-width: 700px) and (min-aspect-ratio: 11/10), (max-height: 442px) and (min-aspect-ratio: 11/10) {
+  .tin-room {
+    grid-template-columns: minmax(0, 1fr) clamp(244px, 37vw, 310px);
+    font-size: 14px;
+    --topper: 40px;
+    --gut: 10px;
+  }
+  .tin-guide {
+    border-radius: 8px;
+    border-width: 1px;
+  }
+  .tin-guide header {
+    padding-bottom: 0.34em;
+  }
+  .tin-guide small {
+    font-size: 0.72em;
+  }
+  .tin-guide h2 {
+    font-size: 1.35em;
+  }
+  .tin-stops li {
+    gap: 4px;
+    padding: 0.24em;
+  }
+  .tin-stops li .tin-stamp {
+    width: 1.18em;
+    height: 1.18em;
+  }
+  .tin-stops li b {
+    font-size: 0.91em;
+  }
+  .tin-room .set-fork {
+    min-height: 40px;
+    padding: 0.26em 0.17em;
+  }
+  .tin-room .set-fork span {
+    font-size: 0.8em;
+  }
+  .tin-room .set-fork b {
+    font-size: 0.93em;
+  }
+  .tin-guide footer {
+    margin-top: 6px;
+    padding-top: 6px;
+  }
+  .tin-guide footer button {
+    padding: 0.32em;
+    min-height: 37px;
+  }
+  .tin-tip svg {
+    display: none;
+  }
+  .tin-copy {
+    padding: 0.32em 0;
+    min-height: 0;
+  }
+}
+@media (max-aspect-ratio: 11/10) {
+  .story[data-phase='tin'] .vignette {
+    background: linear-gradient(#130d14d1, transparent 17%, transparent 41%, #171019dc 78%);
+  }
+  .tin-room {
+    --gut: clamp(12px, 3vw, 23px);
+    --board: clamp(36%, 65vw, 47%);
+    grid-template-columns: 100%;
+    grid-template-rows: var(--topper) minmax(var(--board), 1fr) auto;
+    row-gap: 9px;
+  }
+  .tin-title {
+    grid-area: 1/1;
+  }
+  .tin-space {
+    margin: 0;
+  }
+  .tin-guide {
+    grid-area: 3/1;
+    max-height: calc(61vh - var(--top) - var(--bottom) - var(--topper) - 18px);
+    margin: 0 auto;
+    width: min(100%, 650px);
+    align-self: end;
+  }
+  .tin-guide header {
+    padding-bottom: 0.67em;
+  }
+  .tin-stops li {
+    padding: 0.36em 0.59em;
+  }
+  .tin-room .switches {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .tin-room .set-fork:last-child {
+    grid-column: auto;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .tin-room .tin-peg {
+    grid-column: 1/-1;
+  }
+  .tin-room .set-fork {
+    min-height: 52px;
+  }
+  .tin-room footer button {
+    min-height: 44px;
+  }
+  .tin-copy {
+    font-size: calc(1.07em * var(--cap-scale, 1));
+  }
+}
+@media (max-width: 568px) {
+  .tin-title:has(nav) [data-do='moss-story'] span {
+    display: none;
+  }
+  .tin-title button {
+    min-width: 36px;
+  }
+  .tin-title nav button {
+    min-width: 2em;
+  }
+  .tin-room:not(:has(nav)) .tin-title [data-do='moss-story'] {
+    font-size: 1.3em;
+  }
+  .tin-title > button:first-child {
+    padding: 0 0.25em;
+    min-width: 39px;
+  }
+}
+@media (max-width: 425px) {
+  .tin-title nav button {
+    padding: 0 0.18em;
+    min-width: 1.9em;
+  }
+  .tin-room .set-fork b {
+    font-size: 0.95em;
+  }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 700px) {
+  .tin-room {
+    --board: clamp(27%, 57vw, 41%);
+    --topper: 40px;
+    row-gap: 6px;
+  }
+  .tin-guide {
+    max-height: calc(100vh - var(--top) - var(--bottom) - var(--topper) - 12px - clamp(27vh, 57vw, 37vh));
+  }
+  .tin-guide header {
+    padding-bottom: 0.42em;
+  }
+  .tin-copy {
+    min-height: 0;
+    padding-block: 0.41em;
+  }
+  .tin-room .set-fork,
+  .tin-room .set-fork:last-child {
+    min-height: 42px;
+    padding: 0.25em 0.1em;
+  }
+  .tin-room footer button {
+    min-height: 40px;
+    padding-block: 0.29em;
+  }
+  .tin-room .tin-peg {
+    min-height: 32px;
+  }
+}
+@media (max-width: 372px) {
+  .tin-title:has(nav) [data-do='moss-story'] {
+    display: none;
+  }
+  .tin-title nav {
+    padding: 2px;
+    margin: 0;
+  }
+  .tin-room {
+    --gut: 10px;
+  }
+  .tin-room .set-fork b {
+    font-size: 0.92em;
+  }
+  .tin-room .set-fork i {
+    display: none;
+  }
+  .tin-stops li {
+    padding: 0.27em 0.23em;
+    gap: 4px;
+  }
+  .tin-stops li b {
+    font-size: 0.94em;
+  }
+  .tin-room .tin-peg,
+  .tin-room .set-fork,
+  .tin-room .set-fork:last-child {
+    min-height: 38px;
+  }
+  .tin-room .tin-peg {
+    min-height: 31px;
+  }
+  .tin-copy {
+    font-size: calc(1em * var(--cap-scale, 1));
+    min-height: 0;
+  }
+}
+/* Landscape phones. The rail under the toy holds the rewind controls,
+   keeping them within reach even if a longer hint uses the whole ticket. */
+@media (min-aspect-ratio: 11/10) and (max-height: 378px) {
+  .tin-room {
+    --paper-w: clamp(244px, 37vw, 310px);
+    grid-template-rows: var(--topper) minmax(0, 1fr) 41px;
+    row-gap: 5px;
+  }
+  .tin-room .tin-guide {
+    grid-area: 2/2/4/3;
+    position: static;
+    --gut: 9px;
+  }
+  .tin-guide header {
+    padding-bottom: 0.19em;
+  }
+  .tin-room .switches {
+    gap: 4px;
+  }
+  .tin-room .set-fork {
+    min-height: 36px;
+    padding: 0.16em;
+  }
+  .tin-copy {
+    padding-block: 0.27em;
+  }
+  .tin-guide footer {
+    position: absolute;
+    left: var(--left);
+    bottom: var(--bottom);
+    right: calc(var(--right) + var(--paper-w) + var(--air));
+    padding: 0;
+    margin: 0;
+    border: 0;
+    gap: 4px;
+    pointer-events: auto;
+  }
+  .tin-guide footer button {
+    background: #1e141ef5;
+    font-size: 0.97em;
+  }
+  .tin-title > [data-do='moss-story'] span {
+    display: none;
+  }
+  .tin-title nav {
+    margin-left: 0.3em;
+  }
+  .tin-title > [data-do='moss-story'] {
+    margin-left: 0;
+    padding: 0 0.17em;
+  }
+  .tin-title > button {
+    background: #1e131ead;
+  }
+}
+@media (max-height: 378px) and (max-width: 530px) {
+  .tin-go svg {
+    display: none;
+  }
+}
+
+/* The brass badge sits in the dark edge of the frame, away from the cutting. */
+.story[data-phase='flower'] .vignette {
+  background: linear-gradient(#170e168a, transparent 20%, transparent 80%, #121017ca);
+}
+.pot-tag {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  max-width: calc(100vw - var(--left) - var(--right) - 103px);
+  color: var(--paper);
+  font: 580 clamp(16px, 1.59vw, 39px)/1.17 var(--display);
+  padding: 0.58em 0.8em;
+  background: #1f141ef2;
+  box-shadow:
+    inset 0 0 0 2px #22161e,
+    inset 0 0 0 3px #d8b67e8a;
+  border-radius: 5px;
+  border: 1px solid #c99b53;
+}
+.pot-tag small {
+  display: block;
+  margin-top: 0.46em;
+  color: var(--amber);
+  font: 600 0.56em/1.25 var(--mono);
+  letter-spacing: 0.092em;
+  text-transform: uppercase;
+}
+.story .pot-nav {
+  position: absolute;
+  display: flex;
+  gap: 0.56em;
+  bottom: var(--bottom);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.story .pot-nav .btn {
+  font: 685 clamp(15px, 1.18vw, 23px)/1.2 var(--reading);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  min-height: 46px;
+  border-radius: 5px;
+}
+.story .pot-nav .btn:disabled {
+  opacity: 1;
+}
+.story .pot-nav .secondary {
+  background: #251824f5;
+  border-color: #e0be8b96;
+}
+@media (max-height: 441px) {
+  .story .pot-nav {
+    bottom: max(7px, env(safe-area-inset-bottom));
+  }
+  .story .pot-nav .btn {
+    min-height: 38px;
+  }
+  .pot-tag {
+    padding: 0.47em 0.67em;
+  }
+  .pot-tag small {
+    display: none;
+  }
+}

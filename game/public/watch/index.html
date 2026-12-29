@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Waypoint · Line 13 · Watch The Long Aisle</title>
+    <meta name="theme-color" content="#1a1016" />
+    <meta
+      name="description"
+      content="Nell has lost a scarf in row twelve. Her bus has eleven rows. Follow Pip into Alderwick in the trailer for Line 13."
+    />
+    <meta property="og:title" content="Waypoint · Line 13 · The Long Aisle" />
+    <meta
+      property="og:description"
+      content="A minute and forty-two seconds on the night bus. Watch the trailer or board at Central Station."
+    />
+    <meta property="og:image" content="https://0xaell.github.io/Waypoint/watch/poster.jpg?cut=3" />
+    <meta
+      property="og:image:alt"
+      content="Pip, a clockwork courier wearing a red scarf, stands on a suitcase beside the bus at Central Station."
+    />
+    <meta property="og:type" content="video.other" />
+    <meta property="og:url" content="https://0xaell.github.io/Waypoint/watch/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="../waypoint-192.png" />
+    <link rel="stylesheet" href="marquee.css" />
+    <script src="programme.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <nav aria-label="Waypoint" class="wp-films"><a href="../film/">← Waypoint &nbsp; / &nbsp; Films</a></nav>
+      <header>
+        <div class="station">
+          <svg viewBox="0 0 112 44" fill="currentColor" aria-hidden="true">
+            <path d="M2 10h26l3 5H6zM9 20h24l3 5H13zM16 30h22l3 5H20zM110 10H84l-3 5h25zm-7 10H79l-3 5h23zm-7 10H74l-3 5h21z"/>
+             <path d="M31 7 44 37 56 15 68 37 81 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+             <circle cx="31" cy="7" r="4.5"/><circle cx="81" cy="7" r="4.5"/><path d="m56 7 6 8-6 8-6-8z"/></svg>
+          <h1>Line <b>13</b></h1>
+          <span>The Long Aisle</span>
+        </div>
+        <a class="board" href="../#aisle">
+          Play the game
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M3 10h14M10 3l7 7-7 7" />
+          </svg>
+        </a>
+      </header>
+
+      <section class="auditorium" aria-label="Game trailer">
+        <video
+          controls
+          playsinline
+          preload="none"
+          width="1280"
+          height="720"
+          poster="poster.jpg?cut=3"
+          aria-label="The Long Aisle, game trailer, 1 minute 42 seconds"
+          src="film.mp4?cut=3"
+        >
+          <track default kind="captions" src="en.vtt?cut=3" label="English" srclang="en" />
+          <a href="film.mp4?cut=3">Open the trailer</a>
+        </video>
+        <button type="button" id="play" hidden aria-label="Play the trailer">
+          <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+            <path d="M8 5Q8 2 11 4L28 14Q31 16 28 18L11 28Q8 30 8 27Z" />
+          </svg>
+        </button>
+      </section>
+      <p id="fallback" role="status" hidden>
+        Playback didn’t start. Try the video controls or <a href="film.mp4?cut=3">open the film directly</a>.
+      </p>
+
+      <nav id="showtimes" aria-label="Play from a chapter" hidden>
+        <button type="button" data-time="0" aria-current="step"><time datetime="PT0S">0:00</time>The ticket</button>
+        <button type="button" data-time="20.6"><time datetime="PT21S">0:21</time>Alderwick</button>
+        <button type="button" data-time="47.8"><time datetime="PT48S">0:48</time>Half Fare</button>
+        <button type="button" data-time="68.6"><time datetime="PT69S">1:09</time>Paper Round</button>
+        <button type="button" data-time="74.3"><time datetime="PT74S">1:14</time>Night shift</button>
+        <button type="button" data-time="83.7"><time datetime="PT84S">1:24</time>Flying post</button>
+      </nav>
+
+      <footer>
+        <p><strong>Game trailer</strong><span aria-hidden="true"> · </span>1:42</p>
+        <button type="button" id="cc" aria-label="English captions" aria-pressed="false" hidden>
+          <b aria-hidden="true">CC</b>English<span aria-hidden="true">Off</span>
+        </button>
+        <nav aria-label="Downloads">
+          <a href="https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/long-aisle.mp4"
+            >Download 1080p</a
+          >
+          <a href="en.vtt?cut=3" download="Waypoint - The Long Aisle.en.vtt">Captions</a>
+        </nav>
+      </footer>
+
+      <p><a href="../through/">See the driving film · Through Service</a></p>
+      <details id="transcript">
+        <summary>Read the trailer with scene descriptions</summary>
+        <article>
+          <h2>At Central Station</h2>
+          <p>
+            A claret bus waits on a wet street. Air brakes hiss. The engine idles. The doors open and we board.
+            A brass finger catches a ticket as it rolls out of the press. The ticket reads “Row 12”.
+          </p>
+          <p><strong>Nell</strong> Evening, Pip. Have a look for a scarf in row twelve, would you?</p>
+          <p><strong>Nell</strong> Green wool. Smells of oranges. It’s been here since Tuesday.</p>
+          <p>We pass numbered rows. The scarf lies on a seat beside the curve of a very long aisle.</p>
+          <p><strong>Nell</strong> Now, that’s odd. I’ve only got eleven rows.</p>
+          <h2>Alderwick</h2>
+          <p>
+            Countertops and shelves follow the bend. The floor opens onto a harbour square strung with lights. A whale
+            swims past overhead. Pip, a clockwork courier wearing a red scarf, steps forward.
+          </p>
+          <p><strong>Nell</strong> That’s Alderwick. Mind the edge, Pip. The pavement gets wet at high tide.</p>
+          <p><strong>Nell</strong> I’m Nell. Yes, the bus. And I can’t remember where I put their stop.</p>
+          <p>Pip runs to the clock surgeon. Three wooden keys tap out a rhythm.</p>
+          <p><strong>Professor Tock</strong> Professor Tock. I used to mend clocks. Now I frighten them.</p>
+          <p><strong>Nell</strong> Marmalade’s stuck on the last page again. Hard to turn it without thumbs.</p>
+          <p>Pages turn. Marmalade, an orange cat, purrs over tea.</p>
+          <h2>Back among the seats</h2>
+          <p><strong>Mrs Moss</strong> Mind my knees, Pip. I’ve got a whole town on them.</p>
+          <p>
+            A little tram takes a bend on a tin railway. A man with round spectacles opens the Finch &amp; Anchor. On the
+            back, a word puzzle.
+          </p>
+          <p><strong>Mr Finch</strong> The market clock’s lost a minute. I’ve put it in lost property.</p>
+          <p><strong>Miss Linnet</strong> Mind the hat, dear. It’s just gone to sleep.</p>
+          <p>Three little birds tucked into the hat answer two soft clicks.</p>
+          <p><strong>Nina</strong> Do you think Nell knows what she looks like on the inside?</p>
+          <h2>The last round</h2>
+          <p>
+            Pip and Penny ride a parcel trolley past the shops. Papers fly towards letterboxes. Wheels clatter over
+            the joints. Brass fingers turn a steering wheel. We follow the bus down a wet city street.
+          </p>
+          <p><strong>Nell</strong> Pip, three suitcases have grown legs. Catch them before we reach the harbour.</p>
+          <p>Pip gives chase. A whale passes over the canal.</p>
+          <p><strong>Nell</strong> Climb aboard Marigold. She’s our fastest whale. And our only one with a licence.</p>
+          <p>Pip rides a blue whale between striped markers high above the coast.</p>
+          <p><strong>Nell</strong> Central Station, via Castle Hill. Let’s bring the town home.</p>
+          <p>
+            The bus returns to Central Station. The neighbours pose for a photograph. A ticket prints and the doors
+            ease shut. Pip stands on a suitcase beside the bus. The title reads “The Long Aisle”.
+          </p>
+        </article>
+      </details>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,329 @@
+/* A true camera over the worktop. Separate, stable hit targets stay
+   available to a keyboard even as the model underneath moves. */
+.story .machine.on-table {
+  --ink: #171019;
+  --accent: #f1c885;
+  --milk: #fcf0db;
+  --dial: clamp(41px, 3.51vw, 62px);
+  --gutter: max(4.67vw, var(--left), var(--right));
+  --soft: clamp(7px, 1.22dvh, 19px);
+  background:
+    linear-gradient(180deg, #161018f5, #171119d9 9%, transparent 27%, transparent 67%, #171119cd 86%, #150f17f5),
+    radial-gradient(ellipse at center, transparent 40%, #160f1862 85%, #110c13af 115%);
+  padding: max(1.3dvh, var(--top)) var(--right) max(0.66dvh, var(--bottom)) var(--left);
+  overflow: hidden;
+  backdrop-filter: none;
+  font-family: var(--reading);
+}
+.story .machine.on-table .device {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  overflow: visible;
+  border-radius: 0;
+  box-shadow: none;
+  text-align: center;
+  color: var(--milk);
+  gap: 0;
+}
+.story .on-table .device header {
+  display: grid;
+  position: relative;
+  justify-items: center;
+  gap: clamp(3px, 0.26vw, 8px);
+  text-shadow: 0 2px 3px var(--ink);
+  padding: 0.32em calc(var(--dial) * 1.42) 0;
+}
+.story .on-table header .mini {
+  font-size: clamp(11px, 0.87vw, 18px);
+  color: var(--accent);
+  letter-spacing: 0.162em;
+  gap: 1em;
+  align-items: center;
+  justify-content: center;
+}
+.on-table .mini::before,
+.on-table .mini::after {
+  content: '';
+  width: min(5vw, 80px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent));
+}
+.on-table .mini::after {
+  transform: rotate(180deg);
+}
+.story .on-table .device h2 {
+  font: 611 clamp(23px, min(3.31vw, 5.612dvh), 70px)/1.044 var(--display);
+  letter-spacing: -0.017em;
+  color: var(--milk);
+  text-wrap: balance;
+  margin: 0;
+}
+.story .machine.on-table .device header :is(.puzzle-mute, .quit) {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  transform: translateY(-50%);
+  height: var(--dial);
+  width: var(--dial);
+  margin: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #debf8a77;
+  background: #1d131cc9;
+}
+.story .machine.on-table .device header .puzzle-mute {
+  left: min(1.4vw, 32px);
+  right: auto;
+}
+.story .machine.on-table .device header .quit {
+  right: min(1.4vw, 32px);
+  left: auto;
+}
+.story .machine.on-table .device header button:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  background: #382937;
+}
+.story .on-table .device .instructions {
+  font: 459 clamp(16px, min(1.781vw, 2.643dvh), 33px)/1.24 var(--reading);
+  margin: 0;
+  color: #fcf0de;
+  text-shadow: 0 1px 5px #140b13;
+  padding: 0.325em 0.37em max(var(--soft), 0.81em);
+  text-wrap: balance;
+}
+.story .machine.on-table .device .bench {
+  grid-column: auto;
+  grid-row: auto;
+  margin: 0 auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  position: relative;
+  place-items: center;
+  width: min(94%, 166dvh, 2020px);
+  height: 100%;
+  min-height: 0;
+  overflow: visible;
+  display: grid;
+  filter: none;
+}
+.on-table .instrument {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  touch-action: none;
+}
+.story .machine .instrument .inset-key {
+  position: absolute;
+  padding: 0;
+  margin: 0;
+  transform: translate(-50%, -50%);
+  min-height: 0;
+  min-width: 0;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: 0;
+  touch-action: manipulation;
+}
+.story .machine .instrument .inset-key:focus-visible,
+.story .machine .instrument .inset-key.hint {
+  box-shadow:
+    0 0 0 2px #251c26bb,
+    0 0 0 4px #faebc5,
+    0 0 20px #f1d886cb;
+}
+.story .machine .instrument .inset-key.hint {
+  box-shadow:
+    0 0 0 2px #312630,
+    0 0 0 5px #8dffd8,
+    0 0 22px #4dfad285;
+}
+.story .machine .instrument .inset-key[aria-disabled='true'] {
+  cursor: default;
+}
+.story .on-table .device .result {
+  margin: 0;
+  align-self: center;
+  color: var(--accent);
+  text-shadow: 0 1px 5px #120c14;
+  padding: max(var(--soft), 0.735em) 0 0.218em;
+  min-height: 1.27em;
+  font: 640 clamp(17px, min(1.85vw, 2.769dvh), 36px)/1.221 var(--reading);
+  text-wrap: balance;
+}
+.story .on-table.win .device .result {
+  color: #98ffdc;
+}
+.story .on-table .device footer {
+  flex-wrap: nowrap;
+  display: flex;
+  justify-content: center;
+  padding: var(--soft) 0 var(--soft);
+  gap: clamp(10px, 1.26vw, 28px);
+}
+.story .on-table .device footer button {
+  min-height: clamp(40px, 5.51dvh, 68px);
+  white-space: nowrap;
+  font: 650 clamp(16px, min(1.54vw, 2.389dvh), 30px)/1.06 var(--reading);
+  padding: 0.65em 1.43em;
+  border-radius: 100px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.54em;
+}
+.story .on-table .device footer .reset {
+  padding-inline: 0.62em;
+}
+.story .on-table footer .reset svg {
+  width: 1.1em;
+  height: 1.1em;
+  display: block;
+}
+.story .on-table .device footer .secondary {
+  background: #2c1f29;
+  border-color: #e1be8980;
+}
+.story .on-table .device footer .secondary:hover {
+  background: #402e3b;
+}
+.story .on-table .device footer .primary {
+  background: #f2ca8b;
+  color: #302032;
+}
+.story .on-table .device footer .primary:hover {
+  background: #f9dfb5;
+}
+.story .on-table .device .advice {
+  min-height: 1.31em;
+  margin: 0;
+  padding: 0 1em;
+  align-self: center;
+  text-wrap: balance;
+  font: 504 clamp(15px, min(1.412vw, 2.19dvh), 29px)/1.183 var(--reading);
+  color: #abffdf;
+  text-shadow: 0 1px 3px #1e1221;
+}
+@media (max-aspect-ratio: 1.19) {
+  .story .machine.on-table {
+    background: linear-gradient(
+      180deg,
+      #161018fc 5%,
+      #171019cb 18%,
+      transparent 36%,
+      transparent 64%,
+      #171119cf 80%,
+      #150f17f9 95%
+    );
+    padding-top: max(3.1dvh, var(--top));
+    padding-bottom: max(2.22dvh, var(--bottom));
+  }
+  .story .machine.on-table .device .bench {
+    width: 100%;
+    height: 100%;
+  }
+  .story .on-table .device h2 {
+    font-size: clamp(22px, 6.7vw, 50px);
+  }
+  .story .on-table .device header {
+    gap: 0.6em;
+    padding: 0 calc(var(--dial) + 4px);
+  }
+  .story .on-table .device .instructions {
+    font-size: clamp(16px, 4.68vw, 28px);
+    padding: 0.73em 0.33em 0.12em;
+  }
+  .story .on-table .device .advice {
+    padding: 0 3px;
+    min-height: 3.8em;
+    font-size: clamp(15px, 4.05vw, 24px);
+  }
+  .story .on-table .device .result {
+    padding-top: 0;
+    font-size: clamp(16px, 4.87vw, 27px);
+  }
+  .story .on-table .device footer {
+    padding: 0.72em 0 0.84em;
+  }
+  .story .on-table .device footer button {
+    font-size: clamp(15px, 4.23vw, 23px);
+    padding: 0.68em 1.12em;
+  }
+}
+@media (max-width: 540px) {
+  .story .machine.on-table {
+    padding-inline: max(5px, env(safe-area-inset-left)) max(5px, env(safe-area-inset-right));
+  }
+  .story .on-table .device footer {
+    gap: 6px;
+  }
+  .story .on-table .device footer button {
+    padding: 0.72em 0.954em;
+    min-height: 41px;
+  }
+  .story .on-table .device footer .reset {
+    padding-inline: 0.35em;
+  }
+  .story .on-table.arms .device footer button {
+    font-size: clamp(13px, 3.59vw, 17px);
+    padding-inline: 0.66em;
+  }
+  .story .on-table.arms .device footer .reset svg {
+    display: none;
+  }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 1.19) {
+  .story .machine.on-table {
+    padding: max(4px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+      max(4px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    --dial: clamp(29px, 8.971dvh, 42px);
+    background: linear-gradient(180deg, #161018fa, transparent 27%, transparent 61%, #171019f7 100%);
+  }
+  .story .on-table .device header {
+    padding-top: 1px;
+  }
+  .story .on-table header .mini {
+    display: none;
+  }
+  .story .on-table .device h2 {
+    font-size: clamp(17px, 5.1dvh, 25px);
+  }
+  .story .on-table .device .instructions {
+    padding: 3px 2.65em 4px;
+    font-size: clamp(13px, 3.91dvh, 17px);
+  }
+  .story .machine.on-table .device header :is(.puzzle-mute, .quit) {
+    top: 2px;
+    transform: none;
+  }
+  .story .on-table .device .result {
+    font-size: clamp(13px, 4.21dvh, 19px);
+    padding: 0.28em 0 0.12em;
+  }
+  .story .on-table .device footer {
+    gap: 9px;
+    padding: 2px 0 3px;
+  }
+  .story .on-table .device footer button {
+    font-size: clamp(13px, 3.89dvh, 18px);
+    padding: 0.4em 0.91em;
+    min-height: clamp(29px, 9.87dvh, 40px);
+  }
+  .story .on-table .device .advice {
+    font-size: clamp(12px, 3.8dvh, 16px);
+    min-height: 1.241em;
+  }
+}

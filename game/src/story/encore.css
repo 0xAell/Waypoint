@@ -1,0 +1,777 @@
+/* A brass blind over a single, uninterrupted move up the aisle. */
+.story:is([data-phase='intro'], [data-phase='ending']) {
+  font-family: var(--reading);
+}
+.story:is([data-phase='intro'], [data-phase='ending']) .vignette {
+  background:
+    radial-gradient(ellipse 49% 29% at 6% 0%, #1a1019b0, transparent),
+    linear-gradient(#19101a91, transparent 20%, transparent 73%, #191018cc);
+}
+.reel .station-ident {
+  position: absolute;
+  top: var(--top);
+  left: var(--left);
+  display: flex;
+  align-items: center;
+  gap: 0.77em;
+  color: #fbedd0;
+  text-shadow:
+    0 2px 5px #18121d,
+    0 3px 23px #160d17;
+  max-width: calc(100% - var(--left) - var(--right) - 119px);
+}
+.reel .station-ident .crest {
+  width: 3.86em;
+  flex: none;
+  color: #f1ca83;
+  filter: drop-shadow(0 3px 2px #2115219c);
+}
+.reel .station-ident span,
+.printer-label {
+  display: flex;
+  align-items: center;
+  gap: 0.79em;
+  font: 630 0.81em/1.15 var(--mono);
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+  color: #f6d59a;
+}
+.reel .station-ident h2 {
+  font: 660 clamp(26px, 2.42vw, 51px)/1.04 var(--display);
+  letter-spacing: -0.03em;
+  margin-top: 0.16em;
+}
+.reel.debut .station-ident {
+  animation: imprint 0.78s ease-out;
+}
+@keyframes imprint {
+  from {
+    opacity: 0.01;
+    transform: translateY(-0.63em);
+  }
+}
+.story .reel .film-btns {
+  left: var(--left);
+  gap: 0.65em;
+}
+.reel .film-btns .btn,
+.story .farewell .btn,
+.story .party-print .btn,
+.story .junction .btn {
+  font: 710 1em/1.12 var(--reading);
+  min-height: 46px;
+  padding: 0.65em 1.05em;
+  border-radius: 9px;
+}
+.reel .film-btns .text-link,
+.story .farewell .text-link {
+  font-size: 0.97em;
+  min-height: 44px;
+  font-weight: 620;
+  text-decoration: underline 1px #fbeed48c;
+  text-underline-offset: 0.28em;
+  text-shadow: 0 2px 4px #170f1a;
+}
+.reel .film-btns .text-link:hover,
+.story .farewell .text-link:hover {
+  color: var(--amber);
+}
+.reel-on {
+  display: flex;
+  align-items: center;
+  gap: 0.56em;
+  margin-right: auto;
+  background: #1f141dee;
+  padding: 0.82em 0.92em;
+  border-radius: 3em;
+  border: 1px solid #f7daa261;
+}
+.reel-on i {
+  border: 1.4px solid #e7d9bdc4;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 100%;
+}
+.reel-on .punched {
+  background: var(--paper);
+}
+.reel-on .here {
+  background: var(--gold);
+  border-color: var(--gold);
+  outline: 1.4px solid var(--gold);
+  outline-offset: 2px;
+}
+.story:is([data-phase='intro'], [data-phase='ending']) .subtitle {
+  font-size: calc(clamp(18px, 1.42vw, 29px) * var(--cap-scale));
+  font-family: var(--reading);
+  font-weight: 520;
+  letter-spacing: -0.006em;
+  bottom: calc(var(--bottom) + clamp(57px, 7vh, 92px));
+  background: #1b1119ef;
+  border: 1px solid #dabc8773;
+  box-shadow:
+    inset 0 1px #ffffff20,
+    0 5px 19px #160e1666;
+  padding: 0.49em 0.91em 0.55em;
+  line-height: 1.25;
+  border-radius: 0.61em;
+  max-width: min(38em, 90vw);
+}
+
+/* Pick a future from three tickets in the case. */
+.story:is([data-phase='credits'], [data-phase='crew'], [data-phase='pick']) {
+  font: 530 1rem/1.27 var(--reading);
+}
+.story:is([data-phase='pick'], [data-phase='credits'], [data-phase='crew']) .story-tools {
+  display: none;
+}
+.story[data-phase='pick'] .layer {
+  place-items: safe center;
+  background: linear-gradient(#18101aa3, #1c111bcc);
+  backdrop-filter: blur(9px);
+}
+.junction {
+  width: min(100%, 64rem);
+  text-align: center;
+  margin: auto;
+}
+.printer-label .crest {
+  width: 3.5em;
+}
+.junction .printer-label {
+  justify-content: center;
+}
+.junction h2 {
+  font: 680 clamp(2rem, 4vw, 4.6rem)/1.08 var(--display);
+  letter-spacing: -0.032em;
+  margin: 0.31em auto 0.21em;
+  text-wrap: balance;
+}
+.junction > p {
+  font-size: 1.1em;
+  text-wrap: balance;
+  color: #f6ead2;
+}
+.futures {
+  display: grid;
+  gap: 1.16rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: clamp(16px, 3.8vh, 3rem) 4px;
+}
+.junction .fact-card {
+  color: #2f1f28;
+  background: linear-gradient(112deg, #f9e3bc, #fcf2dc 48%, #fae7c5);
+  border-radius: 1em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow:
+    inset 0 0 0 1px #f6d598,
+    inset 0 -4px #bc9e6e,
+    0 6px 30px #110b1180;
+  position: relative;
+  --tint: #136655;
+  --sun: #96d8bf;
+  text-align: center;
+  min-width: 0;
+  padding: 0 0 1.33em;
+  overflow: hidden;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.junction .fact-card.roam {
+  --tint: #85343c;
+  --sun: #f0c57d;
+}
+.junction .fact-card.bridge {
+  --tint: #3a4563;
+  --sun: #d6bc99;
+}
+.junction .proof-line {
+  font: 640 0.83em/1 var(--mono);
+  width: 100%;
+  color: #fcefd8;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.2em;
+  background: var(--tint);
+  padding: 0.92em 1.26em;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.proof-line b {
+  display: flex;
+  gap: 0.6em;
+  align-items: center;
+}
+.proof-line svg {
+  width: 1em;
+  height: 1em;
+  stroke-width: 3;
+}
+.proof-land {
+  position: relative;
+  width: 100%;
+  height: clamp(6em, 19vh, 13em);
+  display: grid;
+  place-items: center;
+  margin: 1.09em auto 1.28em;
+}
+.proof-land::before {
+  content: '';
+  position: absolute;
+  background: var(--sun);
+  height: 96%;
+  aspect-ratio: 1;
+  top: 4%;
+  border-radius: 50%;
+  opacity: 0.64;
+}
+.proof-land svg {
+  position: absolute;
+  width: 93%;
+  height: 100%;
+  overflow: visible;
+}
+.fare-tag {
+  position: relative;
+  width: 100%;
+  padding: 1em 0.8em 0.8em;
+  border-top: 2px dashed #754b2954;
+}
+.fare-tag::before,
+.fare-tag::after {
+  content: '';
+  position: absolute;
+  left: -0.66em;
+  top: calc(-0.69em - 1px);
+  height: 1.38em;
+  width: 1.38em;
+  background: #1f141c;
+  border-radius: 50%;
+}
+.fare-tag::after {
+  right: 0;
+  left: auto;
+  width: 0.69em;
+  border-radius: 1.38em 0 0 1.38em;
+}
+.fare-tag strong {
+  display: block;
+  text-wrap: balance;
+  font: 700 1.52em/1.1 var(--display);
+  letter-spacing: -0.023em;
+  color: var(--tint);
+}
+.fare-tag span {
+  display: block;
+  line-height: 1.21;
+  min-height: 2.42em;
+  margin: 0.44em auto 0;
+  max-width: 23ch;
+  text-wrap: balance;
+}
+.fact-card > svg {
+  display: block;
+  flex: none;
+  width: 2.67em;
+  height: 2.67em;
+  border-radius: 50%;
+  background: var(--tint);
+  color: #fcf4e2;
+  padding: 0.57em;
+  margin-top: auto;
+}
+.junction .fact-card:disabled {
+  opacity: 0.87;
+  filter: saturate(0.44);
+}
+.junction .fact-card:disabled > svg {
+  visibility: hidden;
+}
+.junction .fact-card:not(:disabled):is(:hover, :focus-visible) {
+  transform: translateY(-5px);
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 11px 29px #140c14d9;
+}
+.junction .fact-card:focus-visible {
+  outline-color: white;
+  outline-offset: 5px;
+}
+
+/* End on the cast, with the route figures in the lower third.
+   The footprint is matched to the camera in inside/finale. */
+.story[data-phase='credits'] .layer {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  background: linear-gradient(transparent 50%, #140c1473 73%, #170e18be);
+  padding: 0 var(--right) var(--bottom) var(--left);
+}
+.farewell {
+  width: min(100%, 58rem);
+  background: linear-gradient(111deg, #2f1f26f7, #231620fa 73%, #251822f9);
+  border: 1px solid #e7c891b3;
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 0 0 3px #281b27,
+    inset 0 0 0 4px #eacd9147,
+    0 9px 34px #130c1480;
+  padding: 1.21em 1.52em 1.12em;
+  pointer-events: auto;
+}
+.farewell .parting {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 0.6em;
+  align-items: center;
+}
+.farewell h2 {
+  font: 700 clamp(1.52em, 2.42vw, 2.66em)/1.1 var(--display);
+  letter-spacing: -0.024em;
+  margin: 0.11em 0 0.18em;
+}
+.farewell p {
+  font-size: 1em;
+  color: #e4e8d7;
+}
+.farewell dl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+}
+.farewell dl div {
+  border-left: 1px dashed #fcf0d85c;
+  display: grid;
+  gap: 0.42em;
+}
+.farewell dt {
+  font-size: 0.95em;
+  color: #e4e8d7;
+}
+.farewell dd {
+  font: 690 1.47em/1 var(--mono);
+}
+.farewell dd small {
+  font-size: 0.76em;
+  letter-spacing: -0.065em;
+  color: #c6d6ce;
+}
+.farewell .filled dd,
+.farewell .filled dd small {
+  color: #efcb85;
+}
+.farewell footer {
+  display: flex;
+  align-items: center;
+  gap: 0.62em;
+  border-top: 1px solid #f0c68a51;
+  padding-top: 0.8em;
+  margin-top: 0.92em;
+}
+.story .farewell .text-link {
+  margin-right: auto;
+}
+.story .farewell .lighter {
+  border: 1px solid #8acdb8;
+  color: #b9f9d9;
+  background: #253e39;
+}
+.story .farewell .lighter:hover {
+  background: #2b5b51;
+  color: white;
+}
+.story[data-phase='crew'] .layer {
+  background: #170e16a3;
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+.party-print {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.88em;
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+  width: 100%;
+  height: 100%;
+}
+.party-print img {
+  display: block;
+  min-height: 0;
+  max-height: calc(100% - 4.5rem);
+  max-width: 100%;
+  object-fit: contain;
+  animation: from-negative 0.28s ease-out;
+  pointer-events: auto;
+  -webkit-touch-callout: default;
+  user-select: auto;
+  filter: drop-shadow(0 12px 20px #100b12b3);
+}
+.party-print footer {
+  display: flex;
+  gap: 0.86em;
+}
+@keyframes from-negative {
+  from {
+    opacity: 0.38;
+    transform: rotate(-1.5deg) scale(0.92);
+  }
+}
+@media (max-width: 960px), (max-height: 665px) {
+  .reel .station-ident .crest {
+    width: 3.15em;
+  }
+  .reel .station-ident span {
+    font-size: 0.74em;
+  }
+  .reel .station-ident h2 {
+    font-size: 24px;
+  }
+  .reel .film-btns .btn,
+  .story .farewell .btn,
+  .story .party-print .btn,
+  .story .junction .btn {
+    min-height: 42px;
+    padding: 0.5em 0.87em;
+  }
+  .junction .fact-card {
+    font-size: 14px;
+  }
+  .junction .futures {
+    gap: 0.76em;
+  }
+  .farewell {
+    font-size: 14px;
+    padding: 1.08em 1.21em;
+  }
+  .farewell footer {
+    gap: 0.5em;
+  }
+  .farewell h2 {
+    font-size: 1.74em;
+  }
+}
+@media (max-width: 710px), (max-height: 540px) {
+  .reel .station-ident .crest {
+    display: none;
+  }
+  .reel .station-ident span {
+    font-size: 10px;
+    letter-spacing: 0.034em;
+  }
+  .reel .station-ident h2 {
+    font-size: 21px;
+  }
+  .story:is([data-phase='intro'], [data-phase='ending']) .subtitle {
+    max-width: 95vw;
+    font-size: calc(16px * var(--cap-scale));
+    padding: 0.4em 0.7em;
+    line-height: 1.15;
+    bottom: calc(var(--bottom) + 49px);
+  }
+  .story .reel .film-btns .btn {
+    padding: 0.45em 0.75em;
+    min-height: 40px;
+    gap: 0.28em;
+  }
+  .story .reel .film-btns {
+    gap: 6px;
+  }
+  .reel-on {
+    font-size: 11px;
+  }
+  .farewell {
+    padding: 0.92em 1em;
+  }
+  .farewell footer {
+    margin-top: 0.58em;
+    padding-top: 0.54em;
+  }
+  .farewell .parting {
+    grid-template-columns: 1fr 1fr;
+  }
+  .farewell .outcome h2 {
+    font-size: 1.5em;
+  }
+  .farewell .printer-label {
+    font-size: 0.78em;
+  }
+  .farewell .printer-label .crest,
+  .farewell p {
+    display: none;
+  }
+  .farewell dl div {
+    gap: 0.16em;
+  }
+  .farewell dt {
+    font-size: 0.91em;
+  }
+  .farewell dd {
+    font-size: 1.04em;
+  }
+  .story .farewell .btn {
+    font-size: 0.96em;
+    padding: 0.54em 0.7em;
+    gap: 0.34em;
+    min-height: 40px;
+  }
+}
+@media (max-width: 680px) and (min-height: 510px) {
+  .junction {
+    max-width: 472px;
+  }
+  .junction h2 {
+    font-size: clamp(24px, 6.8vw, 33px);
+  }
+  .junction > p {
+    font-size: 1em;
+  }
+  .junction .printer-label {
+    font-size: 12px;
+  }
+  .junction .futures {
+    grid-template-columns: 1fr;
+    padding: 1.16em 3px;
+    gap: 0.7em;
+  }
+  .junction .fact-card {
+    display: grid;
+    grid-template-columns: 27% 1fr auto;
+    grid-template-rows: auto 1fr;
+    padding: 0 0.86em 0.71em 0;
+    text-align: left;
+  }
+  .junction .proof-line {
+    grid-column: 1/-1;
+    margin-right: -1.05em;
+    width: auto;
+    font-size: 0.76em;
+    justify-self: stretch;
+    padding: 0.64em 1.22em;
+  }
+  .junction .proof-land {
+    height: auto;
+    margin: 0.68em auto 0;
+    align-self: stretch;
+    min-height: 4.5em;
+  }
+  .junction .proof-land::before {
+    height: 90%;
+  }
+  .junction .fare-tag {
+    padding: 0.51em 0.4em 0;
+    border: 0;
+  }
+  .junction .fare-tag::before,
+  .junction .fare-tag::after {
+    display: none;
+  }
+  .junction .fare-tag strong {
+    font-size: 1.19em;
+  }
+  .fare-tag span {
+    font-size: 0.96em;
+    margin: 0.28em 0 0;
+    text-wrap: pretty;
+  }
+  .junction .fact-card > svg {
+    width: 2em;
+    height: 2em;
+    padding: 0.32em;
+    align-self: center;
+    margin: 0.6em 0 0;
+  }
+  .farewell {
+    max-width: 445px;
+  }
+  .farewell .parting {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.58em;
+  }
+  .farewell dl div:first-child {
+    border: 0;
+  }
+  .farewell .outcome {
+    text-align: center;
+  }
+  .farewell .outcome h2 {
+    font-size: 1.74em;
+    margin: 0;
+  }
+  .farewell .printer-label {
+    justify-content: center;
+    margin-bottom: 0.4em;
+  }
+  .farewell footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .story .farewell footer .btn,
+  .story .farewell footer .text-link {
+    width: 100%;
+    margin: 0;
+    min-height: 43px;
+  }
+}
+@media (max-width: 500px) {
+  .story .reel .station-ident h2 {
+    font-size: min(5.5vw, 23px);
+  }
+  .story .reel .station-ident {
+    max-width: calc(100% - var(--left) - var(--right) - 100px);
+  }
+  .story .reel .film-btns .text-link {
+    font-size: 14px;
+    padding: 0.25em;
+    margin-right: auto;
+  }
+  .story .reel .film-btns .btn {
+    font-size: 15px;
+    padding: 0.43em 0.68em;
+  }
+  .story .reel-on {
+    display: none;
+  }
+  .story .farewell .outcome h2 {
+    font-size: 1.47em;
+  }
+  .story .farewell footer .btn {
+    padding: 0.56em 0.32em;
+  }
+}
+@media (max-width: 356px) {
+  .story .reel .film-btns .btn {
+    font-size: 14px;
+    padding: 0.44em 0.48em;
+  }
+  .story .reel .film-btns .text-link {
+    font-size: 13.5px;
+    padding: 0.1em;
+  }
+  .story .reel .film-btns [data-do='next'] svg,
+  .story .farewell footer .primary svg {
+    display: none;
+  }
+}
+@media (max-height: 509px) {
+  .junction {
+    font-size: 13px;
+  }
+  .junction .printer-label {
+    display: none;
+  }
+  .junction h2 {
+    font-size: 22px;
+    margin: 0 auto 0.19em;
+  }
+  .junction > p {
+    font-size: 13px;
+  }
+  .junction .futures {
+    padding: 0.78em 4px;
+    gap: 9px;
+  }
+  .junction .fact-card {
+    font-size: 13px;
+    padding-bottom: 0.7em;
+  }
+  .proof-land {
+    height: clamp(41px, 16vh, 74px);
+    margin: 0.65em auto;
+  }
+  .proof-line {
+    font-size: 10px;
+  }
+  .fare-tag {
+    padding: 0.61em 0.46em 0.25em;
+  }
+  .fare-tag strong {
+    font-size: 1.21em;
+  }
+  .fact-card > svg {
+    display: none;
+  }
+  .junction .proof-line {
+    font-size: 10px;
+    letter-spacing: 0;
+    padding: 0.56em 0.73em;
+  }
+  .story .junction .btn {
+    min-height: 35px;
+    padding: 0.53em 0.72em;
+  }
+  .story .farewell .btn {
+    padding: 0.47em 0.54em;
+    font-size: 0.91em;
+    min-height: 37px;
+  }
+  .story .farewell footer .btn svg {
+    display: none;
+  }
+  .story .farewell footer .text-link {
+    min-height: 37px;
+    padding: 0.38em;
+  }
+  .farewell footer {
+    gap: 6px;
+  }
+  .farewell .outcome h2 {
+    font-size: 1.36em;
+  }
+  .farewell .printer-label {
+    display: none;
+  }
+  .farewell .parting {
+    grid-template-columns: 1fr 1.2fr;
+  }
+  .farewell .outcome h2 {
+    margin: 0;
+  }
+  .story:is([data-phase='intro'], [data-phase='ending']) .subtitle {
+    font-size: calc(14px * var(--cap-scale));
+    padding: 0.38em 0.64em;
+    max-width: 90vw;
+    bottom: calc(var(--bottom) + 45px);
+  }
+}
+@media (max-width: 578px) and (max-height: 509px) {
+  .junction .proof-line b {
+    display: none;
+  }
+  .junction .fact-card:disabled .proof-line b {
+    display: block;
+    color: #fff;
+  }
+  .junction .fact-card:disabled .proof-line span {
+    display: none;
+  }
+  .junction .proof-line {
+    justify-content: center;
+  }
+  .story .farewell {
+    font-size: 13px;
+    padding: 0.68em 0.82em;
+  }
+  .farewell .parting {
+    gap: 0.12em;
+  }
+  .farewell dt {
+    font-size: 11px;
+  }
+  .farewell .outcome h2 {
+    font-size: 17px;
+  }
+  .story .farewell footer .btn {
+    min-width: 0;
+    font-size: 12px;
+  }
+  .story .farewell footer .text-link {
+    font-size: 12px;
+  }
+}

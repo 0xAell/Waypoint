@@ -1,0 +1,587 @@
+@import './post.css';
+
+.story .flight-pad {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  pointer-events: auto;
+  cursor: grab;
+}
+.flight-pad:active {
+  cursor: grabbing;
+}
+/* Set instruments, operator controls and radio lines on one grid. Using
+   display:contents keeps the drag plane out of the way of the actual keys. */
+.story[data-phase='air'] {
+  --leather: #20141dde;
+  --stitch: 1px solid #f8ddac80;
+  --gold: #f2d08c;
+  --dial: clamp(218px, 20vw, 344px);
+  display: grid;
+  grid-template-columns: var(--dial) minmax(0, 1fr) 13.6em;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+  gap: 0.57em 1em;
+  font: 555 1rem/1.17 var(--reading);
+}
+.story[data-phase='air'] .layer {
+  display: contents;
+}
+.story[data-phase='air'] :is(.air-speed, .air-hit, .air-instruct, .air-map, .subtitle, .air-keys) {
+  z-index: 2;
+}
+.story[data-phase='air'] .story-tools {
+  position: relative;
+  inset: auto;
+  grid-column: 3;
+  grid-row: 1;
+  align-self: start;
+  justify-self: end;
+}
+.story[data-phase='air'] .story-tools .round {
+  height: 2.8em;
+  width: 2.8em;
+  border: var(--stitch);
+  background: var(--leather);
+  font-size: 1em;
+}
+.story[data-phase='air'] .story-tools .round svg {
+  width: 1.28em;
+  height: 1.28em;
+}
+.air-speed,
+.air-map,
+.air-hit,
+.air-keys,
+.air-instruct,
+.story[data-phase='air'] .subtitle {
+  border: var(--stitch);
+  background: var(--leather);
+  border-radius: 0.83em;
+  text-shadow: 0 1px 2px #150e16;
+  box-shadow:
+    inset 0 2px #fbedd318,
+    inset 0 -2px #180f1840,
+    0 3px 9px #130e1638;
+}
+.air-speed {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0.88em 1em;
+  display: grid;
+  gap: 0.44em;
+  width: 100%;
+  min-width: 0;
+  color: #fcf2dd;
+}
+.air-speed h3 {
+  font: 680 clamp(19px, 1.39vw, 29px)/1.06 var(--display);
+  text-wrap: balance;
+  letter-spacing: -0.03em;
+  margin: 0 0 0.06em;
+}
+.air-reckon {
+  display: flex;
+  gap: 0.34em;
+  align-items: center;
+  justify-content: space-between;
+}
+.air-speed .air-reckon .mini {
+  font: 610 0.754em/1 var(--mono);
+  letter-spacing: 0.045em;
+}
+.air-speed .air-chrono {
+  font: 610 0.77em/1 var(--mono);
+  letter-spacing: 0.012em;
+}
+.air-scores {
+  display: flex;
+  align-items: center;
+  gap: 0.82em;
+  font: 610 0.89em/1.18 var(--mono);
+}
+.air-scores b {
+  color: var(--gold);
+}
+.air-scores span {
+  order: 1;
+}
+.air-scores > i {
+  display: block;
+  height: 4px;
+  flex: 1;
+  background: #f8efdf47;
+  border-radius: 1em;
+  overflow: hidden;
+}
+.air-scores i i {
+  display: block;
+  height: 100%;
+  background: #8febd9;
+  transform-origin: 0 50%;
+}
+.air-pips {
+  display: flex;
+  gap: 0.19em;
+}
+.air-pips i {
+  position: relative;
+  flex: 1;
+  height: 0.71em;
+  background: #c9ccc238;
+  border-radius: 2px;
+}
+.air-pips .approaching {
+  box-shadow: inset 0 0 0 1px #f7d89f;
+}
+.air-pips [data-mark='centre'] {
+  background: #f2d08c;
+}
+.air-pips [data-mark='stamp'] {
+  background: #94e5cf;
+}
+.air-pips [data-mark='centre']::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  width: 0.32em;
+  height: 0.32em;
+  background: #704018;
+}
+.air-pips [data-mark='miss'] {
+  background: #e28674;
+  box-shadow: inset 0 0 0 2px #953a43;
+}
+.air-pips [data-mark='edge'] {
+  background: linear-gradient(50deg, #d1623b 42%, #fbe9cf 43% 56%, #d76144 57%);
+}
+.air-map {
+  grid-row: 3;
+  grid-column: 1;
+  justify-self: start;
+  align-self: end;
+  padding: 0.3em 0.5em 0.64em;
+  color: #fae8c7;
+  width: clamp(137px, 11.5vw, 206px);
+  display: grid;
+  gap: 0.06em;
+}
+.air-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.air-next {
+  display: flex;
+  gap: 0.43em;
+  align-items: baseline;
+  justify-content: center;
+  pointer-events: none;
+}
+.air-next span {
+  font: 620 0.88em/1.15 var(--mono);
+  color: var(--gold);
+  letter-spacing: -0.033em;
+}
+.air-next small {
+  font-size: 0.82em;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.air-map .windsock {
+  display: flex;
+  align-items: center;
+  font-size: 0.74em;
+  gap: 0.68em;
+  margin: 0.43em 0.43em 0;
+  border-block-start: 1px solid #f8daac44;
+  padding-top: 0.51em;
+}
+.windsock i {
+  flex: 1;
+  height: 2px;
+  background: #c6dbd76e;
+  display: grid;
+  grid-template-rows: 2px;
+  grid-template-columns: 1fr;
+  place-items: center;
+}
+.windsock i::before {
+  content: '';
+  grid-area: 1/1;
+  border-left: 1px solid #f4ffe0;
+  height: 0.81em;
+  align-self: center;
+}
+.windsock i b {
+  display: block;
+  grid-area: 1/1;
+  width: 16%;
+  height: 0.36em;
+  align-self: center;
+  border-radius: 0.42em;
+  background: #94e6d8;
+  box-shadow: 0 0 0 1px #1b1218;
+}
+.story[data-phase='air'] .air-keys {
+  grid-row: 3;
+  grid-column: 3;
+  justify-self: end;
+  align-self: end;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 0.39em;
+  padding: 0.4em;
+}
+.air-keys .slip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.29em;
+  font: 665 1em/1 var(--reading);
+  min-height: 2.79em;
+  padding: 0.41em 0.27em;
+  background: #221620ad;
+  color: #fcf0db;
+  border: 1px solid #f8dfb069;
+  border-radius: 0.44em;
+  touch-action: none;
+  transition: background 0.18s;
+}
+.air-keys .slip svg {
+  width: 1.13em;
+  height: 1.13em;
+}
+.air-keys .slip[data-do='rush'] {
+  background: #ebc684;
+  color: #261c21;
+}
+.air-keys .slip:active,
+.air-keys .slip.thrust {
+  background: #f9e2b5;
+  color: #271b25;
+}
+.air-keys .slip.road {
+  background: #b1ebd0;
+  color: #271c20;
+}
+@media (hover: hover) {
+  .air-keys .slip:hover,
+  .story[data-phase='air'] .story-tools .round:hover {
+    box-shadow: inset 0 0 0 2px #efb973;
+  }
+}
+.air-hit,
+.air-instruct {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  color: #fae9cb;
+  padding: 0.63em 0.86em;
+  text-align: center;
+  line-height: 1.19;
+  font-weight: 630;
+  max-width: min(100%, 33rem);
+  text-wrap: balance;
+}
+.air-hit {
+  font-size: 1.14em;
+  font-weight: 725;
+  letter-spacing: 0.004em;
+  background: #f1cd88;
+  color: #2b1f28;
+  text-shadow: none;
+}
+.air-hit[data-hit='edge'],
+.air-hit[data-hit='miss'] {
+  background: #7e323a;
+  color: #fcf0da;
+}
+.air-hit[data-hit='stamp'] {
+  background: #b3ecd0;
+  color: #2e1f25;
+}
+.story[data-phase='air'] .subtitle {
+  position: static;
+  transform: none;
+  align-self: end;
+  justify-self: center;
+  grid-column: 2;
+  grid-row: 3;
+  max-width: min(100%, 37em);
+  font-size: calc(1.1em * var(--cap-scale));
+  font-weight: 550;
+  text-wrap: balance;
+  padding: 0.53em 0.79em;
+}
+@media (max-width: 1120px), (max-height: 680px) {
+  .story[data-phase='air'] {
+    --dial: 218px;
+    grid-template-columns: var(--dial) minmax(0, 1fr) 11.4em;
+    font-size: 15px;
+    gap: 0.61em;
+  }
+  .air-speed {
+    padding: 0.66em 0.77em;
+    gap: 0.33em;
+  }
+  .air-speed h3 {
+    font-size: 18px;
+  }
+  .air-scores {
+    font-size: 0.86em;
+  }
+  .air-pips i {
+    height: 0.57em;
+  }
+  .air-map {
+    width: 125px;
+  }
+  .air-keys .slip {
+    font-size: 0.93em;
+    min-height: 41px;
+  }
+  .story[data-phase='air'] .subtitle {
+    font-size: calc(1.05em * var(--cap-scale));
+  }
+}
+@media (max-width: 820px), (max-height: 550px) {
+  .story[data-phase='air'] {
+    --dial: 199px;
+    grid-template-columns: var(--dial) minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr auto;
+  }
+  .story[data-phase='air'] .story-tools {
+    gap: 0.39em;
+  }
+  .story[data-phase='air'] .story-tools .round {
+    height: 38px;
+    width: 38px;
+  }
+  .story[data-phase='air'] .subtitle {
+    grid-row: 1;
+    align-self: start;
+    padding: 0.48em 0.57em;
+  }
+  .air-hit,
+  .air-instruct {
+    grid-row: 3;
+    grid-column: 2;
+    align-self: end;
+    font-size: 1.01em;
+  }
+  .story[data-phase='air'] .air-keys {
+    width: 10.23em;
+  }
+  .air-keys .slip {
+    font-size: 14px;
+    min-height: 40px;
+  }
+  .air-keys .slip span,
+  .air-keys .slip[data-do='air'] svg {
+    display: none;
+  }
+  .air-speed .air-reckon .mini {
+    font-size: 10.7px;
+  }
+  .air-speed .air-chrono {
+    font-size: 11.4px;
+  }
+}
+@media (max-height: 510px) and (orientation: landscape) {
+  .story[data-phase='air'] {
+    --dial: 168px;
+    grid-template-columns: var(--dial) minmax(0, 1fr) 147px;
+    padding: max(8px, env(safe-area-inset-top)) var(--right) max(7px, env(safe-area-inset-bottom)) var(--left);
+    gap: 7px;
+  }
+  .story[data-phase='air'] .subtitle {
+    font-size: calc(14px * var(--cap-scale));
+    line-height: 1.15;
+    padding: 0.41em 0.47em;
+    /* Use the extra space next to the smaller mute and pause controls. */
+    width: max-content;
+    max-width: calc(100% + 53px);
+    justify-self: start;
+    margin-left: clamp(0px, calc(50% - 19em), 10vw);
+  }
+  .air-instruct {
+    font-size: 13px;
+  }
+  .air-speed {
+    gap: 0.37em;
+    padding: 0.55em;
+  }
+  .air-speed h3 {
+    font-size: 16px;
+  }
+  .air-pips i {
+    height: 0.44em;
+  }
+  .air-speed .air-reckon {
+    display: none;
+  }
+  .air-map {
+    width: 102px;
+    padding: 0.22em 0.32em 0.37em;
+  }
+  .air-map .windsock {
+    display: none;
+  }
+  .air-next span,
+  .air-next small {
+    font-size: 12px;
+  }
+  .story[data-phase='air'] .air-keys {
+    width: 100%;
+    padding: 4px;
+    gap: 0.23em;
+  }
+  .air-keys .slip {
+    min-height: 37px;
+  }
+  .air-hit,
+  .air-instruct {
+    padding: 0.46em 0.44em;
+    font-size: 14px;
+    line-height: 1.12;
+  }
+}
+@media (max-width: 665px) and (min-height: 511px), (max-width: 511px) and (orientation: portrait) {
+  .story[data-phase='air'] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto auto 1fr auto;
+    font-size: 15px;
+    gap: 0.47em;
+  }
+  .story[data-phase='air'] .story-tools {
+    grid-column: 2;
+  }
+  .air-speed {
+    width: min(100%, 249px);
+  }
+  .story[data-phase='air'] .subtitle {
+    grid-row: 2;
+    grid-column: 1/-1;
+    max-width: min(100%, 27em);
+    font-size: calc(1em * var(--cap-scale));
+    padding: 0.48em 0.72em;
+  }
+  .air-hit,
+  .air-instruct {
+    grid-row: 3;
+    grid-column: 1/-1;
+    font-size: 1.02em;
+  }
+  .story[data-phase='air'] .air-keys {
+    grid-row: 5;
+    grid-column: 2;
+  }
+  .air-map {
+    grid-row: 5;
+    width: 119px;
+    max-width: 100%;
+  }
+  .air-speed h3 {
+    font-size: 16.5px;
+  }
+  .air-next span,
+  .air-next small {
+    font-size: 12.6px;
+  }
+  .air-speed .air-reckon {
+    display: none;
+  }
+  .air-speed .air-scores {
+    font-size: 12px;
+  }
+  .air-speed .air-pips {
+    gap: 0.16em;
+  }
+}
+@media (max-width: 398px) {
+  .story[data-phase='air'] .air-keys {
+    width: 136px;
+    gap: 0.24em;
+    padding: 0.34em;
+  }
+  .air-keys .slip {
+    min-height: 40px;
+    font-size: 13.6px;
+  }
+  .air-keys .slip[data-do='air'] svg {
+    display: none;
+  }
+  .air-speed h3 {
+    font-size: 16px;
+    line-height: 1.1;
+  }
+  .air-speed {
+    padding: 0.56em 0.61em;
+  }
+}
+@media (max-width: 330px) {
+  .air-speed h3 {
+    font-size: 14px;
+  }
+}
+.homeward ~ .air-map :is(.next-pair, .steering-line, .trim-target, small, .windsock) {
+  display: none;
+}
+.air-speed.homeward .air-chrono {
+  color: #f2d08c;
+}
+
+.air-aim {
+  overflow: visible;
+  position: absolute;
+  width: 38px;
+  height: 38px;
+  top: calc(50% - 19px);
+  left: calc(50% - 19px);
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #20142a) drop-shadow(0 0 1px #20142a);
+}
+.air-aim[hidden],
+.air-aim.beyond .cursor,
+.air-aim:not(.beyond) .course-bearing {
+  display: none;
+}
+.air-aim .course-bearing {
+  transform: rotate(var(--bearing)) translateX(5px);
+  transform-origin: 50% 50%;
+}
+
+.air-keys {
+  transition: opacity 0.36s ease;
+}
+.air-keys.landed {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .air-keys {
+    transition: none;
+  }
+}
+
+.air-speed,
+.air-map {
+  transition: opacity 0.32s ease;
+}
+.air-speed.casting,
+.air-speed.casting ~ .air-map,
+.air-speed.casting ~ .air-keys {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .air-speed,
+  .air-map {
+    transition: none;
+  }
+}

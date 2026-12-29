@@ -1,0 +1,702 @@
+/* Sleeves on the second journal leaf */
+.inventory .shelf-pair {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+.shelf-pair .round-register {
+  margin-top: 0;
+}
+.shelf-pair + .file-title {
+  margin-top: 0.75em;
+}
+.inventory .listen-index {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.88em;
+  padding: 0.77em 1em;
+  text-align: left;
+  box-shadow: var(--soft-edge);
+  background:
+    repeating-linear-gradient(-26deg, transparent 0 2px, #fae6c005 2px 4px), linear-gradient(103deg, #59292e, #8a2f38);
+  border: 1px solid #4b181d;
+  border-radius: 6px;
+  color: #fbedd2;
+  font-size: clamp(14px, 2.55cqi, 18px);
+}
+.listen-index small {
+  display: block;
+  font: 530 0.96em/1.16 var(--reading);
+  color: #f9e4c4;
+}
+.listen-index b {
+  display: block;
+  font: 670 1.21em/1.22 var(--display);
+  margin-bottom: 0.16em;
+}
+.listen-index svg {
+  width: 1.36em;
+  height: 1.36em;
+}
+@container (min-width:635px) {
+  .shelf-pair:has(.listen-index) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .inventory .shelf-pair:has(.listen-index) button {
+    font-size: clamp(14px, 2.12cqi, 18px);
+    gap: 0.7em;
+  }
+}
+
+.story[data-phase='records'] .story-tools {
+  display: none;
+}
+.story[data-phase='records'] .layer {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  background: radial-gradient(ellipse at 55% 45%, #261a2785, #19121ced);
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+}
+.gramophone {
+  width: min(100%, 1080px);
+  height: min(100%, 780px);
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.09fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: 0 0.86em 0.86em;
+  gap: 0.84em;
+  box-shadow:
+    0 26px 80px #0f0a10bf,
+    inset 0 0 0 2px #ffffff0f,
+    0 0 0 1px #170c08;
+  font: 520 clamp(15px, min(1.53vw, 2.28vh), 20px)/1.18 var(--reading);
+  background:
+    repeating-linear-gradient(89deg, #cea36513 0 1px, transparent 2px 6px),
+    linear-gradient(115deg, #663b26, #3c241d 70%);
+  color: var(--paper);
+  border-radius: 20px;
+  border: 2px solid #c3874d;
+}
+.gramophone button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+  font: 640 1em/1.08 var(--reading);
+  min-height: 42px;
+  border-radius: 7px;
+}
+.gramophone button svg {
+  width: 1.27em;
+  height: 1.27em;
+}
+.gramophone button:focus-visible,
+.gramophone [tabindex]:focus-visible {
+  outline-offset: -3px;
+  outline-width: 2px;
+}
+.gramophone header {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.35em;
+  padding-top: 0.72em;
+}
+.gramophone header > div {
+  justify-self: end;
+  display: flex;
+  gap: 0.3em;
+}
+.gramophone .rack-return {
+  justify-self: start;
+  padding: 0 0.84em 0 0.52em;
+}
+.gramophone header button {
+  min-width: 42px;
+  background: #250e1061;
+  border: 1px solid #e7c08d85;
+  color: #f9e1b8;
+}
+.gramophone h2 {
+  margin: 0;
+  font: 635 1.72em/1 var(--display);
+  letter-spacing: -0.025em;
+  text-align: center;
+  color: #f9e1b8;
+}
+.phonograph,
+.record-sleeve {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-radius: 10px;
+  box-shadow:
+    0 0 0 2px #20100b,
+    0 2px 5px #1f100baa,
+    inset 0 -4px #22130f30;
+}
+.phonograph {
+  background:
+    repeating-linear-gradient(63deg, transparent 0 2px, #e9c59104 2px 3px),
+    radial-gradient(ellipse at 40% 25%, #2a655a, #28191e 73%, #24171c);
+  border: 1px solid #ac8852;
+  grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr) auto;
+  gap: 1em;
+  padding: 1.14em;
+}
+.turntable {
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.deck-motor {
+  width: min(100cqw, 123cqh);
+  aspect-ratio: 1.23;
+  position: relative;
+}
+.deck-platter {
+  position: absolute;
+  inset: 2% auto 2% 1%;
+  aspect-ratio: 1;
+  background: conic-gradient(#f6d597, #96622e, #eccc8a, #815228, #e6ca8b, #a56733, #f6d597);
+  border-radius: 50%;
+  box-shadow:
+    0 1.6cqh 1.5cqh #170e15ab,
+    0 0 0 1px #19110f;
+}
+.deck-platter::after {
+  content: '';
+  position: absolute;
+  inset: 1.5%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 19deg,
+    #dfd3c000 0deg,
+    #eee5d42e 22deg,
+    transparent 62deg 165deg,
+    #c5b5a01f 191deg,
+    #d8d4ce36 202deg,
+    #e9d9b800 238deg 360deg
+  );
+}
+.wax {
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(circle closest-side, transparent 0 1px, #c0ac9418 1px 2px, transparent 2px 3px),
+    radial-gradient(
+      circle closest-side,
+      #100b0f 35%,
+      #231f27 36%,
+      #19111a 44% 54%,
+      #161213 55% 56%,
+      #1c151b 56% 72%,
+      #140e14 73%,
+      #1f161d 74% 86%,
+      #150e14 88% 89%,
+      #211a20 92%,
+      #0f0c11 93%
+    );
+}
+.listen-index .wax {
+  position: relative;
+  width: 3.15em;
+  aspect-ratio: 1;
+  box-shadow:
+    0 0 0 2px #d7b382,
+    0 3px 5px #1c090a8c;
+}
+.listen-index .wax::before {
+  content: '';
+  position: absolute;
+  inset: 29%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #291f29 10%, #f2cd91 14%);
+}
+.deck-platter .wax {
+  position: absolute;
+  inset: 1.55%;
+  box-shadow: inset 0 0 0 1px #000;
+  display: grid;
+  place-items: center;
+}
+.label-13 {
+  width: 35%;
+  height: 35%;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  color: #f7d9a1;
+  background: radial-gradient(
+    circle closest-side,
+    #f1d49c 0 4%,
+    #7e252e 5% 10%,
+    #992c37 12% 84%,
+    #efbf75 85% 86%,
+    #7c202a 87% 95%,
+    #f0c67c 96% 97%,
+    #481a1e 99%
+  );
+  box-shadow: 0 0 0 2px #181016;
+}
+.label-13 .crest {
+  width: 55%;
+  margin-top: 14%;
+}
+.label-13 span {
+  font: 670 6.3cqh/1 var(--display);
+  margin-bottom: 13%;
+}
+.deck-motor .speed {
+  position: absolute;
+  bottom: 3%;
+  right: 3%;
+  color: #edd29d;
+  font: 500 6cqh/1 var(--mono);
+  border: 1px solid #dcbf8f88;
+  letter-spacing: 0.06em;
+  padding: 0.24em 0.55em;
+  border-radius: 1em;
+}
+.pickup {
+  position: absolute;
+  top: 15%;
+  right: 11%;
+  height: 62%;
+  width: 3.2%;
+  transform-origin: center 0;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #522b1f, #d19747 16%, #f9e4b9 44%, #cba671 72%, #4d2a20 97%);
+  box-shadow: 1cqh 1cqh 1.15cqh #1a1019a1;
+}
+.pickup::before,
+.pickup::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #1a0e0a,
+    0 1cqh 1.4cqh #150d15bb;
+}
+.pickup::before {
+  width: 480%;
+  top: 0;
+  background: radial-gradient(
+    circle closest-side,
+    #a56d32 65%,
+    #f7daa4 70%,
+    #8d5124 74%,
+    #ddb870 76%,
+    #201a1c 79%,
+    #2b1f24 92%,
+    #c28f44 97%
+  );
+}
+.pickup::after {
+  width: 258%;
+  top: 0;
+  background: linear-gradient(100deg, #7d4b22, #f2d491 28%, #95602a 32% 42%, #fae8c0 45%, #915220);
+}
+.pickup i {
+  position: absolute;
+  bottom: -2%;
+  right: -55%;
+  width: 280%;
+  height: 31%;
+  border-radius: 20%;
+  transform: rotate(19deg);
+  box-shadow:
+    0 1cqh 1cqh #0906097d,
+    inset 0 0 0 0.8cqh #bd9049;
+  background: linear-gradient(#181015, #40444f 45%, #161015 52% 60%, #8b2630 62%);
+}
+
+.record-script {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.56em;
+  justify-content: center;
+}
+.take-head {
+  display: flex;
+  gap: 1em;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font: 640 1.33em/1.06 var(--display);
+  color: #f4d29b;
+}
+.take-head i {
+  height: 4px;
+  flex: 1;
+  max-width: 26%;
+  border-block: 1px solid #edc5897a;
+}
+.record-text {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: center;
+  font: 490 calc(1.2em * var(--cap-scale, 1))/1.32 var(--reading);
+  text-wrap: pretty;
+  line-height: 1.28;
+  color: #fcf1dd;
+  scrollbar-width: thin;
+}
+.record-text:focus-visible {
+  outline-color: #f6d395;
+}
+.deck-indicator {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1em;
+  font: 500 0.83em/1.25 var(--mono);
+  color: #f9e1b6;
+  margin-bottom: 1em;
+}
+.deck-indicator > div {
+  height: 5px;
+  background: #1a1014;
+  border-radius: 5px;
+  box-shadow: 0 1px #e1bd8055;
+}
+.record-fill {
+  width: 0;
+  height: 100%;
+  background: #f0c47a;
+  border-radius: inherit;
+}
+.deck-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+}
+.deck-controls button {
+  background: linear-gradient(165deg, #fbeccc, #bd9b6b);
+  color: #271c19;
+  box-shadow:
+    0 2px 0 1px #6c4329,
+    0 5px 6px #150e169c;
+  border: 1px solid #f8e0b4;
+  text-shadow: 0 1px #ffffff55;
+}
+.deck-controls .deck-step {
+  width: 2.9em;
+  min-width: 42px;
+  border-radius: 50%;
+  aspect-ratio: 1;
+}
+.gramophone .deck-play {
+  width: 10em;
+  min-height: max(43px, 2.99em);
+  font-weight: 745;
+}
+.gramophone .deck-play:disabled {
+  opacity: 1;
+  background: #281c21;
+  color: #f7d79f;
+  border: 1px solid #bd9f74;
+  box-shadow: 0 2px #160c10;
+  text-shadow: none;
+}
+.deck-controls button:focus-visible {
+  outline-color: #6d1e26;
+}
+.deck-controls button:disabled:focus-visible {
+  outline-color: var(--amber);
+}
+.record-sleeve {
+  background:
+    repeating-linear-gradient(107deg, #c7a0680a 0 1px, transparent 1px 4px),
+    linear-gradient(108deg, #f3e0bd, #fbecd2 27%, #ebd8b5);
+  color: #33221c;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+.record-lid {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4em;
+  padding: 0.66em 1em;
+  color: #533025;
+  box-shadow: inset 0 -3px #a47442;
+  border-bottom: 2px solid #f3e2c1;
+}
+.record-lid b {
+  font: 680 1.07em/1.09 var(--display);
+}
+.gramophone .same-voice {
+  background: #834120;
+  font-size: 0.87em;
+  color: #fcf1dc;
+  padding: 0.36em 0.8em;
+  border-radius: 1.5em;
+}
+.gramophone .same-voice[aria-pressed='true'] {
+  background: #25463f;
+}
+.record-index {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 0.83em;
+  scrollbar-width: thin;
+  scrollbar-color: #956a48 #e3cfab;
+  overscroll-behavior: contain;
+  scroll-padding: 0.3em 0;
+}
+.gramophone .record-line {
+  width: 100%;
+  padding: 0.78em;
+  gap: 0.13em 0.8em;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  text-align: left;
+  color: #361f18;
+  border-bottom: 1px solid #a675437d;
+  border-radius: 0;
+}
+.record-index:has(.record-line:last-child:nth-child(-n + 4))::after {
+  content: 'WAYPOINT  •  № 13';
+  display: block;
+  width: fit-content;
+  margin: 2em auto 1em;
+  padding: 0.85em 1.12em;
+  color: #7c481d73;
+  transform: rotate(-5deg);
+  border: 3px double #874f2447;
+  border-radius: 50%;
+  font: 600 0.88em/1.22 var(--mono);
+  letter-spacing: 0.14em;
+}
+.record-line i {
+  font: 550 0.84em/1.16 var(--mono);
+  color: #884120;
+  min-width: 2.1em;
+  grid-row: span 2;
+  text-align: center;
+}
+.record-line b {
+  font: 650 1.04em/1.12 var(--display);
+}
+.record-line span {
+  font: 495 1em/1.24 var(--reading);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.gramophone .record-line[aria-current='true'] {
+  background: #92401f18;
+  box-shadow: inset 4px 0 #9c411f;
+}
+.gramophone .record-line[aria-current='true'] i {
+  font-weight: 720;
+  color: #7f232d;
+}
+.gramophone .record-line:focus-visible {
+  outline-color: #923d18;
+}
+@media (hover: hover) {
+  .listen-index:hover,
+  .gramophone button:not(.record-line):enabled:hover {
+    filter: brightness(1.17);
+  }
+  .gramophone .record-line:enabled:hover {
+    background-color: #93421f27;
+  }
+}
+
+@media (max-width: 860px), (max-height: 600px) {
+  .gramophone {
+    gap: 0.64em;
+    padding: 0 0.64em 0.64em;
+  }
+  .gramophone h2 {
+    font-size: 1.4em;
+  }
+  .gramophone header {
+    padding-top: 0.52em;
+  }
+  .phonograph {
+    padding: 0.84em;
+    gap: 0.72em;
+  }
+  .record-lid {
+    padding: 0.4em 0.68em;
+  }
+  .record-index {
+    padding: 0 0.46em;
+  }
+  .gramophone .record-line {
+    padding: 0.68em 0.44em;
+    column-gap: 0.42em;
+  }
+  .deck-controls {
+    gap: 0.66em;
+  }
+  .deck-indicator {
+    margin-bottom: 0.7em;
+    gap: 0.55em;
+  }
+}
+@media (max-height: 520px) {
+  .phonograph {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .turntable {
+    display: none;
+  }
+}
+@media (max-width: 610px) and (min-height: 453px), (max-aspect-ratio: 5/7) and (max-width: 720px) {
+  .gramophone {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1.36fr) minmax(0, 1fr);
+    height: min(100%, 935px);
+    width: min(100%, 560px);
+  }
+  .record-script {
+    gap: 0.35em;
+  }
+  .record-text {
+    font-size: calc(1.14em * var(--cap-scale, 1));
+  }
+  .record-index .record-line {
+    padding: 0.52em 0.51em;
+  }
+  .record-lid {
+    padding: 0.15em 0.6em;
+  }
+  .gramophone .same-voice {
+    min-height: 38px;
+  }
+  .record-lid b {
+    font-size: 1.01em;
+  }
+  .phonograph {
+    padding: 0.65em 0.83em 0.8em;
+    gap: 0.65em;
+    grid-template-rows: minmax(0, 1.05fr) minmax(0, 1fr) auto;
+  }
+  .take-head {
+    font-size: 1.25em;
+  }
+}
+@media (max-width: 670px), (max-height: 415px) {
+  .gramophone header {
+    grid-template-columns: auto 1fr auto;
+  }
+  .gramophone h2 {
+    font-size: 1.26em;
+  }
+  .gramophone .rack-return span {
+    display: none;
+  }
+  .gramophone .rack-return {
+    padding: 0;
+  }
+  .gramophone header > div {
+    gap: 0.22em;
+  }
+}
+@media (max-width: 610px) and (max-height: 590px) {
+  .phonograph {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .turntable {
+    display: none;
+  }
+}
+@media (max-width: 379px), (max-height: 452px) {
+  .story[data-phase='records'] .layer {
+    padding: max(4px, env(safe-area-inset-top)) max(5px, env(safe-area-inset-right))
+      max(5px, env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left));
+  }
+  .gramophone {
+    font-size: 14px;
+    padding: 0 0.44em 0.5em;
+    gap: 0.52em;
+    border-radius: 12px;
+  }
+  .gramophone header {
+    padding-top: 0.4em;
+  }
+  .gramophone header button,
+  .gramophone .deck-controls button {
+    min-height: 38px;
+    min-width: 38px;
+  }
+  .gramophone h2 {
+    font-size: 1.18em;
+  }
+  .gramophone .deck-step {
+    width: 38px;
+  }
+  .gramophone .deck-play {
+    width: 8.4em;
+  }
+  .gramophone .record-script {
+    gap: 0.42em;
+  }
+  .phonograph {
+    padding: 0.67em;
+    gap: 0.62em;
+  }
+  .record-text {
+    font-size: calc(1.12em * var(--cap-scale, 1));
+  }
+  .take-head {
+    font-size: 1.16em;
+  }
+  .deck-controls {
+    gap: 0.5em;
+  }
+  .gramophone .same-voice {
+    min-height: 35px;
+    padding: 0.38em 0.8em;
+    font-size: 0.91em;
+  }
+  .record-index .record-line {
+    padding: 0.35em 0.35em;
+    column-gap: 0.22em;
+  }
+  .record-lid {
+    padding: 0.25em 0.48em 0.42em;
+  }
+}
+@media (max-width: 585px) and (max-height: 452px) {
+  .gramophone {
+    grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  }
+  .record-lid b {
+    font-size: 0.95em;
+  }
+  .record-line i {
+    display: none;
+  }
+  .gramophone .record-line {
+    grid-template-columns: minmax(0, 1fr);
+    padding-left: 0.66em;
+  }
+  .gramophone .record-line span {
+    font-size: 0.95em;
+  }
+}

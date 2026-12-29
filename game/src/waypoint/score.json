@@ -1,0 +1,98 @@
+[
+  {
+    "name": "home",
+    "seconds": 90,
+    "title": "A light left on",
+    "sha256": "6b8fc0eab08577cfce7f804d4911d9c69450d2b3093d01f3b2788c1a62c2d34a",
+    "loudness": -17.6,
+    "peak": -2.6
+  },
+  {
+    "name": "north",
+    "seconds": 90,
+    "title": "Over the ridge",
+    "sha256": "65c24cf8d7bf31c216b4290e7a44fccec08d97492ecc7cd65ffa1c2c28dc593d",
+    "loudness": -15.9,
+    "peak": -3.7
+  },
+  {
+    "name": "soundings",
+    "seconds": 90,
+    "title": "Water table",
+    "sha256": "3e0ff0bc8cf57a410d907d87ffdacb72a192d370fa6b3f4f0eb09c925a8bba20",
+    "loudness": -16.1,
+    "peak": -2.7
+  },
+  {
+    "name": "arrival",
+    "seconds": 75,
+    "title": "One more stop",
+    "sha256": "0606af2460c8c56ebf796652e995dbbaef08bd7f98460f0324fdd42840a4c997",
+    "loudness": -16.0,
+    "peak": -3.0
+  },
+  {
+    "name": "thread",
+    "seconds": 110,
+    "title": "Red thread",
+    "sha256": "99f43fbf904b44d25f34f3b8fe2348460216d72b098249eaec044e6734d764e6",
+    "loudness": -17.3,
+    "peak": -2.6
+  },
+  {
+    "name": "daybreak",
+    "seconds": 104,
+    "title": "Coffee on Madison",
+    "sha256": "a57674643ca3597d58961e3eccc0ce20b4b2e9661265dd346555a5a1c53ad440",
+    "loudness": -16.0,
+    "peak": -3.1
+  },
+  {
+    "name": "pines",
+    "seconds": 115,
+    "title": "Lichen & Snow",
+    "sha256": "8dfd8893def35d98a94490678d034a1c88af38dba4a1b0a7c2c7ad4c2ab25b40",
+    "loudness": -15.9,
+    "peak": -4.5
+  },
+  {
+    "name": "atlas",
+    "seconds": 125,
+    "title": "Blue Hour Atlas",
+    "sha256": "b3e891b6f8d5336d4d3f6fe551edf7ddf7630975b1ca0ddb6e7b29e4a7dd55ef",
+    "loudness": -17.0,
+    "peak": -2.6
+  },
+  {
+    "name": "roofs",
+    "seconds": 109,
+    "title": "The Weather Office",
+    "sha256": "22a446c35e782b2697c2b2fa1312f4c544e2722c0fb0776b1b716353eeee0270",
+    "loudness": -20.5,
+    "peak": -2.5
+  },
+  {
+    "name": "tide",
+    "seconds": 120,
+    "title": "Lightship",
+    "sha256": "5d904391deddfe612b89cbd4b8d29394bebe4b44e2ab993fdd1864e94a38e282",
+    "loudness": -15.9,
+    "peak": -4.9
+  },
+  {
+    "name": "ink",
+    "seconds": 114,
+    "title": "Carbon paper",
+    "sha256": "b7933b69670e7048f107baf90ea5f371e19e4a1efd590663557a7f7733fb1793",
+    "loudness": -17.2,
+    "peak": -2.7
+  },
+  {
+    "name": "sparks",
+    "seconds": 108,
+    "title": "The Red Line",
+    "sha256": "08be5383b56839cfe87aa108d087086cf3c8c95a3b8a8559c065f3f71487684d",
+    "loudness": -18.4,
+    "peak": -2.7
+  }
+]

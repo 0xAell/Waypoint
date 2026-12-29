@@ -1,0 +1,50 @@
+.connection {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem 1rem;
+  flex-wrap: wrap;
+  padding: 0.68rem 1rem;
+  margin: 0.7rem 0;
+  background: #2a1d26;
+  border-left: 4px solid var(--gold);
+  border-radius: 0 9px 9px 0;
+}
+.connection h2 {
+  font-size: 0.925rem;
+  font-weight: 540;
+  color: var(--blue);
+  margin: 0;
+}
+.connection a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  font-weight: 730;
+}
+.connection .join {
+  color: var(--gold);
+  text-decoration: none;
+}
+.join::after {
+  margin-left: 0.6em;
+  content: '→';
+}
+.connection .aisle {
+  margin-inline-start: auto;
+  font-size: 0.9em;
+  font-weight: 510;
+}
+.connection a:hover {
+  color: white;
+  text-decoration: underline;
+}
+@media (max-width: 560px) {
+  .connection {
+    display: grid;
+    gap: 0;
+    justify-items: start;
+  }
+  .connection .aisle {
+    margin: 0;
+  }
+}

@@ -1,0 +1,367 @@
+/* Enamel name board and the fine twin rules on a carriage notice. */
+.story .speak-box {
+  --pad-x: clamp(21px, 2.12vw, 46px);
+  --inked: color-mix(in srgb, var(--tag) 53%, #84664d);
+  --cream: #fbedd1;
+  --small: clamp(15px, 1.07vw, 22px);
+  position: absolute;
+  width: min(39.5vw, 40rem);
+  right: max(5.18vw, var(--right));
+  bottom: max(8vh, var(--bottom));
+  border: 1px solid var(--inked);
+  border-radius: 6px;
+  padding: clamp(20px, 2.06vw, 42px) var(--pad-x) clamp(20px, 1.8vw, 38px);
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 27% 2%, color-mix(in srgb, var(--tag) 7%, transparent), transparent 68%),
+    linear-gradient(132deg, #281b24f8, #1e131efb 75%);
+  color: var(--cream);
+  box-shadow:
+    0 2px #170f1688,
+    0 1.2rem 4rem #18101a63,
+    inset 0 0 3em #100e172b;
+  max-height: calc(100dvh - 2 * var(--top) - 88px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  animation: appear 0.18s both;
+}
+.story .speak-box::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid color-mix(in srgb, var(--tag) 30%, transparent);
+  border-radius: 3px;
+  z-index: -1;
+  pointer-events: none;
+}
+.story .speak-box header {
+  display: flex;
+  align-items: center;
+  gap: clamp(11px, 1.04vw, 21px);
+}
+.story .speak-box .guild-seal {
+  width: clamp(43px, 3.79vw, 79px);
+  color: var(--tag);
+  flex-shrink: 0;
+}
+.speak-box header > div {
+  flex: 1;
+  min-width: 0;
+}
+.story .speak-box .mini {
+  display: block;
+  color: var(--tag);
+  font: 600 clamp(11px, 0.8vw, 16px)/1.3 var(--mono);
+  letter-spacing: 0.096em;
+}
+.story .speak-box h2 {
+  font: 630 clamp(28px, 2.53vw, 55px)/1.09 var(--display);
+  letter-spacing: -0.031em;
+  margin: 0.086em 0 0;
+  text-wrap: balance;
+}
+.story .speak-box p {
+  font: 432 calc(clamp(20px, 1.625vw, 34px) * var(--cap-scale))/1.343 var(--reading);
+  color: #fdf5e8;
+  min-height: 2.7em;
+  text-wrap: pretty;
+  margin: clamp(14px, 1.6vw, 29px) 0 clamp(17px, 1.62vw, 34px);
+}
+.story .speak-box .replay-voice {
+  flex: 0 0 auto;
+  width: clamp(40px, 2.86vw, 58px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fbefd6;
+  background: #f0e1c40a;
+  border: 1px solid #e6d2b047;
+}
+.speak-box .replay-voice svg {
+  width: 49%;
+  height: auto;
+}
+.story .speak-box .answers {
+  position: relative;
+  display: flex;
+  margin: 0;
+  border-top: 1px solid color-mix(in srgb, var(--tag) 33%, transparent);
+  padding-top: clamp(15px, 1.34vw, 23px);
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55em;
+}
+.story .speak-box .side-replies {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(10px, 1.3vw, 24px);
+}
+.story .speak-box .side-replies .text-link {
+  color: #fae9ca;
+  font: 570 var(--small)/1.12 var(--reading);
+  margin: 0;
+  min-height: 40px;
+  padding: 0.06rem;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.33em;
+  text-decoration-color: #ead5b067;
+}
+.story .speak-box .answers .btn {
+  margin-left: auto;
+  min-height: 44px;
+  background: linear-gradient(130deg, #f7dba5, #efbf71 76%);
+  box-shadow:
+    inset 0 1px 0 #fbeed2,
+    inset 0 -2px 0 #cc9b5c,
+    0 3px 6px #100b1280;
+  color: #281d29;
+  font: 720 clamp(16px, 1.164vw, 24px)/1.06 var(--reading);
+  padding: 0.75em 1.04em;
+  border-radius: 4px;
+  gap: 0.57em;
+}
+.story .speak-box .side-trip {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  font: 600 var(--small)/1.25 var(--reading);
+  color: var(--tag);
+  gap: 0.65em;
+  background: #f0e7d80c;
+  border-radius: 4px;
+  padding: 0.55em 0.71em;
+  margin: -0.28em 0 1.05em;
+  min-height: 42px;
+}
+.story .speak-box .side-trip .guild-seal {
+  width: 1.57em;
+}
+.story .speak-box .side-trip svg:last-child {
+  margin-left: auto;
+  width: 1.21em;
+}
+@media (hover: hover) {
+  .story .speak-box .side-replies .text-link:hover {
+    color: white;
+    text-decoration-color: var(--tag);
+  }
+  .story .speak-box .side-trip:hover,
+  .story .speak-box .replay-voice:hover {
+    background: #e9c88a24;
+    color: #fff;
+  }
+  .story .speak-box .answers .btn:hover {
+    filter: brightness(1.085);
+  }
+}
+@media (max-width: 1130px) {
+  .story .speak-box {
+    width: 43.8vw;
+    right: var(--right);
+    bottom: max(4.7vh, var(--bottom));
+    --small: 15px;
+  }
+  .story .speak-box .answers .btn {
+    font-size: 15.5px;
+    padding: 0.74em 0.86em;
+    gap: 0.3em;
+  }
+}
+@media (max-width: 920px) {
+  .story .speak-box {
+    --pad-x: 18px;
+    width: 45vw;
+  }
+  .story .speak-box .guild-seal {
+    width: 37px;
+  }
+  .story .speak-box .mini {
+    font-size: 10px;
+  }
+  .story .speak-box h2 {
+    font-size: 25px;
+  }
+  .story .speak-box p {
+    font-size: calc(18px * var(--cap-scale));
+  }
+}
+@media (max-width: 769px) {
+  .story .speak-box {
+    --small: 14px;
+  }
+  .story .speak-box .answers .btn {
+    font-size: 14px;
+    padding: 0.69em 0.71em;
+  }
+  .story .speak-box .answers {
+    gap: 6px;
+  }
+  .story .speak-box .side-replies {
+    gap: 9px;
+  }
+  .story .speak-box .mini {
+    letter-spacing: 0.06em;
+  }
+  .story .speak-box h2 {
+    font-size: 22px;
+  }
+  .story .speak-box .replay-voice {
+    width: 38px;
+  }
+}
+@media (max-aspect-ratio: 0.93) {
+  .story .speak-box {
+    --pad-x: clamp(21px, 3.16vw, 36px);
+    left: var(--left);
+    right: var(--right);
+    bottom: var(--bottom);
+    width: auto;
+    max-width: 42rem;
+    margin: auto;
+    max-height: 50dvh;
+    padding-block: var(--pad-x);
+  }
+  .story .speak-box p {
+    font-size: calc(clamp(18px, 3.59vw, 23px) * var(--cap-scale));
+    min-height: 0;
+    margin: 0.891em 0 1em;
+  }
+  .story .speak-box h2 {
+    font-size: clamp(24px, 5.841vw, 34px);
+  }
+  .story .speak-box .guild-seal {
+    width: clamp(39px, 7.33vw, 62px);
+  }
+  .story .speak-box .answers .btn {
+    font-size: clamp(15px, 3.27vw, 20px);
+    padding: 0.812em 0.809em;
+  }
+  .story .speak-box .answers {
+    margin: 0;
+  }
+  .story .speak-box .replay-voice {
+    width: 42px;
+  }
+}
+@media (max-height: 575px) and (min-aspect-ratio: 0.93) {
+  .story .speak-box {
+    bottom: var(--bottom);
+    right: var(--right);
+    max-height: calc(100dvh - var(--bottom) - var(--top) - 51px);
+    --pad-x: 17px;
+    --small: 14px;
+    width: min(45vw, 30rem);
+    padding-block: 16px;
+  }
+  .story .speak-box header {
+    gap: 9px;
+  }
+  .story .speak-box .guild-seal {
+    width: 34px;
+  }
+  .story .speak-box h2 {
+    font-size: 23px;
+  }
+  .story .speak-box .mini {
+    font-size: 10px;
+  }
+  .story .speak-box p {
+    font-size: calc(17px * var(--cap-scale));
+    line-height: 1.209;
+    min-height: 0;
+    margin: 0.684em 0;
+  }
+  .story .speak-box .answers {
+    padding-top: 9px;
+  }
+  .story .speak-box .answers .btn,
+  .story .speak-box .side-trip {
+    min-height: 38px;
+    font-size: 14px;
+    padding: 0.54em 0.78em;
+  }
+  .story .speak-box .side-trip {
+    margin: -0.26em 0 0.65em;
+  }
+  .story .speak-box .side-replies .text-link {
+    font-size: 14px;
+    min-height: 34px;
+  }
+  .story .speak-box .replay-voice {
+    width: 36px;
+  }
+}
+@media (max-width: 675px) and (min-aspect-ratio: 0.93) {
+  .story .speak-box .guild-seal {
+    display: none;
+  }
+  .story .speak-box h2 {
+    font-size: 21px;
+  }
+  .story .speak-box .answers .btn {
+    font-size: 14px;
+  }
+}
+@media (max-width: 374px), (max-height: 596px) and (max-aspect-ratio: 0.93) {
+  .story .speak-box {
+    --pad-x: 15px;
+  }
+  .story .speak-box h2 {
+    font-size: 21px;
+  }
+  .story .speak-box p {
+    font-size: calc(16px * var(--cap-scale));
+    margin: 0.56em 0 0.74em;
+  }
+  .story .speak-box .side-replies {
+    gap: 0.51em;
+  }
+  .story .speak-box .answers {
+    padding-top: 9px;
+  }
+  .story .speak-box .answers .btn {
+    padding: 0.66em 0.713em;
+    font-size: 14px;
+  }
+}
+
+.speak-box {
+  container-type: inline-size;
+}
+.speak-box .short-answer {
+  display: none;
+}
+@container (max-width:343px) {
+  .speak-box .short-answer {
+    display: inline;
+  }
+  .speak-box .long-answer {
+    display: none;
+  }
+}
+@media (max-height: 355px) and (orientation: landscape) {
+  .story .speak-box {
+    --pad-x: 14px;
+    padding-block: 13px;
+  }
+  .story .speak-box p {
+    font-size: calc(15.5px * var(--cap-scale));
+    margin: 0.5em 0;
+  }
+  .story .speak-box .side-trip {
+    min-height: 34px;
+    margin: 0 0 0.452em;
+  }
+  .story .speak-box .mini {
+    font-size: 9px;
+  }
+  .story .speak-box .answers {
+    padding-top: 6px;
+  }
+  .story .speak-box .answers .btn {
+    min-height: 34px;
+  }
+}

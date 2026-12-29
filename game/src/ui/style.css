@@ -1,0 +1,88 @@
+@import './drive.css';
+@import './handheld.css';
+@import './screens.css';
+
+@font-face {
+  font-family: Fraunces;
+  src: url('./type/fraunces-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Atkinson Next';
+  src: url('./type/atkinson-hyperlegible-next-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+:root {
+  --display: Fraunces, Georgia, serif;
+  --reading: 'Atkinson Next', system-ui, sans-serif;
+  --ink: #1d141e;
+  --panel: #1d131def;
+  --panel-edge: #f6e0b937;
+  --paper: #fcf0da;
+  --paper-2: #ebdcc1;
+  --red: #a93944;
+  --amber: #efc375;
+  --muted: #cdc6bb;
+  --green: #96e4bc;
+  --mono: 'Overpass Mono', ui-monospace, monospace;
+  --pad: clamp(12px, 1.55vw, 28px);
+  --left: max(var(--pad), env(safe-area-inset-left));
+  --right: max(var(--pad), env(safe-area-inset-right));
+  --top: max(var(--pad), env(safe-area-inset-top));
+  --bottom: max(var(--pad), env(safe-area-inset-bottom));
+  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  font-size: clamp(15px, .62vw + 8.5px, 20px);
+  font-weight: 500;
+  color: var(--paper);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: #18121b; }
+#view, #flash, #hud, #problem { position: fixed; inset: 0; }
+#view { width: 100%; height: 100%; display: block; touch-action: none; }
+#flash { pointer-events: none; opacity: 0; }
+#hud { pointer-events: none; user-select: none; -webkit-user-select: none; }
+#problem:not([hidden]) { display: grid; place-items: center; background: #18121b; text-align: center; font-size: 1.4rem; z-index: 999; }
+dialog.recovering { padding:0; border:0; color:inherit; }
+#problem strong { font-size: 2.6rem; color: var(--amber); text-transform: uppercase; }
+#problem p { max-width: min(90vw, 24rem); margin: .3rem auto 1rem; }
+#platform.screen { isolation: isolate; z-index: 4; background: #18121b; }
+#platform .first-frame { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; z-index: -2; object-position: 68% 50%; }
+#platform [aria-pressed="true"] { box-shadow: 0 0 0 3px #f8dba9; }
+button { font: inherit; color: inherit; border: 0; padding: 0; cursor: pointer; pointer-events: auto; background: none; touch-action: manipulation; }
+button:disabled { opacity: .36; cursor: default; }
+button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--amber); outline-offset: 4px; }
+button svg { flex-shrink: 0; }
+kbd { font: 600 .82em var(--mono); display: inline-block; min-width: 1.65em; padding: .16em .4em .08em; text-align: center; border-radius: .24em; background: var(--ink); color: var(--amber); border: 1px solid #ffffff38; }
+.btn, .round, .tool, .text-link { display: inline-flex; align-items: center; justify-content: center; gap: .6em; font-weight: 700; line-height: 1; transition: background .16s, transform .16s, color .16s; }
+.btn { min-height: 46px; border-radius: 8px; font-size: 1.3rem; padding: .6em 1.15em; }
+.primary { color: #1c151c; background: var(--amber); box-shadow: inset 0 1px #fbebcc, inset 0 -3px #d8953d, 0 4px 22px #0003; }
+.secondary, .round, .tool { border: 1px solid #f9e3bd60; background: #1f1620bf; }
+.round, .tool { width: 44px; height: 44px; border-radius: 50%; }
+.round[hidden] { display: none; }
+.text-link { font-size: 1.15rem; padding: .55rem; border-radius: 6px; }
+@media (hover: hover) {
+  .primary:hover { background: #f6d69b; transform: translateY(-2px); }
+  .secondary:hover, .round:hover, .tool:hover, .text-link:hover { background: #343b4d; color: white; }
+}
+button:not(:disabled):active { transform: translateY(1px); }
+.screen { position: absolute; inset: 0; }
+.screen:not(.on) { display: none; }
+.screen.on { pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+.reduced *, .reduced *::before, .reduced *::after { animation: none !important; transition: none !important; }
+
+.practice .dots::before { display: none; }
+.practice .dots { color: var(--muted); margin-top: .48rem; font-size: 1rem; }
+.practice .dots kbd { margin-right: .2rem; }
+.touch .practice .dots { display: none; }
+@media (max-width: 720px), (max-height: 500px) {
+  .drive.practice .blind-night { font-size: 10px; }
+}

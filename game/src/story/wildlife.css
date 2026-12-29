@@ -1,0 +1,871 @@
+/* Dave carries a three-plate field camera. Nothing here goes into
+   the photographic negative, including the focus marks. */
+.story .machine.whales {
+  --bone: #fbeacc;
+  --brass: #dcb579;
+  --jade: #83f7dc;
+  --shade: #19111bd9;
+  --trace: #e8c79289;
+  background:
+    linear-gradient(180deg, #170f19eb, #170e195c 11%, transparent 22% 62%, #180f1a25 73%, #180f19e6),
+    radial-gradient(ellipse at center, transparent 55%, #0f0911b2);
+  backdrop-filter: none;
+  overflow: hidden;
+  touch-action: none;
+  pointer-events: auto;
+  cursor: crosshair;
+}
+.sky-camera {
+  position: absolute;
+  inset: 0;
+  color: var(--bone);
+  font: 588 clamp(15px, min(1.36vw, 2.21vh), 32px)/1.23 var(--reading);
+  pointer-events: none;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+}
+.sky-camera:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.278;
+  background:
+    repeating-linear-gradient(0deg, var(--bone) 0 1px, transparent 1px 1em) left center/5px 35% no-repeat,
+    repeating-linear-gradient(0deg, var(--bone) 0 1px, transparent 1px 1em) right center/5px 35% no-repeat;
+}
+.sky-camera header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  position: relative;
+  gap: 1.22em;
+}
+.sky-camera .round {
+  border: var(--line);
+  background: var(--shade);
+  color: var(--bone);
+}
+.sky-brand {
+  width: fit-content;
+  text-align: center;
+  margin: 0 auto;
+  text-shadow:
+    0 1px 0.24em #000c,
+    0 1px 1px #140e15;
+  filter: drop-shadow(0 0.216em 0.67em #170f19);
+}
+.sky-camera .sky-brand h2 {
+  font: 733 1.847em/1.094 var(--display);
+  letter-spacing: -0.034em;
+  margin: 0.124em 0 0;
+}
+.sky-brand small {
+  display: flex;
+  gap: 0.894em;
+  align-items: center;
+  justify-content: center;
+  font: 600 max(11px, 0.692em)/1.25 var(--mono);
+  letter-spacing: 0.186em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+.sky-brand small:before,
+.sky-brand small:after {
+  content: '';
+  display: block;
+  height: 1px;
+  width: 3.9em;
+  background: linear-gradient(90deg, transparent, var(--brass));
+}
+.sky-brand small:after {
+  transform: rotate(180deg);
+}
+.sky-brand p {
+  margin-top: 0.526em;
+  font-size: 1em;
+  color: #fdf7e9;
+  text-wrap: balance;
+  transition: opacity 0.173s;
+}
+.sky-camera footer {
+  position: relative;
+  grid-row: 3;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.819em;
+}
+.sky-camera footer button {
+  min-height: 44px;
+  font: 659 1em/1.1 var(--reading);
+}
+.whales.win .sky-camera button {
+  opacity: 1;
+}
+.watch-roll {
+  display: flex;
+  gap: 0.516em;
+}
+.watch-roll button {
+  display: block;
+  width: clamp(91px, 7.68em, 10.01vw);
+  border-radius: 0.244em;
+  background: linear-gradient(137deg, #fbecd1, #e6d0a8);
+  color: #2e302f;
+  box-shadow:
+    0 0.113em 0 #a47553,
+    0 0.48em 0.84em #07071695;
+  padding: 0.24em;
+  position: relative;
+}
+.watch-roll button:first-child {
+  transform: rotate(-2.32deg) translateY(-0.104em);
+}
+.watch-roll button:last-child {
+  transform: rotate(2.25deg) translateY(-0.114em);
+}
+.watch-roll button[aria-pressed='true'] {
+  outline: 0.148em solid var(--jade);
+  outline-offset: 0.082em;
+  background: #d6ffeb;
+}
+.watch-roll button:focus-visible {
+  outline: 0.179em solid #ecb759;
+  outline-offset: 0.245em;
+}
+.watch-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.951;
+  position: relative;
+  border-radius: 0.14em;
+  background:
+    radial-gradient(circle, #ae825f3a 0.52px, transparent 0.82px) 0 0/4px 4px,
+    linear-gradient(146deg, #e9d1a7, #f1e0c2);
+  box-shadow: 0 1px 1px #b79875 inset;
+  isolation: isolate;
+}
+.watch-photo img,
+.watch-photo .specimen {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+}
+.watch-photo em {
+  position: absolute;
+  right: -0.477em;
+  top: -0.55em;
+  background: #166054;
+  display: none;
+  border-radius: 50%;
+  border: 1.5px solid var(--bone);
+  color: #fbf0d6;
+  width: 1.52em;
+  height: 1.52em;
+  align-items: center;
+  justify-content: center;
+}
+.watch-photo em svg {
+  width: 0.962em;
+  height: 0.962em;
+}
+.printed .watch-photo em {
+  display: flex;
+}
+.printed .watch-photo .specimen {
+  display: none;
+}
+.watch-name {
+  display: flex;
+  gap: 0.54em;
+  align-items: center;
+  justify-content: center;
+  font: 723 0.959em/1.223 var(--reading);
+  padding: 0.26em 0.12em 0.06em;
+}
+.watch-name small {
+  font: 660 0.72em/1 var(--mono);
+  color: #775332;
+}
+.lens-reel {
+  align-self: center;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  justify-content: center;
+  align-items: center;
+  text-shadow: 0 0.12em 0.25em #0c0a10;
+}
+.lens-counter {
+  display: flex;
+  align-items: center;
+  gap: 0.652em;
+  white-space: nowrap;
+  background: #1f151eed;
+  border-radius: 0.32em;
+  border: 1px solid var(--trace);
+  color: #f6d69c;
+  font: 600 1em/1.04 var(--mono);
+  padding: 0.48em 0.67em 0.335em;
+}
+.lens-counter:before {
+  width: 1.3em;
+  height: 0.865em;
+  content: '';
+  border: 0.13em solid var(--brass);
+  background:
+    repeating-linear-gradient(90deg, var(--brass) 0 0.06em, transparent 0.07em 0.32em) 0 0/100% 0.125em no-repeat,
+    repeating-linear-gradient(90deg, var(--brass) 0 0.06em, transparent 0.07em 0.32em) 0 bottom/100% 0.125em no-repeat;
+  transform: translateY(-0.08em);
+}
+.sky-brand p.lens-tip {
+  color: #c0fff1;
+  font-weight: 715;
+}
+.sky-brand p.lens-tip:empty,
+.lens-tip:not(:empty) + .sky-help {
+  display: none;
+}
+.shutter-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0.591em;
+  align-self: center;
+  color: var(--bone);
+  background: var(--shade);
+  padding: 0.324em 0.342em 0.324em 0.531em;
+  border: 1px solid var(--trace);
+  border-radius: 2.5em;
+  box-shadow: 0 0.18em 1.18em #0c080f63;
+}
+.shutter-buttons .reset {
+  width: 2.62em;
+  height: 2.62em;
+  border-radius: 100%;
+  display: grid;
+  place-items: center;
+}
+.shutter-buttons svg {
+  width: 1.345em;
+  height: 1.345em;
+}
+.shutter-buttons .tip {
+  padding: 0 0.697em;
+  white-space: nowrap;
+}
+.shutter-buttons .shutter {
+  background: linear-gradient(#f9e3bb, #d5a964);
+  color: #201a1b;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  border-radius: 2.2em;
+  gap: 0.62em;
+  padding: 0.23em 0.972em 0.23em 0.23em;
+  min-width: 8.56em;
+  font-weight: 780;
+  box-shadow: inset 0 -0.171em 0 #93543652;
+}
+.shutter-release {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.64em;
+  height: 2.64em;
+  background: linear-gradient(#8a462a, #57282d);
+  color: #fbedd5;
+  border-radius: 100%;
+  box-shadow:
+    0 0.1em 0.27em #0c0a0e63,
+    inset 0 0.161em 0.29em #120d0b92;
+}
+.aimed .shutter {
+  background: linear-gradient(#deffdc, #71ddc8);
+}
+.aimed .shutter-release {
+  background: linear-gradient(#166255, #25171c);
+}
+.lens-plate {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.range-box {
+  --edge: clamp(12px, 2.38vh, 28px);
+  --guide: var(--bone);
+  --ink: linear-gradient(0deg, var(--guide), var(--guide));
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--guide);
+  border: 1px solid #fae6c185;
+  filter: drop-shadow(0 1px 1.7px #1a111ca3);
+  border-radius: 0.16em;
+  box-shadow: inset 0 0 0 1px #160d164a;
+}
+.range-ink {
+  position: absolute;
+  inset: -1px;
+  background:
+    var(--ink) left top/var(--edge) 3px,
+    var(--ink) left top/3px var(--edge),
+    var(--ink) right top/var(--edge) 3px,
+    var(--ink) right top/3px var(--edge),
+    var(--ink) left bottom/var(--edge) 3px,
+    var(--ink) left bottom/3px var(--edge),
+    var(--ink) right bottom/var(--edge) 3px,
+    var(--ink) right bottom/3px var(--edge),
+    var(--ink) center top/1px 9px,
+    var(--ink) center bottom/1px 9px,
+    var(--ink) center left/9px 1px,
+    var(--ink) center right/9px 1px;
+  background-repeat: no-repeat;
+}
+.range-box i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1em;
+  height: 2px;
+  background: var(--guide);
+  transform: translate(-50%, -50%);
+}
+.range-box i + i {
+  width: 2px;
+  height: 1em;
+}
+.range-box:not([data-focus='free']) i {
+  display: none;
+}
+.range-box[data-focus='found'],
+.range-box[data-focus='again'] {
+  --guide: var(--jade);
+  border-color: #8affdeba;
+  box-shadow:
+    inset 0 0 10px #57ffc833,
+    0 0 6px #57ffc848;
+}
+.range-name {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 0.53em);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  border-radius: 1.2em;
+  font: 703 1em/1 var(--reading);
+  box-shadow: 0 0.127em 0.61em #130b1274;
+  padding: 0.49em 0.81em;
+  background: #201420f2;
+}
+.range-name:empty {
+  display: none;
+}
+.range-name:before {
+  content: '';
+  width: 0.51em;
+  height: 0.51em;
+  border-radius: 100%;
+  background: var(--guide);
+}
+.range-name.up {
+  top: auto;
+  bottom: calc(100% + 0.53em);
+}
+@media (hover: hover) {
+  .shutter-buttons :is(.tip, .reset):hover {
+    color: var(--amber);
+  }
+  .shutter-buttons .shutter:hover {
+    filter: brightness(1.11);
+  }
+  .watch-roll button:hover {
+    background: #fdf6e8;
+  }
+}
+@media (max-width: 1000px), (max-height: 615px) {
+  .sky-camera {
+    font-size: clamp(14px, min(1.57vw, 2.95vh), 22px);
+  }
+  .sky-brand small {
+    display: none;
+  }
+  .sky-brand p {
+    margin-top: 0.334em;
+  }
+  .sky-camera footer {
+    gap: 0.51em;
+  }
+  .watch-roll {
+    gap: 0.43em;
+  }
+  .watch-roll button {
+    width: max(83px, min(11vw, 6.75em));
+  }
+  .watch-name small {
+    display: none;
+  }
+  .shutter-buttons {
+    gap: 0.166em;
+  }
+  .lens-counter:before {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 7/10) {
+  .sky-camera footer {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    justify-content: center;
+    width: min(100%, 30em);
+    gap: 0.929em 0.286em;
+    margin-inline: auto;
+  }
+  .watch-roll {
+    grid-column: 1/-1;
+    justify-self: center;
+    gap: min(1em, 2.43vw);
+  }
+  .watch-roll button {
+    width: min(28.6vw, 7.293em);
+  }
+  .watch-name small {
+    display: none;
+  }
+  .sky-camera .sky-brand h2 {
+    font-size: clamp(18px, 5.88vw, 2.3em);
+  }
+  .sky-camera header {
+    gap: 0.413em;
+  }
+  .sky-brand p {
+    max-width: 20.3em;
+  }
+  .sky-brand small {
+    display: block;
+    font-size: 0.73em;
+    letter-spacing: 0.093em;
+  }
+  .sky-brand small:before,
+  .sky-brand small:after {
+    display: none;
+  }
+  .sky-camera {
+    font-size: clamp(14px, 3.96vw, 22px);
+  }
+  .lens-reel {
+    justify-self: center;
+  }
+  .shutter-buttons {
+    gap: 0.177em;
+  }
+  .shutter-buttons .tip {
+    padding: 0 0.562em;
+  }
+  .shutter-buttons .shutter {
+    min-width: 7.639em;
+    gap: 0.415em;
+  }
+  .lens-counter {
+    padding: 0.4em 0.547em 0.316em;
+  }
+  .lens-counter:before {
+    display: none;
+  }
+  .watch-photo em {
+    width: 1.31em;
+    height: 1.31em;
+  }
+}
+@media (min-aspect-ratio: 7/10) and (max-height: 480px), (min-aspect-ratio: 7/10) and (max-width: 746px) {
+  .sky-camera {
+    font-size: clamp(13px, 1.894vw, 17px);
+  }
+  .sky-camera .sky-brand h2 {
+    font-size: 1.417em;
+  }
+  .sky-brand small,
+  .lens-counter:before {
+    display: none;
+  }
+  .sky-brand p {
+    font-size: 0.963em;
+  }
+  .sky-camera header {
+    gap: 0.45em;
+  }
+  .sky-camera header .round {
+    width: 38px;
+    height: 38px;
+  }
+  .sky-camera footer {
+    gap: 0.19em;
+  }
+  .watch-name {
+    font: 710 0.962em/1 var(--reading);
+  }
+  .watch-roll button {
+    width: max(67px, min(11.57vw, 5.73em));
+    padding: 0.138em;
+  }
+  .watch-roll {
+    gap: 0.411em;
+  }
+  .shutter-buttons {
+    gap: 0.21em;
+    padding: 0.12em 0.135em 0.12em 0.373em;
+  }
+  .shutter-buttons .reset {
+    width: 2.42em;
+  }
+  .shutter-buttons .shutter {
+    min-width: 7.41em;
+    padding-right: 0.697em;
+    gap: 0.469em;
+  }
+  .shutter-buttons .tip {
+    padding-inline: 0.51em;
+  }
+  .shutter-release {
+    height: 2.39em;
+    width: 2.39em;
+  }
+  .sky-camera footer button {
+    min-height: 37px;
+  }
+  .lens-counter {
+    font-size: 0.861em;
+    padding: 0.36em 0.419em 0.26em;
+  }
+  .range-name {
+    padding: 0.313em 0.649em;
+  }
+}
+@media (max-width: 552px) and (min-aspect-ratio: 7/10) {
+  .lens-counter {
+    display: none;
+  }
+  .sky-camera footer {
+    width: 100%;
+    gap: 0.235em;
+  }
+}
+@media (max-height: 660px) and (max-aspect-ratio: 7/10) {
+  .watch-photo {
+    aspect-ratio: 2.6;
+  }
+  .sky-camera header .round {
+    width: 38px;
+    height: 38px;
+  }
+  .sky-brand small {
+    display: none;
+  }
+  .sky-camera .sky-brand h2 {
+    font-size: min(1.405em, 5.58vw);
+  }
+  .watch-name {
+    font-size: 0.917em;
+  }
+  .sky-camera footer {
+    gap: 0.56em;
+  }
+  .lens-counter {
+    padding: 0.314em 0.416em 0.21em;
+    font-size: 0.89em;
+  }
+  .shutter-buttons .tip {
+    padding-inline: 0.26em;
+  }
+  .shutter-buttons .shutter {
+    gap: 0.257em;
+    padding-right: 0.64em;
+    min-width: 7.126em;
+  }
+  .sky-camera footer button {
+    min-height: 37px;
+  }
+  .shutter-release {
+    width: 2.35em;
+    height: 2.35em;
+  }
+}
+
+/* The prints are exposed from the game, including the small print
+   Dave points out as he hands over the lens. */
+.dave-proof {
+  display: block;
+  margin: 1em auto 0.4em;
+  width: min(100%, 41vh);
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  border: 0.39em solid #fcf0d8;
+  transform: rotate(-1.92deg);
+  box-shadow: 0 0.61em 0.97em #110c1470;
+}
+@media (max-width: 800px), (max-height: 664px), (max-aspect-ratio: 1.01) {
+  .dave-proof {
+    display: none;
+  }
+}
+@media (orientation: portrait) and (min-height: 730px) {
+  .speak-box .dave-proof {
+    float: right;
+    display: block;
+    margin: 0.67em 0 0.47em 0.9em;
+    width: 33%;
+    border-width: 0.21em;
+  }
+  .speak-box:has(.dave-proof) .answers {
+    clear: both;
+  }
+}
+.story .lightbox {
+  --e: clamp(16px, 1.39vw, 29px);
+  --mat: clamp(9px, 1.27vw, 28px);
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  background: radial-gradient(ellipse at 48% 40%, #2e433fea, #241722f9 57%, #140c13f7);
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: safe center;
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+  gap: clamp(1em, 4.64vh, 3em);
+  font: 562 var(--e)/1.312 var(--reading);
+}
+.lightbox .field-notes {
+  --brown: #795130;
+  --edge: 1px solid #a17c56a1;
+  width: min(93vw, 89.17em, 124vh);
+  display: grid;
+  grid-template-columns: minmax(0, 1.98fr) minmax(15em, 1fr);
+  align-items: center;
+  color: #281c24;
+  background:
+    repeating-linear-gradient(103deg, #dfc2990b 0 4px, #9d743509 4.5px 5px),
+    radial-gradient(ellipse at 72% 28%, #fdf4e4, #e6d1af);
+  border-radius: 0.264em;
+  box-shadow:
+    0 0.289em #ae8759,
+    0 0.87em 3.1em #0008;
+  padding: var(--mat);
+  gap: var(--mat);
+}
+.field-print {
+  position: relative;
+}
+.field-print:after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  box-shadow: inset 0 0 0.271em #241c21ad;
+  pointer-events: none;
+}
+.field-print img {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 1.6;
+}
+.lightbox figcaption {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0.466em max(0.28em, 1.022vw);
+  gap: 0.582em;
+}
+.wild-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--brown);
+  margin-bottom: auto;
+  border-bottom: var(--edge);
+  padding-bottom: 0.889em;
+}
+.wild-heading small,
+.wild-heading span {
+  font: 620 max(11px, 0.72em)/1.1 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.072em;
+}
+.wild-heading span {
+  letter-spacing: 0;
+}
+.field-notes b {
+  font: 769 2.54em/0.996 var(--display);
+  letter-spacing: -0.038em;
+}
+.field-notes p {
+  font-size: 1.14em;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+.wild-end {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 0.742em;
+  margin-top: auto;
+  border-top: var(--edge);
+}
+.wild-end .specimen {
+  width: 31%;
+}
+.wild-end .save-whale {
+  display: flex;
+  align-items: center;
+  gap: 0.465em;
+  font: 670 0.982em/1 var(--reading);
+  color: #fcf3de;
+  background: #274841;
+  min-height: max(42px, 2.776em);
+  border-radius: 2em;
+  padding: 0.543em 1em;
+}
+.wild-end .save-whale:focus-visible {
+  outline-color: #a62e3a;
+}
+.wild-end .save-whale:hover {
+  background: #256357;
+}
+.save-whale svg {
+  width: 1.04em;
+  height: 1.04em;
+}
+.lightbox nav {
+  display: flex;
+  align-items: center;
+  gap: 0.692em;
+}
+.story .lightbox nav .btn {
+  min-height: max(42px, 2.91em);
+  font: 677 1em/1 var(--reading);
+  padding: 0.613em 1em;
+  border-radius: 3em;
+  white-space: nowrap;
+}
+@media (max-aspect-ratio: 1.2) and (min-height: 505px) {
+  .lightbox .field-notes {
+    width: min(100%, 88vh, 47em);
+    grid-template-columns: 1fr;
+    gap: 0.342em;
+  }
+  .story .lightbox {
+    gap: clamp(14px, 2.422vh, 36px);
+    --mat: clamp(8px, 1.8vw, 16px);
+  }
+  .lightbox figcaption {
+    padding: 0.563em 0.586em 0.083em;
+    gap: 0.512em;
+  }
+  .wild-heading {
+    padding-bottom: 0.49em;
+  }
+  .field-notes b {
+    font-size: 1.875em;
+  }
+  .field-notes p {
+    font-size: 1em;
+    line-height: 1.29;
+  }
+  .wild-end {
+    padding-top: 0.47em;
+  }
+  .wild-end .specimen {
+    max-width: 6.14em;
+  }
+}
+@media (max-width: 810px), (max-height: 551px) {
+  .story .lightbox {
+    --mat: 7px;
+    --e: 15px;
+    gap: 0.85em;
+  }
+  .lightbox figcaption {
+    gap: 0.46em;
+    padding: 0.23em 0.37em;
+  }
+  .field-notes b {
+    font-size: 1.787em;
+  }
+  .field-notes p {
+    font-size: 1em;
+    line-height: 1.251;
+  }
+  .wild-heading {
+    padding-bottom: 0.43em;
+  }
+  .wild-end {
+    padding-top: 0.394em;
+  }
+  .wild-end .specimen {
+    max-width: 5.44em;
+  }
+  .wild-end .save-whale {
+    padding: 0.5em 0.8em;
+    min-height: 39px;
+  }
+}
+@media (max-width: 536px) {
+  .story .lightbox nav .btn {
+    padding: 0.5em 0.75em;
+    gap: 0.333em;
+  }
+  .lightbox nav {
+    gap: 0.493em;
+  }
+}
+@media (max-width: 353px) {
+  .story .lightbox nav .btn {
+    padding: 0.48em 0.575em;
+  }
+  .lightbox nav .primary svg {
+    display: none;
+  }
+}
+@media (max-height: 504px) and (orientation: landscape) {
+  .story .lightbox {
+    --e: clamp(13px, 1.92vw, 16px);
+  }
+  .lightbox .field-notes {
+    width: min(100%, 169vh);
+    grid-template-columns: minmax(0, 1.75fr) minmax(14.67em, 1fr);
+  }
+  .wild-heading small,
+  .wild-heading span {
+    font-size: max(10px, 0.75em);
+    letter-spacing: 0;
+  }
+  .lightbox figcaption {
+    gap: 0.354em;
+  }
+  .story .lightbox nav .btn {
+    min-height: 37px;
+  }
+  .field-notes p {
+    font-size: max(14px, 1em);
+  }
+  .wild-end .save-whale {
+    font-size: 1.013em;
+    min-height: 37px;
+  }
+}
+@media (min-aspect-ratio: 1.2) and (max-width: 950px) and (min-height: 505px) {
+  .lightbox .field-notes {
+    width: 100%;
+  }
+}

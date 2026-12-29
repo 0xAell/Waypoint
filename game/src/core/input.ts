@@ -1,0 +1,251 @@
+import { bindings } from './bindings';
+import type { Pad } from './pad';
+/** Optional direct manipulation of a physical cab control. A captured
+ * pointer belongs to one control or to the camera for its whole gesture. */
+export interface SurfaceControl {
+  readonly active: boolean;
+  readonly inspecting?:boolean;
+  navigate?(key:string):void;
+  down(e: PointerEvent, el: HTMLElement): boolean;
+  cursor(e: PointerEvent, el: HTMLElement): string;
+  move(e: PointerEvent): void;
+  up(e: PointerEvent): void;
+  clear(): void;
+}
+export interface PadState {
+  forward: number;
+  back: number;
+  steer: number;
+  hold: boolean;
+  x: number;
+  y: number;
+}
+export const neutral = (): PadState => ({ forward: 0, back: 0, steer: 0, hold: false, x: 0, y: 0 });
+export type Action =
+  | 'exit'
+  | 'doors'
+  | 'lights'
+  | 'horn'
+  | 'camera'
+  | 'reset'
+  | 'mute'
+  | 'radio'
+  | 'songs'
+  | 'walk-cab'
+  | 'pause'
+  | 'one'
+  | 'two'
+  | 'wiper' | 'demist'
+  | 'selector' | 'switches'
+  | 'frontDoor' | 'rearDoor' | 'desk' | 'starter' | 'selectR' | 'selectN' | 'selectD' | 'knee' | 'ramp' | 'retard'
+  | 'enter'
+  | 'assist'
+  | 'slow'
+  | 'course'
+  | 'picture'
+  | 'shutter'
+  | 'guide'
+  | 'packet'
+  | 'remind'
+  | 'rear'
+  | 'bags';
+
+const KEYS: Record<string, Action> = {
+  KeyQ: 'exit',
+  KeyE: 'doors',
+  Semicolon: 'frontDoor',
+  Quote: 'rearDoor',
+  KeyJ: 'packet',
+  KeyZ: 'guide',
+  KeyF: 'remind',
+  KeyL: 'lights',
+  KeyH: 'horn',
+  KeyC: 'camera',
+  KeyR: 'reset',
+  KeyM: 'mute',
+  KeyN: 'radio',
+  KeyG: 'assist',
+  KeyT: 'slow',
+  KeyX: 'course',
+  KeyB: 'bags',
+  KeyY: 'rear',
+  KeyV: 'picture',
+  Slash: 'shutter',
+  KeyP: 'pause',
+  Escape: 'pause',
+  Digit1: 'one',
+  Digit2: 'two',
+  Digit3: 'starter',
+  Digit4: 'selectR',
+  Digit5: 'selectN',
+  Digit6: 'selectD',
+  Digit7: 'knee',
+  Digit8: 'ramp',
+  Digit9: 'retard',
+  Digit0: 'desk',
+  Minus: 'switches',
+  Equal: 'selector',
+  Comma: 'wiper',
+  Period: 'demist',
+  Enter: 'enter',
+};
+
+export class Input {
+  stick = neutral();
+  surface?: SurfaceControl;
+  onDeck?: (pad: Pad) => boolean;
+  private turning = false;
+  private held = new Set<string>();
+  private pointers = new Map<number, HTMLElement>();
+  onAction: (a: Action) => void = () => {};
+  lookX = 0;
+  lookY = 0;
+  private drag: { id: number; x: number; y: number } | null = null;
+
+  constructor(private canvas: HTMLElement) {
+    addEventListener('pointerdown', () => bindings.usingPad(false), { capture: true });
+    addEventListener('keydown', () => bindings.usingPad(false), { capture: true });
+    addEventListener('keydown', (e) => {
+      if (e.target instanceof Element && e.target.closest('dialog[open]')) return;
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+      const code = bindings.key(e.code);
+      if (!code) return;
+      // Space and Enter must retain native activation on a focused
+      // control even if flying has been assigned a different key.
+      if ((e.code === 'Enter' || e.code === 'Space') && document.activeElement?.closest('button,[role="button"]'))
+        return;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+      const key = KEYS[code];
+      const a = !e.shiftKey ? key : key === 'radio' ? 'songs' : key === 'bags' ? 'walk-cab' : key;
+      // Crossing from walking to driving clears movement. A repeated
+      // keydown cannot restore gas until the physical key is pressed again.
+      if (e.repeat && !this.held.has(code)) return;
+      if (!e.repeat && a) this.onAction(a);
+      this.held.add(code);
+    });
+    addEventListener('keyup', (e) => this.held.delete(bindings.key(e.code)));
+    addEventListener('blur', () => this.clear());
+
+    // Track each finger separately. A thumb can keep accelerating when the
+    // steering finger lifts, leaves its target or is claimed by the OS.
+    document.querySelectorAll<HTMLElement>('[data-hold],[data-pedal]').forEach((key) => {
+      key.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        this.pointers.set(e.pointerId, key);
+        key.setPointerCapture(e.pointerId);
+        key.classList.add('pressed');
+      });
+      const release = (e: PointerEvent) => {
+        this.pointers.delete(e.pointerId);
+        if (![...this.pointers.values()].includes(key)) key.classList.remove('pressed');
+      };
+      for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
+        key.addEventListener(event, release);
+      key.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (this.drag || this.surface?.active || e.button !== 0) return;
+      if (this.surface?.down(e, canvas)) {
+        canvas.style.cursor = 'grabbing';
+        canvas.setPointerCapture(e.pointerId);
+        return;
+      }
+      this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      canvas.setPointerCapture(e.pointerId);
+    });
+    for (const ev of ['pointerup','pointercancel','lostpointercapture'] as const) {
+      canvas.addEventListener(ev,(e)=>{
+        if (!this.surface?.active) return;
+        this.surface.up(e);
+        if (!this.surface.active) canvas.style.cursor = '';
+      });
+    }
+    canvas.addEventListener('lostpointercapture', (e) => {
+      if (this.drag?.id === e.pointerId) this.drag = null;
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!this.drag && this.surface) {
+        if (this.surface.active) this.surface.move(e);
+        else if (e.pointerType === 'mouse') {
+          const cue = this.surface.cursor(e,canvas);
+          if (canvas.style.cursor!==cue) canvas.style.cursor = cue;
+        }
+        return;
+      }
+      const d = this.drag;
+      if (!d || d.id !== e.pointerId) return;
+      this.turn((d.x - e.clientX) * 0.005, (e.clientY - d.y) * 0.004);
+      d.x = e.clientX;
+      d.y = e.clientY;
+    });
+  }
+  clear(keepForward = false) {
+    for (const key of this.held) {
+      if (!keepForward || (key !== 'KeyW' && key !== 'ArrowUp')) this.held.delete(key);
+    }
+    this.pointers.forEach((key) => key.classList.remove('pressed'));
+    this.pointers.clear();
+    this.stick = neutral();
+    this.resetLook();
+  }
+  /** Camera motion belongs to fixed simulation steps, not the number
+   * of animation callbacks or controller polls in a second. */
+  rotate(dt: number) {
+    const x = this.stick.x + this.any('KeyO') - this.any('KeyU');
+    const y = this.stick.y + this.any('KeyK') - this.any('KeyI');
+    this.turning = !!(x || y);
+    if (this.turning) this.turn(-Math.max(-1, Math.min(1, x)) * dt * 2.23, Math.max(-1, Math.min(1, y)) * dt * 1.34);
+  }
+  private turn(x: number, y: number) {
+    const { sensitivity, invert } = bindings.tuning;
+    this.lookX += (x * sensitivity) / 100;
+    this.lookY = Math.max(-0.35, Math.min(0.7, this.lookY + (y * (invert ? -1 : 1) * sensitivity) / 100));
+  }
+  resetLook() {
+    this.turning = false;
+    this.surface?.clear();
+    if(this.canvas.style?.cursor)this.canvas.style.cursor='';
+    this.drag = null;
+    this.lookX = this.lookY = 0;
+  }
+  get dragging() {
+    return this.drag !== null || this.turning;
+  }
+  private any(...codes: string[]) {
+    for (const code of codes) if (this.held.has(code)) return 1;
+    for (const key of this.pointers.values()) if (codes.includes(key.dataset.hold ?? key.dataset.pedal!)) return 1;
+    return 0;
+  }
+  onFoot = false;
+  private triggerHold = false;
+  handOff() {
+    const { forward, back, steer } = this.stick;
+    this.triggerHold = forward > 0.05 || back > 0.05 || Math.abs(steer) > 0.15;
+    this.clear();
+    // An animation frame can contain several physics ticks. Don't
+    // mistake reset's synthetic neutral for an actual pad sample.
+    if (this.triggerHold) Object.assign(this.stick, { forward, back, steer });
+  }
+  get running() {
+    return this.any('ShiftLeft', 'ShiftRight') === 1 || this.space;
+  }
+  get shoulder() {
+    return this.any('BracketLeft') - this.any('BracketRight');
+  }
+  get space() {
+    return this.held.has('Space') || this.stick.hold;
+  }
+  controls() {
+    if (!this.stick.forward && !this.stick.back && Math.abs(this.stick.steer) < 0.15) this.triggerHold = false;
+    const reverse = Math.max(this.any('KeyS', 'ArrowDown'), this.triggerHold ? 0 : this.stick.back);
+    const steer = this.any('KeyA', 'ArrowLeft') - this.any('KeyD', 'ArrowRight');
+    return {
+      throttle: Math.max(this.any('KeyW', 'ArrowUp'), this.triggerHold ? 0 : this.stick.forward),
+      brake: Math.max(reverse, this.space ? 1 : 0),
+      reverse,
+      steer: steer || (this.triggerHold ? 0 : this.stick.steer),
+    };
+  }
+}

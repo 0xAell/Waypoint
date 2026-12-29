@@ -1,0 +1,428 @@
+import { readLight, still } from './reading';
+import { Songbook, lyrics } from './songbook';
+import { Readout } from './readout';
+import { Listening, listening } from './listening';
+import { RecordRemote } from './remote';
+import { btn, mark } from './symbols';
+import { clockText, albumNumber } from './directory';
+import type { Conductor } from './director';
+import type { AlbumSaloon } from './saloon';
+import type { Library } from './library';
+import type { Duty } from '../manhattan/duty';
+
+const dashboard = `<div class="nr-strip">
+ ${btn('shelf', 'Open records · N', 'record', '<b></b><small></small>', 'nr-info')}
+ ${btn('play', 'Pause song', 'hold')}
+ ${btn('next', 'Next recording', 'next')}
+ ${btn('switch', 'Sit by a window while Mr. March drives', 'seat', 'Window')}
+ ${btn('scope', 'Lyrics and playback controls', 'adjust')}
+</div>
+<div class="nr-listen" hidden>
+ <div class="nr-extra">
+  ${btn('before', 'Restart or previous', 'before')}
+  <b></b>
+  <input type="range" min="0" max="1" step=".05" aria-label="Recording position">
+  <span></span>
+  ${btn('levels', 'Balance music and street sound', 'headphones')}
+  ${btn('shutter', 'Freeze the ride and take a photo', 'camera')}
+ </div>
+ <div class="nr-extra">
+  ${btn('lines', 'Toggle extra English subtitles', 'lines', 'Lyrics')}
+  ${btn('later', 'Show subtitles 0.25 s later', 'left')}
+  <span class="nr-offset"></span>
+  ${btn('earlier', 'Show subtitles 0.25 s earlier', 'right')}
+  ${btn('reset', 'Reset subtitle timing', 'restart')}
+ </div>
+ <div class="nr-extra">
+  ${btn('follow', 'Highlight timed phrases on the screens', 'glow', 'Follow')}
+  ${btn('lighter', 'Opposite window seat', 'seat', 'Other side')}
+  ${btn('leave', 'Return to the city', 'map', 'City only')}
+ </div>
+ ${lyrics}
+ ${listening}
+</div>
+<div class="nr-view">
+  ${btn('auto', 'Watch the view and television', 'loop', 'Auto')}
+  ${btn('film', 'Film · follow the bus between the scenes', 'film', 'Film')}
+  ${btn('screen', 'Look at the television', 'lines', 'TV')}
+  ${btn('window', 'Look out of the window', 'pane', 'View')}
+  ${btn('guest', 'Look at your seatmate', 'friend', 'Guest')}
+  ${btn('free', 'Look around freely', 'expand', 'Free')}
+  ${btn('stand', 'Stand in the aisle while Mr. March drives', 'stand', 'Stand')}
+  ${btn('walk', 'Walk back to the cab and take the wheel · Shift + B', 'steps', 'Walk up')}
+  ${btn('wheel', 'Take the wheel immediately · B', 'wheel', 'Drive')}
+</div>
+<div class="nr-return" hidden>
+  <span>Last stop</span>
+  ${btn('stay', 'Log this shift and keep riding the same bus', 'loop', 'Keep riding')}
+  ${btn('signoff', 'Close the doors and review the completed shift', 'check', 'End shift')}
+</div>
+<div class="nr-copy" role="status" lang="en" hidden></div>
+<div class="nr-warning" role="status"></div>`;
+export class AlbumRail {
+  readonly node = document.createElement('div');
+  private map = new Map<string, HTMLElement>();
+  private controller = new AbortController();
+  readonly remote = new RecordRemote(this.node, this.controller.signal);
+  private active = '';
+  private timer = 0;
+  private seenMove = 0;
+  private welcomed?: string;
+  private extra = false;
+  private levels: Listening;
+  private book: Songbook;
+  private dim = false;
+  private hold = false;
+  private drag = false;
+  private driveText = true;
+  private readonly readout = new Readout();
+  private seatText: 'auto' | 'on' | 'off' = 'auto';
+  private mode = '';
+  private lastWarn = '';
+  private until = 0;
+  private duty: Duty;
+  private lib: Library;
+  private player: Conductor;
+  private seat: AlbumSaloon;
+  private call: (key: string) => void;
+  private get<T extends HTMLElement = HTMLElement>(selector: string) {
+    if (!this.map.has(selector)) this.map.set(selector, this.node.querySelector<HTMLElement>(selector)!);
+    return this.map.get(selector)! as T;
+  }
+  private b(k: string) {
+    return this.get<HTMLButtonElement>('[data-night="' + k + '"]');
+  }
+  constructor(
+    duty: Duty,
+    lib: Library,
+    player: Conductor,
+    seat: AlbumSaloon,
+    call: (k: string) => void,
+    adjust: () => void,
+  ) {
+    this.duty = duty;
+    this.lib = lib;
+    this.player = player;
+    this.seat = seat;
+    this.call = call;
+    this.node.className = 'night-rail';
+    this.node.innerHTML = dashboard;
+    this.levels = new Listening(this.node, adjust);
+    this.book = new Songbook(this.node, player);
+    document.body.append(this.node);
+    this.node.addEventListener('click', (e) => {
+      const el = (e.target as Element).closest<HTMLButtonElement>('button');
+      if (!el) return;
+      if (this.book.activate(el)) return;
+      el.blur();
+      this.act(el.dataset.night!);
+    });
+    const slider = this.get<HTMLInputElement>('input');
+    slider.oninput = () => {
+      if (!this.drag) {
+        this.hold = player.paused;
+        this.drag = true;
+        player.pause();
+      }
+      this.get('.nr-extra b').textContent = clockText(+slider.value);
+    };
+    slider.onchange = slider.onblur = () => this.finishDrag();
+    slider.onkeydown = (event) => event.stopPropagation();
+    for (const type of ['pointerdown', 'pointermove', 'keydown', 'focusin', 'resize'])
+      window.addEventListener(type, () => this.wake(), { signal: this.controller.signal, passive: true });
+    this.wake();
+  }
+  private finishDrag() {
+    if (!this.drag) return;
+    this.drag = false;
+    this.player.seek(+this.get<HTMLInputElement>('input').value);
+    if (!this.hold) this.player.play();
+  }
+  private wake() {
+    this.seenMove = performance.now();
+    if (this.dim) {
+      this.node.classList.remove('nr-dim');
+      document.body.classList.remove('listening');
+      this.dim = false;
+    }
+  }
+  say(text: string) {
+    this.lastWarn = text;
+    this.until = performance.now() + 4800;
+    this.get('.nr-warning').textContent = text;
+    this.wake();
+  }
+  private position() {
+    const f = this.player.frame;
+    const slider = this.get<HTMLInputElement>('input');
+    slider.max = String(f?.duration ?? 1);
+    slider.value = String(f?.time ?? 0);
+    this.get('.nr-extra b').textContent = clockText(f?.time ?? 0);
+  }
+  private open(on: boolean) {
+    if (!on) this.finishDrag();
+    else this.position();
+    this.book.close();
+    this.levels.open(false);
+    this.extra = on;
+    if (on) this.book.update(this.seat.seated, false);
+    this.get('.nr-listen').hidden = !on;
+    this.b('scope').setAttribute('aria-expanded', String(on));
+  }
+  private act(key: string) {
+    const player = this.player;
+    const n = player.current;
+    this.wake();
+    this.timer = 0;
+    switch (key) {
+      case 'stay':
+        if (this.duty.stayAboard()) this.get('.nr-return').hidden = true;
+        break;
+      case 'signoff':
+        if (this.duty.canStay) this.call('signoff');
+        break;
+      case 'next':
+        player.next();
+        break;
+      case 'play':
+        player.transport();
+        break;
+      case 'before':
+        player.previous();
+        break;
+      case 'scope':
+        this.open(!this.extra);
+        break;
+      case 'book':
+        this.finishDrag();
+        this.book.open();
+        break;
+      case 'levels':
+      case 'levelsDone':
+        this.finishDrag();
+        this.levels.open(key === 'levels');
+        break;
+      case 'neutral':
+        this.levels.reset();
+        break;
+      case 'lines':
+        if (this.seat.seated)
+          this.seatText = this.seatText === 'auto' ? 'on' : this.seatText === 'on' ? 'off' : 'auto';
+        else this.driveText = !this.driveText;
+        break;
+      case 'follow':
+        this.seat.follow = !this.seat.follow;
+        break;
+      case 'earlier':
+      case 'later':
+      case 'reset':
+        if (n)
+          player.sleeve.adjust(
+            n,
+            key === 'reset' ? 0 : player.sleeve.offset(n) + (key === 'earlier' ? 0.25 : -0.25),
+          );
+        break;
+      case 'leave':
+        this.open(false);
+        player.home();
+        break;
+      default:
+        this.open(false);
+        this.call(key);
+    }
+  }
+  hide() {
+    if (this.dim) this.wake();
+    this.node.hidden = true;
+  }
+  step(dt: number, visible: boolean, clean: boolean, quiet: boolean) {
+    const n = this.node,
+      d = this.duty,
+      p = this.player,
+      s = this.seat;
+    const seated = s.seated;
+    if (!visible || clean || d.foot.walk.active) {
+      this.hide();
+      return;
+    }
+    this.node.hidden = false;
+    // Captions share their frame with the physical screens after a seek,
+    // even while less time-sensitive control updates are throttled.
+    const f = p.frame;
+    const playing = p.performing && f;
+    if (this.extra) {
+      if (this.book.shown && (!playing || !seated)) this.open(false);
+      else this.book.update(seated, s.follow && !quiet);
+    }
+    const copy = this.get('.nr-copy');
+    const subtitles = seated ? this.seatText === 'on' || (this.seatText === 'auto' && s.outside) : this.driveText;
+    const text = playing && subtitles && !this.extra ? (f.cue?.text ?? '') : '';
+    this.readout.paint(copy, text, text && f && !quiet && s.follow ? readLight(f.cue, f.time) : still);
+    this.timer -= dt;
+    if (this.timer > 0) return;
+    this.timer = 0.047;
+    const turn = this.get('.nr-return');
+    const offered = d.canStay && !this.extra;
+    if (offered && turn.hidden) this.wake();
+    turn.hidden = !offered;
+    const invite = s.invitation;
+    const company = s.settledNeighbor?.name ?? invite?.name;
+    if (company !== this.welcomed) {
+      // Leave the film uninterrupted. In the normal seat view, uncover
+      // the guest's name once when they meet us or a paired seat frees up.
+      if (company && seated && s.looking !== 'film') this.wake();
+      this.welcomed = company;
+    }
+    const now = performance.now();
+    const dim =
+      seated &&
+      p.performing &&
+      !p.paused &&
+      !p.outputStalled &&
+      this.seenMove + 5400 < now &&
+      !this.extra &&
+      !this.node.matches(':focus-within') &&
+      !document.activeElement?.closest('#manhattan .ms-utility') &&
+      !quiet;
+    if (this.dim !== dim) {
+      n.classList.toggle('nr-dim', dim);
+      document.body.classList.toggle('listening', dim);
+      this.dim = dim;
+    }
+    const role = seated ? 'seat' : d.relief.operating ? 'foot' : 'drive';
+    if (this.mode !== role) {
+      this.mode = role;
+      this.wake();
+      n.dataset.role = role;
+    }
+    const status = f?.number ?? p.nextRecord;
+    const key = [
+      p.revision,
+      p.outputStalled,
+      status,
+      Number(seated),
+      !!d.relief.exitRequested,
+      p.paused,
+      p.waiting,
+      p.performing,
+      p.eta,
+      s.looking,
+      quiet,
+      s.neighbor?.name,
+      invite?.name,
+      p.sleeve.offset(p.current),
+      p.sleeve.saved,
+      this.driveText,
+      this.seatText,
+      s.follow,
+      role,
+    ].join('-');
+    if (this.active !== key) {
+      this.active = key;
+      const stopped = 'Waiting for sound. Check your output or mute to keep watching.';
+      const message = p.outputStalled
+        ? stopped
+        : p.warning || (!p.sleeve.saved ? 'Progress stays in this tab. Save it under Local files.' : '');
+      if (message && this.lastWarn !== message) this.say(message);
+      if (!message) {
+        if (this.lastWarn === stopped) this.until = 0;
+        this.lastWarn = '';
+      }
+      this.get('.nr-info b').textContent = f
+        ? f.destination
+        : status
+          ? 'Next · ' + this.lib.track(status).titleEn
+          : 'Songs Between Stops';
+      this.get('.nr-info small').textContent = f
+        ? f.preview
+          ? 'Scenic ride'
+          : albumNumber(f.number)
+        : status
+          ? p.eta
+            ? p.eta + 's'
+            : 'Boarding'
+          : 'Choose a song';
+      n.style.setProperty('--accent', f?.accent ?? '#f6d286');
+      const invitation = invite ? 'Join ' + invite.name + ' by the window' : '';
+      const seatButton = this.b('switch');
+      seatButton.hidden = seated || !!d.relief.exitRequested;
+      seatButton.title = invitation || 'Sit by a window while Mr. March drives';
+      seatButton.setAttribute('aria-label', seatButton.title);
+      seatButton.querySelector('span')!.textContent = invite ? 'Join ' + invite.name.split(' ')[0] : 'Window';
+      seatButton.classList.toggle('nr-invite', !!invite);
+      const replay = p.canReplay;
+      this.b('play').disabled = !replay && !p.performing && !p.waiting && !p.rest;
+      this.b('play').innerHTML = mark(replay ? 'restart' : p.paused ? 'go' : 'hold');
+      const label = replay
+        ? 'Replay ' + this.lib.track(p.current).titleEn
+        : p.performing
+          ? p.paused
+            ? 'Resume song'
+            : 'Pause song'
+          : p.paused
+            ? 'Resume countdown'
+            : 'Hold next song';
+      this.b('play').setAttribute('aria-label', label);
+      this.b('play').title = label;
+      this.b('next').disabled = !p.queue.next;
+      this.b('before').disabled = !p.current || (replay && !p.queue.previousNumber);
+      this.b('follow').hidden = quiet;
+      this.b('follow').setAttribute('aria-pressed', String(s.follow));
+      this.b('lighter').hidden = !seated;
+      this.b('leave').disabled = !p.performing && !p.waiting && !p.rest;
+      const lines = this.b('lines');
+      const setting =
+        seated && this.seatText === 'auto'
+          ? 'Auto'
+          : (seated ? this.seatText === 'on' : this.driveText)
+            ? 'On'
+            : 'Off';
+      lines.setAttribute('aria-pressed', setting === 'Auto' ? 'mixed' : String(setting === 'On'));
+      lines.querySelector('span')!.textContent = 'Lyrics · ' + setting;
+      lines.title =
+        setting === 'Auto'
+          ? 'Show English subtitles when looking away from TV'
+          : 'Extra English subtitles · ' + setting;
+      lines.setAttribute('aria-label', lines.title);
+      const guest = this.b('guest');
+      guest.hidden = !s.neighbor && !invite;
+      guest.classList.toggle('nr-invite', !!invite);
+      if (invite) {
+        guest.title = invitation;
+        guest.setAttribute('aria-label', invitation);
+        guest.removeAttribute('aria-pressed');
+        guest.innerHTML = mark('friend') + '<span></span>';
+        guest.querySelector('span')!.textContent = invite.name.split(' ')[0];
+      } else if (s.neighbor) {
+        const focus = s.looking === 'guest';
+        guest.title = focus ? 'Look at what ' + s.neighbor.name + ' is holding' : 'Look at ' + s.neighbor.name;
+        guest.setAttribute('aria-label', guest.title);
+        guest.setAttribute('aria-pressed', String(focus || s.looking === 'detail'));
+        guest.innerHTML = mark(focus ? 'detail' : 'friend') + '<span></span>';
+        guest.querySelector('span')!.textContent = focus ? 'Closer' : s.neighbor.name.split(' ')[0].slice(0, 7);
+      }
+      this.b('film').hidden = quiet;
+      this.b('walk').hidden = quiet || !!d.relief.exitRequested;
+      for (const k of ['auto', 'film', 'screen', 'window', 'free'])
+        this.b(k).setAttribute('aria-pressed', String(s.looking === k));
+      for (const k of ['earlier', 'later', 'reset']) this.b(k).disabled = !p.performing;
+      const shift = p.sleeve.offset(p.current);
+      this.get('.nr-offset').textContent = (shift > 0 ? '+' : '') + shift.toFixed(2) + 's';
+      this.get<HTMLInputElement>('input').disabled = !p.performing;
+      this.get('.nr-extra span').textContent = clockText(f?.duration ?? 0);
+    }
+    if (f?.preview) n.classList.add('nr-preview');
+    else n.classList.remove('nr-preview');
+    if (this.extra && !this.drag) this.position();
+    if (playing && !f.preview)
+      this.get('.nr-info small').textContent = clockText(f.time) + ' / ' + clockText(f.duration);
+    n.style.setProperty('--played', String(f?.progress ?? 0));
+    this.get('.nr-warning').hidden = !p.outputStalled && now > this.until;
+  }
+  dispose() {
+    this.wake();
+    this.book.dispose();
+    this.controller.abort();
+    this.node.remove();
+  }
+}

@@ -1,0 +1,366 @@
+/* An object on a stationer's ink-blue blotter. The rectangular space on
+   the left doubles as a trackball and as the camera's optical centre. */
+.story[data-phase='pocket'] .story-tools {
+  display: none;
+}
+.story[data-phase='pocket'] .vignette {
+  background: radial-gradient(ellipse 70% 89% at 32% 42%, transparent 20%, #1a0f1922 65%, #160e179c);
+}
+.story .handle-gift {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.52em;
+  color: #264d45;
+  font: 720 1em/1.4 var(--reading);
+  padding: 0.4em 0 0;
+}
+.story .handle-gift svg {
+  width: 0.97em;
+  height: 0.97em;
+}
+.story .pocket {
+  --flax: #fae5c1;
+  --saffron: #f0c57f;
+  --band: clamp(47px, 8.8dvh, 88px);
+  position: absolute;
+  inset: max(var(--top), 3.6dvh) max(var(--right), 5vw) max(var(--bottom), 3.6dvh) max(var(--left), 5vw);
+  display: grid;
+  grid-template-rows: var(--band) 1fr var(--band);
+  font: 460 clamp(16px, 1.25vw, 28px)/1.33 var(--reading);
+  color: var(--flax);
+}
+.pocket :is(header, footer, button),
+.pocket-head,
+.pocket-seal,
+.pocket-options {
+  display: flex;
+  align-items: center;
+}
+.pocket :is(header, footer) {
+  gap: 1em;
+  justify-content: space-between;
+  position: relative;
+}
+.pocket header {
+  border-bottom: 1px solid #ccad7c85;
+}
+.pocket footer {
+  border-top: 1px solid #ccad7c85;
+}
+.pocket-head {
+  font: 575 clamp(20px, 1.937vw, 42px)/1 var(--display);
+  gap: 0.63em;
+}
+.pocket-head svg {
+  width: 1.33em;
+  height: 1.33em;
+  color: var(--saffron);
+  transform: rotate(-16deg);
+}
+.pocket-n {
+  margin-right: auto;
+  padding: 0.39em 0.69em;
+  border-radius: 2em;
+  border: 1px solid #d7b98780;
+  font: 600 0.68em/1.2 var(--mono);
+  color: var(--saffron);
+}
+.pocket footer > span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font: 475 0.88em/1.3 var(--reading);
+  color: #fbecd3cf;
+  white-space: nowrap;
+}
+.story .pocket button {
+  font: 660 1em/1 var(--reading);
+  gap: 0.46em;
+  min-height: 40px;
+  justify-content: center;
+  color: var(--flax);
+  letter-spacing: 0.003em;
+  padding: 0.45em 0.15em;
+  background: none;
+  border: none;
+  border-radius: 5px;
+}
+.story .pocket button svg {
+  width: 1.191em;
+  height: 1.191em;
+}
+.story .pocket .pocket-back svg {
+  color: var(--saffron);
+}
+.pocket-bench {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  align-items: center;
+  min-height: 0;
+  gap: 3vw;
+}
+.pocket-space {
+  height: 100%;
+  width: 100%;
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+}
+.pocket-space:active {
+  cursor: grabbing;
+}
+.pocket-copy {
+  justify-self: center;
+  padding: clamp(23px, 2.97vw, 72px);
+  border: 1px solid #ca9d56;
+  background:
+    radial-gradient(ellipse at 10% 0%, color-mix(in srgb, var(--tint) 9%, transparent), transparent 82%),
+    linear-gradient(151deg, #291c27f8, #1a1019fd);
+  border-radius: 7px;
+  box-shadow:
+    inset 0 0 0 6px #221720,
+    inset 0 0 0 7px #d0914845,
+    0 22px 65px #140d1540;
+  width: min(100%, 30em);
+  max-height: 95%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  pointer-events: auto;
+}
+.pocket-seal {
+  gap: 1em;
+  color: var(--tint);
+}
+.pocket-seal > div {
+  font: 600 0.66em/1.38 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.138em;
+}
+.pocket-seal b {
+  display: block;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--flax);
+  font: 580 1.53em/1.41 var(--reading);
+}
+.pocket-seal .guild-seal {
+  height: 3.08em;
+  width: 3.08em;
+  flex: none;
+  --tag: var(--tint);
+}
+.pocket-copy h2 {
+  font: 610 clamp(31px, 3.25vw, 77px)/1.05 var(--display);
+  color: var(--flax);
+  margin: 0.657em 0 0.342em;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.pocket-copy p {
+  font: 435 1.153em/1.444 var(--reading);
+  color: #f2e5cd;
+  min-height: 4.31em;
+  margin: 0;
+  text-wrap: pretty;
+}
+.pocket-options {
+  border-top: 1px solid #cbaa724d;
+  padding-top: 1.68em;
+  margin-top: 1.4em;
+  gap: 0.64em;
+}
+.story .pocket-options button {
+  border: 1px solid #caa9718f;
+  font-size: 0.89em;
+  flex: 1;
+  border-radius: 2em;
+  min-height: 43px;
+  padding: 0.738em 0.264em;
+}
+.story .pocket-options button:first-child {
+  color: #30212a;
+  background: linear-gradient(#f8dcaa, #e3b671);
+  flex: 1.24;
+}
+.story .pocket button:is(:hover, :focus-visible) {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.story .pocket-options button:is(:hover, :focus-visible) {
+  color: #1a111c;
+  background: #f8dfb2;
+}
+@media (max-width: 920px), (max-height: 525px) {
+  .story .pocket {
+    --band: 46px;
+    inset: var(--top) var(--right) var(--bottom) var(--left);
+  }
+  .pocket-bench {
+    grid-template-columns: 1.09fr 1fr;
+    gap: 1.26vw;
+  }
+  .pocket-copy {
+    padding: 1.271em;
+  }
+  .pocket-seal .guild-seal {
+    height: 2.286em;
+    width: 2.286em;
+  }
+  .pocket-copy h2 {
+    margin: 0.516em 0 0.352em;
+    font-size: 1.83em;
+  }
+  .pocket-copy p {
+    font-size: 1.09em;
+  }
+  .pocket-key {
+    display: none;
+  }
+  .pocket-options {
+    padding: 0;
+    margin-top: 0.747em;
+    border: 0;
+  }
+}
+@media (max-height: 510px) and (min-aspect-ratio: 1/1) {
+  .story .pocket {
+    font-size: 15px;
+    --band: 39px;
+    top: max(5px, env(safe-area-inset-top));
+    bottom: max(5px, env(safe-area-inset-bottom));
+  }
+  .pocket-copy {
+    padding: 13px 18px;
+    max-height: 98%;
+  }
+  .pocket-seal .guild-seal {
+    height: 1.84em;
+    width: 1.84em;
+  }
+  .pocket-copy h2 {
+    font-size: 1.608em;
+    margin: 0.367em 0 0.226em;
+  }
+  .pocket-copy p {
+    line-height: 1.287;
+    min-height: 3.861em;
+    font-size: 1.04em;
+  }
+  .pocket-options {
+    margin-top: 0.538em;
+  }
+  .story .pocket-options button {
+    min-height: 38px;
+    padding: 0.568em 0.227em;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .story .pocket {
+    font-size: clamp(15px, 2.61vw, 24px);
+  }
+  .pocket-bench {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 0;
+  }
+  .pocket-space {
+    position: relative;
+    z-index: 1;
+  }
+  .pocket-copy {
+    max-height: 39dvh;
+    width: min(98%, 35em);
+    padding: 0.92em 1.336em 1.12em;
+    margin-bottom: 0.69em;
+  }
+  .pocket-copy h2 {
+    margin: 0.231em 0 0.271em;
+    font-size: 1.641em;
+  }
+  .pocket-copy p {
+    font-size: 1.087em;
+    min-height: 3.945em;
+    line-height: 1.308;
+  }
+  .pocket-key,
+  .pocket-head svg {
+    display: none;
+  }
+  .pocket-options {
+    padding: 0;
+    border: 0;
+    margin-top: 0.678em;
+  }
+  .pocket-seal {
+    gap: 0.565em;
+  }
+  .pocket-seal .guild-seal {
+    width: 2.07em;
+    height: 2.07em;
+  }
+  .pocket-seal > div {
+    font-size: 0.587em;
+  }
+  .pocket-head {
+    font-size: 1.251em;
+  }
+  .pocket :is(header, footer) {
+    gap: 0.5em;
+  }
+  .pocket-n {
+    padding: 0.34em 0.471em;
+  }
+}
+@media (max-width: 470px) {
+  .pocket footer button span {
+    display: none;
+  }
+  .story .pocket footer button {
+    min-width: 44px;
+  }
+}
+@media (max-width: 355px) {
+  .pocket-n {
+    display: none;
+  }
+  .pocket-options button svg {
+    display: none;
+  }
+}
+
+@media (max-height: 375px) and (min-aspect-ratio: 1/1) {
+  .story .pocket {
+    --band: 37px;
+  }
+  .pocket-copy {
+    padding: 11px 15px;
+  }
+  .pocket-copy p {
+    min-height: 3.46em;
+    line-height: 1.245;
+    font-size: 1em;
+  }
+  .pocket-copy h2 {
+    font-size: 1.45em;
+  }
+}
+@media (max-height: 695px) and (max-aspect-ratio: 1/1) {
+  .pocket-copy {
+    padding: 12px 17px;
+    max-height: 44dvh;
+  }
+  .pocket-copy p {
+    min-height: 3.85em;
+    font-size: 1em;
+  }
+  .pocket-copy h2 {
+    font-size: 1.397em;
+  }
+  .pocket-options {
+    margin-top: 0.412em;
+  }
+  .story .pocket-options button {
+    min-height: 36px;
+  }
+}

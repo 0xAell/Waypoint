@@ -1,0 +1,395 @@
+.story[data-phase='seat'] .layer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: var(--top) var(--right) var(--bottom) var(--left);
+  background: linear-gradient(90deg, transparent 40%, #160d155a 73%, #170f1d99);
+}
+.coat-check {
+  --ink: #2c1f26;
+  --paper: #fbecd0;
+  --foiling: #f2ce90;
+  --v: clamp(10px, 1.88vh, 20px);
+  --h: clamp(15px, 1.65vw, 25px);
+  display: grid;
+  gap: var(--v);
+  width: min(41vw, 430px);
+  max-height: 100%;
+  overflow: auto;
+  padding-block: calc(1.21 * var(--v)) var(--v);
+  color: var(--paper);
+  font: 500 clamp(15px, 1.252vw, 18px)/1.22 var(--reading);
+  background: radial-gradient(ellipse at 12% -8%, #412e35, #281b24 59%, #1d131c);
+  border: 1px solid #f7daa861;
+  border-radius: 18px;
+  box-shadow:
+    inset 0 2px 1px #fff2,
+    0 3px 4px #130c1473,
+    0 28px 44px #0f0a1078;
+  pointer-events: auto;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  animation: duty-card 0.26s ease-out;
+}
+.coat-check header,
+.coat-check footer,
+.buckle-rail {
+  display: flex;
+  gap: 0.55em;
+  align-items: center;
+  padding-inline: var(--h);
+}
+.coat-check header > div:nth-child(2) {
+  flex: 1;
+}
+.coat-check .story-tools {
+  position: static;
+  gap: 0.39em;
+}
+.coat-check .story-tools .round {
+  width: 42px;
+  height: 42px;
+  background: #160d1777;
+}
+.coat-check small,
+.coat-check blockquote b {
+  display: block;
+  font: 680 clamp(10px, 0.79vw, 12px)/1.35 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.091em;
+  color: var(--foiling);
+}
+.coat-check h2 {
+  font: 675 2em/1.07 var(--display);
+  letter-spacing: -0.047em;
+  margin: 0;
+}
+.coat-check .locker {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 3px double #673417;
+  outline: 1px solid #f1d39b;
+  text-shadow: 0 1px 1px #fbefd4c4;
+  color: #4f2328;
+  background: linear-gradient(154deg, #dfbb7b, #f9e7bd, #dcb076);
+  box-shadow: 0 2px 8px #170e188e;
+  width: 1.6em;
+  height: 1.74em;
+  font: 730 1.53em/1 var(--display);
+  letter-spacing: -0.039em;
+  border-radius: 15px 15px 6px 6px;
+  margin: 0.12em 0.094em;
+}
+.coat-check blockquote {
+  font: 550 calc(1.1em * var(--cap-scale))/1.295 var(--reading);
+  margin: 0 var(--h);
+  text-wrap: pretty;
+}
+.coat-check blockquote b {
+  margin-bottom: 0.31em;
+}
+.coat-check button:not(.round) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.412em;
+  padding: 0.41em 0.651em;
+  font: 670 0.943em/1.18 var(--reading);
+  text-align: center;
+  border-radius: 10px;
+  min-height: 44px;
+  border: 1px solid #efd5ab55;
+  background: #ffffff0a;
+  color: inherit;
+  cursor: pointer;
+}
+.coat-check button > svg {
+  flex-shrink: 0;
+  width: 1.16em;
+  height: 1.16em;
+}
+.coat-check button.scarf-job,
+.coat-check footer button:last-child {
+  color: var(--ink);
+  background: var(--foiling);
+  box-shadow:
+    inset 0 1px #fff5,
+    0 2px 1px #31182722;
+}
+.coat-check button.scarf-job {
+  font-size: 1.096em;
+  justify-content: space-between;
+  margin-inline: var(--h);
+}
+.coat-check footer button {
+  flex: 1;
+}
+.coat-check footer button:first-child {
+  border-color: transparent;
+  background: transparent;
+  padding-inline: 0;
+}
+.buckle-rail > span {
+  font-size: 0.904em;
+  line-height: 1.22;
+  max-width: 15em;
+  color: #fbecd2;
+  text-wrap: pretty;
+}
+.coat-check .buckle-rail {
+  gap: 1em;
+}
+.coat-check .buckle-rail button {
+  flex: 1;
+  text-align: left;
+  min-height: 52px;
+  padding-inline: 0.88em;
+  font-size: 1.012em;
+  background: #2d6f6257;
+  border-color: #92dbbb5e;
+}
+.coat-check .buckle-rail button:last-child {
+  justify-content: space-between;
+  flex: 1.373;
+  background: #1d121a;
+}
+.coat-check .buckle-rail button:first-child svg {
+  color: var(--foiling);
+  width: 1.55em;
+  height: 1.55em;
+}
+.coat-check button small {
+  font-size: 0.629em;
+}
+.return-stubs {
+  color: var(--ink);
+  display: grid;
+  padding: var(--v) calc(var(--h) - 0.34em);
+  background: radial-gradient(at 8% 0%, #fbedd1, #edd6ae);
+}
+.return-stubs small {
+  display: flex;
+  justify-content: space-between;
+  color: #704226;
+  padding: 0 0.61em 0.5em;
+  font-weight: 760;
+}
+.return-stubs small i {
+  font-style: normal;
+  font-weight: 560;
+  letter-spacing: 0.032em;
+}
+.coat-check .return-stubs button {
+  display: grid;
+  gap: 0.617em;
+  grid-template-columns: 2.51em auto max-content max-content 1em;
+  justify-content: stretch;
+  text-align: left;
+  font-size: 1.001em;
+  padding: 0.353em 0.293em;
+  background: transparent;
+  border: 0;
+  border-top: 1px dashed #71391949;
+  border-radius: 1px;
+}
+.coat-check .return-stubs b {
+  font-weight: 725;
+  letter-spacing: -0.023em;
+}
+.coat-check .return-stubs button > svg:first-child {
+  width: 2.51em;
+  height: 2.51em;
+}
+.coat-check .return-stubs button > svg:last-child {
+  width: 1em;
+}
+.return-stubs span {
+  display: inline-flex;
+  gap: 0.207em;
+  align-items: center;
+  font: 680 0.791em/1 var(--mono);
+}
+.return-stubs span svg {
+  width: 1.27em;
+  height: 1.27em;
+  color: #8f4222;
+  stroke-width: 2;
+}
+.coat-check .return-stubs span + span svg {
+  color: #2d5048;
+}
+@media (hover: hover) {
+  .coat-check button:not(.round):hover {
+    background: #f0dcb91f;
+    box-shadow: inset 0 0 0 2px #f7d9a49c;
+  }
+  .coat-check button.scarf-job:hover,
+  .coat-check footer button:last-child:hover {
+    background: #f9e6be;
+  }
+  .coat-check .return-stubs button:hover {
+    background: #93481c16;
+    box-shadow: inset 0 0 0 1px #68351971;
+    border-radius: 8px;
+  }
+}
+@media (max-width: 840px), (max-height: 560px) {
+  .coat-check {
+    width: min(48vw, 385px);
+    font-size: 14px;
+    --v: 9px;
+    --h: 13px;
+  }
+  .coat-check header .story-tools .round {
+    width: 37px;
+    height: 37px;
+  }
+  .coat-check .locker {
+    font-size: 1.28em;
+  }
+  .coat-check .return-stubs button {
+    gap: 0.45em;
+    padding: 0.22em 0.35em;
+    min-height: 42px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .story[data-phase='seat'] .layer {
+    align-items: flex-end;
+    justify-content: center;
+    background: linear-gradient(transparent 30%, #181119a3);
+  }
+  .coat-check {
+    width: min(100%, 473px);
+    max-height: 61%;
+    --h: 14px;
+    --v: clamp(7px, 1.35vh, 15px);
+    font-size: clamp(14px, 3.77vw, 18px);
+  }
+}
+@media (max-height: 470px), (max-aspect-ratio: 1/1) and (max-height: 750px) {
+  .coat-check {
+    --v: 6px;
+    --h: 10px;
+    font-size: 13px;
+    border-radius: 13px;
+  }
+  .coat-check h2 {
+    font-size: 1.62em;
+  }
+  .coat-check .story-tools {
+    gap: 5px;
+  }
+  .coat-check button:not(.round),
+  .coat-check .return-stubs button,
+  .coat-check .buckle-rail button {
+    min-height: 36px;
+    padding-block: 0.223em;
+  }
+  .coat-check .return-stubs button > svg:first-child {
+    width: 2.21em;
+    height: 2.21em;
+  }
+  .coat-check .return-stubs button {
+    grid-template-columns: 2.21em auto max-content max-content 1em;
+  }
+  .coat-check .buckle-rail {
+    gap: 0.61em;
+  }
+}
+@media (min-aspect-ratio: 1.001/1) and (max-width: 650px) {
+  .coat-check {
+    width: 56vw;
+    --h: 9px;
+    --v: 5px;
+    font-size: 12.5px;
+  }
+  .coat-check .return-stubs button {
+    gap: 0.33em;
+  }
+  .coat-check .locker {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 1/1) and (max-height: 600px) {
+  .coat-check {
+    max-height: 66%;
+  }
+}
+
+/* On a short screen the three stubs sit side by side. Leave the type
+ * on Nell’s line at the chosen caption size. */
+@media (max-height: 405px), (max-aspect-ratio: 1/1) and (max-height: 626px) {
+  .coat-check {
+    --v: 5px;
+  }
+  .coat-check .return-stubs {
+    display: flex;
+    flex-wrap: wrap;
+    padding-inline: 3px;
+  }
+  .coat-check .return-stubs small {
+    width: 100%;
+    padding-inline: 8px;
+    padding-bottom: 4px;
+  }
+  .coat-check .return-stubs button {
+    flex: 1;
+    grid-template-columns: repeat(2, 1fr);
+    justify-items: center;
+    text-align: center;
+    align-content: center;
+    padding: 4px 2px;
+    font-size: 12px;
+    min-height: 41px;
+    gap: 5px 1px;
+  }
+  .coat-check .return-stubs button + button {
+    border-left: 1px dashed #71391949;
+  }
+  .coat-check .return-stubs button > svg {
+    display: none;
+  }
+  .coat-check .return-stubs button b {
+    grid-column: span 2;
+    max-width: 5.31em;
+    line-height: 1.03;
+    text-wrap: balance;
+  }
+  .coat-check .return-stubs span {
+    font-size: 10px;
+    gap: 2px;
+  }
+  .coat-check .return-stubs span svg {
+    width: 1.16em;
+    height: 1.16em;
+  }
+  .coat-check blockquote b {
+    display: inline;
+    margin-right: 0.25em;
+  }
+  .coat-check blockquote {
+    line-height: 1.13;
+    font-size: calc(1em * var(--cap-scale));
+  }
+}
+@media (max-height: 335px) {
+  .coat-check {
+    --v: 4px;
+    --h: 8px;
+  }
+  .coat-check .return-stubs small {
+    padding-bottom: 2px;
+  }
+  .coat-check button.scarf-job,
+  .coat-check footer button {
+    min-height: 32px;
+  }
+  .coat-check .buckle-rail button {
+    font-size: 12.8px;
+  }
+  .story[data-phase='seat'] .layer {
+    padding-block: 6px;
+  }
+}

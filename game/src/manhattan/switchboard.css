@@ -1,0 +1,125 @@
+/* Flush switch bank on the right-hand console. */
+.ms-before-line{display:flex;align-items:center;justify-content:space-between;margin-top:.52em;color:#3e2d3a}
+.ms-before-line .ms-before{padding:.66em .3em;background:transparent;text-decoration:underline;text-underline-offset:.24em;font-weight:680;font-size:.94em}
+.ms-before-line small{font:600 .8em var(--mono)}
+#manhattan .ms-pull{display:grid;grid-template-columns:1fr 1.03fr;gap:.5em}
+#manhattan .ms-pull button{font-size:1.1em;font-weight:760;border-radius:.37em;text-align:left;justify-content:space-between;min-width:0;gap:.2em;min-height:3.65em;padding:.6em .82em}
+.ms-pull small{display:block;margin-top:.32em;font-size:.73em;line-height:1.15;font-weight:540;letter-spacing:0}
+.ms-pull .ms-operator{background:linear-gradient(#412e3b,#30202c);color:#fcf1dc!important}
+.ms-pull .ms-operator small{color:#e1d5c2}
+.ms-pull .ms-operator:hover{background:#384058}
+.ms-road [data-city=desk] span{font-weight:740;font-size:.9em}
+.ms-circuit{position:absolute;z-index:1;top:calc(var(--top) + 4.47em);right:var(--right);font-size:clamp(12px,.9vw,19px);width:21.3em;padding:.84em .78em .8em;max-height:calc(100dvh - 14em - var(--top) - var(--bottom));overflow:auto;pointer-events:auto;scrollbar-width:thin;scrollbar-color:#555e75 #2b1d26;overscroll-behavior:contain}
+.ms-circuit header{display:flex;align-items:center;gap:.6em;padding:0 .24em .75em;font:650 .92em/1.1 var(--mono);text-transform:uppercase;letter-spacing:.067em}
+.ms-circuit header span{color:var(--dim)}
+.ms-circuit header b{margin-left:auto;color:var(--taxi)}
+.sb-display{background:#160e13ee;box-shadow:inset 0 0 0 1px #4c5261,inset 0 .18em .19em #000b;border-radius:.46em;margin-bottom:.7em;padding:.77em .69em;font:560 .88em/1.25 var(--mono);color:#c5bcb0;font-variant-numeric:tabular-nums}
+.sb-row,.sb-extra,.sb-data{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.37em}
+.sb-row+.sb-row,.sb-extra{margin-top:.37em}
+.sb-extra,.sb-data{grid-template-columns:1fr 1fr}
+.sb-data{margin-top:.78em;row-gap:.42em;column-gap:1.36em}
+.sb-data span{display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
+.sb-display b{color:var(--mint);font-weight:600}
+.sb-gauge b{display:block;margin:.07em 0;font-size:1.55em}
+.sb-gauge i{display:block;width:94%;height:4px;border-radius:.72em;background:linear-gradient(to right,var(--mint) var(--charge),#402f37 var(--charge))}
+.sb-display .low b{color:#ff9474}
+.sb-gauge.low i{--mint:#ff9474}
+#manhattan .ms-circuit button{box-shadow:inset 0 .1em #fff2,0 .15em #10090f;background:linear-gradient(#41303c,#382833);font-weight:625;font-size:.947em;min-height:3.2em;padding:.48em .2em;gap:.48em;min-width:0}
+#manhattan .ms-circuit button:hover{background:#434c65}
+#manhattan .ms-circuit button[aria-pressed=true]{background:#1f3832;color:var(--mint);box-shadow:inset 0 .13em .22em #140c1083,inset 0 -.15em #54c7a4}
+#manhattan .ms-circuit button:disabled{cursor:default;opacity:.72}
+#manhattan .ms-circuit button.ready{background:var(--taxi);color:#2a1e2a}
+#manhattan .ms-circuit .hazard{background:#fe6446;color:#201d17}
+#manhattan .ms-circuit kbd{background:transparent;box-shadow:none;border:1px solid #c4b7a556;border-radius:.26em;padding:.08em .25em;font:630 .91em/1 var(--mono);color:var(--dim)}
+#manhattan .ms-circuit button.ready kbd{border-color:#7c6323;color:inherit}
+#manhattan .quick :is(.sb-start,.sb-switch,[data-city=knee],[data-city=ramp]){display:none}
+#manhattan .quick .sb-boarding{grid-template-columns:100%}
+@media(max-width:1030px),(max-height:720px){
+ .ms-circuit{font-size:12px;top:calc(var(--top) + 3.96em)}
+ .ms-road [data-city=desk] span{display:none}
+}
+@media(max-height:660px),(max-width:620px){
+ .ms-circuit{font-size:11.5px}
+ .sb-row>button kbd{display:none}
+ .ms-circuit header{padding-bottom:.43em}
+ .ms-circuit .sb-data{display:none}
+ .ms-circuit .sb-display{font-size:1em;margin-bottom:.39em}
+}
+@media(max-width:620px){
+ #manhattan .ms-pull button{padding:.44em .55em;min-height:4.3em;font-size:1em}
+ #manhattan .ms-pull button svg{display:none}
+ #manhattan .ms-pull .ms-yes{flex-direction:row}
+ .ms-road .ms-utility{display:grid;grid-template-columns:repeat(3,1fr)}
+ .ms-road .ms-utility button[data-city=desk]{grid-row:span 2}
+ #manhattan .ms-road .ms-utility button{min-width:clamp(30px,9.5vw,42px);min-height:3.12em}
+ .ms-circuit{font-size:clamp(11px,3.1vw,14px);top:calc(var(--top) + 93px);right:var(--right);max-height:calc(100dvh - var(--top) - var(--bottom) - 267px)}
+ .open-desk .ms-glass{display:none}
+ .ms-road.open-desk :is(.ms-conversation,.ms-center){max-width:calc(100vw - var(--right) - var(--left))}
+ .ms-road.open-desk .ms-note{display:none}
+}
+@media(max-width:620px) and (max-height:670px){
+ .ms-circuit{width:calc(100vw - var(--right) - var(--left));padding:.48em;top:calc(var(--top) + 88px)}
+ .ms-circuit .sb-extra{grid-template-columns:repeat(4,1fr)}
+ .ms-circuit header{display:none}
+ .ms-circuit .sb-display{padding:.46em}
+ .sb-gauge b{display:inline;margin-left:.21em;font-size:1.14em}
+ .sb-gauge i{margin-top:.37em}
+}
+@media(min-width:621px) and (max-height:520px){
+ .ms-circuit{font-size:11px;width:min(350px,46vw);top:calc(var(--top) + 48px);max-height:calc(100dvh - var(--top) - var(--bottom) - 53px);padding:.61em}
+ .ms-circuit .sb-extra{grid-template-columns:repeat(4,1fr)}
+ #manhattan .ms-road.open-desk :is(.ms-commands,.ms-go,.ms-note){display:none}
+ #manhattan .ms-road.open-desk .ms-center{left:calc(var(--left) + 16.8em);right:calc(var(--right) + min(350px,46vw) + .75em);transform:none;max-width:none;width:auto;font-size:11px}
+ .open-desk .ms-conversation{display:none}
+}
+@media(max-height:380px) and (min-width:621px){
+ .ms-circuit header{display:none}
+ .ms-circuit{top:calc(var(--top) + 46px)}
+}
+
+.ms-clearance,.ms-clearance svg{position:absolute;inset:0;width:100%;height:100%;color:#a5ffb7;filter:drop-shadow(0 1px 1px #100a0e)}
+.ms-clearance span{position:absolute;top:.28em;left:.34em;font:640 max(9px,.82em) var(--mono);text-transform:uppercase;color:white;letter-spacing:.02em;background:#1c131ada;padding:.14em .39em;border-radius:.21em}
+.ms-clearance.caution span{background:#8d2b35}
+
+/* With a short windscreen, keep the door valves and the inspection row
+   within the reach of one thumb. The desk folds away for driving. */
+@media (min-width:480px) and (max-height:437px),
+       (min-width:480px) and (max-width:620px) and (max-height:530px) {
+  #manhattan .open-desk .ms-utility { display:flex }
+  #manhattan .open-desk :is(.ms-commands,.ms-go,.ms-note,.ms-conversation,.ms-glass){display:none}
+  #manhattan .ms-road.open-desk .ms-center {
+    top:48%;
+    right:auto;
+    bottom:auto;
+    left:var(--left);
+    width:calc(40vw - var(--left));
+    transform:translateY(-50%);
+    font-size:11px;
+  }
+}
+/* Compact tray also fits between the route strip and the pedals when
+   a driver holds a phone upright or resizes a tablet window. */
+@media (min-width:480px) and (max-height:437px),
+       (max-width:620px) and (max-height:855px),
+       (min-width:621px) and (min-height:521px) and (max-height:752px) {
+  .ms-circuit:not([hidden]) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:.4em;
+    top:calc(var(--top) + 49px);
+    width:min(365px,56vw);
+    max-height:calc(100dvh - var(--top) - var(--bottom) - 49px);
+    font-size:11px;
+    padding:.55em;
+  }
+  .ms-circuit header, .ms-circuit .sb-data { display:none }
+  .ms-circuit .sb-display, .ms-circuit .sb-look, .ms-circuit>.sb-extra:not(.sb-valves) { grid-column:1/-1 }
+  .ms-circuit .sb-display { padding:.37em; margin:0; }
+  .ms-circuit .sb-gauge b { display:inline; margin-left:.21em; font-size:1.12em }
+  .ms-circuit .sb-gauge i { margin-top:.35em }
+  .ms-circuit .sb-valves { grid-template-columns:1fr 1fr }
+  .ms-circuit>.sb-extra:not(.sb-valves) { grid-template-columns:repeat(4,1fr) }
+  .ms-circuit :is(.sb-extra,.sb-row,.sb-look) { margin:0 }
+  .ms-circuit .sb-look {padding-top:.4em}
+  #manhattan .ms-circuit button { min-height:clamp(36px,12.6vh,44px); padding:.38em .1em }
+}

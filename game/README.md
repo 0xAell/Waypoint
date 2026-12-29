@@ -1,0 +1,126 @@
+# Waypoint
+
+[**Play in your browser**](https://0xaell.github.io/Waypoint/) · [Watch the trailer](https://0xaell.github.io/Waypoint/film/) · [Download for offline play](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/Waypoint.zip) · [Song and film catalog](../README.md#watch-the-films)
+
+## One bus, three ways to travel
+
+A late bus is pulling up to the curb. The driver has a blue pencil clipped to the timetable. A clockwork ticket courier is carrying a suitcase. Behind the last row, someone is opening a bakery.
+
+| At the wheel | At the window | Down the aisle |
+| --- | --- | --- |
+| [![Evelyn’s gloved hands at the wheel](docs/media/through/dash.jpg)](https://0xaell.github.io/Waypoint/#13M) | [![Lights over Lantern Marsh](public/Views/119.webp)](https://0xaell.github.io/Waypoint/#ride/82.68.119) | [![Pip’s ticket showing row twelve](src/waypoint/prints/ticket.jpg)](https://0xaell.github.io/Waypoint/#aisle) |
+| [Take the 13M](https://0xaell.github.io/Waypoint/#13M) through Museum Mile. Line up the doors at the curb. Wait for the last rider. | [Take a nine-minute ride](https://0xaell.github.io/Waypoint/#ride/82.68.119) with three visitors and a view of the marsh. | [Meet Pip](https://0xaell.github.io/Waypoint/#aisle) at Central. There is a scarf in row twelve. Nell only remembers eleven rows. |
+
+## Songs Between Stops
+
+While Evelyn works a route, she writes to a friend who once taught her the tight turns. The letters show up on a little display by her wheel and on the televisions down the aisle. You can take a window seat and let Mr. March do the driving.
+
+- Pick [one of six short rides](docs/letters-from-the-road.md), or use [Trips](https://0xaell.github.io/Waypoint/#trips) to plan by time, choose unvisited places or find a passenger to sit with. A trip’s estimate includes the city intervals. Allow extra time for boarding.
+- In [Songs Between Stops](https://0xaell.github.io/Waypoint/#songs), choose **Take the wheel** or **Window seat**. The bus comes back to Manhattan between destinations. The journey clock also directs the passenger’s gestures, the lights outside and the two reading displays.
+- Look for **Photos & credits** for a closer view of the street, visiting rider and their keepsake. Open a song’s listening notes to follow the recording or lyric film outside the game.
+- [My passport](https://0xaell.github.io/Waypoint/#passport) connects your street duties, the story and the twelve sets. Each completed stamp comes with a printable postcard. Every route is available from the start.
+
+### What you hear
+
+Eighty-nine destinations have their own arrangements of twelve original instrumental pieces. The public game tells Evelyn’s story in English. Source recordings and translated lyric files stay outside the download. The optional **Local files** control lets you bring a matching recording and subtitles into your browser.
+
+[Browse all journeys](../docs/journeys.md) · [Meet the riders](docs/album-travelers.md) · [Read the camera notes](docs/album-worlds.md) · [Inside the saloon](docs/album-saloon.md) · [Play and save](docs/waypoint.md)
+
+## Drive Manhattan
+
+**[Drive Museum Mile](https://0xaell.github.io/Waypoint/#13M)** · [Try the wheel](https://0xaell.github.io/Waypoint/#wheel) · [Watch the trailer · 1m 28s](https://0xaell.github.io/Waypoint/through/) · [Ride the Grand tour](https://0xaell.github.io/Waypoint/#ride/13L/tour/limited) · [Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/Waypoint.zip) · [Field guide · 12 pages](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/through-service-field-guide.pdf)
+
+[![A Fifth Avenue shift from the curb to the cab and out beyond Manhattan, captured in Waypoint](docs/media/through-service.webp)](https://0xaell.github.io/Waypoint/through/)
+
+**South on Fifth. North on Madison.** You’re Evelyn Price, driving the afternoon shift along Central Park. Give the taxi room to pull out. Watch the rear doors in the mirror. Someone asked you to remind them before the museum.
+
+When you get up, the ghost of Silas March takes your seat. Walk down the aisle and listen to the regulars. If you get off to explore, Mr. March will wait for you.
+
+## Take the wheel
+
+| Choose a service | Turnarounds | Distance | Local calls including return | Scheduled |
+| --- | --- | ---: | ---: | ---: |
+| **[13M · Museum Mile](https://0xaell.github.io/Waypoint/#13M)** | East 96th ↔ 79th | 1.90 mi | 12 | 10m 56s |
+| **[13P · Park & Plaza](https://0xaell.github.io/Waypoint/#13P)** | East 79th ↔ 59th | 2.18 mi | 13 | 12m 10s |
+| **[13L · The long run](https://0xaell.github.io/Waypoint/#13L)** | East 96th ↔ 59th | 3.91 mi | 24 | 20m 51s |
+
+For your first run choose **13M → Take the wheel** with **Wheel assist** and **Pedal coach** on. Press **E** to open the doors and again to request closing. Hold **W** to move. Watch the signal and the crosswalk. Use **S** to brake and **X** to turn off the pedal coach.
+
+| [At the wheel · 27s at 60 fps](https://0xaell.github.io/Waypoint/cab/) | [The view ahead](docs/operator.md#set-the-view) |
+| --- | --- |
+| [![Evelyn feeds the wheel through her hands on the turn at East 79th Street](docs/media/through/bend.jpg)](https://0xaell.github.io/Waypoint/cab/) | [![From the cab in the rain with the taxi lane and curbside queues in view](docs/media/through/rain.jpg)](docs/media/through/rain.jpg) |
+| **G** switches steering assist. Steer with **A / D** or pull down on either side of the rim and follow the curve. | **P → Keys → Seat & mirrors** gives you **Full wheel** and **Road ahead**. Hold **[** or **]** for a shoulder check. |
+
+Watch [the turn at East 79th Street](https://0xaell.github.io/Waypoint/cab/). Select **Full turn** and **½ speed** to see how Evelyn changes her grip. Turn on **Keys** to follow the controls from the starter to the horn.
+
+**Operator shift** hands you the starter, selector, air brakes, ramp and kneeling controls. Try [Curb school](https://0xaell.github.io/Waypoint/#school) before taking the [temporary lane past a water main repair](https://0xaell.github.io/Waypoint/#13M/works). Then work a [weekly roster](https://0xaell.github.io/Waypoint/#roster) or serve [stops by request](https://0xaell.github.io/Waypoint/#13M/local/request). The [running card](docs/driver.md) and [cab handbook](docs/operator.md) cover controller, wheel, pedal and touch setups.
+
+## Your relief driver
+
+| [On board](docs/company.md) | [Across the street](docs/borough.md) |
+| --- | --- |
+| [![Mr. March behind the wheel, viewed from the aisle](docs/media/through/handover.jpg)](docs/media/through/handover.jpg) | [![The Sand Inn desk with its luggage cart and tray of postcards](docs/media/through/enter.jpg)](docs/media/through/enter.jpg) |
+| **B** lets March drive. Walk with **W A S D**, greet someone with **F** or sit with **E**. | **Z** opens the street guide. Pin the Sand Inn. **Q** asks March to pull over. **R** walks you back, **E** boards and **B** takes the wheel. |
+
+The [survey](docs/manhattan.md#the-survey) follows the real streets and building footprints along the east edge of Central Park. Each of the 1,341 addresses in the district has a furnished public ground floor. Meet a shopkeeper, pick up an errand or look for the spiral skylight in the Guggenheim. Damaged windows, entrances and furnishings can be repaired. Upper floors and the distant skyline are scenery. The businesses, people, routes and timetables are fictional.
+
+## Where the road goes
+
+**[City only](https://0xaell.github.io/Waypoint/#13M/local)** keeps the road in Manhattan. On the **Ordinary timetable**, most shifts stay in town. An occasional leak in the aisle, a loose roof panel or a lost calf can change the run. Select a journey to try one on purpose.
+
+| [The lost calf](https://0xaell.github.io/Waypoint/#13M/whales) | [Loose work](https://0xaell.github.io/Waypoint/#13M/break) | [High water](https://0xaell.github.io/Waypoint/#13M/tide) |
+| --- | --- | --- |
+| [![Whales above Fifth Avenue](docs/media/through/pod.jpg)](docs/media/through/pod.jpg) | [![March comes round to make a repair](docs/media/through/tools.jpg)](docs/media/through/tools.jpg) | [![The bus under way on Pelagos](docs/media/through/afloat.jpg)](docs/media/through/afloat.jpg) |
+
+[![Driving below the ringed planet on Orison](docs/media/through/orison.jpg)](https://0xaell.github.io/Waypoint/#13L/ember)
+
+The **[Grand tour](https://0xaell.github.io/Waypoint/#13L/tour)** follows a single timetable from Fifth Avenue in 1936, over Lake Vesper, across Orison and Pelagos and into the Canopy District in 2316. Pick a [window seat](https://0xaell.github.io/Waypoint/#ride/13L/tour/limited) and watch for a survey rover taking a sample. **/** opens the camera. [Your album](https://0xaell.github.io/Waypoint/#album) stays with this browser.
+
+## Beyond the last row
+
+Once in a while a paper lands in the tray. Park and press **J**. Eight invitations lead to stories inside the coach. **The last punch** is a quiet murder mystery told through a clipping, three timecards and a clockmaker’s correction. A case can wait in Records.
+
+Press **Y** to visit Pip in the Long Aisle while March works the route. The [depot](https://0xaell.github.io/Waypoint/) still has the full story, Night shift, Free drive and the closed bridge course.
+
+[![Pip walks from the bus to the town beyond the last row](docs/media/long-aisle.webp)](https://0xaell.github.io/Waypoint/watch/)
+
+[The original game guide](docs/long-aisle.md) covers ten neighbours, district puzzles, luggage rescues, mail flights, three endings and the earlier driving modes. [The town inside the coach](docs/alderwick.md) explains how it works.
+
+## From the projection booth
+
+[One More Stop](docs/cinematography.md) follows the scarf, the conductor’s watch, and the last train over Amber Junction. The [trailer](https://0xaell.github.io/Waypoint/film/) has seven playable scene links. Choose an arrow to move from the film into the corresponding stop.
+
+## Play offline or build locally
+
+The [standalone ZIP](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/Waypoint.zip) includes the game, typefaces, voices and effects. Extract the ZIP and open `Waypoint.html` in a WebGL 2 browser. Saves stay local to your browser and origin. Keep a story backup before moving devices. The Manhattan checkpoint stays in the original browser. Export your driving records separately.
+
+Use Node 24 and npm. The game is written in TypeScript with Three.js and Vite.
+
+Keep listening libraries outside `public/`. Vite copies that directory into the website, including files Git ignores. The [media check](scripts/waypoint/public-media.mjs) checks the original sound files against the [voice and effects list](scripts/waypoint/public-audio.json) and [instrumental score](src/waypoint/score.json). It rejects extra tracks and private listening packages at build time.
+
+```sh
+git clone https://github.com/0xAell/Waypoint.git
+cd Waypoint/game
+npm ci
+npm run dev
+```
+
+| Command | What it does |
+| --- | --- |
+| `npx playwright install chromium` | Install the test browser once. |
+| `npm run test:waypoint` | Check the route index, timetables, story text, stamps, passenger poses and street geometry. |
+| `npm run test:boarding` | Start the featured trip from its shared link. Read on the television, swap seats twice and check which visits earn a stamp. Add `-- chromium preview --full` to play all nine minutes. |
+| `npm run test:platform` | Check the ticket desk and verify every original score and journey photograph in a muted browser. |
+| `npm run test:manhattan` | Check geometry, traffic, drive the three circuits, resolve a case and resume a wet shift. |
+| `npm test` | Check driving, physics, animation, story, sound, controls and rendering. |
+| `npm run test:through` | Restore an earlier checkpoint, finish a journey and check all five stops on the Grand tour. |
+| `npm run test:simulation` | Run the deterministic simulation and geometry checks. |
+| `npm run test:streets` | Exercise the city, cab, passengers and other worlds in muted Chromium. |
+| `npm run test:trailer` | Check the cinema pages, captions and playable scene links in a muted browser. |
+| `npm run test:portable` | Build a single offline HTML and exercise it with HTTP disabled. |
+| `npm run archive` | Use Python 3 to check the public audio and numbered photographs against the downloadable build and create `offline/Waypoint.zip`. |
+| `npm run build` | Write the static game to `dist/`. |
+
+[Through Service notes and footage](docs/through-service.md) · [Survey and measurements](docs/manhattan.md) · [Collision model](docs/physics.md) · [Project history](docs/progress.md) · [Next development tickets](docs/roadmap.md) · [Credits and notices](public/licenses/)
+
+[Download the films, offline game and field guides](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1229) · [Source and media notes](NOTICE.md)
