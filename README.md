@@ -25,7 +25,7 @@ The bus has **89 destinations** drawn from the songs below. Each one has a stree
 
 The public game plays twelve original instrumental pieces in different arrangements. English letters appear on the driver’s display and the passenger televisions. Use **Photos & credits** to find the corresponding lyric film, recording or listening notes. If you have your own recording and subtitles, **Local files** lets you play them on the bus.
 
-[All twelve sets](docs/journeys.md) · [Six short rides](game/docs/letters-from-the-road.md) · [Meet the passengers](game/docs/album-travelers.md) · [How to bring your own files](game/docs/waypoint.md#local-files)
+[Illustrated route map (PDF)](docs/Line-13.pdf) · [All twelve sets](docs/journeys.md) · [Six short rides](game/docs/letters-from-the-road.md) · [Meet the passengers](game/docs/album-travelers.md) · [How to bring your own files](game/docs/waypoint.md#local-files)
 
 ## The film collection
 

@@ -4,6 +4,8 @@ Evelyn Price draws the route in blue pencil. Her passengers keep adding stops. P
 
 [Plan by time](https://0xaell.github.io/Waypoint/#trips) · [My passport](https://0xaell.github.io/Waypoint/#passport) · [Six short rides](../game/docs/letters-from-the-road.md) · [All films](../README.md#watch-the-films)
 
+Download the [Line 13 wall map](Line-13.pdf) and open it in a PDF reader. Each photograph takes you to its stop. A red dot marks a guest, and the set names on the left start a whole ride.
+
 ## Timetable
 
 A set includes 18 seconds of Manhattan traffic between stops. Allow a little extra time to board. The music comes from twelve original pieces, arranged to fit each road. English letters appear in the cab and on the passenger screens. The listening notes link to the songs and films that inspired the journeys.
