@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1d1419">
+  <title>After Dark · Waypoint</title>
+  <meta name="description" content="Follow a double row of streetlights down Fifth Avenue. Drag through two views of the same night run in Waypoint.">
+  <meta property="og:title" content="After Dark · Waypoint">
+  <meta property="og:description" content="Watch the lamplight cross a moving city bus. A twenty-second, interactive film from Line 13.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://0xaell.github.io/Waypoint/after-dark/night.jpg">
+  <meta property="og:image:alt" content="A red and ivory Waypoint bus passing under a warm streetlight on Fifth Avenue.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="../waypoint-192.png">
+  <link rel="preload" as="font" href="../film/fraunces.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="avenue.jpg">
+  <link rel="stylesheet" href="after-dark.css">
+  <script src="study.js" defer></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="defs" width="0" height="0"><defs>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 10h6V4m4 0v6h6m0 4h-6v6m-4 0v-6H4"/></symbol>
+    <symbol id="go" viewBox="0 0 24 24"><path d="M6 4.5 20 12 6 19.5Z" fill="currentColor"/></symbol>
+    <symbol id="stop" viewBox="0 0 24 24"><path d="M7.5 5v14m9-14v14" stroke-width="4"/></symbol>
+  </defs></svg>
+  <header>
+    <a class="brand" href="../"><img src="../waypoint.svg" width="42" height="42" alt="">Waypoint</a>
+    <a class="films" href="../film/#programme">Films</a>
+    <a class="drive" href="../#13M/late">Drive at night <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+  </header>
+  <main>
+    <div class="title">
+      <div>
+        <p class="overline"><span>13M</span> Fifth Avenue <i></i> Light study</p>
+        <h1>After Dark</h1>
+      </div>
+      <p class="hint">The left side shows the coach’s own lights. On the right, the streetlamps catch it as it passes. Drag the brass line to compare.</p>
+    </div>
+    <div class="theatre">
+      <section class="player" aria-label="Interactive lighting film">
+        <div class="still">
+          <video muted playsinline preload="none" aria-hidden="true"></video>
+          <canvas width="1280" height="720" role="img" aria-label="Line 13M approaching along Fifth Avenue at night."></canvas>
+          <div class="rule" aria-hidden="true"><b><svg viewBox="0 0 32 20"><path d="m10 4-6 6 6 6m12 0 6-6-6-6"/></svg></b></div>
+          <input class="divider" type="range" min="0" max="100" value="47" step="1" aria-label="Compare the two views" aria-valuetext="47 percent cab light only, 53 percent with streetlamps">
+          <noscript><p>Enable JavaScript to compare both views, or <a href="https://github.com/0xAell/Waypoint/releases/download/v0.1.1230/After-Dark.mp4">watch the HD film</a>.</p></noscript>
+        </div>
+        <div class="controls">
+          <button type="button" class="play" aria-label="Play" title="Play"><svg aria-hidden="true"><use href="#go"/></svg></button>
+          <span class="clock">0:00</span>
+          <input type="range" class="scrub" min="0" max="1199" value="0" step="1" aria-label="Film position">
+          <span class="total">0:20</span>
+          <button type="button" class="speed" aria-pressed="false" aria-label="Half speed" title="Half speed">1×</button>
+          <button type="button" class="expand" aria-label="Larger view" title="Larger view" aria-pressed="false"><svg aria-hidden="true"><use href="#expand"/></svg></button>
+        </div>
+        <div class="modes" role="group" aria-label="Choose lighting">
+          <button type="button" data-split="100" aria-pressed="false">Cab lights</button>
+          <button type="button" data-split="50" aria-pressed="true">Split</button>
+          <button type="button" data-split="0" aria-pressed="false">Passing lamps</button>
+        </div>
+        <p class="status" role="status" hidden></p>
+      </section>
+      <aside aria-label="Five views">
+        <div class="rail"><h2>Five views</h2><span>Silent · 60 fps</span></div>
+        <ol>
+          <li><button type="button" id="avenue" data-at="0" data-frame="186" aria-current="true"><i>01</i><span><strong>Fifth Avenue</strong>Warm light catches the enamel.</span></button></li>
+          <li><button type="button" id="wheel" data-at="222" data-frame="435"><i>02</i><span><strong>At the wheel</strong>Watch the gloves and brass trim.</span></button></li>
+          <li><button type="button" id="aisle" data-at="486" data-frame="634"><i>03</i><span><strong>Across the aisle</strong>A face turns into the light.</span></button></li>
+          <li><button type="button" id="turn" data-at="690" data-frame="699"><i>04</i><span><strong>Rain at dusk</strong>The last lamp before the turn.</span></button></li>
+          <li><button type="button" id="tail" data-at="972" data-frame="1002"><i>05</i><span><strong>Looking back</strong>A pool of amber slips off the roof.</span></button></li>
+        </ol>
+        <p>Choose a view to hold a frame. <a class="ride" href="../#ride/13M/late">Ride along <svg aria-hidden="true"><use href="#arrow"/></svg></a></p>
+      </aside>
+    </div>
+    <details>
+      <summary>How the light works</summary>
+      <p>Each fixture has a position on Fifth or Madison Avenue. As the bus passes each one, light travels over the paint and through the side windows. The window pillars leave soft bands of shade on the seats. The effect fades between lamps and on the turn away from Fifth.</p>
+      <p>Both views come from the same instant in the game. Only the streetlamps’ light on the coach and its occupants changes. Economy graphics skips this detail. Reduced motion makes the changes gentler.</p>
+    </details>
+  </main>
+  <footer>
+    <a href="../film/">Watch the trailer</a>
+    <a href="https://github.com/0xAell/Waypoint/releases/download/v0.1.1230/After-Dark.mp4">Download HD</a>
+    <a href="https://github.com/0xAell/Waypoint">Source</a>
+  </footer>
+</body>
+</html>
