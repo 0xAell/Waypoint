@@ -335,7 +335,7 @@ export class Hud {
         c.stop.textContent = stop.short;
         c.mood.style.width = mood + '%';
         c.reading.textContent = mood + '%';
-        c.root.title = `${ruleCopy(r.def!).replace(/<[^>]*>/g, '')} · To ${stop.name} · Mood ${mood}%`;
+        c.root.title = `${ruleCopy(r.def!, 'text')} · To ${stop.name} · Mood ${mood}%`;
         c.root.setAttribute(
           'aria-label',
           `Review ${r.def!.name}’s ticket. ${r.def!.ruleTitle}. To ${stop.name}. Mood ${mood}%.`,

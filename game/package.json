@@ -1,7 +1,7 @@
 {
   "name": "waypoint",
   "private": true,
-  "version": "0.1.1230",
+  "version": "0.1.1231",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "test:waypoint": "node scripts/waypoint/destinations.mjs --check && node scripts/check-shift.mjs waypoint",
     "test:boarding": "npm run build && node tests/waypoint-boarding.mjs",
-    "test:platform": "npm run build && node tests/waypoint-platform.mjs && node tests/waypoint-cycle.mjs",
+    "test:platform": "npm run build && node tests/waypoint-panels.mjs && node tests/waypoint-platform.mjs && node tests/waypoint-cycle.mjs",
     "test:simulation": "node scripts/check-shift.mjs simulation",
     "test:streets": "node scripts/check-shift.mjs streets",
     "test:through": "node tests/through.mjs && node tests/grand-tour.mjs",

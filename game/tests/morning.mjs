@@ -46,11 +46,13 @@ export async function morning(page) {
     if (!active.naturalWidth || active.naturalWidth < 900) throw Error('Poster size');
     await document.fonts.ready;
     if (text('.total strong') !== cash(g.money)) throw Error('Totals');
-    const sum = [...document.querySelectorAll('.r-till td')].reduce(
-      (n, t) => n + Number(t.textContent.replace('$', '').replace('−', '-')),
-      0,
-    );
-    if (sum !== g.money) throw Error('Ledger out');
+    const amounts = [g.fares, g.tips, g.coinsGot, g.precision, g.bonus, -g.fines];
+    const cells = document.querySelectorAll('.r-till td');
+    if (cells.length !== amounts.length) throw Error('Ledger row count');
+    amounts.forEach((amount, i) => {
+      if (cells[i].textContent !== cash(amount)) throw Error(`Ledger row ${i + 1} should show ${cash(amount)}`);
+    });
+    if (amounts.reduce((sum, amount) => sum + amount, 0) !== g.money) throw Error('Ledger out');
     press(1);
     const rows = [...document.querySelectorAll('.r-party li')];
     if (

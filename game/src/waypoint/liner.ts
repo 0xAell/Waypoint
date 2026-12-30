@@ -1,4 +1,4 @@
-import { mark, safe } from '../album/symbols';
+import { mark } from '../album/symbols';
 import { albumNumber } from '../album/directory';
 import { sideFor, sides } from '../album/sequence';
 import { byNumber, musicTitle } from './radio';
@@ -8,11 +8,26 @@ import './liner.css';
 
 const noteUrl = (n: number) =>
   'https://github.com/0xAell/Waypoint/blob/main/docs/listening-notes.md#song-' + albumNumber(n);
-const outbound = (address: string | undefined, label: string) => {
-  if (!address) return '';
-  const { protocol, hostname } = new URL(address);
-  if (protocol !== 'https:' || !['www.youtube.com', 'github.com'].includes(hostname)) return '';
-  return `<a href="${safe(address)}" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">${label}<span aria-hidden="true">↗</span></a>`;
+const outbound = (nav: HTMLElement, address: string | undefined, label: string) => {
+  if (!address) return;
+  let url: URL;
+  try {
+    url = new URL(address);
+  } catch {
+    return;
+  }
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) return;
+  if (url.hostname !== 'www.youtube.com' && url.hostname !== 'github.com') return;
+  const link = document.createElement('a');
+  link.href = url.href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.referrerPolicy = 'no-referrer';
+  const arrow = document.createElement('span');
+  arrow.setAttribute('aria-hidden', 'true');
+  arrow.textContent = '↗';
+  link.append(label, arrow);
+  nav.append(link);
 };
 
 /** Every destination has a physical sleeve. The outside links are opt-in.
@@ -42,23 +57,42 @@ export class LinerNotes {
       <div class="wpt-contact">
         <section class="wpt-lens">
           <figure><img alt="" /><figcaption></figcaption></figure>
-          <div class="wpt-tabs" role="group" aria-label="Field photographs">${pictures.map(([key, title]) => `<button type="button" data-pic="${key}">${safe(title)}</button>`).join('')}</div>
+          <div class="wpt-tabs" role="group" aria-label="Field photographs"></div>
         </section>
         <section class="wpt-notes">
-          <small>${albumNumber(n)} &nbsp; / &nbsp; ${safe(sides[sideFor(n)].name)}</small>
-          <h2 id="wpt-source-title">${safe(r.place)}</h2>
+          <small></small>
+          <h2 id="wpt-source-title"></h2>
           <h3>${reading ? 'On the bus' : 'On the turntable'}</h3>
-          ${reading ? `<p>Evelyn’s letter &nbsp;·&nbsp; Original score</p><p class="wpt-score">${safe(musicTitle(r))}</p>` : `<p>${safe(r.titleEn)} &nbsp;·&nbsp; ${safe(r.artist)}</p>`}
+          ${reading ? '<p>Evelyn’s letter &nbsp;·&nbsp; Original score</p><p class="wpt-score"></p>' : '<p data-track></p>'}
           <h3>From the Waypoint collection</h3>
-          <p lang="en">${safe(r.titleEn)}</p>
-          <p class="wpt-song">${safe(r.artist)}${r.title === r.titleEn ? '' : ' · ' + safe(r.title)}</p>
-          <nav aria-label="Open outside the game">${outbound(r.film, 'Lyric film') + outbound(r.recording, 'Recording') + outbound(noteUrl(n), 'Notes')}</nav>
+          <p lang="en"></p>
+          <p class="wpt-song"></p>
+          <nav aria-label="Open outside the game"></nav>
           <button class="wpt-local" type="button" data-local>${mark('add')}Pair my own files</button>
           <p class="wpt-caption">Use your audio and English subtitles on this device. No upload.</p>
         </section>
       </div>
     </div>`;
-    const controls = Array.from(d.querySelectorAll<HTMLButtonElement>('[data-pic]'));
+    const notes = d.querySelector('.wpt-notes')!;
+    notes.querySelector('small')!.textContent = albumNumber(n) + ' \u00a0 / \u00a0 ' + sides[sideFor(n)].name;
+    notes.querySelector('h2')!.textContent = r.place;
+    if (reading) notes.querySelector('.wpt-score')!.textContent = musicTitle(r);
+    else notes.querySelector('[data-track]')!.textContent = r.titleEn + ' \u00a0·\u00a0 ' + r.artist;
+    notes.querySelector('p[lang]')!.textContent = r.titleEn;
+    notes.querySelector('.wpt-song')!.textContent = r.artist + (r.title === r.titleEn ? '' : ' · ' + r.title);
+    const nav = notes.querySelector('nav')!;
+    outbound(nav, r.film, 'Lyric film');
+    outbound(nav, r.recording, 'Recording');
+    outbound(nav, noteUrl(n), 'Notes');
+    const tabs = d.querySelector('.wpt-tabs')!;
+    const controls = pictures.map(([key, title]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.pic = key;
+      button.textContent = title;
+      tabs.append(button);
+      return button;
+    });
     const img = d.querySelector('img')!;
     const label = d.querySelector('figcaption')!;
     const choose = (i: number) => {

@@ -1,6 +1,6 @@
 import type { Library } from '../album/library';
 import { clockText } from '../album/directory';
-import { mark, safe } from '../album/symbols';
+import { mark } from '../album/symbols';
 import { cast } from '../album/travelers/cast';
 import { runningOrder } from '../album/sequence';
 import type { RouteMix } from '../album/tape';
@@ -66,12 +66,7 @@ export class TripDesk {
       <div class="wpt-columns">
         <section class="wpt-itineraries">
           <h3>From the driver’s notebook</h3>
-          <div class="wpt-index">${preset
-            .map(
-              ({ title, items }, i) => `<button type="button" data-trip="${i}">
-            <img alt="" src="${printAt(items[0].number)}"><span>${safe(title)}</span><time>${clockText(rideTime(items))}</time></button>`,
-            )
-            .join('')}</div>
+          <div class="wpt-index"></div>
           <div class="wpt-clock">
             <h3>By time</h3>
             <div class="wpt-minutes"><label><input type="number" inputmode="numeric" aria-label="Minutes available" value="10" min="1" max="360" step="1"> min</label>
@@ -79,8 +74,8 @@ export class TripDesk {
             </div>
             <div class="wpt-pool"><select aria-label="Choose destinations">
               <option value="all">All destinations</option><option value="new">Places left to visit</option>
-              <option value="people">With a guest</option><option value="pinned">From ${safe(all.get(current)?.name ?? 'this stop')}</option>
-              <option value="shown">Current search (${choices.length})</option>
+              <option value="people">With a guest</option><option value="pinned"></option>
+              <option value="shown"></option>
             </select><button data-toss aria-label="Suggest another trip" title="Suggest another trip">${mark('loop')}</button></div>
           </div>
         </section>
@@ -99,6 +94,23 @@ export class TripDesk {
         </section>
       </div>
     </div>`;
+    get('option[value=pinned]').textContent = 'From ' + (all.get(current)?.name ?? 'this stop');
+    get('option[value=shown]').textContent = 'Current search (' + choices.length + ')';
+    const index = get('.wpt-index');
+    preset.forEach(({ title, items }, i) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.trip = String(i);
+      const photo = document.createElement('img');
+      photo.alt = '';
+      photo.src = printAt(items[0].number);
+      const name = document.createElement('span');
+      name.textContent = title;
+      const time = document.createElement('time');
+      time.textContent = clockText(rideTime(items));
+      button.append(photo, name, time);
+      index.append(button);
+    });
     const minutes = get<HTMLInputElement>('.wpt-minutes input');
     const filter = get<HTMLSelectElement>('.wpt-pool select');
     const toss = get<HTMLButtonElement>('[data-toss]');
@@ -124,12 +136,24 @@ export class TripDesk {
       get('.wpt-frontispiece small').textContent = ready
         ? count(chosen.length) + '   /   ' + clockText(rideTime(chosen))
         : 'Waypoint · Line 13';
-      schedule.innerHTML = chosen
-        .map(
-          (r) =>
-            `<li><div><span>${safe(r.name)}</span>${r.visitor ? '<small>' + safe(r.visitor) + '</small>' : ''}</div><time>${clockText(r.length)}</time></li>`,
-        )
-        .join('');
+      schedule.replaceChildren(
+        ...chosen.map((stop) => {
+          const row = document.createElement('li');
+          const details = document.createElement('div');
+          const name = document.createElement('span');
+          name.textContent = stop.name;
+          details.append(name);
+          if (stop.visitor) {
+            const guest = document.createElement('small');
+            guest.textContent = stop.visitor;
+            details.append(guest);
+          }
+          const time = document.createElement('time');
+          time.textContent = clockText(stop.length);
+          row.append(details, time);
+          return row;
+        }),
+      );
       schedule.scrollTop = 0;
       for (const a of actions) a.disabled = !ready;
     };

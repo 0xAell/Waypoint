@@ -16,8 +16,11 @@ export function ridersSheet(root: HTMLElement) {
   const sheet = document.querySelector<HTMLImageElement>('img[data-riders]');
   if (sheet) root.style.setProperty('--riders', 'url("' + sheet.src + '")');
 }
-export function ruleCopy(def: SpecialDef) {
-  return def.ruleText.replace('or L.', 'or ' + bindings.text('L', 'road') + '.');
+export function ruleCopy(def: SpecialDef, format: 'html' | 'text' = 'html') {
+  return def.ruleText.replace('or L.', () => {
+    const key = format === 'text' ? bindings.legend('L', 'road') : bindings.text('L', 'road');
+    return `or ${key}.`;
+  });
 }
 function favourite(def: SpecialDef) {
   const name = cast.find((r) => r.id === def.id)?.name;

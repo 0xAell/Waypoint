@@ -79,11 +79,14 @@ await shift(async page => {
   assert.match(cues.untimed, /untimed|no timed/i);
   assert.match(cues.end, /end/i);
 
-  const long = await page.evaluate(() => {
+  const directions = [
+    'NORTHBOUND DEPARTURE FROM THE HOSPITAL ENTRANCE.',
+    'USE THE SOUTHBOUND STOP FOR RETURN SERVICE.',
+  ];
+  const long = await page.evaluate(text => {
     const title = 'An especially detailed announcement for passengers on the eastbound service to the library';
     const compact = duty.model.body.getObjectByName('Cab reader').material.map.image;
     const token = 'W'.repeat(99);
-    const text = 'NORTHBOUND DEPARTURE FROM THE HOSPITAL ENTRANCE.\nUSE THE SOUTHBOUND STOP FOR RETURN SERVICE.';
     const paint = (body, time) => {
       lettering.delete(screenMap.image);
       lettering.delete(compact);
@@ -98,13 +101,13 @@ await shift(async page => {
     const initial = paint('W'.repeat(253), 10.01);
     const final = paint('W'.repeat(253), 15.98);
     const resume = paint('W'.repeat(253), 10.01);
-    return { title, token, text, pair, single, first: initial.tv, last: final.tv, resume: resume.tv };
-  });
+    return { title, token, pair, single, first: initial.tv, last: final.tv, resume: resume.tv };
+  }, directions.join('\n'));
   assert.equal(long.pair.title.map(t => t.text).join(' '), long.title);
   assert.ok(long.pair.title.every(t => t.scale >= .95), 'Wrap long titles instead of squeezing the letters');
   for (const display of ['tv', 'cab']) {
     const pair = long.pair[display], token = long.single[display];
-    assert.equal(pair.map(t => t.text).join(' '), long.text.replace('\n', ' '));
+    assert.equal(pair.map(t => t.text).join(' '), directions.join(' '), `${display} must show both directions in order`);
     assert.ok(pair.length <= 4 && pair.every(t => t.width <= 1320));
     assert.notEqual(pair[0].ink, pair.at(-1).ink, 'Distinguish simultaneous voices');
     assert.equal(token.map(t => t.text).join(''), long.token);

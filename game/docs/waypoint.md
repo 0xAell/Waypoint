@@ -44,4 +44,4 @@ Audio decoding and subtitle timing happen on your device. Outside links in **Pho
 
 Use **Saved games** at the depot to export Pip’s story before moving browsers. In **Local files**, **Save progress** exports listening progress. Review a file in **Load progress** before merging and choose whether to change the Continue position. The progress file carries no recordings. Keep any driving reports you want as separate exports. The active Manhattan checkpoint remains local.
 
-The [offline release](https://github.com/0xAell/Waypoint/releases/download/v0.1.1230/Waypoint.zip) opens as `Waypoint.html`. Extract it first. Its street photographs, passenger portraits, music, voices and controls are built in. The browser may keep separate saves for local files and the website.
+The [offline release](https://github.com/0xAell/Waypoint/releases/download/v0.1.1231/Waypoint.zip) opens as `Waypoint.html`. Extract it first. Its street photographs, passenger portraits, music, voices and controls are built in. The browser may keep separate saves for local files and the website.

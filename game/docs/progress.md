@@ -1,6 +1,12 @@
 # Waypoint · Production log
 
-[Drive 13M](https://0xaell.github.io/Waypoint/#13M) · [Current release](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1230) · [Implementation and checks](through-service.md) · [Roadmap](roadmap.md)
+[Drive 13M](https://0xaell.github.io/Waypoint/#13M) · [Current release](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1231) · [Implementation and checks](through-service.md) · [Roadmap](roadmap.md)
+
+## 0.1.1231 · Travel papers
+
+- The route planner, liner notes and passport display names and captions as plain text. The offline player checks the format and size of each embedded photograph before displaying it.
+- The passport now points to the right suggested trip when you open it with a new stamp. Rider tooltips follow keyboard and controller changes without showing formatting.
+- Timetable lettering uses explicit font sizes. Regression checks cover print decoding, trip selection, remapped controls, multiline captions and individual cash totals.
 
 ## 0.1.1230 · After Dark
 
@@ -94,7 +100,7 @@ Manhattan Duty targeted browsers and offline play. The [next work](roadmap.md) i
 
 ## Alderwick production notes
 
-[Play](https://0xaell.github.io/Waypoint/) · [Watch the current story film](https://0xaell.github.io/Waypoint/watch/) · [Download the offline build](https://github.com/0xAell/Waypoint/releases/download/v0.1.1230/Waypoint.zip) · [Story guide](long-aisle.md)
+[Play](https://0xaell.github.io/Waypoint/) · [Watch the current story film](https://0xaell.github.io/Waypoint/watch/) · [Download the offline build](https://github.com/0xAell/Waypoint/releases/download/v0.1.1231/Waypoint.zip) · [Story guide](long-aisle.md)
 
 [![Pip on a suitcase beside Line 13 at Central Station](media/central-station.jpg)](https://0xaell.github.io/Waypoint/watch/)
 

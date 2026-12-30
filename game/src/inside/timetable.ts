@@ -21,6 +21,13 @@ const top = 217,
   H = 1024;
 type Pen = CanvasRenderingContext2D;
 const faces = [...STOPS.slice(1), STOPS[0]];
+const fonts = {
+  label: (px: number) => `600 ${px}px "Barlow Condensed", sans-serif`,
+  route: (px: number) => `770 ${px}px Fraunces, Georgia, serif`,
+  heading: (px: number) => `700 ${px}px Fraunces, Georgia, serif`,
+  stop: (px: number) => `650 ${px}px "Atkinson Next", sans-serif`,
+  handwriting: (px: number) => `italic ${px}px Georgia,serif`,
+};
 function type(
   g: Pen,
   txt: string,
@@ -29,11 +36,11 @@ function type(
   px: number,
   color = ink,
   align: CanvasTextAlign = 'left',
-  family = '600 %px "Barlow Condensed", sans-serif',
+  font: keyof typeof fonts = 'label',
 ) {
   g.fillStyle = color;
   g.textAlign = align;
-  g.font = family.replace('%', String(px));
+  g.font = fonts[font](px);
   g.fillText(txt, x, y);
 }
 function disk(g: Pen, x: number, y: number, r: number, c: string) {
@@ -73,8 +80,8 @@ function table(g: Pen, picked: number, calls: number) {
   g.fillRect(34, 33, 700, 113);
   g.fillStyle = red;
   g.fillRect(34, 33, 123, 113);
-  type(g, '13', 93, 122, 96, white, 'center', '770 %px Fraunces, Georgia, serif');
-  type(g, 'Waypoint', 181, 111, 69, white, 'left', '700 %px Fraunces, Georgia, serif');
+  type(g, '13', 93, 122, 96, white, 'center', 'route');
+  type(g, 'Waypoint', 181, 111, 69, white, 'left', 'heading');
   type(g, 'NIGHT', 711, 83, 35, white, 'right');
   type(g, 'SERVICE', 711, 120, 35, white, 'right');
   type(g, 'VIA', 50, 194, 31, red);
@@ -105,7 +112,7 @@ function table(g: Pen, picked: number, calls: number) {
       g.stroke();
     }
     printBlock(g, (i + 1) % faces.length, 102, h + 3, 76);
-    type(g, stop.name, 194, h + 45, 41, i === picked ? red : ink, 'left', '650 %px "Atkinson Next", sans-serif');
+    type(g, stop.name, 194, h + 45, 41, i === picked ? red : ink, 'left', 'stop');
     const minute = [1, 2, 3, 5, 6, 7, 8, 9, 10, 12, 13][i];
     type(g, '00.' + String(minute).padStart(2, '0'), 704, h + 46, 42, i === picked ? red : ink, 'right');
   });
@@ -147,8 +154,8 @@ function postcard(g: Pen, k: Chapter) {
     g.fillStyle = '#4f699041';
     g.fillRect(0, 86 + i * 77, 663, 2);
   }
-  messages[k].forEach((line, i) => type(g, line, 8, 76 + i * 77, 42, '#274664', 'left', 'italic %px Georgia,serif'));
-  type(g, '— 001', 604, 318, 47, '#274664', 'right', 'italic %px Georgia,serif');
+  messages[k].forEach((line, i) => type(g, line, 8, 76 + i * 77, 42, '#274664', 'left', 'handwriting'));
+  type(g, '— 001', 604, 318, 47, '#274664', 'right', 'handwriting');
   g.restore();
   g.save();
   g.translate(178, 929);
