@@ -124,9 +124,9 @@ try {
   if(early||listener)await page.waitForSelector('#platform .wp-play');
   else await page.waitForSelector('#platform',{state:'detached',timeout:90000});
   await page.locator('.wp-play:visible').waitFor();
-  // WebKit can keep document.fonts.ready pending while an ES module is
-  // deliberately held. Check the live button and defer that screenshot.
-  if(!early || engine!=='webkit')await shot('title');
+  // Firefox and WebKit can keep document.fonts.ready pending while we
+  // deliberately stall the bundle. Test the Play gesture regardless.
+  if(!early || engine==='chromium')await shot('title');
   const before=Date.now();
   assert.deepEqual((await page.locator('button:visible').allTextContents()).map(s=>s.trim()),['Play']);
   assert.equal(requests.length,0);
@@ -134,7 +134,7 @@ try {
   if(early){
     await page.waitForSelector('#platform [aria-busy=true]');
     assert.equal(await page.locator('#platform button span').textContent(),'Boarding');
-    if(engine!=='webkit')await shot('boarding');
+    if(engine==='chromium')await shot('boarding');
   }
   release();
   await page.waitForSelector(listener?'.listening-seat':'.night-rail[data-role=seat]',{state:'attached',timeout:90000});

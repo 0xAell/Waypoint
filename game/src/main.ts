@@ -73,7 +73,11 @@ const boot = async () => {
   await Promise.allSettled([findLibraries(), ...['500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px "Barlow Condensed"`))]);
 
   const canvas = document.getElementById('view') as HTMLCanvasElement;
-  const platform = document.getElementById('platform')! as HTMLElement & { boardingContext?: AudioContext; firstSong?: FirstSong };
+  const platform = document.getElementById('platform')! as HTMLElement & {
+    boardingContext?: AudioContext;
+    firstSong?: FirstSong;
+    reserveOpening(): FirstSong | undefined;
+  };
   // Some managed devices disable accelerated graphics entirely. Preserve
   // the single Play gesture, the same recording and the same clock there.
   const listening = new URLSearchParams(location.search).has('listen');
@@ -414,6 +418,10 @@ const boot = async () => {
       // Keep sound in the trusted click, then paint the punched ticket
       // before the first frame of Manhattan claims the main thread.
       audio.start();
+      if (!platform.isConnected) {
+        const ticket = platform.reserveOpening();
+        if (ticket) takeFirstSong(ticket);
+      }
       key.setAttribute('aria-busy','true');
       key.querySelector('span')!.textContent = 'Boarding';
       requestAnimationFrame(() => setTimeout(depart, 0));
@@ -782,7 +790,7 @@ const boot = async () => {
   platform.boardingContext = undefined;
   if (platform.firstSong) takeFirstSong(platform.firstSong);
   platform.firstSong = undefined;
-  platform.remove();
+  if (choice !== 'wp-play') platform.remove();
   if (choice === 'wp-play') hud.onPlay();
   else if (choice === 'story-start') hud.onStory();
   else {
@@ -793,8 +801,15 @@ const boot = async () => {
     else if (focused) early(focused)?.focus();
     else travel(location.hash);
   }
-  // If someone already chose Play, render their chosen scene first.
-  if (!manual) render(STEP);
+  if (!manual) {
+    // Keep the ticket visible and give the first decode a chance to start
+    // before shader compilation. A slow connection must never stall the view.
+    if (choice === 'wp-play' && city.night.conductor) {
+      await Promise.race([city.night.conductor.ready, new Promise(resolve => setTimeout(resolve, 32))]);
+    }
+    render(STEP);
+  }
+  if (choice === 'wp-play') platform.remove();
   last=performance.now();
   requestAnimationFrame(frame);
 

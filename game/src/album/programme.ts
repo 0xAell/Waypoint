@@ -199,6 +199,7 @@ export interface FirstSong {
   url: string;
   request: AbortController;
   response: Promise<Response | null>;
+  body: Promise<ArrayBuffer | null>;
   timer: number;
 }
 let boarding: FirstSong | undefined;
@@ -227,7 +228,8 @@ async function fetchRecord(url: string, expected: string, signal?: AbortSignal) 
       signal?.throwIfAborted();
       if (!result) continue;
       if (result.ok && !result.headers.get('content-type')?.includes('text/html')) {
-        const bytes = await result.arrayBuffer();
+        const bytes = early ? await early.body : await result.arrayBuffer();
+        if (!bytes) continue;
         // A truncated or stale response may still say 200. The second
         // attempt bypasses the cache before any audio reaches the decoder.
         if (bytes.byteLength > 0 && await verified(bytes, expected, signal)) return bytes;

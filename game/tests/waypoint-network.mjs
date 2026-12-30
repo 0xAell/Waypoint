@@ -34,6 +34,7 @@ await serveTests(async load=>{
     const ticket = response => ({
       url:recordURL(entry.number,entry.checksum), request:new AbortController(), timer:0,
       response:Promise.resolve(response),
+      body:response?.ok ? response.arrayBuffer().catch(()=>null) : Promise.resolve(null),
     });
     given();
     takeFirstSong(ticket(good()));
@@ -41,6 +42,10 @@ await serveTests(async load=>{
     assert.deepEqual(attempts,[]);
     given(good);
     takeFirstSong(ticket(truncated()));
+    assert.ok(raw.equals(Buffer.from(await loadSide(entry))));
+    assert.deepEqual(attempts,['reload']);
+    given(good);
+    takeFirstSong({...ticket(good()),body:Promise.resolve(null)});
     assert.ok(raw.equals(Buffer.from(await loadSide(entry))));
     assert.deepEqual(attempts,['reload']);
     given(good);
