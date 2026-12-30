@@ -9,7 +9,7 @@ import { mark } from '../album/symbols';
 import { byNumber } from '../waypoint/radio';
 import { ArcadeLine, Stroll, span } from './itinerary';
 import { boardwalk } from './hall';
-import { clearLens } from './entrance';
+import { cabinetX, cabinetZ, clearLens } from './entrance';
 import './promenade.css';
 
 export interface MusicPass {
@@ -17,26 +17,28 @@ export interface MusicPass {
   tune():void;
   windowSeat():void;
   frame():AlbumFrame|null;
-  select(number:number):void;
 }
 
-export const arcadePanel=`
-<div class="arc-edge">
-  <button type="button" data-do="market" aria-label="Clock Market" title="Return to Clock Market · Esc">${mark('left')} <span>Clock Market</span></button>
-  <em>Lantern Arcade</em>
-</div>
-<div class="arc-track">
-  <div class="arc-board">
-    <button data-do="prior-bay" aria-label="Walk to the previous print">${mark('left')}</button>
-    <button data-do="listen-bay" title="Play this song · E">
-      <i>${mark('record')}</i>
-      <span><small></small><strong></strong><b></b></span>
-    </button>
-    <button data-do="next-bay" aria-label="Walk to the next print">${mark('right')}</button>
+export const rideControls = (gallery: boolean) => `
+<div class="arc-ride">
+  <button type="button" data-do="arc-menu" aria-controls="arc-drawer" aria-expanded="false" aria-label="Ride controls" title="Ride controls">
+    ${mark('menu')}
+  </button>
+  <div id="arc-drawer" class="arc-drawer" role="group" aria-label="Ride controls" hidden>
+    <div class="arc-edge">
+      <button type="button" data-do="arc-seat" title="Return to a window seat · Esc">${mark('seat')} <span>Window seat</span></button>
+      ${gallery ? `<button type="button" data-do="market">${mark('steps')} <span>Clock Market</span></button>` : ''}
+    </div>
+    ${gallery ? `<div class="arc-track">
+      <div class="arc-board"><small></small><strong></strong></div>
+      <div class="arc-steps">
+        <button type="button" data-do="prior-bay" aria-label="Walk to the previous print">${mark('left')}</button>
+        <button type="button" data-do="stroll" title="Toggle automatic walk · Space"><span></span></button>
+        <button type="button" data-do="next-bay" aria-label="Walk to the next print">${mark('right')}</button>
+      </div>
+    </div>` : ''}
   </div>
-  <button data-do="stroll" title="Toggle automatic walk · Space">${mark('steps')} <span></span></button>
-</div>
-<p class="arc-lyric" hidden lang="en"></p>`;
+</div>`;
 
 export class LanternArcade {
   private readonly hall=boardwalk();
@@ -55,9 +57,8 @@ export class LanternArcade {
   private player?:MusicPass;
   private get(s:string){return this.parent.querySelector<HTMLElement>(s)!}
   private next='';
-  private focus:number|null=null;
   private lyric?:HTMLElement;
-  private song?:HTMLButtonElement;
+  private board?:HTMLElement;
   private stroll?:HTMLButtonElement;
   constructor(private input:Input,private sound:Sound, private parent:HTMLElement) {}
 
@@ -75,17 +76,16 @@ export class LanternArcade {
     this.input.resetLook();
     this.label=this.next='';
     this.lyric=this.get('.arc-lyric');
-    this.song=this.get('[data-do=listen-bay]') as HTMLButtonElement;
+    this.board=this.get('.arc-board');
     this.stroll=this.get('[data-do=stroll]') as HTMLButtonElement;
     this.actor.root.visible=this.actor.shadow.visible=true;
     this.actor.dress(false,true);
     this.actor.root.rotation.y=0;
-    this.focus=null;
     this.update(0,reduced);
   }
   leave(){
     this.actor.root.visible=this.actor.shadow.visible=false;
-    this.lyric=this.song=this.stroll=undefined;
+    this.lyric=this.board=this.stroll=undefined;
     this.input.clear();
   }
   action(key:string){
@@ -100,44 +100,39 @@ export class LanternArcade {
         t.to((t.target??t.bay)+(key==='prior-bay'?-1:1));
         this.input.resetLook();
         break;
-      case 'listen-bay':this.listen(this.route.at(t.bay));break;
       case 'centre':this.input.resetLook();break;
     }
   }
-  private listen(n:number){
-    const now=this.player?.frame();
-    if(n===now?.number && !now.preview) {
+  // Only the cabinet at the threshold has a record selector. The walk
+  // recentres for rendering, so measure reach in unwrapped metres.
+  useCabinet() {
+    const t = this.trail;
+    if (Math.hypot(t.side - cabinetX, t.metres + cabinetZ) <= 1.85) {
       this.player?.tune();
-      return;
     }
-    this.player?.select(n);
-    this.sound.fx('button');
-    this.focus=n;
   }
   tap(x:number,y:number){
-    if(this.hall.hit(this.camera,x/innerWidth*2-1,1-2*y/innerHeight))return this.player?.tune();
-    const choice=this.bays.tap(this.camera,x,y);
-    if(choice)this.listen(choice);
-    else if(y>innerHeight*.33)this.action('stroll');
+    if (this.hall.hit(this.camera, x/innerWidth*2-1, 1-2*y/innerHeight)) return this.player?.tune();
+    const bay=this.bays.tap(this.camera,x,y);
+    if(bay!==undefined) {
+      // Look at the print. A zero is the entrance exhibit, not a miss.
+      this.trail.to(bay);
+      this.input.resetLook();
+      this.input.lookX=.78;
+    } else if(y>innerHeight*.33)this.action('stroll');
   }
   private controls(f:AlbumFrame|null){
     const t=this.trail;
     const moving=t.auto||t.target!==undefined;
-    const n=this.route.at(t.bay);
-    const rec=byNumber.get(n)!;
-    if(f&&this.focus===f.number)this.focus=null;
-    const label=[t.bay,moving,f?.number,f?.preview,this.focus].join('.');
+    const label=t.bay+'.'+moving;
     if(this.label!==label) {
       this.label=label;
-      const active=n===f?.number&&!f.preview;
+      const n=this.route.at(t.bay);
+      const rec=byNumber.get(n)!;
       const place=(t.bay<0?'West ':'East ')+String(t.bay<0?-t.bay:t.bay+1).padStart(2,'0');
-      this.song!.dataset.track=String(n);
-      this.song!.classList.toggle('is-playing',active);
-      this.song!.querySelector('small')!.textContent=place+'  ·  '+rec.place;
-      this.song!.querySelector('strong')!.textContent=rec.titleEn;
-      const verb=active?'Open jukebox':this.focus===n?'Tuning in':n===f?.number&&f.preview?'Retry song':'Play on the bus';
-      this.song!.querySelector('b')!.textContent=verb;
-      this.song!.setAttribute('aria-label',(active?'Open jukebox for ':'Play ')+rec.titleEn+' · '+rec.place);
+      this.board!.dataset.track=String(n);
+      this.board!.querySelector('small')!.textContent='Lantern Arcade  ·  '+place;
+      this.board!.querySelector('strong')!.textContent=rec.place;
       this.stroll!.querySelector('span')!.textContent=moving?'Stop walking':'Keep walking';
       this.stroll!.setAttribute('aria-pressed',String(moving));
     }

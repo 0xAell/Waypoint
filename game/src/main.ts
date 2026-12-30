@@ -59,6 +59,7 @@ import { Hud } from './ui/hud';
 import { guide } from './ui/guide';
 import type { Setting } from './core/profile';
 import { StampBook } from './waypoint/stampbook';
+import { isJukeboxLink } from './waypoint/welcome';
 import { printAt, fillPhoto } from './waypoint/plates';
 import { readPassport } from './waypoint/passport';
 import { Postmarks } from './waypoint/postmarks';
@@ -102,27 +103,16 @@ const boot = async () => {
   const game = new Game(hud, audio);
   const scenery = new Scenery();
 
-  // Give input a turn between districts. A tap can switch the priority
-  // mid-build. Leave the other iterator parked until it's useful again.
+  // Yield while preparing the route so an early Play tap can board immediately.
   const scheduler = (globalThis as { scheduler?: { yield?(): Promise<void> } }).scheduler;
   const nextTurn = () => scheduler?.yield?.() ?? new Promise<void>((resolve) => setTimeout(resolve, 0));
   let lastTurn = 0;
-  let reserved = false;
   for (;;) {
     if (performance.now() - lastTurn > 24) {
       await nextTurn();
       lastTurn = performance.now();
     }
-    if (platform.dataset.choice === 'wp-play') break;
-    if (platform.dataset.choice === 'story-start') {
-      if (!reserved && platform.boardingContext) {
-        reserved = true;
-        audio.boardingContext = platform.boardingContext;
-        if (game.profile.settings.voices && !game.profile.settings.muted) audio.reserveSeat();
-      }
-      if (scenery.ready) break;
-      scenery.build();
-    } else if (game.prepareStreet()) break;
+    if (platform.dataset.choice === 'wp-play' || game.prepareStreet()) break;
   }
   if (context.isContextLost()) {
     failed('Graphics were interrupted on the platform. Restart the game to try again.');
@@ -335,7 +325,7 @@ const boot = async () => {
   };
   hud.onStory = () => {
     if (stamping) return;
-    const ticket = hud.screen.querySelector<HTMLButtonElement>('.story-start');
+    const ticket = hud.screen.querySelector<HTMLButtonElement>('.story-start, .wp-play');
     if (manual || scenery.ready || !ticket) journey.enter();
     else void board(ticket).catch((error) => {
       console.error(error);
@@ -372,19 +362,20 @@ const boot = async () => {
   const postmarks = new Postmarks();
   const passport = () => postmarks.collect(readPassport({
     duties: city.log, story: journey.pass, album: city.night.library.log, photos: city.album.frames
-  }));
+  }, city.active));
   city.onRecord = passport;
   const travel = (link:string) => {
+    if (!link || city.active || journey.active || isJukeboxLink(link)) return;
     if(link === '#aisle') return hud.onStory();
     if(link === '#passport') return hud.onPassport();
-    if(link === '#first') return city.link('#ride/82.68.119');
     city.link(link);
   };
   const book = new StampBook(link=>{
-    // Reading the stamp book keeps the same bus. Only an explicit
-    // departure from a stamp leaves the current free ride.
-    if(city.live && city.duty?.circulate)city.act('home');
-    travel(link);
+    // A stamp is a keepsake on a live ride. Closing it never restarts
+    // a recording, changes the route, or moves the passenger.
+    if (city.active || journey.active) return;
+    if (isJukeboxLink(link)) hud.onPlay();
+    else travel(link);
   });
   city.hasSheet=()=>book.active||tuning.active||controlCard.active;
   const stamps = () => {
@@ -407,7 +398,6 @@ const boot = async () => {
   hud.onPlay = () => {
     if (stamping || book.active || journey.active || city.active || game.mode !== 'title') return;
     input.clear();
-    hud.boarding = false;
     const depart = () => {
       city.night.play();
       redraw = true;
@@ -427,23 +417,20 @@ const boot = async () => {
       requestAnimationFrame(() => setTimeout(depart, 0));
     } else depart();
   };
-  hud.onWindowSeat = () => {
-    if(stamping || book.active || journey.active) return;
-    input.clear();
-    city.night.firstRide();
-  };
   hud.onCity = ()=>{ if (!stamping) city.choose(); };
   input.onDeck = (pad)=> city.live && !!city.night.rail?.remote.sample(pad);
-  hud.onNight = ()=>{ if (!stamping) city.night.open(); };
   hud.onAction = input.onAction = (a) => {
     if(book.active)return;
     city.returned();
     if(city.active){city.act(a);return}
-    if(a==='radio' && city.page==='inside' && (journey.phase==='walk'||journey.arcade) && !journey.paused){city.night.tune();return}
     if(a==='walk-cab')a='bags';
-    if(a==='songs'){if(game.mode==='title'&&!inGuide()&&!journey.active&&!roadPhoto.active)hud.onNight();return}
     if(a==='shutter'||a==='packet'||a==='remind'||a==='exit'||roadPhoto.active)return;
     if (stamping && a === 'pause') return returnFare();
+    if (game.mode === 'title' && !journey.active && hud.atPlatform) {
+      if (a === 'enter') hud.onPlay();
+      else if (a === 'mute') toggle('muted');
+      return;
+    }
     if(a==='picture'&&!journey.active&&!inGuide()){roadPhoto.open();return;}
     if(a==='bags'&&!inGuide()){journey.luggage();return;}
     if(journey.active)return;
@@ -458,10 +445,8 @@ const boot = async () => {
       toggle(a === 'mute' ? 'muted' : a);
       return;
     }
-    if (a === 'enter' && game.mode === 'title') {
-      if (hud.boarding) hud.onPlay();
-      else queueMicrotask(() => hud.onCity());
-    } else if (a === 'doors') game.toggleDoors();
+    if (a === 'enter' && game.mode === 'title') queueMicrotask(() => hud.onCity());
+    else if (a === 'doors') game.toggleDoors();
     else if (a === 'lights') game.toggleLights();
     else if (a === 'horn') game.horn();
     else if (a === 'camera') { input.resetLook(); game.nextView(); }
@@ -785,20 +770,17 @@ const boot = async () => {
     redraw=false;
   };
   const choice = platform.dataset.choice;
-  const focused = platform.querySelector(':focus')?.getAttribute('data-choice');
-  if (!reserved) audio.boardingContext = platform.boardingContext;
+  const focused = !!platform.querySelector('.wp-play:focus');
+  audio.boardingContext = platform.boardingContext;
   platform.boardingContext = undefined;
   if (platform.firstSong) takeFirstSong(platform.firstSong);
   platform.firstSong = undefined;
   if (choice !== 'wp-play') platform.remove();
   if (choice === 'wp-play') hud.onPlay();
-  else if (choice === 'story-start') hud.onStory();
   else {
     game.showTitle();
     tick(STEP);
-    const early = (id: string) => hud.screen.querySelector<HTMLButtonElement>('.' + id);
-    if (choice) early(choice)?.click();
-    else if (focused) early(focused)?.focus();
+    if (focused) hud.screen.querySelector<HTMLButtonElement>('.wp-play')?.focus();
     else travel(location.hash);
   }
   if (!manual) {

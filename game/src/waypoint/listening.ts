@@ -52,38 +52,36 @@ function player(chosen: boolean) {
   const room = document.createElement('main');
   room.className = 'listening-seat';
   room.setAttribute('aria-label', 'Waypoint listening edition');
-  const film = location.protocol !== 'file:'
-    ? `<a href="./film/" target="_blank" rel="noopener">` + mark('film') + ' Watch trailer</a>'
-    : '';
   room.innerHTML = `
     <div class="ls-window" aria-hidden="true"><img alt=""><img alt=""></div>
     <header>
-      <div class="ls-name">${wordmark('listening')}<span>Listening edition</span></div>
-      <nav>${film}<a href="./" data-ls="drive">${mark('wheel')} ${chosen ? 'Play in 3D' : 'Retry 3D'}</a></nav>
-    </header>
-    <div class="ls-story">
-      <div class="ls-route"><span></span><b></b></div>
-      <h1></h1>
-      <p class="ls-artist"></p>
-    </div>
-    <div class="ls-desk">
-      <div class="ls-speech"><p aria-live="polite" aria-atomic="true"></p></div>
-      <div class="ls-panel">
-        <button data-ls="open" type="button" aria-haspopup="dialog">
-          <span class="ls-deck"></span><span>Jukebox<small>Choose a song</small></span>
+      <div class="ls-name">${wordmark('listening')}</div>
+      <div class="ls-controls">
+        <button data-ls="controls" type="button" aria-expanded="false" aria-controls="ls-mixer" aria-label="Ride controls" title="Ride controls">
+          ${mark('menu')}
         </button>
-        <div class="ls-transport">
-          <button data-ls="prev" type="button" aria-label="Restart or previous">${mark('before')}</button>
-          <button data-ls="play" type="button" aria-label="Pause">${mark('hold')}</button>
-          <button data-ls="next" type="button" aria-label="Next song">${mark('next')}</button>
+        <div id="ls-mixer" hidden>
+          <div class="ls-time"><span></span><input type="range" min="0" max="1" value="0" step="0.1" aria-label="Song position" disabled><span></span></div>
+          <div class="ls-transport">
+            <button data-ls="play" type="button" aria-label="Pause">${mark('hold')}</button>
+            <button data-ls="mute" type="button" aria-label="Mute">${mark('sound')}</button>
+            <a href="./" data-ls="drive">${mark('wheel')} ${chosen ? 'Play in 3D' : 'Retry 3D'}</a>
+          </div>
+          <span class="ls-state" role="status"></span>
         </div>
-        <div class="ls-time"><span></span><input type="range" min="0" max="1" value="0" step="0.1" aria-label="Song position" disabled><span></span></div>
-        <button data-ls="mute" type="button" aria-label="Mute">${mark('sound')}</button>
       </div>
-      <footer><span class="ls-state" role="status"></span>
-        <span>${chosen ? 'Photographs from Line 13' : '3D driving requires WebGL 2.'}</span>
-      </footer>
-    </div>`;
+    </header>
+    <div class="ls-desk">
+      <div class="ls-story">
+        <div class="ls-route"><span></span><b></b></div>
+        <h1></h1>
+        <p class="ls-artist"></p>
+      </div>
+      <button data-ls="open" type="button" aria-haspopup="dialog" aria-label="Jukebox" title="Choose a song">
+        <span class="ls-deck"></span><span>Jukebox</span>
+      </button>
+    </div>
+    <div class="ls-speech"><p aria-live="polite" aria-atomic="true"></p></div>`;
   document.getElementById('view')?.setAttribute('aria-hidden', 'true');
   document.body.append(room);
   return room;
@@ -118,6 +116,12 @@ function openRadio(context: AudioContext, chosen: boolean) {
   const show = screening(room);
   const find = <T extends HTMLElement = HTMLElement>(q: string) => room.querySelector<T>(q)!;
   const control = (name: string) => find<HTMLButtonElement>(`[data-ls="${name}"]`);
+  const controls = control('controls');
+  const mixerPanel = find('#ls-mixer');
+  const controlsOpen = (open: boolean) => {
+    mixerPanel.hidden = !open;
+    controls.setAttribute('aria-expanded', String(open));
+  };
   const play = control('play');
   const volume = control('mute');
   const captions = find('.ls-speech p');
@@ -182,17 +186,17 @@ function openRadio(context: AudioContext, chosen: boolean) {
   bar.addEventListener('pointercancel', commitSeek);
   room.addEventListener('click', event => {
     const target = (event.target as Element).closest('a, button');
+    if (!(event.target as Element).closest('.ls-controls')) controlsOpen(false);
     if (!target) return;
     if (target.matches('a')) {
       conductor.pause();
       return;
     }
     const action = target.getAttribute('data-ls');
+    if (action === 'controls') return controlsOpen(!!mixerPanel.hidden);
     if (action === 'play') return transport();
     wake();
     if (action === 'open') stereo.show();
-    if (action === 'prev') conductor.previous();
-    if (action === 'next') conductor.next();
     if (action === 'mute') mute();
   });
   window.addEventListener('keydown', event => {
@@ -201,9 +205,10 @@ function openRadio(context: AudioContext, chosen: boolean) {
       event.preventDefault();
       transport();
     }
-    if (event.code === 'KeyN') {
+    if (event.code === 'Escape' && !mixerPanel.hidden) {
       event.preventDefault();
-      stereo.show();
+      controlsOpen(false);
+      controls.focus();
     }
   });
   window.addEventListener('pagehide', () => conductor.flush());
@@ -252,9 +257,11 @@ function openRadio(context: AudioContext, chosen: boolean) {
     const needsTap = conductor.blocked || conductor.outputStalled;
     const paused = conductor.paused || conductor.canReplay || needsTap;
     const label = retry ? 'Retry recording' : paused ? 'Play' : 'Pause';
-    const key = label + String(muted);
+    const key = label + String(muted) + String(needsTap);
     if (state !== key) {
       state = key;
+      // Reveal the real retry/unlock control only on an actual audio error.
+      if (retry || needsTap) controlsOpen(true);
       play.setAttribute('aria-label', label);
       play.innerHTML = mark(paused || retry ? 'go' : 'hold');
       volume.setAttribute('aria-label', muted ? 'Unmute' : 'Mute');

@@ -14,7 +14,7 @@ import type { Profile } from '../core/profile';
 import type { Action } from '../core/input';
 import { icon } from './glyphs';
 import { departureCard } from '../waypoint/terminus';
-import { welcome } from '../waypoint/welcome';
+import { isJukeboxLink, welcome } from '../waypoint/welcome';
 import type { SpecialDef } from '../passengers/rules';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = '') => {
@@ -91,10 +91,9 @@ export class Hud {
   readonly screen = el('div', 'screen');
   onGuide: (tab?: number, rider?: string) => void = () => {};
   onPassport: () => void = () => {};
-  onWindowSeat: () => void = () => {};
   onPlay: () => void = () => {};
-  boarding = !(location.hash || new URLSearchParams(location.search).has('depot'));
-  onNight: () => void = () => {};
+  private readonly boarding = !new URLSearchParams(location.search).has('depot') || isJukeboxLink(location.hash);
+  get atPlatform() { return this.screen.classList.contains('arrival'); }
   onCity: () => void = () => {};
   onStory: () => void = () => {};
   onWelcome: () => void = () => {};
@@ -524,8 +523,7 @@ export class Hud {
     button('controls-card').onclick = () => this.onControls(button('controls-card'));
     button('say-hello').onclick = this.onWelcome;
     button('wpt-book').onclick = this.onPassport;
-    button('wpt-seat').onclick = this.onWindowSeat;
-    button('night-start').onclick = this.onNight;
+    button('wpt-seat').onclick = this.onPlay;
     button('city-start').onclick = this.onCity;
     button('story-start').onclick = this.onStory;
     button('big').onclick = () => start();

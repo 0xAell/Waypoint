@@ -1,15 +1,5 @@
-import { mark } from '../album/symbols';
-import './onboard.css';
-
-type SymbolName = Parameters<typeof mark>[0];
-const tab = (name:string,icon:SymbolName,title:string,detail:string) =>
-  `<button data-board="${name}" type="button">${mark(icon)}<span><strong>${title}</strong><small>${detail}</small></span></button>`;
-const item = (name:string,icon:SymbolName,title:string) =>
-  `<button data-board="${name}" type="button">${mark(icon)}<span>${title}</span></button>`;
-
-// A printed foldout on the rack. The cutaway is intentionally independent of
-// the current camera, so the guide works from either end of the vehicle.
-const cutaway=`<svg viewBox="0 0 760 138" preserveAspectRatio="xMidYMax meet" aria-hidden="true" class="ob-print">
+// The little line engraving is printed on the reverse of the ride controls.
+export const cutaway=`<svg viewBox="0 0 760 138" preserveAspectRatio="xMidYMax meet" aria-hidden="true" class="ob-print">
   <defs>
     <g id="ob-tyre">
       <circle r="19" fill="#262428" stroke="#412d21"/>
@@ -76,57 +66,3 @@ const cutaway=`<svg viewBox="0 0 760 138" preserveAspectRatio="xMidYMax meet" ar
     <text x="235" y="104" letter-spacing="2" font-size="9">WAYPOINT</text>
   </g>
 </svg>`;
-
-export class OnBoard {
-  private readonly fold = document.createElement('dialog');
-  private readonly pick:(key:string)=>void;
-  constructor(pick:(key:string)=>void) {
-    this.pick=pick;
-    const d=this.fold;
-    d.className='ob-guide';
-    d.setAttribute('aria-labelledby','ob-title');
-    d.innerHTML=`<article>
-      <header><b>13</b><h2 id="ob-title">On board</h2>
-        <span>Passenger guide</span><button type="button" data-board="close" data-leave aria-label="Close guide" autofocus>${mark('close')}</button>
-      </header>
-      <div class="ob-paper">
-        ${cutaway}
-        <div class="ob-line">
-          ${tab('wheel','wheel','Drive','Take the wheel')}
-          ${tab('switch','seat','Window seat','Let Mr. March drive')}
-          ${tab('radio','jukebox','Jukebox','At the back of the bus')}
-          ${tab('rear','doors','Clock Market','Explore past row 12')}
-          ${tab('arcade','stars','Lantern Arcade','Walk without end')}
-        </div>
-        <div class="ob-pocket">
-          ${item('timetable','clock','Timetable')}
-          ${item('songs','route','Trip planner')}
-          ${item('passport','book','Passport')}
-          ${item('keys','gamepad','Controls')}
-          ${item('options','adjust','Settings')}
-        </div>
-      </div>
-      <footer>
-        <small>Leave this ride</small>
-        ${item('city','ticket','City shifts')}
-        ${item('story','lamp','Story')}
-        ${item('depot','map','All services')}
-      </footer>
-    </article>`;
-    d.addEventListener('click',e=>{
-      const key=(e.target as Element).closest<HTMLElement>('[data-board]')?.dataset.board;
-      if (e.target!==d && !key)return;
-      d.close();
-      if(key && key!=='close')this.pick(key);
-    });
-    d.addEventListener('keydown',e=>e.stopPropagation());
-    document.body.append(d);
-  }
-  get open(){ return this.fold.open }
-  show(seat:boolean,driver:boolean) {
-    this.fold.querySelector('[aria-current]')?.removeAttribute('aria-current');
-    if(seat||driver)this.fold.querySelector(seat?'[data-board=switch]':'[data-board=wheel]')!.setAttribute('aria-current','location');
-    this.fold.showModal();
-  }
-  close(){if(this.open)this.fold.close()}
-}

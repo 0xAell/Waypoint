@@ -14,18 +14,15 @@ export class RecordRemote {
     return this.node.querySelector<HTMLElement>('.nr-listen:not([hidden])');
   }
   private target() {
-    const role = this.node.dataset.role;
-    return role === 'seat'
-      ? '[data-night="wheel"]'
-      : role === 'foot'
-        ? '[data-night="switch"]'
-        : '[data-night="radio"]';
+    return this.node.querySelector('.nr-drawer:not([hidden])') ? '[data-night="play"]' : '[data-night="menu"]';
   }
   private enter() {
     const popup = this.popup;
     visit(popup ? initial(popup, 'input') : initial(this.node, this.target()));
   }
   private back() {
+    const options = this.node.querySelector<HTMLButtonElement>('[data-night=tools][aria-expanded=true]');
+    if (options) { options.click(); visit(options); return; }
     if(this.node.querySelector('.nr-angles:not([hidden])')) {
       this.node.querySelector<HTMLButtonElement>('[data-night=look]')?.click();
       visit(initial(this.node,'[data-night=look]'));
@@ -49,7 +46,10 @@ export class RecordRemote {
     if (this.popup && trigger) {
       trigger.click();
       visit(trigger);
-    } else current(this.node)?.blur();
+    } else {
+      this.node.querySelector<HTMLButtonElement>('[data-night=menu][aria-expanded=true]')?.click();
+      current(this.node)?.blur();
+    }
   }
   private move(direction: Direction, pad: boolean) {
     const el = current(this.node);
@@ -84,7 +84,11 @@ export class RecordRemote {
     if (el instanceof HTMLInputElement) return this.back();
     const invite = el.classList.contains('nr-invite');
     el.click();
-    if (action==='look' && this.node.querySelector('.nr-angles:not([hidden])')) return visit(initial(this.node,'.nr-angles button[aria-pressed=true]|[data-night=auto]'));
+    if (action==='menu' || action==='tools') {
+      if (action==='tools' && el.getAttribute('aria-expanded')==='true') return visit(initial(this.node,'[data-night=pause]'));
+      return this.enter();
+    }
+    if (action==='look' && this.node.querySelector('.nr-angles:not([hidden])')) return visit(initial(this.node,'.nr-angles button[aria-pressed=true]|.nr-angles button:not([hidden])'));
     if (action === 'scope' || action === 'levels') return this.enter();
     if (action === 'book') return visit(initial(this.node, '[data-night=sing]'));
     if (action === 'bookDone') return visit(initial(this.node, '[data-night=book]'));
@@ -94,10 +98,10 @@ export class RecordRemote {
     if (
       invite ||
       this.node.hidden ||
-      ['walk', 'wheel', 'switch', 'lighter', 'leave', 'stand', 'shelf', 'radio', 'rear', 'arcade', 'promenade', 'turn'].includes(action ?? '')
+      ['walk', 'wheel', 'switch', 'lighter', 'leave', 'stand', 'rear', 'arcade', 'turn'].includes(action ?? '')
     )
       return;
-    if (el.matches(':enabled')) visit(el);
+    if (el.matches(':enabled') && !el.closest('[hidden]')) visit(el);
     else this.enter();
   }
   /** Called after steering and brake axes, before any button actions. */
@@ -120,6 +124,12 @@ export class RecordRemote {
     if (this.node.hidden || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
     const focus = this.node.contains(document.activeElement);
     if (!focus) {
+      if (e.key === 'Escape' && this.node.querySelector('.nr-drawer:not([hidden])')) {
+        this.back();
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
       if (
         e.code !== 'Tab' ||
         e.shiftKey ||

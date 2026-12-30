@@ -1,3 +1,4 @@
+import { cutaway } from '../waypoint/onboard';
 import { readLight, still } from './reading';
 import { Songbook, lyrics } from './songbook';
 import { Readout } from './readout';
@@ -10,22 +11,61 @@ import type { AlbumSaloon } from './saloon';
 import type { Library } from './library';
 import type { Duty } from '../manhattan/duty';
 
-const dashboard = `<div class="nr-strip">
- ${btn('radio', 'Rear jukebox · Choose a song · N', 'jukebox', '<em>Jukebox</em><strong></strong><b></b><small></small>', 'nr-info')}
- ${btn('retry', 'Try this recording again', 'restart', 'Retry', 'nr-retry')}
- ${btn('play', 'Pause song', 'hold')}
- ${btn('next', 'Next recording', 'next')}
- ${btn('switch', 'Sit by a window while Mr. March drives', 'seat', 'Window')}
- ${btn('scope', 'Lyrics and playback controls', 'adjust')}
-</div>
-<div class="nr-listen" hidden>
+const dashboard = `
+${btn('menu', 'Ride controls', 'menu', '', 'nr-menu')}
+<section id="ride-controls" aria-label="Ride controls" class="nr-drawer" hidden>
+ <div class="nr-strip">
+   <div class="nr-info"><strong></strong><b></b><small></small></div>
+   ${btn('retry', 'Try this recording again', 'restart', '', 'nr-retry')}
+   ${btn('play', 'Pause song', 'hold')}
+   ${btn('mute', 'Mute sound', 'sound')}
+ </div>
+ <div class="nr-view">
+   ${btn('turn', 'Look down the rear aisle', 'turn', 'Rear aisle')}
+   ${btn('arcade', 'Step into Lantern Arcade', 'steps', 'Walk on')}
+   ${btn('switch', 'Sit by a window', 'seat', 'Window seat')}
+   ${btn('wheel', 'Take the wheel · B', 'wheel', 'Drive')}
+   ${btn('desk', 'Driver panel', 'adjust', 'Cab')}
+ </div>
+ <nav class="nr-tabs" aria-label="More ride controls">
+   ${btn('look', 'Seats and views', 'pane', 'Views')}
+   ${btn('scope', 'Lyrics and sound', 'lines', 'Lyrics')}
+   ${btn('tools', 'Ride options', 'adjust', 'Options')}
+ </nav>
+ <div class="nr-angles" hidden>
+   ${btn('camera', 'Change view', 'camera', 'View')}
+   ${btn('exit', 'Request or cancel a stop', 'doors', 'Get off')}
+   ${btn('slow', 'Parking brake', 'hold', 'Park')}
+   ${btn('horn', 'Horn', 'sound', 'Horn')}
+   ${btn('assist', 'Toggle steering assistance', 'wheel', 'Steering')}
+   ${btn('course', 'Toggle pedal coach', 'adjust', 'Pedal coach')}
+   ${btn('auto', 'Follow the ride', 'loop', 'Auto')}
+   ${btn('film', 'Watch from outside', 'film', 'Film')}
+   ${btn('screen', 'Look at the television', 'lines', 'TV')}
+   ${btn('window', 'Look out of the window', 'pane', 'Window')}
+   ${btn('guest', 'Look at your seatmate', 'friend', 'Guest')}
+   ${btn('free', 'Look around freely', 'expand', 'Free')}
+   ${btn('lighter', 'Opposite window seat', 'seat', 'Other side')}
+   ${btn('stand', 'Stand up in the aisle', 'stand', 'Stand up')}
+   ${btn('walk', 'Walk to the cab · Shift + B', 'steps', 'Walk up')}
+   ${btn('rear', 'Explore the Long Aisle · Y', 'doors', 'Long Aisle')}
+ </div>
+ <div class="nr-tools" hidden>
+   ${btn('pause', 'Pause the ride · Esc', 'hold', 'Pause ride')}
+   ${btn('options', 'Game settings', 'adjust', 'Settings')}
+   ${btn('shutter', 'Take a photo', 'camera', 'Photo')}
+   ${btn('passport', 'View your stamps', 'ticket', 'Passport')}
+   ${btn('timetable', 'View timetable', 'map', 'Timetable')}
+   ${btn('keys', 'Keyboard and gamepad', 'gamepad', 'Controls')}
+   ${btn('leave', 'Return to the city', 'route', 'City only')}
+   ${cutaway}
+ </div>
+ <div class="nr-listen" hidden>
  <div class="nr-extra">
-  ${btn('before', 'Restart or previous', 'before')}
   <b></b>
   <input type="range" min="0" max="1" step=".05" aria-label="Recording position">
   <span></span>
   ${btn('levels', 'Balance music and street sound', 'headphones')}
-  ${btn('shutter', 'Freeze the ride and take a photo', 'camera')}
  </div>
  <div class="nr-extra">
   ${btn('lines', 'Toggle extra English subtitles', 'lines', 'Lyrics')}
@@ -36,30 +76,11 @@ const dashboard = `<div class="nr-strip">
  </div>
  <div class="nr-extra">
   ${btn('follow', 'Highlight timed phrases on the screens', 'glow', 'Follow')}
-  ${btn('lighter', 'Opposite window seat', 'seat', 'Other side')}
-  ${btn('leave', 'Return to the city', 'map', 'City only')}
  </div>
  ${lyrics}
  ${listening}
-</div>
-<div class="nr-view">
-  ${btn('wheel', 'Take the wheel immediately · B', 'wheel', 'Drive')}
-  ${btn('arcade', 'Step into Lantern Arcade', 'steps', 'Walk on')}
-  ${btn('turn', 'Look down the rear aisle', 'doors', 'Rear aisle')}
-  ${btn('look', 'More views and seat controls', 'pane', 'Views')}
-  <div class="nr-angles" hidden>
-  ${btn('rear', 'Explore Clock Market · Y', 'doors', 'Market')}
-  ${btn('promenade', 'Walk into Lantern Arcade', 'steps', 'Arcade')}
-  ${btn('auto', 'Watch the view and television', 'loop', 'Auto')}
-  ${btn('film', 'Film · follow the bus between the scenes', 'film', 'Film')}
-  ${btn('screen', 'Look at the television', 'lines', 'TV')}
-  ${btn('window', 'Look out of the window', 'pane', 'View')}
-  ${btn('guest', 'Look at your seatmate', 'friend', 'Guest')}
-  ${btn('free', 'Look around freely', 'expand', 'Free')}
-  ${btn('stand', 'Stand in the aisle while Mr. March drives', 'stand', 'Stand')}
-  ${btn('walk', 'Walk back to the cab and take the wheel · Shift + B', 'steps', 'Walk up')}
-  </div>
-</div>
+ </div>
+</section>
 <div class="nr-return" hidden>
   <span>Last stop</span>
   ${btn('stay', 'Log this shift and keep riding the same bus', 'loop', 'Keep riding')}
@@ -138,12 +159,12 @@ export class AlbumRail {
     slider.onkeydown = (event) => event.stopPropagation();
     for (const type of ['pointerdown', 'pointermove', 'keydown', 'focusin', 'resize'])
       window.addEventListener(type, () => this.wake(), { signal: this.controller.signal, passive: true });
-    this.b('radio').setAttribute('aria-haspopup','dialog');
-    this.b('look').setAttribute('aria-expanded','false');
+    this.node.hidden = true;
+    this.b('menu').setAttribute('aria-controls','ride-controls');
+    for (const key of ['menu','look','tools','scope']) this.b(key).setAttribute('aria-expanded','false');
     this.b('retry').hidden=true;
     window.addEventListener('pointerdown',(e)=>{
-      if ((e.target as Element)?.closest?.('.nr-view,.nr-listen,.nr-strip')) return;
-      this.stow();
+      if (this.expanded && !this.node.contains(e.target as Node)) this.stow();
     },{signal:this.controller.signal});
     this.wake();
   }
@@ -184,26 +205,40 @@ export class AlbumRail {
     this.get('.nr-listen').hidden = !on;
     this.b('scope').setAttribute('aria-expanded', String(on));
   }
+  get expanded() {
+    return !this.get('.nr-drawer').hidden;
+  }
   stow() {
-    if (this.extra) this.open(false);
-    this.angles(false);
+    if (!this.expanded) return;
+    this.section('');
+    this.get('.nr-drawer').hidden = true;
+    this.b('menu').setAttribute('aria-expanded','false');
     this.wake();
   }
-  private angles(visible:boolean){
-    this.get('.nr-angles').hidden=!visible;
-    this.b('look').setAttribute('aria-expanded',String(visible));
+  private section(key: string) {
+    this.open(key === 'scope');
+    for (const [id,selector] of [['look','.nr-angles'], ['tools','.nr-tools']]) {
+      this.get(selector).hidden = key !== id;
+      this.b(id).setAttribute('aria-expanded', String(key === id));
+    }
   }
   private act(key: string) {
     const player = this.player;
     const n = player.current;
     this.wake();
     this.timer = 0;
-    if (key==='look'){
-      this.open(false);
-      this.angles(!!this.get('.nr-angles').hidden);
+    if (key === 'menu') {
+      if (this.expanded) return this.stow();
+      this.call('controls');
+      this.get('.nr-drawer').hidden = false;
+      this.get('.nr-drawer').scrollTop = 0;
+      this.b('menu').setAttribute('aria-expanded', 'true');
       return;
     }
-    this.angles(false);
+    if (['look','tools','scope'].includes(key)) {
+      this.section(this.b(key).getAttribute('aria-expanded') === 'true' ? '' : key);
+      return;
+    }
     switch (key) {
       case 'promenade':this.call('arcade');break;
       case 'stay':
@@ -212,17 +247,11 @@ export class AlbumRail {
       case 'signoff':
         if (this.duty.canStay) this.call('signoff');
         break;
-      case 'next':
-        player.next();
-        break;
       case 'play':
         player.transport();
         break;
-      case 'before':
-        player.previous();
-        break;
-      case 'scope':
-        this.open(!this.extra);
+      case 'mute':
+        this.call(key);
         break;
       case 'book':
         this.finishDrag();
@@ -254,19 +283,20 @@ export class AlbumRail {
           );
         break;
       case 'leave':
-        this.open(false);
+        this.stow();
         player.home();
         break;
       default:
-        this.open(false);
+        this.stow();
         this.call(key);
     }
   }
   hide() {
+    this.stow();
     if (this.dim) this.wake();
     this.node.hidden = true;
   }
-  step(dt: number, visible: boolean, clean: boolean, quiet: boolean) {
+  step(dt: number, visible: boolean, clean: boolean, quiet: boolean, muted: boolean) {
     const n = this.node,
       d = this.duty,
       p = this.player,
@@ -302,7 +332,7 @@ export class AlbumRail {
     if (this.timer > 0) return;
     this.timer = 0.047;
     const turn = this.get('.nr-return');
-    const offered = d.canStay && !this.extra;
+    const offered = d.canStay && !this.expanded;
     if (offered && turn.hidden) this.wake();
     turn.hidden = !offered;
     const invite = s.invitation;
@@ -320,8 +350,7 @@ export class AlbumRail {
       !p.paused &&
       !p.outputStalled &&
       this.seenMove + 5400 < now &&
-      !this.extra &&
-      this.get('.nr-angles').hidden &&
+      !this.expanded &&
       !this.node.matches(':focus-within') &&
       !document.activeElement?.closest('#manhattan .ms-utility') &&
       !quiet;
@@ -333,7 +362,7 @@ export class AlbumRail {
     const role = seated ? 'seat' : d.relief.operating ? 'foot' : 'drive';
     if (this.mode !== role) {
       this.mode = role;
-      this.angles(false);
+      this.stow();
       this.wake();
       n.dataset.role = role;
     }
@@ -344,6 +373,9 @@ export class AlbumRail {
       status,
       Number(seated),
       !!d.relief.exitRequested,
+      muted,
+      foyer,
+      d.circulate,
       p.paused,
       p.waiting,
       p.performing,
@@ -371,10 +403,26 @@ export class AlbumRail {
         this.lastWarn = '';
       }
       const title = f ? this.lib.track(f.number).titleEn : status ? this.lib.track(status).titleEn : '';
-      this.get('.nr-info strong').textContent = title || 'Choose a song';
-      const jukebox = this.b('radio');
-      jukebox.title = (title ? title + ' · ' : '') + 'Rear jukebox · Choose a song · N';
-      jukebox.setAttribute('aria-label', jukebox.title);
+      this.get('.nr-info strong').textContent = title || 'Waypoint';
+      const audio = this.b('mute');
+      audio.title = muted ? 'Unmute sound' : 'Mute sound';
+      audio.setAttribute('aria-label', audio.title);
+      audio.innerHTML = mark(muted ? 'quiet' : 'sound');
+      this.b('turn').hidden = !!d.relief.exitRequested;
+      this.b('arcade').hidden = !foyer;
+      this.b('wheel').hidden = role === 'drive' || !!d.relief.exitRequested;
+      this.b('camera').hidden = seated;
+      this.b('exit').hidden = role !== 'foot';
+      for (const id of ['desk','slow','horn','assist','course']) this.b(id).hidden = role !== 'drive';
+      for (const id of ['auto','screen','window','free','stand']) this.b(id).hidden = !seated;
+      this.b('rear').hidden = role === 'drive';
+      const look = this.b('look');
+      const name = role === 'drive' ? 'Driving' : seated ? 'Views' : 'Aisle';
+      look.querySelector('span')!.textContent = name;
+      look.title = seated ? 'Seats and views' : name + ' controls';
+      look.setAttribute('aria-label', look.title);
+      this.b('exit').querySelector('span')!.textContent = d.relief.exitRequested ? 'Cancel stop' : 'Get off';
+      for (const id of ['options','keys','passport']) this.b(id).hidden = !d.circulate;
       this.get('.nr-info b').textContent = f
         ? f.destination
         : status
@@ -388,14 +436,14 @@ export class AlbumRail {
           ? p.eta
             ? p.eta + 's'
             : 'Boarding'
-          : 'Choose a song';
+          : 'City service';
       n.style.setProperty('--accent', f?.accent ?? '#f6d286');
       const invitation = invite ? 'Join ' + invite.name + ' by the window' : '';
       const seatButton = this.b('switch');
       seatButton.hidden = seated || !!d.relief.exitRequested;
       seatButton.title = invitation || 'Sit by a window while Mr. March drives';
       seatButton.setAttribute('aria-label', seatButton.title);
-      seatButton.querySelector('span')!.textContent = invite ? 'Join ' + invite.name.split(' ')[0] : 'Window';
+      seatButton.querySelector('span')!.textContent = invite ? 'Join ' + invite.name.split(' ')[0] : 'Sit down';
       seatButton.classList.toggle('nr-invite', !!invite);
       const replay = p.canReplay;
       this.b('play').disabled = !replay && !p.performing && !p.waiting && !p.rest;
@@ -411,8 +459,6 @@ export class AlbumRail {
             : 'Hold next song';
       this.b('play').setAttribute('aria-label', label);
       this.b('play').title = label;
-      this.b('next').disabled = !p.queue.next;
-      this.b('before').disabled = !p.current || (replay && !p.queue.previousNumber);
       this.b('follow').hidden = quiet;
       this.b('follow').setAttribute('aria-pressed', String(s.follow));
       this.b('lighter').hidden = !seated;
@@ -432,7 +478,7 @@ export class AlbumRail {
           : 'Extra English subtitles · ' + setting;
       lines.setAttribute('aria-label', lines.title);
       const guest = this.b('guest');
-      guest.hidden = !s.neighbor && !invite;
+      guest.hidden = !seated || (!s.neighbor && !invite);
       guest.classList.toggle('nr-invite', !!invite);
       if (invite) {
         guest.title = invitation;
@@ -448,8 +494,8 @@ export class AlbumRail {
         guest.innerHTML = mark(focus ? 'detail' : 'friend') + '<span></span>';
         guest.querySelector('span')!.textContent = focus ? 'Closer' : s.neighbor.name.split(' ')[0].slice(0, 7);
       }
-      this.b('film').hidden = quiet;
-      this.b('walk').hidden = quiet || !!d.relief.exitRequested;
+      this.b('film').hidden = quiet || !seated;
+      this.b('walk').hidden = role === 'drive' || quiet || !!d.relief.exitRequested;
       for (const k of ['auto', 'film', 'screen', 'window', 'free'])
         this.b(k).setAttribute('aria-pressed', String(s.looking === k));
       for (const k of ['earlier', 'later', 'reset']) this.b(k).disabled = !p.performing;

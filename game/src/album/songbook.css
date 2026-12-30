@@ -24,23 +24,17 @@
   border-right: 1.5px solid;
   margin: 0 0.38em 0 auto;
 }
-.night-rail[data-role='seat'] .nr-listen:has(.nr-book:not([hidden])) {
-  padding: 0;
-  width: min(31em, calc(100vw - var(--left) - var(--right)));
-  max-width: none;
-  grid-template-columns: minmax(0, 1fr);
-  border-color: #d3be9965;
-  background: linear-gradient(138deg, #2e2028fd, #1d131cfa 62%);
-  --safe: calc(100dvh - var(--top) - var(--bottom) - 8.9em - 28px);
-}
 .nr-book {
   display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: min(36em, 58dvh, var(--safe));
   grid-column: 1/-1;
 }
 .nr-book header,
 .nr-book footer {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.6em;
@@ -148,11 +142,6 @@
 .nr-book.nb-large .nb-words {
   font-size: 1.47em;
 }
-@media (max-width: 610px) {
-  .night-rail[data-role='seat'] .nr-listen:has(.nr-book:not([hidden])) {
-    --safe: calc(100dvh - var(--top) - var(--bottom) - 181px);
-  }
-}
 @media (max-width: 405px), (max-height: 473px) {
   .night-rail .nb-trigger button span {
     display: inline;
@@ -206,11 +195,6 @@
 
 /* At half height the transport swaps sides. Put the listening actions on
    the title line to leave room for the complete sentence underneath it. */
-@media (max-width: 514px) and (min-height: 474px) and (max-height: 555px) {
-  .night-rail[data-role='seat'] .nr-listen:has(.nr-book:not([hidden])) {
-    --safe: calc(100dvh - var(--top) - var(--bottom) - 223px);
-  }
-}
 @media (max-height: 397px) {
   .night-rail .nr-book {
     grid-template-columns: minmax(0, 1fr) auto;
@@ -232,11 +216,6 @@
     grid-row: 2;
     grid-column: 1/-1;
     border-top: 1px solid #d6cbbb2d;
-  }
-}
-@media (max-width: 610px) and (max-height: 342px) {
-  .night-rail[data-role='seat'] .nr-listen:has(.nr-book:not([hidden])) {
-    --safe: calc(100dvh - var(--top) - var(--bottom) - 170px);
   }
 }
 @media (max-height: 473px), (max-width: 427px) {

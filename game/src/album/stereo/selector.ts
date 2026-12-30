@@ -5,8 +5,8 @@ import type { StereoFace } from './face';
 import type { Conductor } from '../director';
 import type { Library } from '../library';
 import { runningOrder } from '../sequence';
+import { rideFrom } from '../tape';
 import { byNumber } from '../../waypoint/radio';
-import { printAt } from '../../waypoint/plates';
 import { LinerNotes } from '../../waypoint/liner';
 import { cast } from '../travelers/cast';
 import { prefs } from '../../core/preferences';
@@ -24,48 +24,37 @@ interface Actions {
   click?(pitch: number): void;
 }
 
-const transport = `<div class="st-machine">
-  <div class="st-photo"><img alt=""><span></span></div>
-  <div class="st-face" aria-hidden="true"></div>
-  <div class="st-id">
-    <b></b>
-    <span></span>
-    <small></small>
-  </div>
-  <div class="st-scrub"><time></time><input type="range" min="0" max="1" step=".05" aria-label="Seek in this song"><time></time></div>
-  <div class="st-switches">
-    <button data-st="prev" aria-label="Restart or previous" title="Restart or previous">${mark('before')}</button>
-    <button data-st="play" aria-label="Play or pause">${mark('hold')}</button>
-    <button data-st="next" aria-label="Next song" title="Next song">${mark('next')}</button>
-    <button data-st="mute" aria-label="Mute sound">${mark('sound')}</button>
-    <input class="st-level" type="range" min="0" max="100" step="1" aria-label="Music volume">
-  </div>
-</div>`;
+// Crop the moving dial of the actual machine above its full-size title strips.
+// One touch plays a record. The mixer and trip tools stay folded into the case.
 const selector = `<div class="st-case">
-  <header><div class="st-line">13</div><h2 id="st-name">Jukebox</h2>
-    <button data-st="notes" aria-label="Song photos, credits and letter" aria-haspopup="dialog" title="Photos, credits and letter">${mark('book')}<span>Sleeve</span></button>
-    <button data-st="shelf" title="Trip planner" aria-label="Trip planner">${mark('route')}<span>Trip planner</span></button>
+  <header>
+    <h2 id="st-name">Jukebox</h2>
+    <button class="st-face" data-st="play" aria-label="Play or pause"><span></span></button>
     <button data-st="close" data-leave aria-label="Close jukebox">${mark('close')}</button>
+    <div class="st-id"><small></small><b></b></div>
   </header>
-  ${transport}
-  <section class="st-file">
-    <div class="st-row">
-      <label>${mark('search')}<input type="search" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Search songs" placeholder="Song, artist, world or code"></label>
-      <button data-st="saved" aria-label="Show favourites" title="Favourites" aria-pressed="false">${mark('heart')}</button>
+  <div class="st-row">
+    <label>${mark('search')}<input type="search" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" aria-label="Search songs" placeholder="Title, artist or code"></label>
+    <span class="st-count" role="status"></span>
+    <button data-st="saved" aria-label="Show favourites" title="Favourites" aria-pressed="false">${mark('heart')}</button>
+    <button data-st="more" aria-label="Playback and trip options" title="Playback and trip options" aria-controls="st-options" aria-expanded="false">${mark('glow')}</button>
+  </div>
+  <div id="st-options" hidden>
+    <div class="st-scrub"><time></time><input type="range" min="0" max="1" step=".05" aria-label="Seek in this song"><time></time></div>
+    <div class="st-switches">
+      <button data-st="prev" aria-label="Restart or previous" title="Restart or previous">${mark('before')}</button>
+      <button data-st="next" aria-label="Next song" title="Next song">${mark('next')}</button>
+      <button data-st="shuffle" title="Random song" aria-label="Random song">${mark('stars')}</button>
+      <button data-st="mute" aria-label="Mute sound">${mark('sound')}</button>
+      <input class="st-level" type="range" min="0" max="100" step="1" aria-label="Music volume">
     </div>
-    <div class="st-keys" role="group" aria-label="Jukebox keys. Choose a letter and a number, or press a title below.">
-      <div class="st-tray">
-        ${[...banks].map((key) => `<button data-st="bank" data-key="${key}" title="Show ${key} selections" aria-pressed="false">${key}</button>`).join('')}
-      </div>
-      <div class="st-tray">
-        ${[...'123456789'].map((key) => `<button data-st="digit" data-key="${key}" disabled>${key}</button>`).join('')}
-        <button data-st="reset" aria-label="Clear selection" title="Clear selection">${mark('close')}</button>
-      </div>
+    <div class="st-tools">
+      <button data-st="notes" aria-haspopup="dialog" title="Photos, credits and letter">${mark('book')}Sleeve</button>
+      <button data-st="shelf" aria-haspopup="dialog">${mark('route')}Trip planner</button>
     </div>
-    <div class="st-count"><span aria-live="polite"></span><button data-st="shuffle">${mark('stars')} Surprise me</button></div>
-    <div class="st-songs" aria-label="Song list" role="group"></div>
-    <div class="st-empty" hidden><p></p><button data-st="all">All songs</button></div>
-  </section>
+  </div>
+  <div class="st-songs" aria-label="Song list" role="group"></div>
+  <div class="st-empty" hidden><p></p><button data-st="all">All songs</button></div>
 </div>`;
 const place = (n: number) => byNumber.get(n)?.place ?? '';
 
@@ -82,7 +71,6 @@ export class Stereo {
   private liner?: LinerNotes;
   private filtering = false;
   private last = '';
-  private bank = '';
   private visible: number[] = [];
   private drag = false;
   private held = false;
@@ -123,9 +111,9 @@ export class Stereo {
       }
       this.get('.st-scrub time').textContent = clockText(this.seek.valueAsNumber);
     };
-    this.seek.onblur = this.seek.onchange = () => this.commitSeek();
+    this.seek.onpointercancel = this.seek.onblur = this.seek.onchange = () => this.commitSeek();
     this.search.oninput = () => {
-      this.bank = '';
+      this.options(false);
       this.filter();
     };
     this.search.onkeydown = (e) => {
@@ -137,6 +125,25 @@ export class Stereo {
         this.list.querySelector<HTMLButtonElement>('div:not([hidden]) > button')?.focus();
       }
     };
+    this.list.onkeydown = (e) => {
+      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const button = (e.target as Element).closest<HTMLButtonElement>('button[data-track]');
+      if (!button) return;
+      const index = this.visible.indexOf(Number(button.dataset.track));
+      let next = index;
+      switch (e.key) {
+        case 'Home': next = 0; break;
+        case 'End': next = this.visible.length - 1; break;
+        case 'ArrowDown': next++; break;
+        case 'ArrowUp': next--; break;
+        default: return;
+      }
+      e.preventDefault();
+      if (next < 0) this.search.focus({ preventScroll: true });
+      else this.rows.get(this.visible[next])?.querySelector<HTMLButtonElement>(
+        button.dataset.st === 'like' ? '[data-st=like]' : '[data-st=tune]',
+      )?.focus();
+    };
     d.addEventListener('click', (e) => {
       if (e.target === d) {
         const r = d.getBoundingClientRect();
@@ -147,40 +154,24 @@ export class Stereo {
       if (!b || b.disabled) return;
       this.act.wake();
       const n = Number(b.dataset.track);
-      if (b.closest('.st-tray')) this.act.click?.(b.dataset.st === 'digit' ? 0.9 : 1.07);
+      if (b.dataset.st === 'tune' || b.dataset.st === 'more') this.act.click?.(b.dataset.st === 'tune' ? 0.9 : 1.07);
       switch (b.dataset.st) {
         case 'close':
           this.close();
           break;
-        case 'bank': {
-          const key = b.dataset.key!;
-          this.bank = this.bank === key ? '' : key;
-          this.filtering = false;
-          this.search.value = '';
-          this.filter();
+        case 'more':
+          this.options(!!this.get('#st-options').hidden);
           break;
-        }
-        case 'digit': {
-          const id = pressingFor(this.bank + b.dataset.key);
-          if (id && this.visible.includes(id)) this.choose(id);
-          break;
-        }
         case 'saved':
-          this.bank = '';
+          this.options(false);
           this.filtering = !this.filtering;
           this.filter();
           break;
-        case 'reset':
-          this.bank = '';
-          this.search.value = '';
-          this.filtering = false;
-          this.filter();
-          break;
         case 'all':
-          this.bank = '';
           this.filtering = false;
           this.search.value = '';
           this.filter();
+          this.button('saved').focus({ preventScroll: true });
           break;
         case 'like': {
           const y = this.list.scrollTop;
@@ -217,6 +208,8 @@ export class Stereo {
         case 'notes': {
           const record = this.p.frame?.number || this.p.departure;
           if (!record) break;
+          this.options(false);
+          this.button('more').focus({ preventScroll: true });
           this.liner ??= new LinerNotes();
           this.liner.show(record, false, cast.get(record)?.name);
           break;
@@ -239,6 +232,10 @@ export class Stereo {
   get open() {
     return this.paper.open;
   }
+  private options(expanded: boolean) {
+    this.get('#st-options').hidden = !expanded;
+    this.button('more').setAttribute('aria-expanded', String(expanded));
+  }
   private commitSeek() {
     if (!this.drag) return;
     this.drag = false;
@@ -259,7 +256,7 @@ export class Stereo {
       play.querySelector('small')!.textContent = t.artist + '  ·  ' + place(n);
       play.querySelector('time')!.textContent = clockText(this.lib.length(n));
       play.title = labelFor(n) + ' · ' + t.title + ' · ' + t.artist + ' · ' + place(n) + ' · Nº ' + albumNumber(n);
-      like.setAttribute('aria-label', 'Favourite ' + t.titleEn);
+      like.setAttribute('aria-label', 'Favourite ' + (t.titleEn || t.title));
       like.title = 'Favourite';
       this.list.append(row);
       this.rows.set(n, row);
@@ -267,75 +264,63 @@ export class Stereo {
   }
   private filter() {
     this.button('saved').setAttribute('aria-pressed', String(this.filtering));
-    const code = pressingFor(this.search.value);
-    this.dial.browse(this.bank || (code ? labelFor(code)[0] : ''));
-    const pool = this.order.filter(
-      (n) => (!this.filtering || this.lib.log.hearts.includes(n)) && (!this.bank || labelFor(n)[0] === this.bank),
-    );
-    const list =
-      code !== undefined
-        ? pool.filter((n) => n === code).map((n) => this.lib.track(n))
-        : discover(
-            pool.map((n) => this.lib.track(n)),
-            this.search.value,
-            (t) => place(t.number),
-          );
-    this.visible = list.map((t) => t.number);
-    for (const b of this.paper.querySelectorAll<HTMLButtonElement>('[data-st=bank]')) {
-      b.setAttribute('aria-pressed', String(b.dataset.key === this.bank));
-    }
-    for (const b of this.paper.querySelectorAll<HTMLButtonElement>('[data-st=digit]')) {
-      const id = pressingFor(this.bank + b.dataset.key);
-      b.disabled = !id || !this.visible.includes(id);
-      b.title = id
-        ? 'Play ' + labelFor(id) + ' · ' + this.lib.track(id).titleEn
-        : this.bank
-          ? 'Empty slot ' + this.bank + b.dataset.key
-          : 'Select a letter first';
-      b.setAttribute('aria-label', id || this.bank ? b.title : b.dataset.key!);
-    }
+    const query = this.search.value.trim().toUpperCase();
+    // A letter shows its rack. A letter and digit is a slot, so even an
+    // empty slot (K9) never falls through to a title or artist match.
+    const rack = query.length === 1 && banks.includes(query);
+    const slot = /^[A-Z]\d$/.test(query);
+    const code = pressingFor(query);
+    this.dial.browse(rack ? query : code ? labelFor(code)[0] : '');
+    const pool = this.order.filter((n) => !this.filtering || this.lib.log.hearts.includes(n));
+    this.visible = rack
+      ? pool.filter((n) => labelFor(n)[0] === query)
+      : slot
+        ? pool.filter((n) => n === code)
+        : discover(pool.map((n) => this.lib.track(n)), query, (t) => place(t.number)).map((t) => t.number);
     for (const [n, r] of this.rows) {
       r.hidden = !this.visible.includes(n);
       r.querySelector('[data-st=like]')!.setAttribute('aria-pressed', String(this.lib.log.hearts.includes(n)));
     }
-    this.get('.st-count span').textContent = this.bank
-      ? 'Select ' + this.bank + '1 – ' + this.bank + list.length
-      : list.length +
-        (this.filtering
-          ? list.length === 1
-            ? ' favourite'
-            : ' favourites'
-          : list.length === 1
-            ? ' song'
-            : ' songs');
-    this.list.hidden = !list.length;
+    const count = this.visible.length;
+    this.get('.st-count').textContent = count + (this.filtering ? ' saved' : count === 1 ? ' song' : ' songs');
+    this.list.hidden = !count;
     this.list.scrollTop = 0;
-    this.get('.st-empty').hidden = !!list.length;
-    this.button('shuffle').disabled = !list.length;
+    this.get('.st-empty').hidden = !!count;
+    this.button('shuffle').disabled = !count;
     this.get('.st-empty p').textContent = pool.length
       ? 'Try a song name or a code like A2.'
       : 'Tap a heart to keep a song here.';
   }
-  show() {
+  show(hint?: number) {
     if (this.open) return;
     this.act.clear();
     this.act.wake();
-    this.search.value = '';
-    this.bank = '';
+    if (this.fresh) {
+      // A shared link can point at one strip on first inspection. Only a
+      // deliberate press on the jukebox can change the playing record.
+      const link = location.hash;
+      const id = /^#(?:songs|notes)\/([a-z0-9_-]+)$/i.exec(link)?.[1];
+      const track = id ? this.lib.list.find((t) => t.number === Number(id) || t.id === id) : undefined;
+      hint ??= track?.number ?? rideFrom(link)?.songs[0];
+      this.build();
+    }
+    this.search.value = hint && this.order.includes(hint) ? labelFor(hint) : '';
+    this.options(false);
     this.filtering = false;
     this.last = '';
-    if (this.fresh) this.build();
     // The listening seat borrows this canvas between visits.
-    this.get('.st-face').append(this.dial.canvas);
+    this.get('.st-face').prepend(this.dial.canvas);
     this.filter();
     this.level.value = String(prefs.ride.song);
     this.level.setAttribute('aria-valuetext', this.level.value + '%');
     this.button('shelf').hidden = this.act.inside();
     this.paper.showModal();
     this.update();
-    if (matchMedia('(pointer:fine)').matches) this.search.focus({ preventScroll: true });
-    else this.button('close').focus({ preventScroll: true });
-    this.rows.get(this.p.departure)?.scrollIntoView({ block: 'center' });
+    if (matchMedia('(pointer:fine)').matches) {
+      this.search.focus({ preventScroll: true });
+      if (this.search.value) this.search.select();
+    } else this.button('close').focus({ preventScroll: true });
+    if (!this.search.value) this.rows.get(this.p.departure)?.scrollIntoView({ block: 'center' });
   }
   choose(n: number) {
     if (!this.order.includes(n)) return;
@@ -369,33 +354,26 @@ export class Stereo {
     if (id !== this.last) {
       this.last = id;
       const song = this.lib.track(n);
-      const cover = this.get<HTMLImageElement>('.st-photo img');
-      if (n) cover.src = printAt(n);
-      cover.hidden = !n;
       this.button('notes').disabled = !n;
-      this.get('.st-photo span').textContent = n ? labelFor(n) + '  ·  ' + place(n) : 'Manhattan';
-      this.get('.st-id b').textContent = song?.titleEn || song?.title || 'City service';
-      this.get('.st-id span').textContent = song
-        ? song.artist + '  ·  Nº ' + albumNumber(n)
-        : 'Pick a song to change the view';
+      this.get('.st-id b').textContent = song ? labelFor(n) + '  ·  ' + (song.titleEn || song.title) : 'Manhattan';
       this.get('.st-id small').textContent = f?.preview
-        ? 'Audio unavailable · tap to retry'
+        ? 'Tap record to retry'
         : p.waiting
           ? 'Tuning in'
           : p.paused
             ? 'Paused'
             : f
-              ? f.timing === 'approximate'
-                ? 'English · approximate timing'
-                : 'English subtitles'
+              ? 'Playing'
               : p.rest
                 ? 'Up next'
-                : '';
+                : 'City service';
       const play = this.button('play'),
         mute = this.button('mute');
       const waiting = p.paused || p.canReplay || !n || f?.preview;
-      play.innerHTML = mark(waiting ? 'go' : 'hold');
-      play.setAttribute('aria-label', f?.preview ? 'Retry song' : waiting ? 'Play' : 'Pause');
+      this.get('.st-face span').innerHTML = mark(waiting ? 'go' : 'hold');
+      play.title = f?.preview ? 'Retry song' : waiting ? 'Play' : 'Pause';
+      play.setAttribute('aria-label', play.title);
+      play.classList.toggle('st-ready', !!waiting);
       mute.setAttribute('aria-label', this.act.muted() ? 'Unmute' : 'Mute');
       mute.innerHTML = mark(this.act.muted() ? 'quiet' : 'sound');
       this.button('next').disabled = !p.queue.next;
@@ -404,7 +382,7 @@ export class Stereo {
         r.querySelector('button')!.setAttribute('aria-current', String(k === n));
       }
     }
-    if (this.drag) return;
+    if (this.drag || this.get('#st-options').hidden) return;
     this.seek.disabled = !f || f.preview;
     this.seek.max = String(f?.duration || 1);
     this.seek.value = String(f?.time || 0);

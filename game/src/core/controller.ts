@@ -415,6 +415,11 @@ export class Controller {
   private route(dt: number) {
     const { card, j, g, pad: p } = this;
     const dialog = activeSheet();
+    // The same single action is available by gamepad, pointer and keyboard.
+    if (!dialog && !j.active && g.mode === 'title' && this.hud.atPlatform) {
+      if (p.hit(0) || p.hit(9)) this.hud.onPlay();
+      return;
+    }
     if (p.hit(8)) {
       if (dialog) return card.active ? card.back() : undefined;
       if (j.active && !j.paused) j.pause();

@@ -1,6 +1,7 @@
 import { icon } from '../ui/glyphs.ts';
 
 const d = {
+  menu: 'M4 6h16M4 12h16M4 18h16',
   route: 'M2 5l6-2 8 3 6-2v15l-6 2-8-3-6 2ZM8 3v15m8 3V6',
   book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9l4 1m-4 3 4 1m6-4 4-1m-4 5 4-1',
   headphones: 'M3 16v-4a9 9 0 0 1 18 0v4M3 14q0-2 2-2h2v8H5q-2 0-2-2ZM21 14q0-2-2-2h-2v8h2q2 0 2-2Z',

@@ -104,20 +104,16 @@ export class Manhattan {
  hasSheet=()=>false
  onBoard(key:string){
     if(!this.live||!this.duty)return
+    if (key === 'timetable') return this.act('timetable')
     // A record can also be playing on an ordinary, scheduled duty.
     if(!this.duty.circulate&&!(key==='arcade'&&this.night.active))return
     if(key==='arcade'){
        this.act('rear')
        if(this.page==='inside')this.journey.enterArcade()
-    }else if(key==='timetable'||key==='rear'||key==='songs')this.act(key)
+    }else if(key==='rear')this.act(key)
     else if(key==='options')this.hud.onOptions()
     else if(key==='keys')this.hud.onControls()
     else if(key==='passport')this.hud.onPassport()
-    else if(key==='story'||key==='city'||key==='depot'){
-       this.quit()
-       if(key==='story')this.hud.onStory()
-       if(key==='city')this.hud.onCity()
-    }
  }
  readonly week=new Week()
  private turn=0
@@ -152,7 +148,6 @@ export class Manhattan {
      const el=(event.target as Element).closest<HTMLButtonElement>('button[data-city]')
      if(!el||el.closest('[hidden]'))return
      el.blur()
-     if(el.classList.contains('ms-onboard') && this.night.active)return this.night.browse()
      this.act(el.dataset.city!)
    })
    addEventListener('gamepaddisconnected',event=>{
@@ -186,7 +181,7 @@ export class Manhattan {
    const commit=canvasTap(canvas)
    const onGlass=(e:PointerEvent) => {
       const s=this.street, d=this.duty
-      if(!this.live||!s||!d||this.minimal||this.finder||this.check||this.night.stereo?.open||
+      if(!this.live||!s||!d||this.minimal||this.finder||this.check||this.night.stereo?.open||this.night.rail?.expanded||
           d.foot.walk.active||s.console.busy||(!d.relief.operating&&this.view!==0)||
           (this.night.saloon?.film.cutaway&&!this.night.saloon.cabinets.stereo.showing))return false
       return this.night.saloon?.cabinets.hit(s.camera,e.clientX,e.clientY)
@@ -212,7 +207,7 @@ export class Manhattan {
         if(!hit||hit!==pressed)return
         commit(()=>{
           if(!this.live||this.night.stereo?.open)return
-          if(hit==='radio')this.night.tune()
+          if(hit==='radio')this.night.useCabinet()
           else if(hit==='arcade')this.onBoard('arcade')
         })
       }
@@ -248,20 +243,6 @@ export class Manhattan {
    this.refresh()
  }
  link(fragment:string){
-   if(fragment==='#trips'){
-     this.night.open()
-     if(this.night.shelf.open)this.night.shelf.trips()
-     return
-   }
-   const sleeve=/^#notes\/(\d{1,3})$/.exec(fragment)
-   if(sleeve && this.night.library.track(+sleeve[1])){
-       this.night.routeTo(sleeve[1])
-       if(this.night.shelf.open)this.night.shelf.notes()
-       return
-   }
-   const song=/^#songs(?:\/([a-z0-9_-]+))?$/i.exec(fragment)
-   if(song)return this.night.routeTo(song[1])
-   if(/^#ride\/\d+(?:\.\d+)*$/.test(fragment))return this.night.boardFromAtlas(fragment)
    // A shared route takes you to the run card. No audio, clock or steering
    // preference changes until a driver picks a shift.
    if(fragment.toLowerCase()==='#album'){
@@ -521,8 +502,11 @@ export class Manhattan {
        if(this.night.active&&this.live&&!this.check&&this.duty?.relief.position==='aisle')return this.night.walkBack()
        key='bags'
     }
-    if(key==='radio'&&this.night.active&&this.live)return this.night.tune()
-    if(key==='songs')return this.night.open()
+    if(key==='songs'||(key==='radio'&&this.night.active))return
+    if(this.live&&this.night.rail?.expanded&&key==='pause')return this.night.rail.stow()
+    if(this.live && (key==='doors'||key==='enter') && this.night.saloon?.cabinets.stereo.showing &&
+      !this.night.rail?.expanded && !this.hasSheet() && !this.minimal && this.street &&
+      this.night.saloon.cabinets.stereo.inSight(this.street.camera))return this.night.useCabinet()
     if(key==='shutter'&&(this.live||this.page==='overview'))return this.camera()
     if(key==='album'&&this.page==='dispatch')return this.camera(true)
     const d=this.duty
@@ -925,11 +909,11 @@ export class Manhattan {
     const behind=this.page==='inside'
     if((!this.live&&!behind)||!this.duty)return
     const d=this.duty,b=d.bus
-    // A player at the wheel has no access to the pedals during song
-    // selection. Hold traffic in place until the lid is closed.
-    if(!d.relief.operating&&(this.night.stereo?.open||this.night.guide.open||this.hasSheet())) {
+    // Freeze traffic while the driver is using the drawer. Keep the drawer
+    // alive on this frame so a real-time click can reach its second action.
+    if(!d.relief.operating&&(this.night.stereo?.open||this.night.rail?.expanded||this.hasSheet())) {
        this.night.before(dt)
-       this.night.after(dt,this.settings.reduced,true)
+       this.night.after(dt,this.settings.reduced,!this.night.rail?.expanded || this.minimal || !!this.finder)
        return
     }
     const unloading=d.status==='loading'
@@ -937,7 +921,7 @@ export class Manhattan {
     if(!human)return
     const foyer=this.night.saloon?.cabinets.stereo
     if(foyer?.showing&&this.night.active&&!behind&&!this.finder&&!this.hasSheet()&&
-       !this.night.stereo?.open&&!this.night.guide.open){
+       !this.night.stereo?.open&&!this.night.rail?.expanded){
        if(human.throttle>.3)return this.onBoard('arcade')
        if((human.reverse??0)>.3){foyer.dismiss();this.input.clear()}
     }

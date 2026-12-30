@@ -1,6 +1,6 @@
 # Waypoint
 
-[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch the trailer](https://0xaell.github.io/Waypoint/film/)　·　[Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1234/Waypoint.zip)　·　[Browse the films](#watch-the-films)
+[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch the trailer](https://0xaell.github.io/Waypoint/film/)　·　[Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1235/Waypoint.zip)　·　[Browse the films](#watch-the-films)
 
 [![A Line 13 bus and a yellow cab pass a dandelion taller than the trees at Lantern Marsh.](game/public/waypoint.jpg)](https://0xaell.github.io/Waypoint/)
 
@@ -14,26 +14,26 @@ On Fifth Avenue, the job is to pull in close enough for a woman with a shopping 
 
 [![The jukebox in the last row, with the lights of Lantern Arcade stretching beyond the bus](game/docs/media/rear-aisle.jpg)](https://0xaell.github.io/Waypoint/)
 
-**[After Dark](https://0xaell.github.io/Waypoint/after-dark/) · 20 seconds.** Drag the brass line to see the same bus with and without the passing lamplight. Watch it run across the wheel, then [take the night shift](https://0xaell.github.io/Waypoint/#13M/late).
-
 ## Where to start
 
-| [Drive Manhattan](https://0xaell.github.io/Waypoint/#13M) | [Take a window seat](https://0xaell.github.io/Waypoint/#ride/82.68.119) | [Walk the Long Aisle](https://0xaell.github.io/Waypoint/#aisle) |
-| --- | --- | --- |
-| [![The driver’s view down Fifth Avenue](game/docs/media/through/dash.jpg)](https://0xaell.github.io/Waypoint/#13M) | [![A single passenger lifts her lamp](game/public/Visitors/119.webp)](https://0xaell.github.io/Waypoint/#ride/82.68.119) | [![Clock Market at the back of the bus](game/src/waypoint/prints/market.jpg)](https://0xaell.github.io/Waypoint/#aisle) |
-| Run three fictional services on real streets. Watch the mirrors, mind the doors and bring the bus to a gentle stop. | Ride through a thaw, a railway junction and a marsh of luminous seeds. Three visitors in just over nine minutes. | Nell has lost a green scarf in row twelve. The bus has eleven rows. Take Pip’s ticket and find the missing town. |
+Take a window seat and watch the city change, or use the small menu in the upper right to **Drive**. You can swap seats, walk past the jukebox and come back midway through a verse. Silas keeps the bus moving.
 
-[Driver’s handbook](game/docs/driver.md) · [Plan by time](https://0xaell.github.io/Waypoint/#trips) · [My passport](https://0xaell.github.io/Waypoint/#passport) · [Workshop and build instructions](game/README.md)
+| At the wheel | At the window | Beyond the last row |
+| --- | --- | --- |
+| [![Evelyn at the wheel](game/docs/media/marsh-cab.jpg)](https://0xaell.github.io/Waypoint/) | [![The passenger television above the window](game/docs/media/december-tv.jpg)](https://0xaell.github.io/Waypoint/) | [![Clock Market inside the bus](game/src/waypoint/prints/market.jpg)](https://0xaell.github.io/Waypoint/) |
+| Watch the mirrors and bring the bus close to the curb. | Look for a passenger holding a tiny sun. | Follow Pip into Clock Market. Nell lost her green scarf in row twelve. The bus has eleven rows. |
+
+[Passenger guide](game/docs/waypoint.md) · [Driver’s handbook](game/docs/driver.md) · [After Dark lighting study](https://0xaell.github.io/Waypoint/after-dark/) · [Workshop and build instructions](game/README.md)
 
 ## Songs Between Stops
 
 The bus has **89 destinations** drawn from the songs below. Each one has a street, a moment to watch for and a letter from Evelyn. In 29 of them, a visitor can board with a little piece of the world you just drove through. Watch what Lev does with his matchbox on the [breakfast shift](https://0xaell.github.io/Waypoint/#ride/36.120.88).
 
-There’s one jukebox on Line 13. Its title strips cover **89 full recordings**. Press **A** then **2** for the opening song, tap any title or search for a place. **Rear aisle** turns you back toward the machine. From your seat the TV and **N** work as remotes. Each poster in the arcade plays a song, too.
+The **jukebox at the back** is the only place to choose music. Tap one of its **89 full recordings** or type a code like **A3** for *Snow*. From your seat, open **Ride controls → Rear aisle** to face it again. The TVs show the words. The posters along the arcade let you stop for a closer look while the music keeps playing.
 
 | Watch the date change on Calendar Road | Choose a record | Follow Pip through Lantern Arcade |
 | --- | --- | --- |
-| [![Calendar Road from the window seat](game/docs/media/calendar-road.jpg)](https://0xaell.github.io/Waypoint/) | [![The jukebox with letter and number keys and paper song strips](game/docs/media/jukebox.jpg)](game/docs/music.md) | [![Pip walking past the jukebox into the arcade](game/docs/media/lantern-arcade.jpg)](game/docs/waypoint.md#your-first-ride) |
+| [![Calendar Road from the window seat](game/docs/media/calendar-road.jpg)](https://0xaell.github.io/Waypoint/) | [![The jukebox with numbered title strips and a search field](game/docs/media/jukebox.jpg)](game/docs/music.md) | [![Pip walking past the jukebox into the arcade](game/docs/media/lantern-arcade.jpg)](game/docs/waypoint.md#your-first-ride) |
 
 **Drive** puts you at the wheel without interrupting the song. English captions move from the TV to the dashboard.
 

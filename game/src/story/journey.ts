@@ -1,4 +1,4 @@
-import { LanternArcade, arcadePanel, type MusicPass } from '../arcade';
+import { LanternArcade, rideControls, type MusicPass } from '../arcade';
 import { mark as playerIcon } from '../album/symbols';
 import { printJpeg } from '../core/print';
 import type { Sound } from '../core/audio';
@@ -143,6 +143,7 @@ export class Journey {
   private parked = false;
   private stereo?: MusicPass;
   private gallery?: LanternArcade;
+  private rideDrawer?: HTMLElement;
   get arcade() { return this.phase === 'arcade' ? this.gallery : undefined; }
   movingView?: HTMLElement;
   private flightVoice = 0;
@@ -276,6 +277,7 @@ export class Journey {
       // focused so the next Tab advances one row, even after a setting changed.
       const pageKey = this.phase === 'book' && b.closest('nav') && e.detail === 0;
       if (!b.matches('[role="switch"]') && !b.closest('.gramophone')) b.blur();
+      if (this.rideDrawer?.contains(b) && b.dataset.do !== 'mute' && b.dataset.do !== 'fold') this.setRideMenu(false);
       this.act(b.dataset.do!);
       if (pageKey && this.phase === 'book')
         this.content.querySelector<HTMLElement>('nav [aria-current="page"]')?.focus({ preventScroll: true });
@@ -322,6 +324,7 @@ export class Journey {
         Math.hypot(a.x - e.clientX, a.y - e.clientY) > 7
       )
         return;
+      if (this.rideDrawer && !this.rideDrawer.hidden) return this.setRideMenu(false);
       if (this.arcade) {
         const hall = this.arcade;
         return commit(() => {
@@ -522,9 +525,19 @@ export class Journey {
     this.workshop?.tray?.dispose();
     this.workshop = undefined;
     if (this.tools.parentElement !== this.root) this.root.insertBefore(this.tools, this.pausedBox);
-    this.content.innerHTML = html;
+    const onRide = this.stereo && (phase === 'walk' || phase === 'arcade');
+    this.content.innerHTML = onRide ? rideControls(phase === 'arcade') + html : html;
     if (phase === 'depart') get(this.content, '.waybill header').append(this.tools);
     if (phase === 'seat') get(this.content, '.coat-check header').append(this.tools);
+    // Keep the same small control in the same corner on both walks.
+    // Move the actual mission elements so the journal, routes and touch
+    // controls continue to share state with the rest of the story.
+    this.rideDrawer = undefined;
+    if (onRide) {
+      this.rideDrawer = get(this.content, '.arc-drawer');
+      const errands = this.content.querySelectorAll('.mission, .kit, .learn');
+      this.rideDrawer.append(...errands, this.tools);
+    }
     this.root.dataset.phase = phase;
     this.root.dataset.parked = String(this.parked);
     this.content.hidden = false;
@@ -537,35 +550,30 @@ export class Journey {
     }
     this.refreshTools();
   }
+  private setRideMenu(open: boolean) {
+    if (!this.rideDrawer) return;
+    this.rideDrawer.hidden = !open;
+    get(this.content, '[data-do="arc-menu"]').setAttribute('aria-expanded', String(open));
+    if (open) {
+      this.rideDrawer.scrollTop = 0;
+      get(this.rideDrawer, '[data-do="arc-seat"]').focus({ preventScroll: true });
+    }
+  }
   private refreshTools() {
     this.tools.innerHTML =
       (this.parked && (this.phase === 'walk' || this.phase === 'arcade')
         ? request('back-cab', icon('wheel') + ' <span>Back to cab</span>', 'btn secondary journal back-cab')
-        : '') +
-      (this.stereo && this.phase === 'arcade'
-        ? request('arc-seat', playerIcon('seat') + ' <span>Window seat</span>', 'btn secondary journal arc-seat')
-        : '') +
-      (this.stereo && (this.phase === 'walk' || this.phase === 'arcade')
-        ? request('stereo', playerIcon('jukebox') + ' <span>Jukebox</span>', 'btn secondary journal at-stereo')
         : '') +
       (this.phase === 'walk' && this.pass.served.has(5)
         ? '<button class="round viewfinder" aria-label="Use Dave’s spare lens" title="Use camera" data-do="finder">' +
           icon('camera') +
           '</button>'
         : '') +
-      (this.phase === 'walk' ? request('book', icon('book') + '<span>Journal</span>', 'btn secondary journal') : '') +
+      (this.phase === 'walk' && !this.rideDrawer ? request('book', icon('book') + '<span>Journal</span>', 'btn secondary journal') : '') +
       muted(this.settings.muted) +
       request('pause', icon('pause'), 'round break');
     const camera = this.tools.querySelector<HTMLElement>('.viewfinder');
     if (camera) bindings.title(camera, 'V', 'walk', 'Use Dave’s spare lens');
-    const seat = this.tools.querySelector<HTMLElement>('.arc-seat');
-    seat?.setAttribute('aria-label', 'Return to a window seat');
-    seat?.setAttribute('title', 'Watch this song from a window seat');
-    const stereo = this.tools.querySelector<HTMLElement>('.at-stereo');
-    if (stereo) {
-      stereo.setAttribute('aria-label', 'Rear jukebox');
-      bindings.title(stereo,'N','walk','Choose a song');
-    }
     const back = this.tools.querySelector<HTMLElement>('.back-cab');
     if (back) {
       back.setAttribute('aria-label', 'Back to cab');
@@ -1089,6 +1097,12 @@ export class Journey {
     const hide = !!btn || this.onFoot > 22 || !this.caption.hidden;
     if (learn.hidden !== hide) learn.hidden = hide;
     if (this.arriving) this.steps.render(this.content, p);
+    if (this.rideDrawer) {
+      // Keep a single nearby prompt or a wayfinding label. The residents
+      // themselves remain direct tap targets, including when unlabelled.
+      if (btn || !this.rideDrawer.hidden) pins.length = 0;
+      else if (pins.length > 1) pins.sort((a, b) => a.priority - b.priority).splice(1);
+    }
     hangLabels(this.root, tags, pins);
   }
   private onWalk(dt: number) {
@@ -1993,6 +2007,7 @@ export class Journey {
       this.phase='walk';
     }
     this.stereo = undefined;
+    this.rideDrawer = undefined;
     this.parked = false;
     this.sound.hush();
     this.sound.enter(false);
@@ -2307,10 +2322,10 @@ export class Journey {
       this.sound.hush();
       this.caption.hidden=true;
       const fromAisle = this.driver.z > 7.36 && !this.collecting;
-      this.mode('arcade',arcadePanel);
+      this.mode('arcade', '<p class="arc-lyric" hidden lang="en"></p>');
       if (fromAisle) {
         const back = get(this.content, '[data-do="market"]');
-        back.title = 'Return to the aisle · Esc';
+        back.title = 'Return to the aisle';
         back.setAttribute('aria-label', 'Return to the aisle');
         get(back, 'span').textContent = 'Long Aisle';
       }
@@ -2324,11 +2339,8 @@ export class Journey {
       this.world.update(0,this.settings.reduced);
       return;
     }
-    if (doIt === 'stereo' && !this.paused && (this.phase === 'walk' || this.arcade)) {
-      this.stereo?.tune();
-      return;
-    }
-    if (doIt === 'arc-seat' && this.arcade && this.stereo && this.parked && !this.paused) {
+    if (doIt === 'arc-menu' && this.rideDrawer && !this.paused) return this.setRideMenu(!!this.rideDrawer.hidden);
+    if (doIt === 'arc-seat' && this.rideDrawer && this.stereo && this.parked && !this.paused) {
       const ride = this.stereo;
       this.unpark(true);
       ride.windowSeat();
@@ -2338,7 +2350,9 @@ export class Journey {
       this.unpark();
       return;
     }
-    if(this.arcade && ['prior-bay','next-bay','stroll','listen-bay'].includes(doIt))return this.arcade.action(doIt);
+    if (this.arcade && !this.paused && ['prior-bay', 'next-bay', 'stroll'].includes(doIt)) {
+      return this.arcade.action(doIt);
+    }
     if (doIt === 'resume') {
       this.pause(false);
       return;
@@ -2875,11 +2889,14 @@ export class Journey {
       return;
     }
     if (this.paused) return;
+    if (this.rideDrawer && code === 'Escape') {
+      if (!this.rideDrawer.hidden) return this.setRideMenu(false);
+      return this.act('arc-seat');
+    }
     if (this.arcade) {
-      if(code==='Escape')return this.act('market');
-      if(code==='Space')return this.arcade.action('stroll');
-      if(code==='KeyC')return this.arcade.action('centre');
-      if(code==='Enter'||code==='KeyE')return this.arcade.action('listen-bay');
+      if (code === 'Space') return this.arcade.action('stroll');
+      if (code === 'KeyC') return this.arcade.action('centre');
+      if (code === 'KeyE') return this.arcade.useCabinet();
       return;
     }
     if (this.deck) {

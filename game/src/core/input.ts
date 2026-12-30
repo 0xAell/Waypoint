@@ -30,7 +30,6 @@ export type Action =
   | 'reset'
   | 'mute'
   | 'radio'
-  | 'songs'
   | 'walk-cab'
   | 'pause'
   | 'one'
@@ -116,7 +115,8 @@ export class Input {
         return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
       const key = KEYS[code];
-      const a = !e.shiftKey ? key : key === 'radio' ? 'songs' : key === 'bags' ? 'walk-cab' : key;
+      if (e.shiftKey && key === 'radio') return;
+      const a = e.shiftKey && key === 'bags' ? 'walk-cab' : key;
       // Crossing from walking to driving clears movement. A repeated
       // keydown cannot restore gas until the physical key is pressed again.
       if (e.repeat && !this.held.has(code)) return;

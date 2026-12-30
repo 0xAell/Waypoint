@@ -129,6 +129,14 @@ try {
     await page.waitForFunction(()=>window.recordState?.()==='running',null,{timeout:6500});
     assert.equal(await page.locator('.nr-preview').count(),0);
   };
+  const openMenu=async()=>{await tap('[data-night=menu]');await page.waitForSelector('.nr-drawer:visible')};
+  const quietRide=async()=>assert.deepEqual(await page.locator('button:visible').evaluateAll(
+    list=>list.map(el=>el.getAttribute('aria-label')||el.textContent.trim())),['Ride controls']);
+  const touchCabinet=async()=>{
+    const {width,height}=page.viewportSize();
+    if(touch)await page.touchscreen.tap(width*.35,height*.575);
+    else await page.mouse.click(width*.38,height*.57);
+  };
   const now=Date.now();
   await page.goto(chosen?url+'?listen':url,{waitUntil:early?'commit':'domcontentloaded',timeout:80000});
   if(early||listener)await page.waitForSelector('#platform .wp-play');
@@ -152,26 +160,18 @@ try {
   assert.equal(await page.evaluate(()=>!!window.waypoint),false);
   if(!listener){
     await page.waitForSelector('.night-rail[data-foyer]',{state:'attached'});
-    await page.waitForFunction(()=>!!document.querySelector('.night-rail[data-foyer] [data-night=arcade]')?.offsetHeight);
+    await page.waitForSelector('[data-night=menu]');
+    await quietRide();
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     await shot('rear-aisle');
   }
   if(!listener&&!handsOff){
-    // Touch the visible title strips in the opening frame, before using
-    // any HTML shortcuts. These are normalized positions in the two
-    // fixed viewports above, independent of scene hooks or game state.
-    const {width,height}=page.viewportSize();
-    if(touch)await page.touchscreen.tap(width*.35,height*.575);
-    else await page.mouse.click(width*.38,height*.57);
+    await touchCabinet();
     const panel=page.locator('.bus-stereo[open]');
     await panel.waitFor({timeout:6500});
     assert.equal(await panel.locator('[data-st=tune]').count(),89);
-    const lastBank=panel.locator('[data-st=bank][data-key=K]');
-    if(await lastBank.isVisible()){
-      await tap('[data-st=bank][data-key=K]');
-      assert.equal(await panel.locator('[data-st=tune]:visible').count(),8);
-      assert(await panel.locator('[data-st=digit][data-key="9"]').isDisabled());
-    }
+    await panel.locator('input[type=search]').fill('K');
+    assert.equal(await panel.locator('[data-st=tune]:visible').count(),8);
     await tap('[data-st=close]');
     await panel.waitFor({state:'detached'});
   }
@@ -189,14 +189,20 @@ try {
   }
   await reveal();
   if(!listener){
+    await quietRide();
+    await shot('window');
+    await openMenu();
     const title=page.locator('.nr-info strong');
-    const text=await title.textContent();
-    assert(text);
-    assert.equal(await title.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Opening title fits in the passenger rail');
-    assert((await page.locator('.nr-info').getAttribute('aria-label')).includes(text));
+    assert(await title.textContent());
+    await shot('guide');
+    await tap('[data-night=turn]');
+    await page.waitForSelector('.night-rail[data-foyer]',{state:'attached'});
+    await page.waitForTimeout(420);
+    await touchCabinet();
+  }else{
+    await shot('window');
+    await tap('[data-ls=open]');
   }
-  await shot('window');
-  await tap(listener?'[data-ls=open]':'[data-night=radio]');
   const stereo=page.locator('.bus-stereo[open]');
   await stereo.waitFor();
   assert.equal(await stereo.locator('[data-st=tune]').count(),89);
@@ -207,6 +213,7 @@ try {
   assert.equal(new Set(slots).size,89);
   assert.equal(slots[1],'A2');
   await shot('jukebox');
+  await tap('[data-st=more]');
   await tap('[data-st=notes]');
   await tap('.wpt-letter summary');
   await page.waitForSelector('.wpt-letter[open]');
@@ -219,13 +226,14 @@ try {
   await waitSong(119);
   if(listener){
     await page.waitForFunction(()=>!!document.querySelector('.ls-speech p')?.textContent);
+    await tap('[data-ls=controls]');
     await tap('[data-ls=play]');
     await page.waitForSelector('[data-ls=play][aria-label=Play]');
     await page.waitForFunction(()=>document.querySelector('.ls-window img.on')?.naturalWidth>100);
     assert.equal(await page.locator('.ls-route b').textContent(),'Lantern Marsh');
     assert.equal(await page.locator('.ls-deck canvas').count(),1);
     assert.match(await page.locator('[data-ls=drive]').textContent(),chosen?/Play in 3D/:/Retry 3D/);
-    assert.equal(await page.locator('a[href="./film/"]').count(),target==='offline'?0:1);
+    assert.equal(await page.locator('a[href="./film/"]').count(),0);
     const time=await page.locator('.ls-time span').first().textContent();
     await checkMix(false);
     await shot('listening');
@@ -235,6 +243,7 @@ try {
     await tap('[data-st=close]');
     await page.waitForTimeout(1100);
     assert.equal(await page.locator('.ls-time span').first().textContent(),time);
+    await tap('[data-ls=controls]');
     await tap('[data-ls=mute]');
     await page.waitForSelector('[data-ls=mute][aria-label=Unmute]');
     await tap('[data-ls=mute]');
@@ -262,17 +271,21 @@ try {
     await shot('handoff');
   }else{
     await reveal();
+    await openMenu();
     await tap('[data-night=wheel]');
     await page.waitForSelector('.night-rail[data-role=drive]',{state:'attached',timeout:13000});
     await shot('cab');
     await reveal();
-    await tap('.ms-utility .ms-onboard');
-    await page.waitForTimeout(330);
-    await shot('guide');
-    await tap('[data-board=arcade]');
-    await page.waitForSelector('.arc-board');
+    await openMenu();
+    await tap('[data-night=turn]');
+    await page.waitForSelector('.night-rail[data-foyer][data-role=seat]',{state:'attached'});
+    await openMenu();
+    await tap('[data-night=arcade]');
+    await page.waitForSelector('[data-do=arc-menu]');
     await page.waitForTimeout(1500);
+    await quietRide();
     await shot('arcade');
+    await tap('[data-do=arc-menu]');
     await tap('[data-do=arc-seat]');
     await page.waitForSelector('.night-rail[data-role=seat]',{state:'attached'});
     await waitSong(119);
@@ -283,7 +296,7 @@ try {
   assert.deepEqual(errors,[]);
   assert.equal(await page.locator('#problem:visible').count(),0);
   console.log(listener?'One Play · listening seat · jukebox · change song · caption · pause · reopen · resume · seek · handoff'
-    :'One Play · rear aisle · TV and jukebox · change song · cab · guide · arcade · seat',result,requests);
+    :'One Play · quiet window · rear jukebox · change song · cab · arcade · seat',result,requests);
 }finally{
   release();
   await browser?.close();

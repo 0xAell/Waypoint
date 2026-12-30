@@ -181,6 +181,15 @@ export class RearAisle {
       renderer.autoClear = automatic;
     }
   }
+  /** Keyboard interaction follows the same projection and hit test as a tap. */
+  inSight(camera: T.PerspectiveCamera) {
+    if (!this.opening.visible || !this.showing) return false;
+    const { width, height } = this.opening.geometry.parameters;
+    const p = this.machine.front.getWorldPosition(new T.Vector3()).project(this.eye);
+    p.set(p.x * width / 2, p.y * height / 2, 0).applyMatrix4(this.opening.matrixWorld).project(camera);
+    if (Math.abs(p.x) > 1 || Math.abs(p.y) > 1 || Math.abs(p.z) > 1) return false;
+    return this.hit(camera, (1 + p.x) * innerWidth / 2, (1 - p.y) * innerHeight / 2, []) === 'radio';
+  }
   hit(camera: T.PerspectiveCamera, x: number, y: number, glass: T.Object3D[]) {
     this.cursor.set((2 * x) / innerWidth - 1, 1 - (2 * y) / innerHeight);
     this.ray.setFromCamera(this.cursor, camera);
@@ -188,7 +197,7 @@ export class RearAisle {
     const tail = this.opening.visible && this.ray.intersectObject(this.opening, false)[0];
     this.ray.far = 2.65;
     const monitor = this.ray.intersectObjects(glass, false)[0];
-    if (monitor && (!tail || monitor.distance < tail.distance)) return 'radio';
+    if (monitor && (!tail || monitor.distance < tail.distance)) return;
     if (!tail || !tail.uv) return;
     return this.promenade.hit(this.eye, tail.uv.x * 2 - 1, tail.uv.y * 2 - 1) ? 'radio' : 'arcade';
   }

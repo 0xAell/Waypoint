@@ -203,13 +203,13 @@ export function review(d:Duty,steering:boolean,training:boolean,tab:string,muted
  <dt>Y</dt><dd>Visit the Long Aisle while Mr. March keeps running the route.</dd>
  <dt>J / F</dt><dd>Read found papers / remind a rider</dd>
  <dt>H / L</dt><dd>Horn / saloon lights</dd>
- <dt>M / N</dt><dd>Mute / ${d.voyage.performance?'records':'radio'}</dd>
- ${album?'<dt>Shift + N</dt><dd>Choose a record on this bus</dd><dt>Shift + B</dt><dd>Walk back to the wheel during a song</dd>':''}
+ ${d.voyage.performance?'<dt>M</dt><dd>Mute or unmute sound. Choose music at the rear jukebox.</dd>':'<dt>M / N</dt><dd>Mute sound / toggle cab radio</dd>'}
+ ${album && d.voyage.performance?'<dt>Shift + B</dt><dd>Walk back to the wheel during a song</dd>':''}
  <dt>R</dt><dd>Recover in lane at a 4 point cost</dd>
  <dt>/</dt><dd>Pocket camera · photograph the current view</dd>
  <dt>P / Esc</dt><dd>Pause / resume</dd></dl>`:
  tab==='timetable'?`<div class="ms-runsheet"><h2>Running times</h2>${q.calls?button('export','CSV','export','ms-evidence'):''}</div><p class="ms-read">${issue(d)}Scheduled / actual. ● Close berth. Stay within 80s late and hold if over 35s early.</p>${stops(d)}`:
- `${d.active?`<div class="ms-runsheet"><h2>${title}</h2><div>${album?button('songs','Songs','record','ms-evidence'):''}${button('shutter','Camera','camera','ms-evidence')}</div></div>`:`<h2>${title}</h2>`}<p class="ms-desc">${d.line.name} · ${skies[d.sky].name} · ${duration(d.time)}</p>
+ `${d.active?`<div class="ms-runsheet"><h2>${title}</h2><div>${button('shutter','Camera','camera','ms-evidence')}</div></div>`:`<h2>${title}</h2>`}<p class="ms-desc">${d.line.name} · ${skies[d.sky].name} · ${duration(d.time)}</p>
  ${job}
  ${stamps(q)}
  ${connection(d,q)}

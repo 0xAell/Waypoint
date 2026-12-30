@@ -814,7 +814,7 @@ export class NightShelf {
     }
   }
   plan(trip: RouteMix) {
-    if (!this.el.open || this.onDuty || trip.songs.some((n) => !this.lib.has(n))) return;
+    if (!this.el.open || (this.onDuty && !this.player) || trip.songs.some((n) => !this.lib.has(n))) return;
     this.showMix(this.find('mix'), trip);
   }
   // Keep the native pickers, with the unabridged text available on every platform.
@@ -854,6 +854,7 @@ export class NightShelf {
     const current = player && (player.performing || player.waiting) ? player.current : undefined;
     this.mixtape.show(
       {
+        sharedDraft: !!trip,
         initial: trip ?? { songs: initial, gap: queue?.gap ?? resume?.gap ?? (queue?.mode === 'radio' ? 120 : 18) },
         current,
         aboard: !!player,

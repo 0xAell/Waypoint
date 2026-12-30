@@ -2,9 +2,9 @@
 
 A friend taught Evelyn to mark the tight turns on a Manhattan timetable. Years later, she finds the old blue pencil in the cab. On the back of that timetable, she starts to draw what her passengers see.
 
-Pick a ride and choose **Window seat**. Mr. March will drive while you read. **TV** brings the words closer. **View** turns you toward the street. To drive as Evelyn, choose **Take the wheel** when you board. The same letters appear beside the wheel.
+Open a link below and press **Play**. Tap the jukebox at the back of the bus. Open the sliders, choose **Trip planner**, then **Update ride**. The stops follow the opening track. The times below include 18 seconds on Manhattan streets between letters.
 
-The links put the stops in order for you. Ride times include 18 seconds on Manhattan streets between letters.
+Mr. March drives while you read. Open the corner menu and choose **Views → TV** to bring the words closer, **Window** to watch the street or **Drive** to take the wheel.
 
 ## [First ride](https://0xaell.github.io/Waypoint/#ride/82.68.119) · 9:13
 

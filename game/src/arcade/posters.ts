@@ -136,6 +136,6 @@ export class Bays {
     this.cursor.set(x/innerWidth*2-1,1-y/innerHeight*2);
     this.ray.setFromCamera(this.cursor,cam);
     const hit=this.ray.intersectObjects(this.cases,false)[0];
-    if(hit)return hit.object.userData.song as number;
+    if(hit)return this.slots.find(slot=>slot.print.board===hit.object)?.bay;
   }
 }

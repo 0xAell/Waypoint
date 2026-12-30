@@ -60,6 +60,24 @@ await shift(
     await page.evaluate(() => waypoint.city.night.conductor.ready);
     await update(0.45);
     assert.equal(urls.size, 1);
+    const single = async () => {
+      assert.deepEqual(await page.locator('button:visible').evaluateAll(list =>
+        list.map(el => el.getAttribute('aria-label') || el.textContent.trim())), ['Ride controls']);
+      for (const key of ['n', 'Shift+n']) await page.keyboard.press(key);
+      assert.equal(await page.locator('.bus-stereo[open], .night-shelf[open]').count(), 0);
+    };
+    await single();
+    const click = (css) => page.locator(css + ':visible').first().click({timeout:4000});
+    const board = async k => {
+      await click('[data-night=menu]');
+      if (['stand','rear'].includes(k)) await click('[data-night=look]');
+      await click('[data-night=' + k + ']');
+      await update(.25);
+    };
+    const arcade = async k => {
+      await click('[data-do=arc-menu]');
+      await click('[data-do=' + k + ']');
+    };
     // Project the physical turntable through the bus threshold. No screen
     // coordinates are baked in, so this also checks the off-axis perspective.
     const project = (surface) =>
@@ -116,16 +134,13 @@ await shift(
     await stereo.waitFor({ timeout: 4000 });
     assert.equal(await stereo.locator('[data-st=tune]').count(), 89);
     assert.deepEqual(await stereo.locator('[data-st=tune] > span').allTextContents(), runningOrder.map(labelFor));
-    const key = (k) => stereo.locator('[data-key="' + k + '"]');
-    assert(await key('3').isDisabled());
-    await key('K').click();
-    assert.equal(await stereo.locator('[data-st=tune]:visible').count(), 8);
-    assert(await key('9').isDisabled(), 'An empty key must not play a placeholder');
-    await key('A').click();
-    assert.equal(await stereo.locator('[data-st=tune]:visible').count(), 9);
-    await stereo.locator('[data-st=reset]').click();
-    await stereo.locator('input[type=search]').fill('a2');
+    const filter = stereo.locator('input[type=search]');
+    for (const [term,count] of [['K',8],['K9',0],['A',9],['a2',1]]) {
+      await filter.fill(term);
+      assert.equal(await stereo.locator('[data-st=tune]:visible').count(),count);
+    }
     assert.equal(await stereo.locator('[data-st=tune]:visible').getAttribute('data-track'), String(openingTrack));
+    await stereo.locator('[data-st=more]').click();
     await stereo.locator('[data-st=notes]').click();
     const liner = page.locator('.wpt-liner[open]');
     await liner.locator('.wpt-letter summary').click();
@@ -137,22 +152,55 @@ await shift(
     await page.keyboard.press('Escape');
     await update(0.15);
     assert.equal(await stereo.count(), 0);
+    // Keyboard access is the same object and needs it to be in sight.
+    await page.keyboard.press('e');
+    await stereo.waitFor({timeout:4000});
+    await page.keyboard.press('Escape');
+    await update(.12);
     check(await ride(), openingTrack);
     const tv = await project('screen');
     assert.ok(tv && tv.distance < 2.7, 'A television should be in reach of the opening seat');
     await page.mouse.click(tv.x, tv.y);
-    await stereo.waitFor({ timeout: 4000 });
-    await page.keyboard.press('Escape');
     await update(0.15);
+    await single();
     assert.equal(await stereo.count(), 0);
-    const board = async (k) => {
-      await page.locator('.ms-onboard:visible').click({ timeout: 4000 });
-      await page.locator('[data-board=' + k + ']').click({ timeout: 4000 });
-      await update(0.25);
-    };
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    assert(await page.locator('.nr-drawer').isVisible());
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('.nr-drawer').isVisible(), false);
+    await click('[data-night=menu]');
+    await click('[data-night=scope]');
+    await update(.16);
+    await click('[data-night=book]');
+    assert(await page.locator('.nr-book').isVisible());
+    const initialSize = page.viewportSize();
+    for (const [width, height] of [[320,568],[740,360]]) {
+      await page.setViewportSize({width,height});
+      await update(.1);
+      assert(await page.locator('.nr-drawer').evaluate(el => {
+        const menu = document.querySelector('[data-night=menu]');
+        const box = menu.getBoundingClientRect();
+        return el.scrollWidth <= el.clientWidth+1 &&
+          menu.contains(document.elementFromPoint(box.x+box.width/2, box.y+box.height/2));
+      }), 'Songbook fits and closes at '+width+'×'+height);
+    }
+    await page.setViewportSize(initialSize);
+    await update(.1);
+    await click('[data-night=bookDone]');
+    await click('[data-night=menu]');
+    await single();
+    await board('wheel');
+    await board('desk');
+    assert.equal(await page.locator('.nr-menu:visible').count(), 0);
+    await click('[data-city=desk]');
+    await update(.3);
+    await board('switch');
+    await update(.5);
+    await single();
     // Turn back, walk through the visible opening, then sit down without
     // resetting transport. The actor and the bus look at the same jukebox.
-    await page.locator('[data-night=turn]:visible').click();
+    await board('turn');
     await update(0.5);
     const walk = await project('arcade');
     assert.equal(walk.hit, 'arcade');
@@ -178,19 +226,19 @@ await shift(
     await page.keyboard.press('Escape');
     await update(0.2);
     assert.equal(await stereo.count(), 0);
-    await page.locator('[data-do=arc-seat]:visible').click();
+    await arcade('arc-seat');
     await update(0.35);
     assert.equal(await page.evaluate(() => waypoint.city.night.frame?.number), openingTrack);
 
     // Walk forward in the pinned rear view, then check the return to the seat.
-    await page.locator('[data-night=turn]:visible').click();
+    await board('turn');
     await update(7.1);
     assert((await project('jukebox')).visible);
     await page.keyboard.down('w');
     await update(0.2);
     await page.keyboard.up('w');
     assert(await page.evaluate(() => !!waypoint.journey.arcade));
-    await page.locator('[data-do=arc-seat]:visible').click();
+    await arcade('arc-seat');
     await update(0.56);
     assert(await page.evaluate(() => waypoint.city.live && !waypoint.journey.arcade));
     // With automatic walking disabled, the gallery must still be
@@ -199,20 +247,22 @@ await shift(
     await page.evaluate(() => {
       waypoint.journey.settings.reduced = true;
     });
-    await page.locator('[data-night=look]:visible').first().click();
-    await page.locator('[data-night=rear]:visible').first().click();
+    await board('rear');
     await update(0.15);
+    await click('[data-do=arc-menu]');
     await page.locator('.aisle-card .arc-go:visible').click({ timeout: 4000 });
     await update(0.15);
-    assert.equal(await page.locator('.arc-edge [data-do=market] span').textContent(), 'Long Aisle');
-    await page.locator('.arc-edge [data-do=market]').click();
+    await single();
+    await arcade('market');
     await update(0.2);
+    await click('[data-do=arc-menu]');
     assert.equal(await page.locator('.aisle-card .arc-go:visible').count(), 1);
     await page.locator('[data-do=back-cab]:visible').first().click();
     await page.evaluate((r) => {
       waypoint.journey.settings.reduced = r;
     }, reduced);
     await update(1);
+    await board('turn');
     await board('arcade');
     const samples = await page.evaluate(async () => {
       const g = waypoint,
@@ -220,7 +270,7 @@ await shift(
       if (!a) throw Error('No arcade');
       const trail = a.trail;
       trail.stop();
-      const label = () => Number(document.querySelector('[data-do=listen-bay]').dataset.track);
+      const label = () => Number(document.querySelector('.arc-board').dataset.track);
       const first = label();
       const seen = new Set(),
         draw = [];
@@ -255,13 +305,14 @@ await shift(
       t.bay = 573;
     });
     await update(0.15);
-    const print = await page.locator('[data-do=listen-bay]').getAttribute('data-track');
-    await page.locator('[data-do=arc-seat]:visible').click();
+    const print = await page.locator('.arc-board').getAttribute('data-track');
+    await arcade('arc-seat');
     await update(0.5);
     assert.equal(await page.evaluate(() => waypoint.city.night.saloon.seated), true);
+    await board('turn');
     await board('arcade');
-    assert.equal(await page.locator('[data-do=listen-bay]').getAttribute('data-track'), print);
-    await page.locator('[data-do=back-cab]:visible').first().click();
+    assert.equal(await page.locator('.arc-board').getAttribute('data-track'), print);
+    await arcade('back-cab');
     await update(1);
     await board('switch');
     const all = process.argv.includes('--all');
@@ -270,18 +321,15 @@ await shift(
     for (const number of order) {
       const current = await page.evaluate(() => waypoint.city.night.frame?.number);
       if (number === current) continue;
-      await page.keyboard.press('n');
+      await board('turn');
+      const target = await project('jukebox');
+      assert.equal(target.hit, 'radio');
+      await page.mouse.click(target.x,target.y);
       await stereo.waitFor({ timeout: 3200 });
-      const search = stereo.locator('input[type=search]');
-      assert.equal(await search.inputValue(), '');
-      if (done % 3 === 0) {
-        const [bank, digit] = labelFor(number);
-        await key(bank).click();
-        await key(digit).click();
-      } else {
-        await search.fill(done % 3 === 1 ? labelFor(number) : String(number));
-        await stereo.locator('[data-st=tune][data-track="' + number + '"]').click({ timeout: 3500 });
-      }
+      assert.equal(await filter.inputValue(), '');
+      await filter.fill(done % 3 === 2 ? String(number) : labelFor(number));
+      if (done % 3 === 0) await filter.press('Enter');
+      else await stereo.locator('[data-st=tune][data-track="' + number + '"]').click({ timeout: 3500 });
       const r = await ride();
       check(r, number);
       if (++done % 10 === 0) console.log('Switched records', done);
@@ -291,8 +339,7 @@ await shift(
     // The view shortcut isn't required. Get up, turn around and walk the
     // actual bus floor. The threshold should take us across exactly once.
     await page.mouse.move(37, 201);
-    await page.locator('[data-night=look]:visible').first().click();
-    await page.locator('[data-night=stand]:visible').first().click();
+    await board('stand');
     await update(1.1);
     const currentSong = await page.evaluate(() => {
       const { input, city } = waypoint;
@@ -311,7 +358,7 @@ await shift(
     });
     await page.keyboard.up('w');
     assert(await page.evaluate(() => waypoint.city.duty.foot.z >= 4.416 && !!waypoint.journey.arcade));
-    await page.locator('[data-do=arc-seat]:visible').click();
+    await arcade('arc-seat');
     await update(1.2);
     assert.deepEqual(
       await page.evaluate(() => [
@@ -321,7 +368,7 @@ await shift(
     );
     console.log(
       urls.size,
-      'unique recordings · single Play · one jukebox · code buttons · rear aisle ray · 205 arcade positions · walk through last row · gallery return · window seat',
+      'unique recordings · single Play · one jukebox · code search · rear aisle ray · 205 arcade positions · walk through last row · gallery return · window seat',
     );
   },
   { viewport: { width: 1366, height: 810 } },

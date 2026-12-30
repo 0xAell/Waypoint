@@ -11,6 +11,8 @@ import './mixtape.css';
 type Button = Parameters<typeof mark>[0];
 type Options = {
   initial: RouteMix;
+  // A shared itinerary is already a change to the current ride before editing.
+  sharedDraft?: boolean;
   current?: number;
   aboard: boolean;
   label: () => string;
@@ -276,7 +278,8 @@ export class Mixtape {
     this.key('save').disabled = this.key('wipe').disabled = !songs.length;
     this.key('undo').disabled = !this.tape.canUndo;
     this.key('seat').disabled = this.key('drive').disabled = !songs.length;
-    this.key('apply').disabled = !this.tape.changed || (!songs.length && !this.options?.initial.songs.length);
+    this.key('apply').disabled = (!this.tape.changed && !this.options?.sharedDraft) ||
+      (!songs.length && !this.options?.initial.songs.length);
     const action = songs.length ? 'Update ride' : this.options?.current ? 'End after song' : 'Stay in city';
     const button = this.key('apply');
     button.title = action;

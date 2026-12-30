@@ -6,14 +6,14 @@ Your first ride opens with *In the Last Days of December* by билборды. L
 
 ## Pick the next stop
 
-1. Tap the jukebox at the end of the aisle. If you’re facing the front, choose **Rear aisle**. The TV and **N** can also open the same controls.
-2. Tap a title strip, or press a letter and then a number. **A2** is the opening record. The codes stay the same when you filter by artist, song or place. On small screens, you can enter a code in the search box.
-3. Open **Sleeve** to see photos, song credits and Evelyn’s letter about this stop.
-4. Watch the English captions on the TV or the driver's display. Open the songbook to read ahead or jump to a line.
+1. Tap the jukebox at the end of the aisle. If you’re facing the front, open the round menu in the upper right and choose **Rear aisle**.
+2. Tap a title strip or search for an artist, place or code. Try **A2** for the opening record. Press **Enter** to play the first match.
+3. Open the sliders on the jukebox and choose **Sleeve** for photos, credits and Evelyn’s letter.
+4. Follow the English words on the TV or the driver’s display. Under **Ride controls → Lyrics**, open the songbook to read ahead or jump to a line.
 
-![The jukebox and its selection keys](media/jukebox.jpg)
+![The jukebox and its title strips](media/jukebox.jpg)
 
-Choose **Walk on** beside the jukebox to enter Lantern Arcade. Each poster plays its song. **Window seat** takes you back to the moving coach and saves your place in the arcade for the rest of the ride.
+Tap the path beside the machine to enter Lantern Arcade. A poster takes you closer to the illustration while the record keeps playing. Choose **Window seat** to return to the bus. The arcade remembers where you left off.
 
 The 89 complete tracks run **4 hours, 49 minutes and 50 seconds** in total, excluding the stretches of city driving between them. The jukebox plays one recording at a time. An interrupted transfer gives you a retry. A different track never takes its place.
 

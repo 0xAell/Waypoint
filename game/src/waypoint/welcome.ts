@@ -2,6 +2,13 @@ import { wordmark } from './lettering.ts';
 
 /** Shared with the HTML prepaint so a first click can arrive before WebGL. */
 export const openingTrack = 117;
+
+/** Shared record links are hints for the cabinet. A city duty link such as
+ * #ride/13M/local belongs to the route map rather than the record library. */
+export function isJukeboxLink(hash: string) {
+  return /^#(?:(?:songs|notes|first|trips)(?:\/|$)|ride\/\d+(?:\.|$))/i.test(hash);
+}
+
 export function welcome(plate = 'arrival') {
   return `<div class="wp-arrival">
     <h1 aria-label="Waypoint">${wordmark(plate)}</h1>

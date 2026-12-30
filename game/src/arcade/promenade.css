@@ -1,70 +1,225 @@
 .story .arc-go {
-  width:100%;margin-top:.48em;padding:.6em .4em;
-  color:#ffe3ab;background:#234742;
-  border:1px solid #d8bb7b8c;border-radius:.43em;
-  display:flex;align-items:center;justify-content:center;gap:.53em;
-  font:670 .98rem var(--reading);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  width: 100%;
+  margin-top: .42em;
+  padding: .55em;
+  color: #f8e9cf;
+  background: #fcf1da08;
+  border: 1px solid #ffefd325;
+  border-radius: .5em;
+  font: 570 .95rem var(--reading);
 }
-.story .arc-go:hover {background:#41655d}
-.story .arc-go svg{height:1.21em;width:1.21em}
-.story .arc-edge,.story .arc-board,.story .arc-track > button,.story .arc-lyric {
-  display:flex;align-items:center;justify-content:center;gap:5px;
-  background:#191723eb;color:#faefd3;
-  border:1px solid #e9c9927a;
-  box-shadow:0 5px 24px #0e051d4f,inset 0 0 0 3px #100d13a1;
-  border-radius:12px;
-  padding:5px;
-  font:600 clamp(13px,1.1vw,18px)/1.12 var(--reading);
+.story .arc-go:hover { background: #fcf1da15; }
+.story .arc-go svg { height: 1.2em; width: 1.2em; }
+
+/* Leave the street unobstructed. The same small handle as the window seat
+   keeps return, walking, sound and pause reachable even in landscape. */
+.story .arc-ride {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  z-index: 5;
+  color: #f4ecde;
+  font: 500 clamp(14px, 1.04vw, 20px)/1.25 var(--reading);
 }
-.arc-edge {position:absolute;top:var(--top);left:var(--left)}
-.arc-edge em{padding:0 .95em;color:#f9d497;font:600 1.15em Georgia,serif}
-.arc-track {
-  position:absolute;left:50%;transform:translateX(-50%);bottom:var(--bottom);
-  display:flex;gap:9px;align-items:center;
+.story .arc-ride [data-do=arc-menu] {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: rgba(24, 22, 19, .62);
+  border: 1px solid rgba(255, 241, 210, .22);
 }
-.arc-edge button,.arc-track button {display:flex;align-items:center;justify-content:center;gap:.44em;color:inherit;min-width:40px;min-height:40px;padding:0 .61em;white-space:nowrap}
-.arc-edge button,.arc-board button {border-radius:7px;background:#ffdb9c0a}
-.arc-board button:is(:focus-visible,:hover),.arc-edge button:is(:hover,:focus-visible){background:#fbcd8029}
-.arc-track > button[data-do] {padding:.86em 1em}
-.arc-track svg,.arc-edge svg{width:1.24em;height:1.24em;flex:none}
-.arc-board button[data-do=listen-bay]{text-align:start;justify-content:flex-start;gap:.8em;background:#ffe4a30e;padding:.45em .91em;width:min(24em,52vw)}
-.arc-board button[data-do=listen-bay]:hover{background:#ffdf8724}
-.arc-board i{color:#f5c982;display:flex;}
-.arc-board i svg{width:2em;height:2em}
-.arc-board span {display:grid;min-width:0;gap:.18em}
-.arc-board :is(small,strong,b){max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.arc-board small{font:550 .82em/1.15 var(--mono);color:#efcd98}
-.arc-board strong{font:700 1.23em/1.09 var(--reading)}
-.arc-board b{font-weight:570;font-size:.89em;color:#a9e7dc}
-.story .arc-lyric {position:absolute;bottom:calc(var(--bottom) + 108px);left:50%;transform:translateX(-50%);
-margin:0;padding:.47em 1em;width:max-content;max-width:82vw;text-align:center;font-size:clamp(16px,1.48vw,27px);color:#fff5da;white-space:pre-line}
-@media(max-width:760px){
-  .arc-edge em {display:none}
-  .arc-board button[data-do=listen-bay]{width:min(20em,39vw)}
+.story .arc-ride [data-do=arc-menu]:is(:hover, :focus-visible, [aria-expanded=true]) {
+  background: #28211ee6;
+  border-color: #ffedcb75;
 }
-@media(max-width:540px){
-  .arc-board button[data-do=listen-bay]{width:calc(100vw - var(--left) - var(--right) - 175px);padding:.33em .46em}
-  .arc-board i{display:none}
-  .arc-track > button[data-do] {min-width:44px;padding:.8em}
-  .arc-track > button span {display:none}
-  .arc-track > button[aria-pressed=true] {color:#302029;background:#ffdc95}
-  .story .arc-board {gap:2px}
-  .arc-edge button {font-size:12px;padding:0 .45em}
+.story .arc-drawer {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(22em, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  max-height: calc(100dvh - 80px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  pointer-events: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #e5d3ad59 transparent;
+  padding: 7px;
+  border: 1px solid #f5e8cc38;
+  border-radius: 15px;
+  background: linear-gradient(126deg, #2b2622f7, #191714fa);
+  box-shadow: 0 10px 34px #140f0d47;
 }
-@media(max-height:500px){
-  .story .arc-lyric {bottom:calc(var(--bottom) + 73px);font-size:14px}
-  .arc-board b{display:none}
-  .arc-board strong{font-size:1.04em}
-  .arc-edge em{display:none}
-  .arc-board button[data-do=listen-bay]{padding:.14em .5em}
+.story .arc-drawer button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .72em;
+  padding: 8px;
+  min-width: 42px;
+  min-height: 42px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
 }
-@media(max-width:1050px){
- .story[data-phase=arcade] .story-tools {gap:5px}
- .story[data-phase=arcade] .story-tools .btn.journal {height:40px;min-height:40px;width:40px;padding:0}
- .story[data-phase=arcade] .story-tools .btn.journal span {display:none}
+.story .arc-drawer button:is(:focus-visible, :hover) { background: #fff1d218; }
+.story .arc-drawer button:focus-visible { outline-offset: -2px; }
+.story .arc-drawer button svg { width: 19px; height: 19px; flex: none; }
+.story .arc-edge button,
+.story .arc-drawer .story-tools .btn.journal {
+  justify-content: flex-start;
+  width: 100%;
+  padding-inline: 12px;
+  font-size: inherit;
+  white-space: nowrap;
 }
-@media(max-width:400px){
- .arc-edge button span {display:none}
- .arc-edge button {min-height:34px;min-width:34px}
- .story[data-phase=arcade] .story-tools {gap:4px}
+.story .arc-track {
+  padding-top: 12px;
+  margin-block: 5px;
+  border-block: 1px solid #fff1d21e;
 }
+.story .arc-board { display: grid; gap: 4px; padding: 0 12px 6px; }
+.story .arc-board small { font: 500 12px/1.3 var(--reading); color: #d5be9d; }
+.story .arc-board strong { font: 570 16px/1.25 var(--reading); }
+.story .arc-board :is(small, strong) { overflow-wrap: anywhere; }
+.story .arc-steps,
+.story .arc-drawer .story-tools {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.story .arc-steps button[data-do=stroll] { flex: 1; }
+.story .arc-drawer .story-tools .btn.journal span { display: inline; }
+.story .arc-lyric {
+  position: absolute;
+  bottom: calc(var(--bottom) + 6px);
+  left: 50%;
+  width: max-content;
+  max-width: min(86vw, 52em);
+  transform: translateX(-50%);
+  margin: 0;
+  padding: .36em .8em;
+  border-radius: 8px;
+  background: #100d0ac0;
+  color: #fff5e4;
+  font: 570 clamp(16px, 1.48vw, 25px)/1.3 var(--reading);
+  text-align: center;
+  white-space: pre-line;
+  pointer-events: none;
+}
+@media(max-height: 425px) {
+  .story .arc-lyric { font-size: 14px; }
+}
+
+/* The same ride can spill into the market. Keep the working route map in
+   the drawer, and leave only the next nearby interaction in the street. */
+.story[data-phase=walk] .arc-drawer :is(.mission, .kit, .learn) {
+  position: static;
+  inset: auto;
+  transform: none;
+  max-width: none;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.story[data-phase=walk] .arc-drawer .mission {
+  border-block: 1px solid #fff1d21e;
+  border-radius: 0;
+  padding-block: 8px;
+}
+.story[data-phase=walk] .arc-drawer .mission .district {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  justify-content: start;
+  padding: 4px;
+  text-align: left;
+}
+.story[data-phase=walk] .arc-drawer .mission .mini {
+  color: #d5be9d;
+  font: 500 12px/1.3 var(--reading);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.story[data-phase=walk] .arc-drawer .mission .district strong {
+  font: 570 16px/1.25 var(--reading);
+}
+.story[data-phase=walk] .arc-drawer .mission .slips {
+  flex-direction: column;
+  margin: 4px 0 0;
+  gap: 2px;
+}
+.story[data-phase=walk] .arc-drawer .mission :is(.slip,.arc-go,.visit) {
+  padding: 8px 4px;
+  justify-content: flex-start;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  gap: 10px;
+  margin: 0;
+}
+.story[data-phase=walk] .arc-drawer .mission .slips :is(.visit,.slip) {
+  flex: none;
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: left;
+}
+.story[data-phase=walk] .arc-drawer .mission .slips .visit .sitter { width: 26px; }
+.story[data-phase=walk] .arc-drawer .mission .slips .visit span:last-child { display: inline; }
+.story[data-phase=walk] .arc-drawer .mission :is(.slip,.arc-go,.visit):is(:hover,:focus-visible) {
+  background: #fff1d218;
+}
+.story[data-phase=walk] .arc-drawer .story-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.story[data-phase=walk] .arc-drawer .story-tools button {
+  width: 42px;
+  min-height: 42px;
+  height: 42px;
+  color: inherit;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.story[data-phase=walk] .arc-drawer .story-tools .back-cab {
+  flex: 1;
+  width: auto;
+  min-width: 115px;
+}
+.story[data-phase=walk] .arc-drawer .story-tools button:is(:hover,:focus-visible) {
+  background: #fff1d218;
+}
+.story[data-phase=walk] .arc-drawer .learn {
+  font-size: 13px;
+  color: #d5be9d;
+  white-space: normal;
+}
+.story[data-phase=walk] .arc-ride ~ .near :is(.btn,.walking) {
+  background: rgba(24, 22, 19, .78);
+  color: #fff1d9;
+  font: 540 15px/1.3 var(--reading);
+  border: 1px solid #fff1d234;
+  border-radius: 12px;
+  box-shadow: none;
+}
+.story[data-phase=walk] .arc-ride ~ .near .btn kbd { color: inherit; }

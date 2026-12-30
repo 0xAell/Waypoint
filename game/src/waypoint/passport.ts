@@ -7,8 +7,8 @@ export type { PassportSources } from './passport-progress';
 type Destination = '#aisle' | `#songs/${number}` | '#13M/local' | '#13M/local/limited' |
   '#13P/local' | '#13P/tide' | '#13L/local' | '#13L/tour';
 
-/** Plain authored text. A reward is a margin note to reveal when earned.
- * All links work before and after earning the stamp. */
+/** A reward is a margin note to reveal when earned. Each stamp retains
+ * its destination even when read from a passenger seat. */
 export interface Milestone {
   readonly id: string;
   readonly title: string;
@@ -33,24 +33,25 @@ export interface Passport {
 
 type Link = Pick<Milestone, 'href' | 'cta'>;
 const aisle = (cta: string): Link => ({ cta, href: '#aisle' });
-const scenic = (number: number, cta: string): Link => ({ cta, href: `#songs/${number}` });
+const scenic = (number: number): Link => ({ cta: 'Board Line 13', href: `#songs/${number}` });
 const grand: Link = { cta: 'Take the Grand tour', href: '#13L/tour' };
-const issued = (id: string, title: string, objective: string, reward: string,
-  count: number, target: number, link: Link): Milestone => Object.freeze({
-  id, title, objective, reward, current: Math.min(count, target), target, earned: count >= target, ...link,
-});
 
 /**
  * Rebuild on opening the field passport or returning from a trip. No parallel
  * save or unlock flags. Streets reflect the latest 30 completed duties, Pip's
  * entries follow the active story, and world visits include scenic rides.
- * The host sends #aisle to the Long Aisle and the other hashes to city.link.
+ * Reading a stamp on board always returns to the same ride.
  */
-export function readPassport(sources: PassportSources = {}): Passport {
+export function readPassport(sources: PassportSources = {}, aboard = false): Passport {
+  const issued = (id: string, title: string, objective: string, reward: string,
+    count: number, target: number, link: Link): Milestone => Object.freeze({
+    id, title, objective, reward, current: Math.min(count, target), target, earned: count >= target,
+    href: link.href, cta: aboard ? 'Back to the bus' : link.cta,
+  });
   const { city, pass, visited, camera, saved } = progress(sources);
   const hasSide = (s: (typeof sides)[number]) => s.tracks.some((n) => visited.has(n));
   const letters = sides[sideFor(63)];
-  const missingSide = sides.find((s) => !hasSide(s)) ?? sides[0];
+  const missingSide = sides.find((s) => !hasSide(s));
   const nextWorld = runningOrder.find((n) => !visited.has(n)) ?? runningOrder[0];
   const wet = city.ports.has('tide');
   const found = city.note || pass.served.has(8);
@@ -65,9 +66,9 @@ export function readPassport(sources: PassportSources = {}): Passport {
   );
   const marsh = issued(
     'marsh', 'A lamp among the reeds',
-    'Ride into Lantern Marsh in Songs Between Stops. Stay until the world comes into view.',
+    'Find Lantern Marsh on the rear jukebox. Stay until the world comes into view.',
     'On Evelyn’s map a pencil line runs into the reeds. Beside it she’s written, “Stop if the porch light’s on.”',
-    Number(visited.has(119)), 1, scenic(119, 'Visit Lantern Marsh'),
+    Number(visited.has(119)), 1, scenic(119),
   );
   const market = issued(
     'market', 'The seats by the heater',
@@ -83,10 +84,10 @@ export function readPassport(sources: PassportSources = {}): Passport {
   );
   const crossing = issued(
     'crossing', 'The ferry connection',
-    'Finish a duty that reaches Pelagos (High water) and visit Friends’ Crossing in Songs Between Stops.',
+    'Finish a duty that reaches Pelagos (High water). Use the rear jukebox to visit Friends’ Crossing.',
     'Silas dries the two timetables on the dash. Both last departures say “Wait for the other one.”',
     Number(wet) + Number(visited.has(31)), 2,
-    wet ? scenic(31, 'Visit Friends’ Crossing') : { cta: 'Ride High water', href: '#13P/tide' },
+    wet ? scenic(31) : { cta: 'Ride High water', href: '#13P/tide' },
   );
   const print = issued(
     'photograph', 'A picture to keep',
@@ -102,7 +103,7 @@ export function readPassport(sources: PassportSources = {}): Passport {
     'Find a clue on a finished duty or earn the Horseman’s letter. Visit a world from “Letters never sent”.',
     'The envelope says “Last window, left side.” Silas knows the name without turning it over.',
     Number(found) + Number(hasSide(letters)), 2,
-    found ? scenic(letters.tracks[0], 'Open “Letters never sent”')
+    found ? scenic(letters.tracks[0])
       : aisle(pass.stage >= 2 ? 'Find the Horseman' : 'Reach Foundry Hill'),
   );
   const transfers = issued(
@@ -119,10 +120,11 @@ export function readPassport(sources: PassportSources = {}): Passport {
   );
   const sidesSeen = issued(
     'sides', 'The long way round',
-    'Visit one world on each of the twelve sides of Songs Between Stops.',
+    'Visit one world on each of the twelve sides of Songs Between Stops.' +
+      (missingSide ? ' Look for “' + missingSide.name + '” on the jukebox.' : ''),
     'Silas folds the map a twelfth time. “Near enough now to see the porch.”',
     sides.filter(hasSide).length, sides.length,
-    scenic(missingSide.tracks[0], 'Open “' + missingSide.name + '”'),
+    scenic((missingSide ?? sides[0]).tracks[0]),
   );
   const home = issued(
     'home', 'Last one home',
@@ -135,7 +137,7 @@ export function readPassport(sources: PassportSources = {}): Passport {
     'map', 'The other side of the map',
     'Visit all ' + runningOrder.length + ' worlds in Songs Between Stops. Repeats count once.',
     'In the morning Pip leaves a drawing on the driver’s seat. Every street leads to the same warm kitchen.',
-    visited.size, runningOrder.length, scenic(nextWorld, 'Visit world ' + String(nextWorld).padStart(3, '0')),
+    visited.size, runningOrder.length, scenic(nextWorld),
   );
 
   const milestones = Object.freeze([fare, marsh, market, stops, crossing, print, post, transfers, tour, sidesSeen, home, map]);
