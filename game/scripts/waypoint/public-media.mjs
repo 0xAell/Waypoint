@@ -11,7 +11,21 @@ import { pathToFileURL } from 'node:url';
 const load = async (file) => JSON.parse(await readFile(new URL(file, import.meta.url), 'utf8'));
 const scores = await load('../../src/waypoint/score.json');
 const voices = await load('public-audio.json');
+const { tracks } = await load('../../src/waypoint/performances.json');
+const list = await load('../../src/album/list.json');
+assert.equal(list.length, 89);
+assert.equal(tracks.length, list.length);
+assert.equal(new Set(tracks.map(t => t.checksum)).size, tracks.length);
+const records = tracks.map(({ id, number, checksum, recorded, length, captions }) => {
+  assert(list.some(t => t.id === id && t.number === number), 'Unlisted record');
+  assert(recorded && /^[0-9a-f]{64}$/.test(checksum) && Number.isSafeInteger(number) && number > 0 && number < 1000);
+  assert(captions?.number === number && captions?.id === id && captions.cues.length);
+  assert(['timed','approximate'].includes(captions.timing) && length > 0 && captions.cues.at(-1).end <= length + 0.5);
+  return ['pressings/' + String(number).padStart(3, '0') + '.mp3', checksum];
+});
+assert.equal(new Map(records).size, tracks.length);
 const audio = new Map([
+  ...records,
   ...scores.map(({ name, sha256 }) => ['orchestra/' + name + '.mp3', sha256]),
   ...Object.entries(voices).map(([name, hash]) => ['sound/' + name, hash]),
 ]);
@@ -53,7 +67,7 @@ export async function checkMedia(root) {
     }
   }
   await walk('');
-  assert.equal(seen.size, audio.size, 'Missing an original sound or score');
+  assert.equal(seen.size, audio.size, 'Missing a recording, sound or score');
   return seen.size;
 }
 

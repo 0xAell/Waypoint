@@ -42,6 +42,8 @@ captures/
 !/public/tea.webp
 !/public/sound/*.mp3
 !/public/orchestra/*.mp3
+# Only the 89 public Waypoint pressings, checked against the programme at build time.
+!/public/pressings/???.mp3
 !/public/Views/???.webp
 !/public/Visitors/???.webp
 !/public/Keepsakes/???.webp

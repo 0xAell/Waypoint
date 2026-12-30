@@ -4,13 +4,13 @@ Waypoint brings the Line 13 game and the Waypoint film catalog together. Ael’s
 
 ## The game
 
-The project includes original 3D scenes, characters, handmade props, animation, lettering, in-engine photographs, sound design, voice work and music made with the assistance of generative tools. The new instrumental program consists of twelve original pieces made with Sound. [The score index](src/waypoint/score.json) identifies the distributed recordings. [The route index](src/waypoint/routes.json) gives their entry points and lengths. Evelyn’s letters are original game text.
+The project includes original 3D scenes, characters, handmade props, animation, lettering, in-engine photographs, sound design, voice work and music made with the assistance of generative tools. The earlier instrumental program includes twelve original pieces made with Sound. The [score index](src/waypoint/score.json) and [route index](src/waypoint/routes.json) preserve those arrangements. Evelyn’s letters are original game text.
 
 The routes are fictional. [Street measurements and city data](docs/manhattan.md#the-survey) credit the original New York datasets. The cab, operating rules, journey times and shift grades are game systems.
 
 ## Films and sound
 
-[The listening notes](../docs/listening-notes.md) distinguish original songs, alternate recordings and the films made for them. The in-game links credit the corresponding work and open only at the player’s request. The public game includes its own music and words. Recordings and lyric translations brought by a player stay with that player. The source songs, recordings, performances, covers and artwork belong to their respective rights holders.
+[The listening notes](../docs/listening-notes.md) distinguish original songs, alternate recordings and the films made for them. The in-game links credit the corresponding work and open only at the player’s request. The public game includes [89 complete recordings and English captions](docs/music.md) from the Waypoint collection, published with permission for this edition. See the [timetable](../docs/journeys.md) for each track’s destination and credits. Files paired separately by a player stay on that device. The source songs, recordings, performances, covers and artwork belong to their respective rights holders.
 
 ## Software and fonts
 

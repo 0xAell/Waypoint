@@ -1,5 +1,5 @@
 # The film catalog holds links and metadata. game/.gitignore lists the
-# game originals allowed in that tree. Keep recording libraries private.
+# game assets allowed in that tree. Keep source libraries outside the repo.
 
 # Audio and video
 *.wav
