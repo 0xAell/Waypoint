@@ -41,7 +41,7 @@ async function visit(scope, work, setup) {
     });
     page.setDefaultTimeout(70000);
     const enter = async () => {
-      await page.goto(server.resolvedUrls.local[0] + '?manual', { waitUntil: 'domcontentloaded' });
+      await page.goto(server.resolvedUrls.local[0] + '?manual&depot', { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => !!window.waypoint || !!document.querySelector('#problem:not([hidden])'));
       await page.evaluate(() => {
         if (!window.waypoint) throw Error(document.querySelector('#problem')?.textContent || 'No game');

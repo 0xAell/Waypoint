@@ -282,11 +282,11 @@ export class Programme {
         g, String(number).padStart(3, '0'), card ? status : title, byline,
         stamp(time) + ' / ' + stamp(duration), frame.progress,
       );
-      // Both the glass and the cassette deck below it select music.
+      // The screens link straight to the one jukebox at the rear.
       // Leave the writing area clear when a caption appears.
       const invitation = !reading && !preview && !paused && !sentence && time < 12 && !cue;
       footer(g, card ? '' : invitation ? 'OPENING' : status,
-        invitation ? 'Tap to choose a song' : !reading && sentence ? destination : '');
+        invitation ? 'Tap for rear jukebox' : !reading && sentence ? destination : '');
     } else if (!sentence || banner) {
       label(g, status, 720, 58, 75, amber, 1300);
     }

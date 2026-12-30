@@ -99,6 +99,25 @@ await shift(async (p) => {
   await p.keyboard.press('Escape');
   await press('resume');
   assert.deepEqual((await snapshots()).cam, updated.cam);
+  // Observe the first frame of a rotation before the game's regular
+  // resize listeners run. Chromium can expose new dimensions to a draw
+  // before delivering that event, particularly on rapid rotations.
+  await p.addInitScript(() => {
+    window.rotationFrame = new Promise((resolve) => {
+      window.addEventListener('resize', function firstLandscape() {
+        if (innerWidth !== 844 || innerHeight !== 390) return;
+        const field = document.querySelector('[data-stance=field]');
+        if (!field) return;
+        window.removeEventListener('resize', firstLandscape, true);
+        waypoint.draw();
+        resolve({
+          rendered: Math.round(waypoint.city.street.camera.fov),
+          label: field.closest('label').querySelector('output').value,
+          announced: field.getAttribute('aria-valuetext'),
+        });
+      }, true);
+    });
+  });
   await p.reload();
   await p.waitForFunction(() => window.waypoint);
   await p.evaluate(() => {
@@ -120,6 +139,8 @@ await shift(async (p) => {
   };
   await checkLens();
   await p.setViewportSize({ width: 844, height: 390 });
+  const firstFrame = await p.evaluate(() => window.rotationFrame);
+  assert.deepEqual(firstFrame, { rendered: 62, label: '62°', announced: '62°' });
   await checkLens();
   await p.setViewportSize({ width: 390, height: 844 });
   await checkLens();

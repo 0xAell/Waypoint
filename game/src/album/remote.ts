@@ -94,7 +94,7 @@ export class RecordRemote {
     if (
       invite ||
       this.node.hidden ||
-      ['walk', 'wheel', 'switch', 'lighter', 'leave', 'stand', 'shelf', 'radio', 'rear'].includes(action ?? '')
+      ['walk', 'wheel', 'switch', 'lighter', 'leave', 'stand', 'shelf', 'radio', 'rear', 'arcade', 'promenade', 'turn'].includes(action ?? '')
     )
       return;
     if (el.matches(':enabled')) visit(el);

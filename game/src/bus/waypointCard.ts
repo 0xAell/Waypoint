@@ -199,7 +199,7 @@ export function routeCards(parent: T.Group, seats: Placement[], bench: readonly 
   const cols = [0, .019, .25, .49, .5, .51, .75, .981, 1];
   const rows = [0, .25, .6, .976, 1];
   for (const [row, side, shift, slant] of [[1, -1, -.004, .005], [3, -1, .003, -.003],
-    [5, 1, -.002, -.005], [9, 1, .005, .002]]) {
+    [5, 1, -.002, -.005], [9, -1, .005, .002]]) {
     const window = row === 3 || row === 5;
     const seat = seats.find(s => s.z === bench[row] && s.x * side > 0 && (Math.abs(s.x) > .7) === window);
     if (!seat) continue;

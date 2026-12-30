@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { PenPath } from './selector-paths.mjs';
 import { after, test } from 'node:test';
 import { Box3, Color, Group, Matrix4, Mesh, MeshBasicMaterial, Raycaster, Vector3 } from 'three';
 import { createServer } from 'vite';
@@ -15,7 +16,7 @@ const app = await createServer({
 });
 after(() => app.close());
 const source = (file) => app.ssrLoadModule('/src/' + file + '.ts');
-const gradient = () => ({ addColorStop() {} });
+const gradient = () => ({ addColorStop(x) { assert.ok(Number.isFinite(x) && x>=0 && x<=1); } });
 function canvas() {
   const text = [], strokes = [], dots = [], ellipses = [], stack = [];
   let path = [];
@@ -38,6 +39,7 @@ function canvas() {
     arc(x, y, r) { dots.push([x, y, r]); },
     ellipse(x, y, rx, ry) { ellipses.push([x, y, rx, ry, this.fillStyle]); },
     stroke() { strokes.push({ path, colour: this.strokeStyle }); },
+    createConicGradient: gradient,
     createLinearGradient: gradient,
     createRadialGradient: gradient,
     clip() {}, scale() {}, rotate() {}, translate() {}, fill() {}, rect() {}, closePath() {}, roundRect() {},
@@ -188,22 +190,43 @@ test('The signwritten flank reads LINE 13 with one centred Waypoint seal and thr
   }
 });
 
-test('The mark fits on the existing cabinet lip, clear of the glass, with no extra materials or meshes', () => {
-  const body = new Group(), receivers = new Cabinets({ body });
+test('The TVs retain their cast marks. Only one cabinet serves the entire coach', (t) => {
+  const oldPath=globalThis.Path2D;
+  globalThis.Path2D=PenPath;
+  t.after(()=>{if(oldPath)globalThis.Path2D=oldPath;else delete globalThis.Path2D;});
+  const folded=[];
+  const body = new Group(), receivers = new Cabinets({ body, rearLounge(value){folded.push(value)} });
   const disposed = new Set();
   try {
     receivers.update(reading, 1, true);
     const root = body.getObjectByName('Songs Between Stops');
     const tv = body.getObjectByName('Passenger televisions'), cab = body.getObjectByName('Cab reader');
     const shell = body.getObjectByName('Saloon receivers');
-    const face = root.getObjectByName('Line 13 · illuminated stereo');
-    const stereo = root.getObjectByName('Walnut cassette cabinets');
-    assert.equal(root.children.filter(n => n !== face && n !== stereo).length, 5);
-    assert.equal(root.children.length, 7, 'One pair of instanced meshes for all the players');
-    assert.equal(face.count, tv.count + 1);
-    assert.equal(stereo.count, face.count);
-    assert.equal(face.material.map.image.width,1024);
-    assert.equal(face.material.map.image.height,352);
+    const {machine,opening}=receivers.stereo;
+    assert.equal(root.children.length,6,'One open aisle and five display batches');
+    assert.equal(opening.parent,root);
+    assert.equal(machine.root.getObjectsByProperty('name','Illuminated title strips').length,1);
+    assert.equal(machine.root.parent,null,'No idle arcade scene needed in the driver view');
+    assert.equal(root.getObjectsByProperty('name','Illuminated title strips').length,0);
+    const face=machine.front;
+    assert(!face.isInstancedMesh,'No repeated deck under the televisions');
+    assert.equal(face.material.map.image.width,672);
+    assert.equal(face.material.map.image.height,1060);
+    assert.equal(face.material.map.image.stack.length,0);
+    const dial=receivers.stereo.dial;
+    assert.equal(face.material.map.image,dial.canvas);
+    const keypress=(letter)=>{
+      const mark=dial.canvas.text.length;
+      dial.browse(letter);
+      return dial.canvas.text.slice(mark).map(t=>t.value).filter(v=>/^[A-K][1-9]$/.test(v));
+    };
+    assert.deepEqual(keypress('K'),['K1','K2','K3','K4','K5','K6','K7','K8']);
+    assert.deepEqual(keypress('K'),[],'A held key must not repaint the strips');
+    assert.deepEqual(keypress('A'),['A1','A2','A3','A4','A5','A6','A7','A8','A9']);
+    keypress('');
+    assert.equal(dial.paint(reading,true),true,'Even a paused cabinet uploads a new bank');
+    assert.equal(dial.paint(reading,true),false,'The face stays cached until the next change');
+    assert.deepEqual(folded,[true]);
     face.material.map.addEventListener('dispose', (e) => disposed.add(e.target));
     assert.equal(shell.count, tv.count + 1);
     assert.equal(routeStrokes(tv.material.map.image).length, 1);
@@ -238,6 +261,7 @@ test('The mark fits on the existing cabinet lip, clear of the glass, with no ext
   } finally {
     receivers.dispose();
   }
+  assert.deepEqual(folded,[true,false]);
   assert.equal(disposed.size, 3);
   assert.equal(body.children.length, 0);
 });

@@ -51,7 +51,7 @@ export async function handholds() {
   const handles = m.body.getObjectByName('Passenger hand grips');
   if (handles?.count !== 9 || !handles.isInstancedMesh) throw Error('Missing grips');
   const neutral = { gLat: 0, gLong: 0, roll: -m.body.rotation.z, pitch: -m.body.rotation.x };
-  m.swingGrips(neutral, .1, true);
+  m.fittings.swing(neutral, .1, true);
   const matrix = new T.Matrix4(), p = new T.Vector3(), tip = new T.Vector3();
   const pins = Array.from({ length: handles.count }, (_, i) => {
     handles.getMatrixAt(i, matrix);
@@ -60,7 +60,7 @@ export async function handholds() {
   let drift = 0, gain = 0, stroke = 0, low = 3, samples = 0;
   const vertices = handles.geometry.attributes.position;
   function frame(through, across, dt, off = false) {
-    m.swingGrips({ ...neutral, gLong: through, gLat: across }, dt, off);
+    m.fittings.swing({ ...neutral, gLong: through, gLat: across }, dt, off);
     let travel = 0;
     for (const [i, pin] of pins.entries()) {
       handles.getMatrixAt(i, matrix);

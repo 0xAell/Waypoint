@@ -4,19 +4,23 @@
 
 ## Your first ride
 
-Press **Play**. You are already in a window seat. Silas March takes the wheel and the first song starts. Tap the TV or the cassette deck beneath it, or press **N**. Type a song title, an artist, a number or a destination. Select a result and it plays on the same bus.
+Press **Play**. The first song starts as Silas March drives. The bus opens onto Lantern Arcade just past the last row. Tap the jukebox to the left of the walkway or choose **Walk on** to step inside. If you watch for a few seconds, the view turns to your seat.
 
-| Your window seat | Bus stereo |
+| Past the last row | The jukebox |
 | --- | --- |
-| ![The passenger TV on Calendar Road](media/december-tv.jpg) | ![The bus stereo with the current tape, search and favourites](media/bus-stereo.jpg) |
+| ![Lantern Arcade and the jukebox from the rear aisle](media/rear-aisle.jpg) | ![The illuminated record, search field and song strips](media/jukebox.jpg) |
+
+**Rear aisle** turns you back toward the jukebox. For the longer way, choose **Views → Stand**, turn around and walk all the way to the end of the bus.
+
+Tap a title, enter a code like **A2**, or search by song, artist, number or destination. Your TV and **N** also open the jukebox.
 
 **Drive** puts you behind the wheel. When you want your seat back, use the seat button beside the song. The **On board** map opens the passenger guide. Here you can also change services, check your passport or start the story.
 
-**Beyond row 12** leads to Clock Market. In **Lantern Arcade**, walk with **WASD**, use the arrows to stop by a poster, or press **Space** to start or stop strolling. Pick a poster to play its song. The first 89 prints show every stop once. Keep walking for another order, a different sky and a new view of the rooftops. **Back to cab** returns you to the wheel while the same song continues.
+Choose **On board → Clock Market** or press **Y** to visit the market. In **Lantern Arcade**, walk with **WASD**, use the arrows to stop by a poster, or press **Space** to start or stop strolling. Pick a poster to play its song. The first 89 prints show every stop once. Keep walking for another order, a different sky and a new view of the rooftops. **Back to cab** returns you to the wheel while the same song continues.
 
-| Behind the wheel | The last row | Lantern Arcade |
+| Behind the wheel | In the window seat | Lantern Arcade |
 | --- | --- | --- |
-| ![The dashboard at Lantern Marsh](media/marsh-cab.jpg) | ![The corridor to Clock Market](media/rear-carriage.jpg) | ![Posters and lanterns in the arcade](media/lantern-arcade.jpg) |
+| ![The dashboard at Lantern Marsh](media/marsh-cab.jpg) | ![The passenger TV on Calendar Road](media/december-tv.jpg) | ![Posters and lanterns in the arcade](media/lantern-arcade.jpg) |
 
 For a shorter introduction, try the [three-stop ride](https://0xaell.github.io/Waypoint/#ride/82.68.119). At the first stop, look for Olek’s two house keys. At the second, compare the station clock with the pocket watch in the next seat. At Lantern Marsh, turn toward the windows.
 
@@ -26,7 +30,7 @@ If you only have five minutes, open **Trips** and enter the time you can spare. 
 
 ### When 3D is unavailable
 
-On computers that block WebGL 2, **Play** opens the [listening edition](https://0xaell.github.io/Waypoint/?listen). You can still choose all 89 songs, read the English captions and open the sleeves. The photographs change as each song plays. Drag the time slider to move through a recording or press **N** for the bus stereo. To drive or walk, choose **Retry 3D** in a browser with WebGL 2 enabled.
+On computers that block WebGL 2, **Play** opens the [listening edition](https://0xaell.github.io/Waypoint/?listen). You can still choose all 89 songs, read the English captions and open the sleeves. The photographs change as each song plays. Drag the time slider to move through a recording or press **N** for the jukebox. To drive or walk, choose **Retry 3D** in a browser with WebGL 2 enabled.
 
 ## The same coach
 
@@ -62,4 +66,4 @@ Audio decoding and subtitle timing happen on your device. Outside links in **Pho
 
 Use **Saved games** at the depot to export Pip’s story before moving browsers. In **Local files**, **Save progress** exports listening progress. Review a file in **Load progress** before merging and choose whether to change the Continue position. The progress file carries no recordings. Keep any driving reports you want as separate exports. The active Manhattan checkpoint remains local.
 
-The [offline release](https://github.com/0xAell/Waypoint/releases/download/v0.1.1231/Waypoint.zip) opens as `Waypoint.html`. Extract it first. Its street photographs, passenger portraits, music, voices and controls are built in. The browser may keep separate saves for local files and the website.
+The [offline release](https://github.com/0xAell/Waypoint/releases/download/v0.1.1234/Waypoint.zip) includes all 89 songs. Extract the archive and open `Waypoint.html`. Keep the `Records` folder beside it. The browser may keep separate saves for local files and the website.

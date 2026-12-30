@@ -69,7 +69,7 @@ export class LinerNotes {
           <small></small>
           <h2 id="wpt-source-title"></h2>
           ${reading ? '<h3>On the bus</h3><p>Evelyn’s letter &nbsp;·&nbsp; Original score</p><p class="wpt-score"></p>' : ''}
-          <h3>${reading ? 'From the Waypoint collection' : 'On the bus stereo'}</h3>
+          <h3>${reading ? 'From the Waypoint collection' : 'On the jukebox'}</h3>
           <p lang="en"></p>
           <p class="wpt-song"></p>
           <nav aria-label="Open outside the game"></nav>

@@ -11,7 +11,7 @@ import type { Library } from './library';
 import type { Duty } from '../manhattan/duty';
 
 const dashboard = `<div class="nr-strip">
- ${btn('radio', 'Bus stereo · Choose a song · N', 'tape', '<em>Music</em><strong></strong><b></b><small></small>', 'nr-info')}
+ ${btn('radio', 'Rear jukebox · Choose a song · N', 'jukebox', '<em>Jukebox</em><strong></strong><b></b><small></small>', 'nr-info')}
  ${btn('retry', 'Try this recording again', 'restart', 'Retry', 'nr-retry')}
  ${btn('play', 'Pause song', 'hold')}
  ${btn('next', 'Next recording', 'next')}
@@ -44,9 +44,12 @@ const dashboard = `<div class="nr-strip">
 </div>
 <div class="nr-view">
   ${btn('wheel', 'Take the wheel immediately · B', 'wheel', 'Drive')}
-  ${btn('rear', 'Explore the world behind the back row · Y', 'doors', 'Beyond row 12')}
+  ${btn('arcade', 'Step into Lantern Arcade', 'steps', 'Walk on')}
+  ${btn('turn', 'Look down the rear aisle', 'doors', 'Rear aisle')}
   ${btn('look', 'More views and seat controls', 'pane', 'Views')}
   <div class="nr-angles" hidden>
+  ${btn('rear', 'Explore Clock Market · Y', 'doors', 'Market')}
+  ${btn('promenade', 'Walk into Lantern Arcade', 'steps', 'Arcade')}
   ${btn('auto', 'Watch the view and television', 'loop', 'Auto')}
   ${btn('film', 'Film · follow the bus between the scenes', 'film', 'Film')}
   ${btn('screen', 'Look at the television', 'lines', 'TV')}
@@ -202,6 +205,7 @@ export class AlbumRail {
     }
     this.angles(false);
     switch (key) {
+      case 'promenade':this.call('arcade');break;
       case 'stay':
         if (this.duty.stayAboard()) this.get('.nr-return').hidden = true;
         break;
@@ -281,8 +285,17 @@ export class AlbumRail {
       if (this.book.shown && (!playing || !seated)) this.open(false);
       else this.book.update(seated, s.follow && !quiet);
     }
+    const foyer=s.cabinets.stereo.showing;
+    if(n.hasAttribute('data-foyer')!==foyer){
+      n.toggleAttribute('data-foyer',foyer);
+      const back=this.b('turn');
+      back.querySelector('span')!.textContent=foyer?'Window seat':'Rear aisle';
+      back.title=foyer?'Return to the window seat':'See the rear jukebox and Lantern Arcade';
+      back.setAttribute('aria-label',back.title);
+      this.wake();
+    }
     const copy = this.get('.nr-copy');
-    const subtitles = seated ? this.seatText === 'on' || (this.seatText === 'auto' && s.outside) : this.driveText;
+    const subtitles = seated ? this.seatText === 'on' || (this.seatText === 'auto' && (foyer||s.outside)) : this.driveText;
     const text = playing && subtitles && !this.extra ? (f.cue?.text ?? '') : '';
     this.readout.paint(copy, text, text && f && !quiet && s.follow ? readLight(f.cue, f.time) : still);
     this.timer -= dt;
@@ -357,7 +370,11 @@ export class AlbumRail {
         if (this.lastWarn === stopped) this.until = 0;
         this.lastWarn = '';
       }
-      this.get('.nr-info strong').textContent = f ? this.lib.track(f.number).titleEn : status ? this.lib.track(status).titleEn : 'Choose a song';
+      const title = f ? this.lib.track(f.number).titleEn : status ? this.lib.track(status).titleEn : '';
+      this.get('.nr-info strong').textContent = title || 'Choose a song';
+      const jukebox = this.b('radio');
+      jukebox.title = (title ? title + ' · ' : '') + 'Rear jukebox · Choose a song · N';
+      jukebox.setAttribute('aria-label', jukebox.title);
       this.get('.nr-info b').textContent = f
         ? f.destination
         : status

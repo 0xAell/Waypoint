@@ -8,6 +8,7 @@ import {clamp,smooth} from '../core/math'
 import type {Hud} from '../ui/hud'
 import type {Sound} from '../core/audio'
 import type {Input} from '../core/input'
+import {canvasTap} from '../core/tap'
 import type {Setting} from '../core/profile'
 import type {Game} from '../game'
 import type {Journey} from '../story/journey'
@@ -102,7 +103,9 @@ export class Manhattan {
  onRecord?:()=>void
  hasSheet=()=>false
  onBoard(key:string){
-    if(!this.live||!this.duty?.circulate)return
+    if(!this.live||!this.duty)return
+    // A record can also be playing on an ordinary, scheduled duty.
+    if(!this.duty.circulate&&!(key==='arcade'&&this.night.active))return
     if(key==='arcade'){
        this.act('rear')
        if(this.page==='inside')this.journey.enterArcade()
@@ -157,7 +160,6 @@ export class Manhattan {
      this.fit.lost()
      if(this.page==='rig'||(this.live&&!this.duty?.relief.operating))this.pause('rig')
    })
-   addEventListener('resize',()=>{if(this.page==='stance')this.sight.resize(this.cab.panel)})
    this.steering=this.settings.assist
    this.training=this.settings.touch
    try{
@@ -178,19 +180,23 @@ export class Manhattan {
    this.palm.clear()
    this.input.clear()
  }
- /** Dragging to look always wins over tapping the radio. The ray and the
-  * monitor geometry share the same world transform, even on a curve. */
+ /** Dragging to look wins over pressing a button. A tap on the rear
+  * threshold picks the same three-dimensional scene as the walker. */
  listenOn(canvas:HTMLCanvasElement) {
+   const commit=canvasTap(canvas)
    const onGlass=(e:PointerEvent) => {
       const s=this.street, d=this.duty
       if(!this.live||!s||!d||this.minimal||this.finder||this.check||this.night.stereo?.open||
           d.foot.walk.active||s.console.busy||(!d.relief.operating&&this.view!==0)||
-          this.night.saloon?.film.cutaway)return false
-      return !!this.night.saloon?.cabinets.hit(s.camera,e.clientX,e.clientY)
+          (this.night.saloon?.film.cutaway&&!this.night.saloon.cabinets.stereo.showing))return false
+      return this.night.saloon?.cabinets.hit(s.camera,e.clientX,e.clientY)
    }
    let finger:PointerEvent|undefined
+   let pressed:ReturnType<typeof onGlass>
    canvas.addEventListener('pointerdown',e=>{
-      if(e.button===0&&e.isPrimary&&onGlass(e))finger=e
+      if(e.button!==0||!e.isPrimary)return
+      pressed=onGlass(e)
+      finger=pressed?e:undefined
    },true)
    canvas.addEventListener('pointercancel',()=>{finger=undefined})
    canvas.addEventListener('pointermove',e=>{
@@ -200,8 +206,16 @@ export class Manhattan {
    canvas.addEventListener('pointerup',e=>{
       const start=finger
       finger=undefined
-      if(start?.pointerId===e.pointerId&&Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)<=9&&onGlass(e))
-        this.night.tune()
+      if(start?.pointerId===e.pointerId&&Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)<=9){
+        // A moving camera must not turn a jukebox tap into a walk.
+        const hit=onGlass(e)
+        if(!hit||hit!==pressed)return
+        commit(()=>{
+          if(!this.live||this.night.stereo?.open)return
+          if(hit==='radio')this.night.tune()
+          else if(hit==='arcade')this.onBoard('arcade')
+        })
+      }
    })
  }
  showConsole(){
@@ -921,6 +935,12 @@ export class Manhattan {
     const unloading=d.status==='loading'
     const human=this.controls(d)
     if(!human)return
+    const foyer=this.night.saloon?.cabinets.stereo
+    if(foyer?.showing&&this.night.active&&!behind&&!this.finder&&!this.hasSheet()&&
+       !this.night.stereo?.open&&!this.night.guide.open){
+       if(human.throttle>.3)return this.onBoard('arcade')
+       if((human.reverse??0)>.3){foyer.dismiss();this.input.clear()}
+    }
     this.night.before(dt)
     const shoulder=!this.street!.console.busy&&this.view===0&&!this.check?this.input.shoulder:0
     const goal=shoulder*(shoulder>0?.978:1.026)
@@ -945,8 +965,16 @@ export class Manhattan {
     // switch travel. AI and delayed door changes enter here on the next tick.
     this.street!.console.rack.follow(d,this.settings.reduced)
     d.step(dt,human,this.steering,this.training,this.small,this.settings.reduced,!!this.check)
+    const beforeRear=d.foot.z
     d.foot.step(dt,this.input,this.settings.reduced,this.small,behind)
     this.night.after(dt,this.settings.reduced,this.minimal||!!this.finder)
+    // Crossing the aisle on foot needs no second confirmation. Use the
+    // forward crossing, so a return to a stationary coach cannot bounce.
+    if(this.night.active&&d.relief.operating&&!d.foot.walk.active&&
+       !d.foot.sitting&&!behind&&beforeRear<4.416&&d.foot.z>=4.416&&Math.cos(d.foot.yaw)<-.32){
+       this.onBoard('arcade')
+       if(!this.live)return
+    }
     if(!d.circulate&&d.index>0&&d.index<d.stages&&((d.index>this.recorded&&d.status==='loading'&&d.parked)||
         (unloading&&d.status==='closing'))){
        this.recorded=d.index
@@ -1070,6 +1098,7 @@ export class Manhattan {
           seat(this.target,eye.x-Math.sin(x)*10-b.steer*1.22,this.sight.dip(.21)-drop-y*6,eye.z-Math.cos(x)*10)
           const lens=cabLens(innerWidth,innerHeight)
           cam.fov=this.sight.fov(lens)-focus*(cam.aspect<.95?14:19)
+          if(fitting)this.sight.syncLens(this.cab.panel,cam.fov)
        }
        st.console.pose(this.target)
     }else if(view===3){
@@ -1094,11 +1123,14 @@ export class Manhattan {
     this.lastView=view
     if(!d.relief.operating){cam.lookAt(this.target);cam.updateProjectionMatrix();cam.updateMatrixWorld(true)}
     if(!this.check&&!this.finder&&d.relief.operating)this.night.saloon?.film.pose(cam)
+    if(!this.check&&!this.finder&&d.relief.operating)this.night.saloon?.cabinets.stereo.pose(cam)
     this.finder?.pose(cam)
     if(st.console.busy)st.console.locate()
     d.sightlines.view(cam,this.check||d.relief.operating?0:view===1?9.64+wide*5:view===2?3.2:0)
     // All rendered layers now agree about the pose at this instant.
     D.scene.updateMatrixWorld()
+    this.night.saloon?.cabinets.stereo.prepare(renderer,cam,dt,
+       !this.check&&!d.foot.walk.active&&(d.relief.operating||view===0||view===3),eco||small)
     D.skylight.prepare(!eco&&renderer.shadowMap.enabled)
     D.passing.follow(m.body.matrixWorld,eco||d.voyage.landscape.substituted?0:D.sky.night,this.settings.reduced)
     D.packing.away(d.voyage.away,d.voyage.place==='alpine')

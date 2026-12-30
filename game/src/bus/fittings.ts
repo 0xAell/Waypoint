@@ -192,11 +192,18 @@ function joinery(road: boolean) {
 }
 
 export function fittedSeats(parent: T.Group, seats: Placement[], road: boolean) {
-  cushions(parent, seats, road);
+  const cloth = cushions(parent, seats, road);
   const unit = new T.InstancedMesh(joinery(road), veneer(), seats.length);
   unit.name = 'Pressed timber chair frames';
   unit.receiveShadow = true;
   const frame = new T.Matrix4();
   seats.forEach((s, i) => unit.setMatrixAt(i, seatMatrix(frame, s, road)));
   parent.add(unit);
+  // A coach can fold the rearmost seats flat. They form the same suffix
+  // in both batches, leaving all priority seats and instance IDs intact.
+  const normal=cloth?.count??0;
+  return (stowed:number)=>{
+    unit.count=seats.length-stowed;
+    if(cloth)cloth.count=normal-stowed;
+  };
 }

@@ -40,7 +40,7 @@ try {
         settings: { muted: true, radio: false, announce: false },
       })));
     }
-    await p.goto(url + '?manual', { timeout: 90000 });
+    await p.goto(url + '?manual&depot', { timeout: 90000 });
     await p.waitForFunction(() => !!window.waypoint, undefined, { timeout: 90000 });
     await p.evaluate(() => {
       waypoint.manual(true);

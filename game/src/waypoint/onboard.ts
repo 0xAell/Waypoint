@@ -94,7 +94,7 @@ export class OnBoard {
         <div class="ob-line">
           ${tab('wheel','wheel','Drive','Take the wheel')}
           ${tab('switch','seat','Window seat','Let Mr. March drive')}
-          ${tab('radio','tape','Bus stereo','Choose a song')}
+          ${tab('radio','jukebox','Jukebox','At the back of the bus')}
           ${tab('rear','doors','Clock Market','Explore past row 12')}
           ${tab('arcade','stars','Lantern Arcade','Walk without end')}
         </div>

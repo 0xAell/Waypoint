@@ -82,20 +82,28 @@ export class Stance extends CabFit {
     <footer>${button('stance-back', 'Cancel') + button('stance-apply', 'Apply & drive', 'arrow')}</footer>
     </section>`;
   }
-  resize(parent: HTMLElement) {
+  private shownAngle = NaN;
+  // During a rotation the frame can precede the browser's resize event.
+  // Read the angle actually used by the camera, even for the first frame.
+  syncLens(parent: HTMLElement, angle: number) {
+    const degrees = Math.round(angle);
+    if (this.shownAngle === degrees) return;
     const field = parent.querySelector<HTMLInputElement>('[data-stance=field]');
     if (!field) return;
-    const value = measure('field', this.data.field);
+    this.shownAngle = degrees;
+    const value = degrees + '°';
     field.closest('label')!.querySelector('output')!.value = value;
     field.setAttribute('aria-valuetext', value);
   }
   bind(parent: HTMLElement) {
+    this.shownAngle = NaN;
     const area = parent.querySelector<HTMLElement>('.driver-fit')!;
     area.addEventListener('input', (ev) => {
       const target = ev.target as HTMLInputElement;
       const k = target.dataset.stance as Axis;
       if (!Object.hasOwn(limits, k)) return;
       this.edit(k, target.valueAsNumber);
+      if (k === 'field') this.shownAngle = NaN;
       for (const fit of ['wide', 'road'] as const)
         area
           .querySelector('[data-city=stance-' + fit + ']')

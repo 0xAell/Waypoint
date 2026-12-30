@@ -11,7 +11,7 @@ import type { Duty } from '../../manhattan/duty';
 import type { AlbumFrame } from '../types';
 import { screens } from './screens';
 import { Programme } from './programme';
-import { CabinetRadio } from '../stereo/mount';
+import { RearAisle } from '../stereo/mount';
 import type { IntervalBoard, Farewell } from '../types';
 
 export const width = 0.565;
@@ -168,7 +168,7 @@ function hangers() {
 
 export class Cabinets {
   readonly root = new T.Group();
-  readonly stereo = new CabinetRadio(this.root, glass);
+  readonly stereo = new RearAisle(this.root);
   private readonly panes: T.Object3D[] = [];
   private readonly tv = new Programme();
   private readonly reader = new Programme(true);
@@ -187,7 +187,8 @@ export class Cabinets {
   private readonly shade = new T.Color();
   private readonly warm = new T.Color('#fac885');
 
-  constructor(model: BusModel) {
+  constructor(private model: BusModel) {
+    model.rearLounge(true);
     this.root.name = 'Songs Between Stops';
     this.displays.name = 'Passenger televisions';
     this.cases.name = 'Saloon receivers';
@@ -231,6 +232,7 @@ export class Cabinets {
   }
 
   dispose() {
+    this.model.rearLounge(false);
     this.stereo.dispose();
     this.root.removeFromParent();
     this.displays.dispose();

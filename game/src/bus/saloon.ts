@@ -235,7 +235,22 @@ export function carriage(parent: T.Group, b: Builder, seats: Seat[]) {
   }
   for (const x of [-0.912, -0.456, 0, 0.456, 0.912]) seat(x, 10);
   carpet(parent, -3.9, 5.069, saloonLine, () => 0.268, deck + 0.011);
-  fittedSeats(parent, seats, true);
+  const fold=fittedSeats(parent, seats, true);
+  const rear=seats.filter(s=>s.z===bench[10]||s.z===bench[9]&&s.x>0);
+  const reserved=new Set<Seat>();
+  function lounge(open:boolean) {
+    if(open){
+      // Never take an occupied chair out from underneath a rider when
+      // changing programmes in the middle of a regular street service.
+      for(const s of rear)if(!s.visitor&&!s.taken){s.visitor=true;reserved.add(s);}
+    }else{
+      for(const s of reserved)delete s.visitor;
+      reserved.clear();
+    }
+    let cut=rear.length-1;
+    while(cut>=0&&reserved.has(rear[cut])&&!rear[cut].taken)--cut;
+    fold(rear.length-cut-1);
+  }
   rowPlates(parent, b, roadRows, 0, 2.446, plateZ, .837, overhead);
   // Kick plate, brass edging and a jog around the rear lockers.
   for (const side of [-1, 1]) {
@@ -245,7 +260,7 @@ export function carriage(parent: T.Group, b: Builder, seats: Seat[]) {
     }
   }
   plate(b, 0.308, 0.079, 0.015, 0.011, brass, [-0.752, 1.124, -3.667]);
-  return gantry(parent, b);
+  return {swing:gantry(parent,b),lounge};
 }
 
 // The seam along the sill is also the anchor for each sliding window.

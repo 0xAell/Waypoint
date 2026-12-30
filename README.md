@@ -1,6 +1,6 @@
 # Waypoint
 
-[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch the trailer](https://0xaell.github.io/Waypoint/film/)　·　[Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1233/Waypoint.zip)　·　[Browse the films](#watch-the-films)
+[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch the trailer](https://0xaell.github.io/Waypoint/film/)　·　[Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1234/Waypoint.zip)　·　[Browse the films](#watch-the-films)
 
 [![A Line 13 bus and a yellow cab pass a dandelion taller than the trees at Lantern Marsh.](game/public/waypoint.jpg)](https://0xaell.github.io/Waypoint/)
 
@@ -10,7 +10,9 @@ On Fifth Avenue, the job is to pull in close enough for a woman with a shopping 
 
 *Waypoint* is a bus driving game about the lives you glimpse on a route. Take the wheel as Evelyn Price. Let Silas March, the ghost on relief duty, drive while you sit with the passengers. Or follow a clockwork courier named Pip past the last row.
 
-[**Play**](https://0xaell.github.io/Waypoint/) puts you in a window seat. The first song, *In the Last Days of December*, takes you down a snowy stretch of Calendar Road. Tap the TV or the cassette deck to change songs. **Drive** puts you at the wheel. **Beyond row 12** takes you to a market that couldn’t possibly fit inside this bus.
+[**Play**](https://0xaell.github.io/Waypoint/) starts *In the Last Days of December*. At the back of the bus, a jukebox is playing beneath a sign for Lantern Arcade. Tap the machine to choose a song, follow the lights past it, or settle into your window seat and watch the dates change on Calendar Road.
+
+[![The jukebox in the last row, with the lights of Lantern Arcade stretching beyond the bus](game/docs/media/rear-aisle.jpg)](https://0xaell.github.io/Waypoint/)
 
 **[After Dark](https://0xaell.github.io/Waypoint/after-dark/) · 20 seconds.** Drag the brass line to see the same bus with and without the passing lamplight. Watch it run across the wheel, then [take the night shift](https://0xaell.github.io/Waypoint/#13M/late).
 
@@ -27,13 +29,15 @@ On Fifth Avenue, the job is to pull in close enough for a woman with a shopping 
 
 The bus has **89 destinations** drawn from the songs below. Each one has a street, a moment to watch for and a letter from Evelyn. In 29 of them, a visitor can board with a little piece of the world you just drove through. Watch what Lev does with his matchbox on the [breakfast shift](https://0xaell.github.io/Waypoint/#ride/36.120.88).
 
-The bus stereo plays **89 full recordings** with English captions on the TVs and the driver’s display. Search by song, artist or destination. In Lantern Arcade, every poster is a song you can put on the stereo. The ride keeps its place when you take the wheel.
+There’s one jukebox on Line 13. Its title strips cover **89 full recordings**. Press **A** then **2** for the opening song, tap any title or search for a place. **Rear aisle** turns you back toward the machine. From your seat the TV and **N** work as remotes. Each poster in the arcade plays a song, too.
 
-| The date changes on Calendar Road | Pick the next stop on the stereo | Follow Pip through Lantern Arcade |
+| Watch the date change on Calendar Road | Choose a record | Follow Pip through Lantern Arcade |
 | --- | --- | --- |
-| [![Calendar Road from the window seat](game/docs/media/calendar-road.jpg)](https://0xaell.github.io/Waypoint/) | [![The stereo playing In the Last Days of December](game/docs/media/bus-stereo.jpg)](game/docs/music.md) | [![Pip walking between the illuminated posters](game/docs/media/lantern-arcade.jpg)](game/docs/waypoint.md#your-first-ride) |
+| [![Calendar Road from the window seat](game/docs/media/calendar-road.jpg)](https://0xaell.github.io/Waypoint/) | [![The jukebox with letter and number keys and paper song strips](game/docs/media/jukebox.jpg)](game/docs/music.md) | [![Pip walking past the jukebox into the arcade](game/docs/media/lantern-arcade.jpg)](game/docs/waypoint.md#your-first-ride) |
 
-[Music and caption credits](game/docs/music.md) · [Illustrated route map (PDF)](docs/Line-13.pdf) · [All twelve sets](docs/journeys.md) · [Six short rides](game/docs/letters-from-the-road.md) · [Meet the passengers](game/docs/album-travelers.md) · [How to bring your own files](game/docs/waypoint.md#local-files)
+**Drive** puts you at the wheel without interrupting the song. English captions move from the TV to the dashboard.
+
+[Eight seconds inside the bus](game/docs/media/lantern-walk.webp) · [Music and caption credits](game/docs/music.md) · [Illustrated route map (PDF)](docs/Line-13.pdf) · [All twelve sets](docs/journeys.md) · [Six short rides](game/docs/letters-from-the-road.md) · [Meet the passengers](game/docs/album-travelers.md) · [How to bring your own files](game/docs/waypoint.md#local-files)
 
 ## The film collection
 

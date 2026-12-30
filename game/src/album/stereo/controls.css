@@ -1,4 +1,4 @@
-/* Only the three places and the stereo stay in sight. The viewfinder
+/* The jukebox and the main views stay in sight. The viewfinder
    folds up from the passenger rail, leaving the road and captions clear. */
 .night-rail :is(.nr-strip,.nr-view,.nr-angles) {
   color:#f9eed9;
@@ -69,7 +69,7 @@
 .night-rail .nr-view button[data-night=rear] {color:#ffda9f}
 .night-rail .nr-view:has(.nr-angles:not([hidden])),.night-rail .nr-listen:not([hidden]){z-index:3}
 @media(min-width:781px) {
-  .night-rail[data-role=seat] .nr-strip .nr-info {min-width:12.9em;justify-content:flex-start;max-width:17em}
+  .night-rail[data-role=seat] .nr-strip .nr-info {min-width:12.9em;justify-content:flex-start;max-width:19em}
   .night-rail .nr-view > button {
     font-size:1em;
     flex-direction:row;
@@ -94,6 +94,19 @@
   .night-rail .nr-info > span {gap:1px 4px}
   .night-rail .nr-info em {font-size:9px;letter-spacing:0}
 }
+/* Let the seated player use the free space on the rail. A centred
+   absolute strip otherwise shrinks to half the width on phones. */
+@media(min-width:515px) and (max-width:780px), (max-width:514px) and (min-height:556px) {
+  .night-rail[data-role=seat] .nr-strip {width:max-content}
+  .night-rail[data-role=seat] .nr-strip .nr-info {
+    min-width:10em;
+    max-width:16em;
+    justify-content:flex-start;
+  }
+}
+@media(max-width:350px) and (min-height:556px) {
+  .night-rail[data-role=seat] .nr-info strong {font-size:12px}
+}
 @media(max-width:514px) and (max-height:555px) {
   .night-rail[data-role=seat] .nr-view > button span {display:none}
   .night-rail[data-role=seat] .nr-view > button {min-width:34px;padding:.2em}
@@ -102,3 +115,9 @@
   .night-rail .nr-info em {display:none}
   .night-rail .nr-info strong {max-width:100%}
 }
+
+.night-rail:not([data-foyer]) .nr-view > [data-night=arcade],
+.night-rail[data-foyer] .nr-view > [data-night=look],
+.night-rail[data-foyer] .nr-angles {display:none!important}
+.night-rail .nr-view > :is([data-night=turn],[data-night=arcade]) {color:#ffda9f}
+.night-rail[data-foyer] .nr-view > [data-night=arcade] {background:#ffe2a61f}

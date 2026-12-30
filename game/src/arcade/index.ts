@@ -4,16 +4,16 @@ import { Pip } from '../inside/pip';
 import { clamp, damp, wrapAngle } from '../core/math';
 import type { Input } from '../core/input';
 import type { Sound } from '../core/audio';
-import { runningOrder } from '../album/sequence';
 import type { AlbumFrame } from '../album/types';
 import { mark } from '../album/symbols';
 import { byNumber } from '../waypoint/radio';
 import { ArcadeLine, Stroll, span } from './itinerary';
-import { Bays } from './posters';
-import { Heights } from './sky';
+import { boardwalk } from './hall';
+import { clearLens } from './entrance';
 import './promenade.css';
 
 export interface MusicPass {
+  line():ArcadeLine;
   tune():void;
   windowSeat():void;
   frame():AlbumFrame|null;
@@ -39,12 +39,13 @@ export const arcadePanel=`
 <p class="arc-lyric" hidden lang="en"></p>`;
 
 export class LanternArcade {
-  readonly scene=new T.Scene();
+  private readonly hall=boardwalk();
+  readonly scene=this.hall.scene;
   readonly camera=new T.PerspectiveCamera(57,1,.04,180);
   private walker=new Walker(()=>this.sound.fx('step',.94+.065*Math.sin(this.walker.stride)));
   private actor=new Pip(this.scene);
-  private sky=new Heights(this.scene);
-  private bays=new Bays(this.scene);
+  private sky=this.hall.sky;
+  private bays=this.hall.bays;
   private route!:ArcadeLine;
   private trail=new Stroll();
   private label='';
@@ -63,7 +64,7 @@ export class LanternArcade {
   enter(ride:MusicPass,reduced:boolean) {
     if (this.player!==ride){
       this.trail=new Stroll();
-      this.route=new ArcadeLine(runningOrder,ride.frame()?.number??runningOrder[0]);
+      this.route=ride.line();
     }
     this.player=ride;
     this.trail.auto=!reduced;
@@ -76,12 +77,14 @@ export class LanternArcade {
     this.lyric=this.get('.arc-lyric');
     this.song=this.get('[data-do=listen-bay]') as HTMLButtonElement;
     this.stroll=this.get('[data-do=stroll]') as HTMLButtonElement;
+    this.actor.root.visible=this.actor.shadow.visible=true;
     this.actor.dress(false,true);
     this.actor.root.rotation.y=0;
     this.focus=null;
     this.update(0,reduced);
   }
   leave(){
+    this.actor.root.visible=this.actor.shadow.visible=false;
     this.lyric=this.song=this.stroll=undefined;
     this.input.clear();
   }
@@ -112,6 +115,7 @@ export class LanternArcade {
     this.focus=n;
   }
   tap(x:number,y:number){
+    if(this.hall.hit(this.camera,x/innerWidth*2-1,1-2*y/innerHeight))return this.player?.tune();
     const choice=this.bays.tap(this.camera,x,y);
     if(choice)this.listen(choice);
     else if(y>innerHeight*.33)this.action('stroll');
@@ -131,9 +135,9 @@ export class LanternArcade {
       this.song!.classList.toggle('is-playing',active);
       this.song!.querySelector('small')!.textContent=place+'  ·  '+rec.place;
       this.song!.querySelector('strong')!.textContent=rec.titleEn;
-      const verb=active?'Open stereo':this.focus===n?'Tuning in':n===f?.number&&f.preview?'Retry song':'Play on the bus';
+      const verb=active?'Open jukebox':this.focus===n?'Tuning in':n===f?.number&&f.preview?'Retry song':'Play on the bus';
       this.song!.querySelector('b')!.textContent=verb;
-      this.song!.setAttribute('aria-label',(active?'Open stereo for ':'Play ')+rec.titleEn+' · '+rec.place);
+      this.song!.setAttribute('aria-label',(active?'Open jukebox for ':'Play ')+rec.titleEn+' · '+rec.place);
       this.stroll!.querySelector('span')!.textContent=moving?'Stop walking':'Keep walking';
       this.stroll!.setAttribute('aria-pressed',String(moving));
     }
@@ -156,6 +160,7 @@ export class LanternArcade {
     if(p.speed>.01)p.pace(Math.hypot(moved,p.vx*dt));
     this.clock+=dt;
     this.actor.update(p,this.clock,dt,undefined,reduced);
+    this.hall.locate(t.bay);
     this.bays.arrange(this.route,t.bay);
     this.sky.move(dt,t.metres,p.z,reduced);
     this.controls(this.player?.frame()??null);
@@ -174,7 +179,7 @@ export class LanternArcade {
     const x=clamp(p.x*.62+(narrow?.12:.46)+Math.sin(this.pan)*2.34,-1.51,1.51);
     const z=p.z+(narrow?3.27:3.66)*Math.cos(this.pan*.71);
     const high=1.55+this.pitch*1.61;
-    cam.position.set(x,high,z);
+    cam.position.set(clearLens(x,z-t.bay*span),high,z);
     cam.lookAt(p.x*.55-.11-Math.sin(this.pan)*4.26,1.42-this.pitch*2.42+(narrow?.55:0),p.z-3.72*Math.cos(this.pan));
     cam.updateMatrixWorld(true);
   }

@@ -1,4 +1,5 @@
 import { Rng, approach, clamp, damp } from '../core/math.ts';
+import { passJukebox } from './entrance.ts';
 
 export const span = 12;
 export const wrap = (n:number,size:number) => ((n % size) + size) % size;
@@ -59,9 +60,12 @@ export class Stroll {
     const before=this.side;
     this.speed=approach(this.speed,goal,(Math.abs(goal)<Math.abs(this.speed)?10:6.8)*dt);
     this.lateral=damp(this.lateral,across*2.6,11,dt);
-    this.side=clamp(this.side+this.lateral*dt,-1.5,1.53);
+    const nextX=clamp(this.side+this.lateral*dt,-1.5,1.53);
+    const slide=passJukebox(this.side,this.metres,nextX,this.speed*dt,this.auto||this.target!==undefined,dt);
+    this.side=slide.x;
     if(dt>0)this.lateral=(this.side-before)/dt;
-    const moved=this.speed*dt;
+    const moved=slide.step;
+    if(dt>0)this.speed=moved/dt;
     this.offset+=moved;
     const crossed=Math.floor((this.offset+span*.5)/span);
     this.offset-=crossed*span;

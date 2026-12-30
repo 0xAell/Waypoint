@@ -60,7 +60,8 @@ export class BusModel {
   cabinLight = true;
   private cabinK = 1;
   private mirrorLight: ReturnType<typeof passengerWindows>;
-  private swingGrips: ReturnType<typeof carriage>;
+  private fittings: ReturnType<typeof carriage>;
+  rearLounge(open:boolean){this.fittings.lounge(open);}
   private leaves: DoorLeaf[] = [];
   private moveDoors: ReturnType<typeof fitDoors>;
   private wheels: { spin: THREE.Object3D; steer: THREE.Object3D; front: boolean }[] = [];
@@ -143,7 +144,7 @@ export class BusModel {
     this.cutting.root.position.set(.544, 1.2475, -5.407);
     this.body.add(this.keepsake.root, this.cutting.root);
 
-    this.swingGrips = carriage(this.body, inside, this.seats);
+    this.fittings = carriage(this.body, inside, this.seats);
     if (urban) routeCards(this.body, this.seats, bench);
     this.mirrorLight = passengerWindows(this.body, this.seats, CABIN_LAYER);
     const fixtures = inside.mesh(matte);
@@ -349,7 +350,7 @@ export class BusModel {
     this.root.position.set(p.x, p.y, p.z);
     this.root.rotation.set(p.pitch, p.yaw, p.roll, 'YXZ');
     ride(this.body, this.wheels, p, this.doors, dt);
-    this.swingGrips(p, dt, this.windshield.reduced);
+    this.fittings.swing(p, dt, this.windshield.reduced);
     this.followAxles(p.travel);
     this.cutting.step(dt, this.windshield.reduced, p.gLat, p.gLong);
     this.finish.lighting(night, dt);

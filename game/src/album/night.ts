@@ -244,7 +244,7 @@ export class NightService {
         (k) => this.command(k),
         () => this.sound.balance(),
       );
-      this.stereo = new Stereo(this.library,this.conductor,this.saloon.cabinets.stereo.dial.canvas,{
+      this.stereo = new Stereo(this.library,this.conductor,this.saloon.cabinets.stereo.dial,{
         clear:()=>c.releaseControls(),
         wake:()=>this.sound.wake(),
         mute:()=>c.songMute(),
@@ -252,8 +252,11 @@ export class NightService {
         adjust:()=>this.sound.balance(),
         shelf:n=>this.open(n),
         inside:()=>c.page==='inside',
+        selected:()=>this.saloon?.cabinets.stereo.resumeTour(),
+        click:pitch=>this.sound.fx('button',pitch),
       });
       this.passage = {
+        line:()=>this.saloon!.cabinets.stereo.promenade.enter(this.conductor?.departure||this.frame?.number),
         tune:()=>this.tune(),
         frame:()=>this.frame,
         select:n=>this.stereo?.choose(n),
@@ -285,6 +288,7 @@ export class NightService {
     }
     if (immediate && first && !attach) {
       c.duty!.startAboard();
+      this.saloon!.cabinets.stereo.reveal();
       this.travelers?.startAboard(this.library.track(q.number));
     }
     // Changing seats on the current recording must not return it to bar one.
@@ -322,6 +326,14 @@ export class NightService {
     const d = c.duty;
     if (!d || !this.active || !c.live) return;
     this.sound.wake();
+    const aisle=this.saloon?.cabinets.stereo;
+    if (key==='turn'){
+      if(aisle?.showing)aisle.dismiss();
+      else aisle?.reveal(true);
+      return;
+    }
+    if(key==='arcade')return c.onBoard('arcade');
+    if(key!=='radio')aisle?.dismiss();
     if (key === 'shelf') this.open();
     else if (key === 'radio') this.tune();
     else if (key === 'rear') c.act('rear');
@@ -388,10 +400,13 @@ export class NightService {
     );
     c.cab.root.classList.toggle('night-on', this.playing);
     c.cab.root.classList.toggle('night-seated', this.saloon!.seated);
+    const aisle=this.saloon!.cabinets.stereo;
+    aisle.advance(dt,c.live&&this.saloon!.seated,clean||this.stereo?.open===true||this.guide.open);
     this.stereo?.update();
     this.rail!.step(dt, c.live, clean || !!this.stereo?.open || this.guide.open, reduced);
   }
   hide() {
+    this.saloon?.cabinets.stereo.dismiss();
     this.guide.close();
     this.stereo?.close();
     this.rail?.hide();

@@ -15,6 +15,7 @@ const driver={chromium,webkit,firefox}[engine];
 assert(driver && ['preview','offline','pages'].includes(target));
 const touch=args.includes('--touch'),early=args.includes('--early');
 const denied=args.includes('--no-webgl'),chosen=args.includes('--listen');
+const handsOff=args.includes('--hands-off');
 const listener=denied||chosen;
 assert.ok(!early || target!=='offline','The offline version is a single, inline application');
 const proof=process.env.WAYPOINT_PROOFS;
@@ -70,6 +71,7 @@ try {
         let peak=0;
         const x=b.getChannelData(0);
         for (let i=0;i<x.length;i+=257)peak=Math.max(peak,Math.abs(x[i]));
+        window.recordState=()=>this.context.state;
         capture.records.push({seconds:b.duration,peak,state:this.context.state,ms:Math.round(performance.now()-capture.press)});
       }
       return result;
@@ -112,11 +114,19 @@ try {
     const button=page.locator(selector+':visible').first();
     if(touch)await button.tap();else await button.click();
   };
-  const reveal=async()=>{if(!touch)await page.mouse.move(104+Math.random()*80,202)};
+  const reveal=async()=>{
+    if(!touch)await page.mouse.move(141,202);
+    else if(await page.locator('.night-rail.nr-dim').count()){
+      // On a phone a tap on an empty patch of window wakes the faded rail.
+      await page.touchscreen.tap(14,235);
+      await page.waitForSelector('.night-rail.nr-dim',{state:'detached'});
+    }
+  };
   const waitSong=async n=>{
     const secs=song(n).length;
     await page.waitForFunction(duration=>window.proof.records.some(r=>Math.abs(r.seconds-duration)<.1 && r.peak>.01),secs);
     await page.waitForFunction(()=>/^0:0[1-9]|^0:[1-9]/.test(document.querySelector('.nr-info small, .ls-time span')?.textContent||''));
+    await page.waitForFunction(()=>window.recordState?.()==='running',null,{timeout:6500});
     assert.equal(await page.locator('.nr-preview').count(),0);
   };
   const now=Date.now();
@@ -140,18 +150,63 @@ try {
   await page.waitForSelector(listener?'.listening-seat':'.night-rail[data-role=seat]',{state:'attached',timeout:90000});
   console.log('Boarding ms',{before:before-now,after:Date.now()-before,early,engine,target,touch,listener});
   assert.equal(await page.evaluate(()=>!!window.waypoint),false);
+  if(!listener){
+    await page.waitForSelector('.night-rail[data-foyer]',{state:'attached'});
+    await page.waitForFunction(()=>!!document.querySelector('.night-rail[data-foyer] [data-night=arcade]')?.offsetHeight);
+    await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    await shot('rear-aisle');
+  }
+  if(!listener&&!handsOff){
+    // Touch the visible title strips in the opening frame, before using
+    // any HTML shortcuts. These are normalized positions in the two
+    // fixed viewports above, independent of scene hooks or game state.
+    const {width,height}=page.viewportSize();
+    if(touch)await page.touchscreen.tap(width*.35,height*.575);
+    else await page.mouse.click(width*.38,height*.57);
+    const panel=page.locator('.bus-stereo[open]');
+    await panel.waitFor({timeout:6500});
+    assert.equal(await panel.locator('[data-st=tune]').count(),89);
+    const lastBank=panel.locator('[data-st=bank][data-key=K]');
+    if(await lastBank.isVisible()){
+      await tap('[data-st=bank][data-key=K]');
+      assert.equal(await panel.locator('[data-st=tune]:visible').count(),8);
+      assert(await panel.locator('[data-st=digit][data-key="9"]').isDisabled());
+    }
+    await tap('[data-st=close]');
+    await panel.waitFor({state:'detached'});
+  }
   await waitSong(openingTrack);
   if(target!=='offline')assert.deepEqual(requests,[String(openingTrack).padStart(3,'0')+'.mp3']);
   await page.waitForFunction(()=>/^0:(0[7-9]|[1-5]\d)/.test(document.querySelector('.nr-info small, .ls-time span')?.textContent||''));
+  if(!listener)await page.waitForSelector('.night-rail[data-foyer]',{state:'detached',timeout:18000});
   await checkMix(true);
+  if(handsOff&&!listener){
+    // A passive ride must reach the first verse without another input.
+    await page.waitForFunction(()=>!!document.querySelector('.nr-copy')?.textContent,null,{timeout:21000});
+    assert.equal(requests.length,target==='offline'?0:1);
+    assert.equal(await page.evaluate(()=>window.recordState()),'running');
+    await shot('first-verse');
+  }
   await reveal();
+  if(!listener){
+    const title=page.locator('.nr-info strong');
+    const text=await title.textContent();
+    assert(text);
+    assert.equal(await title.evaluate(el=>el.scrollWidth<=el.clientWidth+1),true,'Opening title fits in the passenger rail');
+    assert((await page.locator('.nr-info').getAttribute('aria-label')).includes(text));
+  }
   await shot('window');
   await tap(listener?'[data-ls=open]':'[data-night=radio]');
   const stereo=page.locator('.bus-stereo[open]');
   await stereo.waitFor();
   assert.equal(await stereo.locator('[data-st=tune]').count(),89);
   await page.waitForTimeout(320);
-  await shot('stereo');
+  assert.equal(await stereo.locator('#st-name').textContent(),'Jukebox');
+  assert.equal(await stereo.locator('.st-face canvas').count(),1);
+  const slots=await stereo.locator('[data-st=tune]>span').allTextContents();
+  assert.equal(new Set(slots).size,89);
+  assert.equal(slots[1],'A2');
+  await shot('jukebox');
   await tap('[data-st=notes]');
   await tap('.wpt-letter summary');
   await page.waitForSelector('.wpt-letter[open]');
@@ -227,8 +282,8 @@ try {
   assert.equal(result.lost,0);
   assert.deepEqual(errors,[]);
   assert.equal(await page.locator('#problem:visible').count(),0);
-  console.log(listener?'One Play · listening seat · stereo · change song · caption · pause · reopen · resume · seek · handoff'
-    :'One Play · TV and stereo · change song · cab · guide · arcade · seat',result,requests);
+  console.log(listener?'One Play · listening seat · jukebox · change song · caption · pause · reopen · resume · seek · handoff'
+    :'One Play · rear aisle · TV and jukebox · change song · cab · guide · arcade · seat',result,requests);
 }finally{
   release();
   await browser?.close();

@@ -41,7 +41,7 @@ export function listeningSeat(platform: Platform, chosen: boolean, failed: Probl
       openRadio(context, chosen);
     } catch (error) {
       console.error(error);
-      failed('This browser could not start the stereo. Enable sound or open Waypoint in another browser.');
+      failed('This browser could not start the jukebox. Enable sound or open Waypoint in another browser.');
     }
   }
   if (platform.dataset.choice) enter();
@@ -70,7 +70,7 @@ function player(chosen: boolean) {
       <div class="ls-speech"><p aria-live="polite" aria-atomic="true"></p></div>
       <div class="ls-panel">
         <button data-ls="open" type="button" aria-haspopup="dialog">
-          <span class="ls-deck"></span><span>Bus stereo<small>Choose a song</small></span>
+          <span class="ls-deck"></span><span>Jukebox<small>Choose a song</small></span>
         </button>
         <div class="ls-transport">
           <button data-ls="prev" type="button" aria-label="Restart or previous">${mark('before')}</button>
@@ -150,7 +150,7 @@ function openRadio(context: AudioContext, chosen: boolean) {
   const face = new StereoFace();
   const deck = find('.ls-deck');
   deck.append(face.canvas);
-  const stereo = new Stereo(library, conductor, face.canvas, {
+  const stereo = new Stereo(library, conductor, face, {
     wake, mute, muted: () => muted, adjust: () => mixer.balance(prefs.ride),
     clear() {}, inside: () => true, shelf() {},
   });

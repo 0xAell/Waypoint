@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { PenPath } from './selector-paths.mjs';
 import { after, test } from 'node:test';
 import { Box3, Color, Group, RedFormat, ShaderLib } from 'three';
 import { createServer } from 'vite';
@@ -136,7 +137,8 @@ function sheet() {
     addColorStop(at, value) { this.stops.push({ at, value }); },
   });
   const pen = {
-    createLinearGradient: gradient, createRadialGradient: gradient,
+    createLinearGradient: gradient, createRadialGradient: gradient, createConicGradient: gradient,
+    translate(){},scale(){},rotate(){},save(){},restore(){},clip(){},rect(){},clearRect(){},
     fillRect(x, y, w, h) { if (w === 1440) fields.push({ y, h, paint: this.fillStyle }); },
     drawImage(source) { transfers.push(source); },
     measureText(text) { return { width: text.length * 70 }; },
@@ -148,6 +150,8 @@ function sheet() {
 
 test('The compact glass stays dark, paper stays still and both banks of text have high contrast', async () => {
   const saved = globalThis.document;
+  const original=globalThis.Path2D;
+  globalThis.Path2D=PenPath;
   globalThis.document = { createElement: sheet };
   try {
     const { ground, print } = await source('album/saloon/livery');
@@ -194,7 +198,7 @@ test('The compact glass stays dark, paper stays still and both banks of text hav
       else assert.equal(board.texture.version, before, 'The static driver page does not repaint at each word');
       board.dispose();
     }
-    const cases = new Cabinets({ body: new Group() });
+    const cases = new Cabinets({ body: new Group(), rearLounge(){} });
     try {
       const shell = cases.root.getObjectByName('Saloon receivers').geometry;
       assert(shell.index.count <= 2920 * 3, 'Reuse the existing receiver triangle budget');
@@ -205,6 +209,7 @@ test('The compact glass stays dark, paper stays still and both banks of text hav
       cases.dispose();
     }
   } finally {
+    if (original===undefined) delete globalThis.Path2D;else globalThis.Path2D=original;
     if (saved === undefined) delete globalThis.document;
     else globalThis.document = saved;
   }

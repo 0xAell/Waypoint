@@ -267,6 +267,7 @@ export function cushions(parent: T.Group, seats: Placement[], road: boolean) {
   seat.dispose();
   if (!all) throw new Error('Seat geometry');
   if (road) all.rotateY(Math.PI);
+  let standard:T.InstancedMesh|undefined;
   for (const group of [false, true]) {
     const rows = seats.filter((p) => !!p.vip === group);
     if (!rows.length) continue;
@@ -277,6 +278,7 @@ export function cushions(parent: T.Group, seats: Placement[], road: boolean) {
       rows.forEach((s, index) => loads.set(s, { data, index }));
     }
     unit.name = group ? 'Moquette · front bays' : 'Moquette · standard';
+    if (!group) standard=unit;
     unit.receiveShadow = true;
     const at = new T.Matrix4();
     const tint = new T.Color();
@@ -289,4 +291,5 @@ export function cushions(parent: T.Group, seats: Placement[], road: boolean) {
     });
     parent.add(unit);
   }
+  return standard;
 }

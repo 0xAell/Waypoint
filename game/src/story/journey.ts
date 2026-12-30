@@ -5,6 +5,7 @@ import type { Sound } from '../core/audio';
 import { chooseStop, reel, curtainCall, souvenir, exposeCrew, saveCrew } from './encore';
 import type { Darkroom } from '../core/negative';
 import type { Input } from '../core/input';
+import { canvasTap } from '../core/tap';
 import { clamp, smooth } from '../core/math';
 import type { Setting } from '../core/profile';
 import type { Game } from '../game';
@@ -303,6 +304,7 @@ export class Journey {
       )
         this.cursor = { x: e.clientX, y: e.clientY, id: e.pointerId };
     });
+    const commit = canvasTap(canvas);
     canvas.addEventListener('pointerup', (e) => {
       const a = this.cursor;
       this.cursor = undefined;
@@ -320,7 +322,12 @@ export class Journey {
         Math.hypot(a.x - e.clientX, a.y - e.clientY) > 7
       )
         return;
-      if (this.arcade) return this.arcade.tap(a.x,a.y);
+      if (this.arcade) {
+        const hall = this.arcade;
+        return commit(() => {
+          if (this.active && !this.paused && this.arcade === hall) hall.tap(a.x, a.y);
+        });
+      }
       if (this.phase === 'seat') {
         if (this.world.bus.buckle.contains(a.x, a.y, this.world.camera)) {
           if (this.pass.scarf) this.act('punchCall');
@@ -539,7 +546,7 @@ export class Journey {
         ? request('arc-seat', playerIcon('seat') + ' <span>Window seat</span>', 'btn secondary journal arc-seat')
         : '') +
       (this.stereo && (this.phase === 'walk' || this.phase === 'arcade')
-        ? request('stereo', playerIcon('tape') + ' <span>Music</span>', 'btn secondary journal at-stereo')
+        ? request('stereo', playerIcon('jukebox') + ' <span>Jukebox</span>', 'btn secondary journal at-stereo')
         : '') +
       (this.phase === 'walk' && this.pass.served.has(5)
         ? '<button class="round viewfinder" aria-label="Use Dave’s spare lens" title="Use camera" data-do="finder">' +
@@ -556,7 +563,7 @@ export class Journey {
     seat?.setAttribute('title', 'Watch this song from a window seat');
     const stereo = this.tools.querySelector<HTMLElement>('.at-stereo');
     if (stereo) {
-      stereo.setAttribute('aria-label', 'Bus stereo');
+      stereo.setAttribute('aria-label', 'Rear jukebox');
       bindings.title(stereo,'N','walk','Choose a song');
     }
     const back = this.tools.querySelector<HTMLElement>('.back-cab');
