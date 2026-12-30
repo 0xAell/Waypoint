@@ -1,4 +1,5 @@
 import { mark } from '../album/symbols';
+import letters from '../album/letters.json';
 import { albumNumber } from '../album/directory';
 import { sideFor, sides } from '../album/sequence';
 import { byNumber, musicTitle } from './radio';
@@ -6,6 +7,7 @@ import { printAt, type FrameSet } from './plates';
 import { lineMark } from './terminus';
 import './liner.css';
 
+const mail: Record<number, readonly string[]> = letters;
 const noteUrl = (n: number) =>
   'https://github.com/0xAell/Waypoint/blob/main/docs/listening-notes.md#song-' + albumNumber(n);
 const outbound = (nav: HTMLElement, address: string | undefined, label: string) => {
@@ -43,7 +45,11 @@ export class LinerNotes {
   hide() {
     this.el.close();
   }
-  show(n: number, reading: boolean, guest: string | undefined, local: () => void) {
+  dispose() {
+    this.hide();
+    this.el.remove();
+  }
+  show(n: number, reading: boolean, guest: string | undefined, local?: () => void) {
     const r = byNumber.get(n);
     if (!r || this.el.open) return;
     const d = this.el;
@@ -62,14 +68,13 @@ export class LinerNotes {
         <section class="wpt-notes">
           <small></small>
           <h2 id="wpt-source-title"></h2>
-          <h3>${reading ? 'On the bus' : 'On the turntable'}</h3>
-          ${reading ? '<p>Evelyn’s letter &nbsp;·&nbsp; Original score</p><p class="wpt-score"></p>' : '<p data-track></p>'}
-          <h3>From the Waypoint collection</h3>
+          ${reading ? '<h3>On the bus</h3><p>Evelyn’s letter &nbsp;·&nbsp; Original score</p><p class="wpt-score"></p>' : ''}
+          <h3>${reading ? 'From the Waypoint collection' : 'On the bus stereo'}</h3>
           <p lang="en"></p>
           <p class="wpt-song"></p>
           <nav aria-label="Open outside the game"></nav>
-          <button class="wpt-local" type="button" data-local>${mark('add')}Pair my own files</button>
-          <p class="wpt-caption">Use your audio and English subtitles on this device. No upload.</p>
+          <details class="wpt-letter"><summary>Evelyn’s letter</summary><div></div></details>
+          ${local ? '<button class="wpt-local" type="button" data-local>'+mark('add')+'Pair my own files</button><p class="wpt-caption">Use your audio and English subtitles on this device. No upload.</p>' : ''}
         </section>
       </div>
     </div>`;
@@ -77,7 +82,12 @@ export class LinerNotes {
     notes.querySelector('small')!.textContent = albumNumber(n) + ' \u00a0 / \u00a0 ' + sides[sideFor(n)].name;
     notes.querySelector('h2')!.textContent = r.place;
     if (reading) notes.querySelector('.wpt-score')!.textContent = musicTitle(r);
-    else notes.querySelector('[data-track]')!.textContent = r.titleEn + ' \u00a0·\u00a0 ' + r.artist;
+    const letter = notes.querySelector('.wpt-letter div')!;
+    for (const line of mail[n] ?? []) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = line;
+      letter.append(paragraph);
+    }
     notes.querySelector('p[lang]')!.textContent = r.titleEn;
     notes.querySelector('.wpt-song')!.textContent = r.artist + (r.title === r.titleEn ? '' : ' · ' + r.title);
     const nav = notes.querySelector('nav')!;
@@ -103,7 +113,7 @@ export class LinerNotes {
       label.textContent = 'PL. ' + String(i + 1).padStart(2, '0') + '   /   ' + alt;
     };
     d.querySelector<HTMLButtonElement>('[data-leave]')!.onclick = () => this.hide();
-    d.querySelector<HTMLButtonElement>('[data-local]')!.onclick = () => {
+    if (local) d.querySelector<HTMLButtonElement>('[data-local]')!.onclick = () => {
       this.hide();
       local();
     };

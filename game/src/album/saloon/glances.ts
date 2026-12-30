@@ -32,7 +32,7 @@ export function passages(number: number, length: number, cues: readonly Caption[
     cursor = Math.max(cursor, cue.end - adjust + 0.23);
   }
   if (length - 3 - cursor >= 6.2) gaps.push({ a: cursor, b: length - 3 });
-  return marks
+  const plan = marks
     .sort((a, b) => a.time - b.time)
     .map(({ time, freedom }) => {
       let best = -Infinity;
@@ -53,6 +53,19 @@ export function passages(number: number, length: number, cues: readonly Caption[
       }
       return pick;
     });
+
+  // The first view used to arrive up to a minute after boarding. Let
+  // the listener see the TV and the first line, then reveal the world
+  // while it is still new. Keep twelve seconds between separate turns.
+  const room = Math.min(plan[0].open - 12, 21);
+  if (room >= 16) {
+    const lead = 8.85;
+    const quiet = gaps.find(({a,b})=>Math.min(room,b) - Math.max(lead,a) >= 6.4);
+    const open = quiet ? Math.max(lead, quiet.a) : lead;
+    const end = Math.min(open + 8.1, room, quiet?.b ?? Infinity);
+    plan.unshift({open,end,quiet:!!quiet});
+  }
+  return plan;
 }
 
 export function vista(plan: readonly Turn[], time: number) {

@@ -14,7 +14,7 @@ export class Platform {
   readonly group = new T.Group();
   readonly pip = new Pip(this.group);
   readonly trunk = travellingCase();
-  private button?: HTMLButtonElement;
+  private button?: HTMLElement;
   private sw = 0;
   private sh = 0;
   private x = 0.765;
@@ -47,13 +47,13 @@ export class Platform {
 
   private place(bus: BusPhysics, screen: HTMLElement) {
     if (this.button?.isConnected && this.sw === innerWidth && this.sh === innerHeight) return;
-    const target = screen.querySelector<HTMLButtonElement>('.say-hello');
+    const target = screen.querySelector<HTMLElement>('.say-hello, .wp-pip');
     if (!target) return;
     this.button = target;
     this.sw = innerWidth;
     this.sh = innerHeight;
-    const tag = screen.querySelector<HTMLElement>('.t-tag')!.getBoundingClientRect();
-    const offer = screen.querySelector<HTMLElement>('.wpt-boardings')!.getBoundingClientRect();
+    const firstPlay = target.classList.contains('wp-pip');
+    const offer = screen.querySelector<HTMLElement>(firstPlay ? '.wp-arrival' : '.wpt-boardings')!.getBoundingClientRect();
     const portrait = this.sw / this.sh <= 1.1;
     const aspect = this.sw / this.sh;
     this.side = portrait ? 1 : -1;
@@ -62,15 +62,15 @@ export class Platform {
     if (portrait) {
       // Fit both actors between the actual copy and fare stub. Some phones
       // have an extra night selector here. The HUD defines the safe area.
-      const first = tag.bottom / this.sh;
-      const space = clamp((offer.top - tag.bottom) / this.sh, 0.24, 0.68);
+      const first = (firstPlay ? offer.bottom : screen.querySelector<HTMLElement>('.t-tag')!.getBoundingClientRect().bottom) / this.sh;
+      const space = clamp((firstPlay ? .94 : offer.top / this.sh) - first, 0.24, 0.68);
       this.y = first + 0.56 * space;
       this.x = 0.583;
       this.span = Math.max(11.69, aspect * Math.max(14.66, 5.25 / space));
       unit = Math.max(4.5 / aspect, 2.95 / space);
       px = 0.793;
     } else {
-      const left = offer.right / this.sw;
+      const left = firstPlay ? .33 : offer.right / this.sw;
       unit = clamp(8.13 / aspect, 4.26, 6.91);
       px = Math.max(0.402, left + 0.558 / (unit * aspect));
       this.x = 0.771 + Math.max(0, px - 0.415) * 0.65;

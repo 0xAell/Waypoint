@@ -16,16 +16,21 @@ export class RecordRemote {
   private target() {
     const role = this.node.dataset.role;
     return role === 'seat'
-      ? '.nr-view button[aria-pressed="true"]|[data-night="auto"]'
+      ? '[data-night="wheel"]'
       : role === 'foot'
         ? '[data-night="switch"]'
-        : '[data-night="shelf"]';
+        : '[data-night="radio"]';
   }
   private enter() {
     const popup = this.popup;
     visit(popup ? initial(popup, 'input') : initial(this.node, this.target()));
   }
   private back() {
+    if(this.node.querySelector('.nr-angles:not([hidden])')) {
+      this.node.querySelector<HTMLButtonElement>('[data-night=look]')?.click();
+      visit(initial(this.node,'[data-night=look]'));
+      return;
+    }
     const book = this.popup?.querySelector<HTMLButtonElement>('.nr-book:not([hidden]) [data-night=bookDone]');
     if (book) {
       book.click();
@@ -79,6 +84,7 @@ export class RecordRemote {
     if (el instanceof HTMLInputElement) return this.back();
     const invite = el.classList.contains('nr-invite');
     el.click();
+    if (action==='look' && this.node.querySelector('.nr-angles:not([hidden])')) return visit(initial(this.node,'.nr-angles button[aria-pressed=true]|[data-night=auto]'));
     if (action === 'scope' || action === 'levels') return this.enter();
     if (action === 'book') return visit(initial(this.node, '[data-night=sing]'));
     if (action === 'bookDone') return visit(initial(this.node, '[data-night=book]'));
@@ -88,7 +94,7 @@ export class RecordRemote {
     if (
       invite ||
       this.node.hidden ||
-      ['walk', 'wheel', 'switch', 'lighter', 'leave', 'stand', 'shelf'].includes(action ?? '')
+      ['walk', 'wheel', 'switch', 'lighter', 'leave', 'stand', 'shelf', 'radio', 'rear'].includes(action ?? '')
     )
       return;
     if (el.matches(':enabled')) visit(el);

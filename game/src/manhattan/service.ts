@@ -100,6 +100,22 @@ export class Manhattan {
  readonly log=readLog()
  requests=true
  onRecord?:()=>void
+ hasSheet=()=>false
+ onBoard(key:string){
+    if(!this.live||!this.duty?.circulate)return
+    if(key==='arcade'){
+       this.act('rear')
+       if(this.page==='inside')this.journey.enterArcade()
+    }else if(key==='timetable'||key==='rear'||key==='songs')this.act(key)
+    else if(key==='options')this.hud.onOptions()
+    else if(key==='keys')this.hud.onControls()
+    else if(key==='passport')this.hud.onPassport()
+    else if(key==='story'||key==='city'||key==='depot'){
+       this.quit()
+       if(key==='story')this.hud.onStory()
+       if(key==='city')this.hud.onCity()
+    }
+ }
  readonly week=new Week()
  private turn=0
  private read=0
@@ -133,6 +149,7 @@ export class Manhattan {
      const el=(event.target as Element).closest<HTMLButtonElement>('button[data-city]')
      if(!el||el.closest('[hidden]'))return
      el.blur()
+     if(el.classList.contains('ms-onboard') && this.night.active)return this.night.browse()
      this.act(el.dataset.city!)
    })
    addEventListener('gamepaddisconnected',event=>{
@@ -157,6 +174,36 @@ export class Manhattan {
  get live(){return this.page==='driving'}
  get small(){return this.settings.touch||this.settings.eco||innerWidth<760}
  songMute(){this.toggle('muted')}
+ releaseControls(){
+   this.palm.clear()
+   this.input.clear()
+ }
+ /** Dragging to look always wins over tapping the radio. The ray and the
+  * monitor geometry share the same world transform, even on a curve. */
+ listenOn(canvas:HTMLCanvasElement) {
+   const onGlass=(e:PointerEvent) => {
+      const s=this.street, d=this.duty
+      if(!this.live||!s||!d||this.minimal||this.finder||this.check||this.night.stereo?.open||
+          d.foot.walk.active||s.console.busy||(!d.relief.operating&&this.view!==0)||
+          this.night.saloon?.film.cutaway)return false
+      return !!this.night.saloon?.cabinets.hit(s.camera,e.clientX,e.clientY)
+   }
+   let finger:PointerEvent|undefined
+   canvas.addEventListener('pointerdown',e=>{
+      if(e.button===0&&e.isPrimary&&onGlass(e))finger=e
+   },true)
+   canvas.addEventListener('pointercancel',()=>{finger=undefined})
+   canvas.addEventListener('pointermove',e=>{
+      if(e.pointerType==='mouse'&&!e.buttons&&onGlass(e))canvas.style.cursor='pointer'
+      if(finger?.pointerId===e.pointerId&&Math.hypot(finger.clientX-e.clientX,finger.clientY-e.clientY)>9) finger=undefined
+   })
+   canvas.addEventListener('pointerup',e=>{
+      const start=finger
+      finger=undefined
+      if(start?.pointerId===e.pointerId&&Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)<=9&&onGlass(e))
+        this.night.tune()
+   })
+ }
  showConsole(){
     this.minimal=false
     this.cab.road.classList.remove('minimal')
@@ -460,7 +507,8 @@ export class Manhattan {
        if(this.night.active&&this.live&&!this.check&&this.duty?.relief.position==='aisle')return this.night.walkBack()
        key='bags'
     }
-    if(key==='songs'||(key==='radio'&&this.night.active&&this.live))return this.night.open()
+    if(key==='radio'&&this.night.active&&this.live)return this.night.tune()
+    if(key==='songs')return this.night.open()
     if(key==='shutter'&&(this.live||this.page==='overview'))return this.camera()
     if(key==='album'&&this.page==='dispatch')return this.camera(true)
     const d=this.duty
@@ -777,7 +825,7 @@ export class Manhattan {
            this.pa.stop();this.sound.seats?.stop();this.sound.crew?.stop()
            this.night.hide()
            this.page='inside';this.cab.root.hidden=true
-           this.journey.enter(false,true)
+           this.journey.enter(false,true,this.night.passage)
            this.refresh()
         }else if(d.relief.operating){
            d.foot.take();this.input.onFoot=false;this.view=0
@@ -863,6 +911,13 @@ export class Manhattan {
     const behind=this.page==='inside'
     if((!this.live&&!behind)||!this.duty)return
     const d=this.duty,b=d.bus
+    // A player at the wheel has no access to the pedals during song
+    // selection. Hold traffic in place until the lid is closed.
+    if(!d.relief.operating&&(this.night.stereo?.open||this.night.guide.open||this.hasSheet())) {
+       this.night.before(dt)
+       this.night.after(dt,this.settings.reduced,true)
+       return
+    }
     const unloading=d.status==='loading'
     const human=this.controls(d)
     if(!human)return

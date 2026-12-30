@@ -1,3 +1,5 @@
+import { LanternArcade, arcadePanel, type MusicPass } from '../arcade';
+import { mark as playerIcon } from '../album/symbols';
 import { printJpeg } from '../core/print';
 import type { Sound } from '../core/audio';
 import { chooseStop, reel, curtainCall, souvenir, exposeCrew, saveCrew } from './encore';
@@ -82,6 +84,7 @@ const boardingLines = ['welcome', 'seats', 'gate', 'town', 'flood', 'name', 'fir
 const atVisor = { x: aisleX(firstRow), z: firstRow - 0.186 };
 const speakAt = [0, 0, 17.85, 9.51, 7.57, 7.57, 7.57];
 type Phase =
+  | 'arcade'
   | 'window'
   | 'barrow'
   | 'stationery'
@@ -137,6 +140,9 @@ export class Journey {
   private prize = false;
   private postHat = false;
   private parked = false;
+  private stereo?: MusicPass;
+  private gallery?: LanternArcade;
+  get arcade() { return this.phase === 'arcade' ? this.gallery : undefined; }
   movingView?: HTMLElement;
   private flightVoice = 0;
   private bestDelivery = false;
@@ -292,7 +298,7 @@ export class Journey {
       if (
         this.active &&
         !this.paused &&
-        (this.phase === 'walk' || this.phase === 'sheet' || this.phase === 'seat' || this.rounding) &&
+        (this.phase === 'walk' || this.phase === 'arcade' || this.phase === 'sheet' || this.phase === 'seat' || this.rounding) &&
         e.button === 0
       )
         this.cursor = { x: e.clientX, y: e.clientY, id: e.pointerId };
@@ -309,11 +315,12 @@ export class Journey {
         !this.active ||
         this.paused ||
         !a ||
-        (this.phase !== 'walk' && this.phase !== 'sheet' && this.phase !== 'seat' && !this.rounding) ||
+        (this.phase !== 'walk' && this.phase !== 'arcade' && this.phase !== 'sheet' && this.phase !== 'seat' && !this.rounding) ||
         e.pointerId !== a.id ||
         Math.hypot(a.x - e.clientX, a.y - e.clientY) > 7
       )
         return;
+      if (this.arcade) return this.arcade.tap(a.x,a.y);
       if (this.phase === 'seat') {
         if (this.world.bus.buckle.contains(a.x, a.y, this.world.camera)) {
           if (this.pass.scarf) this.act('punchCall');
@@ -381,7 +388,12 @@ export class Journey {
   get settings() {
     return this.game.profile.settings;
   }
-  enter(arrived = false, parked = false) {
+  enterArcade() {
+    this.act('arcade');
+  }
+
+  enter(arrived = false, parked = false, stereo?: MusicPass) {
+    this.stereo = stereo;
     if (!arrived && this.game.mode !== 'drive') this.seenPass = punches(this.pass);
     this.walkRequested = false;
     this.nextAside = 0;
@@ -416,8 +428,12 @@ export class Journey {
     this.turn = 0;
     this.notice('');
     if (parked) {
-      this.driver.reset({ x: aisleX(firstRow), z: firstRow - 0.47 });
+      // On a musical service, start at the same pair of number 12 plates
+      // the rider just left. Let the real walking graph reveal the town.
+      const z = stereo ? rowTwelve.z - .55 : firstRow - .47;
+      this.driver.reset({ x: aisleX(z), z });
       this.walk();
+      if (stereo && !this.settings.reduced) this.act('quay');
       this.sound.fx('step');
       this.speak('nell', 'cab');
     } else if (!this.pass.boarded) this.opening(false);
@@ -460,6 +476,7 @@ export class Journey {
     this.content.querySelector<HTMLElement>('.listen-index')?.focus();
   }
   private mode(phase: Phase, html = '') {
+    this.arcade?.leave();
     this.deck?.close();
     this.deck = undefined;
     this.pad = undefined;
@@ -515,8 +532,14 @@ export class Journey {
   }
   private refreshTools() {
     this.tools.innerHTML =
-      (this.parked && this.phase === 'walk'
+      (this.parked && (this.phase === 'walk' || this.phase === 'arcade')
         ? request('back-cab', icon('wheel') + ' <span>Back to cab</span>', 'btn secondary journal back-cab')
+        : '') +
+      (this.stereo && this.phase === 'arcade'
+        ? request('arc-seat', playerIcon('seat') + ' <span>Window seat</span>', 'btn secondary journal arc-seat')
+        : '') +
+      (this.stereo && (this.phase === 'walk' || this.phase === 'arcade')
+        ? request('stereo', playerIcon('tape') + ' <span>Music</span>', 'btn secondary journal at-stereo')
         : '') +
       (this.phase === 'walk' && this.pass.served.has(5)
         ? '<button class="round viewfinder" aria-label="Use Dave’s spare lens" title="Use camera" data-do="finder">' +
@@ -528,6 +551,14 @@ export class Journey {
       request('pause', icon('pause'), 'round break');
     const camera = this.tools.querySelector<HTMLElement>('.viewfinder');
     if (camera) bindings.title(camera, 'V', 'walk', 'Use Dave’s spare lens');
+    const seat = this.tools.querySelector<HTMLElement>('.arc-seat');
+    seat?.setAttribute('aria-label', 'Return to a window seat');
+    seat?.setAttribute('title', 'Watch this song from a window seat');
+    const stereo = this.tools.querySelector<HTMLElement>('.at-stereo');
+    if (stereo) {
+      stereo.setAttribute('aria-label', 'Bus stereo');
+      bindings.title(stereo,'N','walk','Choose a song');
+    }
     const back = this.tools.querySelector<HTMLElement>('.back-cab');
     if (back) {
       back.setAttribute('aria-label', 'Back to cab');
@@ -645,7 +676,7 @@ export class Journey {
     w.gathering = fleet;
     this.mode(
       patrol ? 'bags' : 'walk',
-      `${schedule(p, this.parked, fleet ? w.following.length : -1, this.rolled)}
+      `${schedule(p, this.parked && !this.stereo, fleet ? w.following.length : -1, this.rolled)}
       <div class="learn">${this.lesson()}</div>
       <div class="joystick" aria-label="Walk"><div></div></div><button class="leap">${crest}<span>Fly</span></button>`,
     );
@@ -688,7 +719,17 @@ export class Journey {
     fly.onlostpointercapture = () => {
       this.stick.fly = false;
     };
-    if (!patrol) this.buildMarkers();
+    if (!patrol) {
+      if(this.stereo){
+        const sign=document.createElement('button');
+        sign.dataset.do='arcade';
+        sign.className='arc-go';
+        sign.innerHTML=playerIcon('steps')+' Lantern Arcade '+icon('right');
+        sign.title='Walk the endless gallery of songs';
+        get(this.content,'.mission').append(sign);
+      }
+      this.buildMarkers();
+    }
   }
   private targets() {
     const result: { p: Spot; h: number; key: string; label: string; verb: string }[] = [];
@@ -875,6 +916,9 @@ export class Journey {
       this.advance = () => this.walk();
       return;
     }
+    if (what === 'quay' && this.stereo && !this.settings.reduced && !this.input.dragging) {
+      this.bearing.glance({x: 0, z:-17}, -.226);
+    }
     if (what === 'back-cab') this.unpark();
     if (what === 'hatbox' && distance(this.driver, rowNine) < 1.74) {
       this.world.focus = -1;
@@ -920,7 +964,7 @@ export class Journey {
     if (!aboard) return;
     const name = get(cabin, '.mini');
     const label =
-      (this.parked ? 'Parked' : 'Line 13') +
+      (this.parked && !this.stereo ? 'Parked' : 'Line 13') +
       '   /   ' +
       (z < 14.89 ? 'Arcade' : 'Row ' + two(clamp(1 + Math.round((firstRow - z) / rowSpacing), 1, 12)));
     if (name.textContent !== label) {
@@ -1850,7 +1894,7 @@ export class Journey {
   // clock would drift from the outside world. Keep ticking the actual Trip
   // on guided controls while keyboard/touch steer Pip along the quay.
   luggage() {
-    if (this.parked && this.phase === 'walk' && !this.paused) {
+    if (this.parked && (this.phase === 'walk' || this.phase === 'arcade') && !this.paused) {
       this.unpark();
       return;
     }
@@ -1929,9 +1973,14 @@ export class Journey {
     }
   }
   // The same bus, with its position, damage and passengers untouched.
-  private unpark() {
+  private unpark(windowSeat = false) {
     if (!this.parked) return;
     this.pause(false);
+    if(this.arcade) {
+      this.arcade.leave();
+      this.phase='walk';
+    }
+    this.stereo = undefined;
     this.parked = false;
     this.sound.hush();
     this.sound.enter(false);
@@ -1945,7 +1994,7 @@ export class Journey {
     this.hud.showDrive(true);
     this.game.snapCamera();
     this.sound.fx('button');
-    this.hud.toast('Back at the wheel', 'info');
+    if (!windowSeat) this.hud.toast('Back at the wheel', 'info');
   }
   private returnToRoad() {
     if (!this.rounding) return;
@@ -2163,7 +2212,7 @@ export class Journey {
         : this.above
           ? 'Air mail'
           : this.parked
-            ? 'Parked'
+            ? this.arcade ? 'Lantern Arcade' : this.stereo ? 'Alderwick' : 'Parked'
             : title(this.pass.stage);
       this.pausedBox.innerHTML = rest(this.pass, location, this.parked, this.settings.muted);
       hangCover(this.pausedBox);
@@ -2235,13 +2284,42 @@ export class Journey {
       return;
     }
     if (doIt === 'title') {
+      this.arcade?.leave();
       this.quit();
+      return;
+    }
+    if (doIt === 'arcade' && this.phase==='walk' && !this.paused && this.stereo) {
+      this.input.clear();
+      this.bearing.stop();
+      this.driver.route=[];
+      this.sound.hush();
+      this.caption.hidden=true;
+      this.mode('arcade',arcadePanel);
+      this.gallery??=new LanternArcade(this.input,this.sound,this.content);
+      this.gallery.enter(this.stereo,this.settings.reduced);
+      return;
+    }
+    if(doIt==='market' && this.arcade && !this.paused) {
+      this.walk();
+      this.world.snap=true;
+      this.world.update(0,this.settings.reduced);
+      return;
+    }
+    if (doIt === 'stereo' && !this.paused && (this.phase === 'walk' || this.arcade)) {
+      this.stereo?.tune();
+      return;
+    }
+    if (doIt === 'arc-seat' && this.arcade && this.stereo && this.parked && !this.paused) {
+      const ride = this.stereo;
+      this.unpark(true);
+      ride.windowSeat();
       return;
     }
     if (doIt === 'back-cab') {
       this.unpark();
       return;
     }
+    if(this.arcade && ['prior-bay','next-bay','stroll','listen-bay'].includes(doIt))return this.arcade.action(doIt);
     if (doIt === 'resume') {
       this.pause(false);
       return;
@@ -2778,6 +2856,13 @@ export class Journey {
       return;
     }
     if (this.paused) return;
+    if (this.arcade) {
+      if(code==='Escape')return this.act('market');
+      if(code==='Space')return this.arcade.action('stroll');
+      if(code==='KeyC')return this.arcade.action('centre');
+      if(code==='Enter'||code==='KeyE')return this.arcade.action('listen-bay');
+      return;
+    }
     if (this.deck) {
       if (code === 'Escape' || code === 'KeyJ') this.putRecordsAway();
       return;
@@ -2948,6 +3033,7 @@ export class Journey {
     this.timer += dt;
     if (this.toastLife > 0 && (this.toastLife -= dt) <= 0) this.tip.hidden = true;
     if (this.remaining > 0) this.remaining = Math.max(0, this.remaining - dt);
+    if(this.arcade)return this.arcade.update(dt,this.settings.reduced);
     if(this.railway){
       this.railway.update(dt,this.settings.reduced);
       if(this.railway.ride.done){

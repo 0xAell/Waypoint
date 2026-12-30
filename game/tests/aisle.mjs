@@ -42,7 +42,7 @@ try {
       JSON.stringify({ settings: { muted: true, radio: false, announce: false } }),
     ),
   );
-  const url = server.resolvedUrls.local[0] + '?manual';
+  const url = server.resolvedUrls.local[0] + '?manual&depot';
   const ready = async () => {
     await page.waitForFunction(() => !!window.waypoint);
     await page.evaluate(() => {
@@ -62,35 +62,13 @@ try {
     });
   };
 
-  // Hold the engine script. A tap during setup must select a valid mode
-  // and survive the handover from the photograph to WebGL.
-  let start;
-  const barrier = new Promise((resolve) => {
-    start = resolve;
-  });
-  await page.route(
-    '**/src/main.ts*',
-    async (route) => {
-      await barrier;
-      await route.continue();
-    },
-    { times: 1 },
-  );
+  // The original story is now accessed from the depot. Early Play while
+  // the engine is downloading has a dedicated shipping-build test.
   await page.goto(url, { waitUntil: 'commit' });
-  try {
-    await page.locator('#platform .story-start').click();
-    assert.equal(await page.locator('#platform').getAttribute('data-choice'), 'story-start');
-  } finally {
-    start();
-  }
   await ready();
+  await page.locator('#hud .story-start').click();
   await page.evaluate(() => {
-    check(j.phase === 'intro', 'Early play choice');
-    check(!g.streetReady && !g.traffic, 'Early story should not wait for the road');
-    const count = g.scene.children.length;
-    check(!g.scene.children.includes(g.model.root), 'Partial road exposed while boarding');
-    for(let k=0;k<4;k++) check(!g.prepareStreet(), 'Expected an incremental scene build');
-    check(g.scene.children.length === count, 'Street appeared in the middle of staging');
+    check(j.phase === 'intro', 'Depot story choice');
     const ticket = j.world.scene.getObjectByName('night-ticket');
     r(0.1);
     check(!ticket.visible, 'Ticket should be inside machine');
@@ -503,7 +481,7 @@ try {
   await conduct(page);
   assert.deepEqual(errors, []);
   console.log(
-    'The Long Aisle · early tap, handover, scarf, timetable, reader, parking, keyboard, touch, old and new saves verified.',
+    'The Long Aisle · depot, handover, scarf, timetable, reader, parking, keyboard, touch, old and new saves verified.',
   );
 } finally {
   await browser?.close();

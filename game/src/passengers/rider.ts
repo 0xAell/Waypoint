@@ -136,6 +136,11 @@ export class Rider {
     this.footsteps.cross(model.cabin, FRONT_DOOR.z, true);
   }
 
+  /** Seat a rider already on the coach when the first shot begins. */
+  startAboard(model: BusModel, route: Route, prefer?: (s: Seat) => number, last?: Seat) {
+    this.resumeSeat(model, pickSeat(model, this, this.rng, prefer, last), route);
+  }
+
   board(model: BusModel, then: () => void, inside: () => void, prefer?: (s: Seat) => number, last?: Seat) {
     this.state = 'boarding';
     this.coach = model;

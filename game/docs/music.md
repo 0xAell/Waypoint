@@ -2,7 +2,7 @@
 
 [Play Waypoint](https://0xaell.github.io/Waypoint/) · [Full timetable and credits](../../docs/journeys.md) · [Recording notes](../../docs/listening-notes.md)
 
-Your first ride opens with *Snow* by забей, лерочка. The depot outside the window takes its name from the red thread. Stay in your seat and let Mr. March drive, or take the wheel mid-song. The music follows the bus.
+Your first ride opens with *In the Last Days of December* by билборды. Look for the glowing calendar across the street as the bus turns onto Calendar Road. Stay in your seat and let Mr. March drive, or take the wheel mid-song. The music follows the bus.
 
 ## Pick the next stop
 

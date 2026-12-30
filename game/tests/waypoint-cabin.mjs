@@ -196,7 +196,15 @@ test('The mark fits on the existing cabinet lip, clear of the glass, with no ext
     const root = body.getObjectByName('Songs Between Stops');
     const tv = body.getObjectByName('Passenger televisions'), cab = body.getObjectByName('Cab reader');
     const shell = body.getObjectByName('Saloon receivers');
-    assert.equal(root.children.length, 5);
+    const face = root.getObjectByName('Line 13 · illuminated stereo');
+    const stereo = root.getObjectByName('Walnut cassette cabinets');
+    assert.equal(root.children.filter(n => n !== face && n !== stereo).length, 5);
+    assert.equal(root.children.length, 7, 'One pair of instanced meshes for all the players');
+    assert.equal(face.count, tv.count + 1);
+    assert.equal(stereo.count, face.count);
+    assert.equal(face.material.map.image.width,1024);
+    assert.equal(face.material.map.image.height,352);
+    face.material.map.addEventListener('dispose', (e) => disposed.add(e.target));
     assert.equal(shell.count, tv.count + 1);
     assert.equal(routeStrokes(tv.material.map.image).length, 1);
     assert.equal(routeStrokes(cab.material.map.image).length, 0);
@@ -230,7 +238,7 @@ test('The mark fits on the existing cabinet lip, clear of the glass, with no ext
   } finally {
     receivers.dispose();
   }
-  assert.equal(disposed.size, 2);
+  assert.equal(disposed.size, 3);
   assert.equal(body.children.length, 0);
 });
 

@@ -1,3 +1,4 @@
+import type { MusicPass } from '../arcade';
 import type { Manhattan } from '../manhattan/service';
 import type { Sound } from '../core/audio';
 import { Conductor } from './director';
@@ -5,18 +6,23 @@ import { Drawer, Library } from './library';
 import { byNumber } from '../waypoint/radio';
 import { passengerRequest, pickRequest, type Request } from '../waypoint/requests';
 import { firstRide } from '../waypoint/trips';
+import { openingTrack } from '../waypoint/welcome';
 import { NightShelf, type Take } from './shelf';
 import { Dandelion } from './wish';
 import { TicketClip, relief } from './tickets/clip';
 import { rideFrom } from './tape';
 import { AlbumRail } from './rail';
+import { OnBoard } from '../waypoint/onboard';
+import { Stereo } from './stereo/selector';
 import { AlbumWorlds, worldFor } from './worlds';
 import { AlbumSaloon } from './saloon';
 import { ReturnWalk } from './saloon/return';
 import { AlbumTravelers } from './travelers';
 import songs from './list.json';
+import programme from '../waypoint/performances.json?raw';
 import './shelf.css';
 import './rail.css';
+import './stereo/controls.css';
 
 /** One service, one clock. The city remains the owner of the wheel, doors,
  * passengers, fares, steering hardware and the driver's first-person body. */
@@ -32,6 +38,11 @@ export class NightService {
   private slip?: TicketClip;
   private answered = false;
   rail?: AlbumRail;
+  stereo?: Stereo;
+  // Stable for one ride. Returning from the cab keeps the same arcade
+  // address and next song, even after a long excursion down the line.
+  passage?: MusicPass;
+  readonly guide: OnBoard;
   starting = false;
   private resuming = false;
   private route?: { line: number; sky: number; pattern: Manhattan['pattern'] };
@@ -44,13 +55,23 @@ export class NightService {
     !new URLSearchParams(location.search).has('live-audio');
   constructor(city: Manhattan, sound: Sound) {
     this.city = city;
+    this.guide = new OnBoard(key => {
+      if (!city.live || !this.active) return;
+      city.releaseControls();
+      this.sound.wake();
+      if (key === 'wheel') this.command(key);
+      else if (key === 'switch') {
+        if (!this.saloon?.seated) this.seat();
+        this.watch('auto');
+      } else if (key === 'radio') this.tune();
+      else city.onBoard(key);
+    });
     this.sound = sound;
     const edition = document.getElementById('waypoint-programme')?.textContent;
     this.library = new Library(
       songs,
-      edition,
+      edition || programme,
       edition && location.protocol === 'file:' && 'indexedDB' in window ? new Drawer() : undefined,
-      !edition,
     );
     this.shelf = new NightShelf(this.library, {
       begin: (q) => this.board(q),
@@ -61,6 +82,19 @@ export class NightService {
     });
     window.addEventListener('pagehide', () => this.conductor?.flush());
   }
+  browse() {
+    if (!this.city.live || !this.active || this.guide.open || this.stereo?.open) return;
+    this.city.releaseControls();
+    this.rail?.stow();
+    this.guide.show(!!this.saloon?.seated, !this.city.duty?.relief.operating);
+  }
+  tune() {
+    if (!this.stereo || this.shelf.open || (!this.city.live && this.city.page !== 'inside')) return;
+    if (this.city.duty?.foot.walk.active) return;
+    this.rail?.stow();
+    this.stereo.show();
+  }
+
   get active() {
     return !!this.conductor;
   }
@@ -113,6 +147,13 @@ export class NightService {
     const t = songs.find((t) => String(t.number) === String(Number(id)) || t.id === id);
     this.open(t?.number);
   }
+  /** Let the first bars score the walk from the driver's seat. */
+  play() {
+    if (this.city.active || this.active || this.shelf.open) return;
+    this.sound.start();
+    this.board({ role: 'seat', number: openingTrack, mode: 'all', route: 0, sky: 2, from: 0 }, false, true);
+  }
+
   /** Short, uninterrupted introduction to the view from the saloon. */
   firstRide() {
     if (this.city.active || this.shelf.open || this.active) return;
@@ -178,7 +219,7 @@ export class NightService {
     this.rail?.say(`A rider asks for ${byNumber.get(number)?.place}.`);
   }
 
-  private board(q: Take, radio = false) {
+  private board(q: Take, radio = false, immediate = false) {
     const c = this.city;
     const first = !this.conductor;
     const attach = first && (this.attaching || radio);
@@ -208,6 +249,27 @@ export class NightService {
         (k) => this.command(k),
         () => this.sound.balance(),
       );
+      this.stereo = new Stereo(this.library,this.conductor,this.saloon,{
+        clear:()=>c.releaseControls(),
+        wake:()=>this.sound.wake(),
+        mute:()=>c.songMute(),
+        muted:()=>this.sound.muted,
+        adjust:()=>this.sound.balance(),
+        shelf:n=>this.open(n),
+        inside:()=>c.page==='inside',
+      });
+      this.passage = {
+        tune:()=>this.tune(),
+        frame:()=>this.frame,
+        select:n=>this.stereo?.choose(n),
+        windowSeat:()=>{
+          c.returned();
+          if (this.active && c.live) {
+            if (!this.saloon?.seated) this.seat();
+            this.watch('auto');
+          }
+        },
+      };
       c.cab.root.classList.add('night-service');
     }
     // Closing a paused library keeps the driver in the log. Choosing a
@@ -226,10 +288,14 @@ export class NightService {
       this.command('wheel');
       if (attach) c.view = 0;
     }
+    if (immediate && first && !attach) {
+      c.duty!.startAboard();
+      this.travelers?.startAboard(this.library.track(q.number));
+    }
     // Changing seats on the current recording must not return it to bar one.
     if (q.from === 0 && p.keepPlaying(q.number, q.mode)) return;
     const lead = first ? (q.role === 'seat' ? 6.2 : 3.2) : !wasSeat && q.role === 'seat' ? 4 : 0;
-    p.select(q.number, q.mode, q.from, lead, q.resume);
+    p.select(q.number, q.mode, q.from, immediate ? 0 : lead, q.resume);
     if (q.mix) p.arrange(q.mix.songs.slice(1), q.mix.gap);
   }
   private seat(side?: -1 | 1, join = false) {
@@ -262,6 +328,13 @@ export class NightService {
     if (!d || !this.active || !c.live) return;
     this.sound.wake();
     if (key === 'shelf') this.open();
+    else if (key === 'radio') this.tune();
+    else if (key === 'rear') c.act('rear');
+    else if (key === 'map') c.act('map');
+    else if (key === 'retry') {
+      const p=this.conductor!;
+      if (p.frame?.preview) p.select(p.frame.number,'all');
+    }
     else if (key === 'shutter') c.act('shutter');
     else if (key === 'signoff' && d.canStay) c.act('finish-ride');
     else if (key === 'stand') {
@@ -287,7 +360,7 @@ export class NightService {
         d.relief.position !== 'street' &&
         !d.relief.exitRequested &&
         !d.voyage.active &&
-        this.city.live,
+        (this.city.live || this.city.page === 'inside'),
     );
     d.voyage.performance!.frame = p.frame;
   }
@@ -320,17 +393,24 @@ export class NightService {
     );
     c.cab.root.classList.toggle('night-on', this.playing);
     c.cab.root.classList.toggle('night-seated', this.saloon!.seated);
-    this.rail!.step(dt, c.live, clean, reduced);
+    this.stereo?.update();
+    this.rail!.step(dt, c.live, clean || !!this.stereo?.open || this.guide.open, reduced);
   }
   hide() {
+    this.guide.close();
+    this.stereo?.close();
     this.rail?.hide();
     this.conductor?.flush();
   }
   end() {
+    this.guide.close();
     this.request = undefined;
     if (!this.conductor) return;
     this.returnWalk?.cancel();
     this.returnWalk = undefined;
+    this.stereo?.dispose();
+    this.stereo = undefined;
+    this.passage = undefined;
     this.conductor.dispose();
     this.wish?.dispose();
     this.wish = undefined;

@@ -13,7 +13,7 @@ try{
   const errors=[]
   page.on('pageerror',e=>errors.push(e.stack))
   page.on('console',msg=>{if(msg.type()==='error')errors.push(msg.text())})
-  await page.goto(server.resolvedUrls.local[0]+'?manual',{waitUntil:'domcontentloaded'})
+  await page.goto(server.resolvedUrls.local[0]+'?manual&depot',{waitUntil:'domcontentloaded'})
   await page.waitForFunction(()=>window.waypoint).catch(err=>{throw new Error(errors.join('\n')||err.message)})
   await page.keyboard.press('Enter')
   assert.equal(await page.locator('.ms-pick').count(),3,'Default keyboard action must open Manhattan duty')

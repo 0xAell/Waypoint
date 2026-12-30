@@ -11,7 +11,8 @@ import type { Library } from './library';
 import type { Duty } from '../manhattan/duty';
 
 const dashboard = `<div class="nr-strip">
- ${btn('shelf', 'Open records · N', 'record', '<b></b><small></small>', 'nr-info')}
+ ${btn('radio', 'Bus stereo · Choose a song · N', 'tape', '<em>Music</em><strong></strong><b></b><small></small>', 'nr-info')}
+ ${btn('retry', 'Try this recording again', 'restart', 'Retry', 'nr-retry')}
  ${btn('play', 'Pause song', 'hold')}
  ${btn('next', 'Next recording', 'next')}
  ${btn('switch', 'Sit by a window while Mr. March drives', 'seat', 'Window')}
@@ -42,6 +43,10 @@ const dashboard = `<div class="nr-strip">
  ${listening}
 </div>
 <div class="nr-view">
+  ${btn('wheel', 'Take the wheel immediately · B', 'wheel', 'Drive')}
+  ${btn('rear', 'Explore the world behind the back row · Y', 'doors', 'Beyond row 12')}
+  ${btn('look', 'More views and seat controls', 'pane', 'Views')}
+  <div class="nr-angles" hidden>
   ${btn('auto', 'Watch the view and television', 'loop', 'Auto')}
   ${btn('film', 'Film · follow the bus between the scenes', 'film', 'Film')}
   ${btn('screen', 'Look at the television', 'lines', 'TV')}
@@ -50,7 +55,7 @@ const dashboard = `<div class="nr-strip">
   ${btn('free', 'Look around freely', 'expand', 'Free')}
   ${btn('stand', 'Stand in the aisle while Mr. March drives', 'stand', 'Stand')}
   ${btn('walk', 'Walk back to the cab and take the wheel · Shift + B', 'steps', 'Walk up')}
-  ${btn('wheel', 'Take the wheel immediately · B', 'wheel', 'Drive')}
+  </div>
 </div>
 <div class="nr-return" hidden>
   <span>Last stop</span>
@@ -130,6 +135,13 @@ export class AlbumRail {
     slider.onkeydown = (event) => event.stopPropagation();
     for (const type of ['pointerdown', 'pointermove', 'keydown', 'focusin', 'resize'])
       window.addEventListener(type, () => this.wake(), { signal: this.controller.signal, passive: true });
+    this.b('radio').setAttribute('aria-haspopup','dialog');
+    this.b('look').setAttribute('aria-expanded','false');
+    this.b('retry').hidden=true;
+    window.addEventListener('pointerdown',(e)=>{
+      if ((e.target as Element)?.closest?.('.nr-view,.nr-listen,.nr-strip')) return;
+      this.stow();
+    },{signal:this.controller.signal});
     this.wake();
   }
   private finishDrag() {
@@ -169,11 +181,26 @@ export class AlbumRail {
     this.get('.nr-listen').hidden = !on;
     this.b('scope').setAttribute('aria-expanded', String(on));
   }
+  stow() {
+    if (this.extra) this.open(false);
+    this.angles(false);
+    this.wake();
+  }
+  private angles(visible:boolean){
+    this.get('.nr-angles').hidden=!visible;
+    this.b('look').setAttribute('aria-expanded',String(visible));
+  }
   private act(key: string) {
     const player = this.player;
     const n = player.current;
     this.wake();
     this.timer = 0;
+    if (key==='look'){
+      this.open(false);
+      this.angles(!!this.get('.nr-angles').hidden);
+      return;
+    }
+    this.angles(false);
     switch (key) {
       case 'stay':
         if (this.duty.stayAboard()) this.get('.nr-return').hidden = true;
@@ -281,6 +308,7 @@ export class AlbumRail {
       !p.outputStalled &&
       this.seenMove + 5400 < now &&
       !this.extra &&
+      this.get('.nr-angles').hidden &&
       !this.node.matches(':focus-within') &&
       !document.activeElement?.closest('#manhattan .ms-utility') &&
       !quiet;
@@ -292,6 +320,7 @@ export class AlbumRail {
     const role = seated ? 'seat' : d.relief.operating ? 'foot' : 'drive';
     if (this.mode !== role) {
       this.mode = role;
+      this.angles(false);
       this.wake();
       n.dataset.role = role;
     }
@@ -328,6 +357,7 @@ export class AlbumRail {
         if (this.lastWarn === stopped) this.until = 0;
         this.lastWarn = '';
       }
+      this.get('.nr-info strong').textContent = f ? this.lib.track(f.number).titleEn : status ? this.lib.track(status).titleEn : 'Choose a song';
       this.get('.nr-info b').textContent = f
         ? f.destination
         : status
@@ -411,6 +441,7 @@ export class AlbumRail {
       this.get<HTMLInputElement>('input').disabled = !p.performing;
       this.get('.nr-extra span').textContent = clockText(f?.duration ?? 0);
     }
+    this.b('retry').hidden=!f?.preview||!this.lib.has(f.number);
     if (f?.preview) n.classList.add('nr-preview');
     else n.classList.remove('nr-preview');
     if (this.extra && !this.drag) this.position();

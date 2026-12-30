@@ -12,7 +12,8 @@ const host = 'https://0xaell.github.io/Waypoint/';
 const link = '#ride/82.68.119';
 const stops = [82, 68, 119];
 const json = async (file) => JSON.parse(await readFile(file, 'utf8'));
-const [places, letters] = await Promise.all([json('src/waypoint/routes.json'), json('src/album/letters.json')]);
+const [places, records] = await Promise.all([json('src/waypoint/routes.json'), json('src/waypoint/performances.json')]);
+const subtitles = Object.fromEntries(records.tracks.map(t => [t.number, t.captions.cues.map(c => c.text)]));
 const ride = stops.map((n) => places.find((p) => p.number === n));
 const [engine = 'chromium', location = 'preview', ...args] = process.argv.slice(2);
 assert(['preview', 'pages', 'offline'].includes(location) && ['chromium', 'webkit'].includes(engine));
@@ -45,10 +46,16 @@ const browser = await { chromium, webkit }[engine].launch({
 const errors = [];
 const page = await browser.newPage({ offline: location === 'offline', viewport: { width: 1280, height: 760 } });
 const shot = async (name) => {
+  console.log(name,await page.locator('.nr-info small').allTextContents(),await page.locator('.night-rail').getAttribute('data-role',{timeout:1200}).catch(()=>'-'));
   if (proof)
     await page.screenshot({ path: resolve(proof, `${engine}-${location}-${name}.jpg`), type: 'jpeg', quality: 92 });
 };
 const control = (k) => page.locator(`[data-night="${k}"]:visible`).first();
+const angle = async (name) => {
+  await page.mouse.move(360,230);
+  if (!await control(name).count()) await control('look').click();
+  await control(name).click();
+};
 const position = (role) => page.locator(`.night-rail[data-role="${role}"]`).waitFor();
 const expectTime = (r, t) =>
   page.waitForFunction(
@@ -104,31 +111,37 @@ try {
     await position('seat');
     console.log('Arrived', r.place, await page.locator('.nr-info small').textContent());
     if (i === 0) {
-      await control('screen').click();
+      await angle('screen');
       await expectTime(r, 13);
       await shot('reading');
-      await control('window').click();
+      await angle('window');
       await expectTime(r, 17);
       await page.waitForFunction(
         (rows) => rows.some((s) => s === document.querySelector('.nr-copy')?.textContent),
-        letters[r.number],
+        subtitles[r.number],
       );
       await shot('window');
+      await page.mouse.move(435,315);
       await control('wheel').click();
       await position('drive');
       await expectTime(r, 22);
       await page.waitForFunction(
         (rows) => rows.some((s) => s === document.querySelector('.nr-copy')?.textContent),
-        letters[r.number],
+        subtitles[r.number],
       );
       await shot('driver');
       await control('switch').click();
       await position('seat');
-      await control('auto').click();
+      await angle('auto');
     }
     if (i === 2) await shot('marsh');
     if (full) {
-      await expectTime(r, r.seconds - 2);
+      // The displayed seconds round down. Wait for an actual full-listen
+      // stamp, rather than depending on rendering a single final second.
+      await page.waitForFunction(n => {
+        const state = JSON.parse(localStorage.getItem('waypoint-night-album-1') || '{}');
+        return state.complete?.includes(n);
+      },r.number,{timeout: (r.seconds + 60) * 1000});
     } else {
       if (!(await page.locator('.nr-extra input').first().isVisible())) await control('scope').click();
       await page
@@ -166,7 +179,7 @@ try {
     assert.equal(journal.complete?.includes(r.number), full, 'Earn playback stamps only for full rides');
     assert(
       takes.some(([n, peak]) => Math.abs(n - r.seconds) < 0.15 && peak > 0.01),
-      'Scored performance for ' + r.place,
+      'Full recording for ' + r.place,
     );
   }
   assert.equal(lost, 0);

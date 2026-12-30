@@ -79,7 +79,9 @@ export class Snowpack {
     root.traverse((o) => {
       if (!(o instanceof T.Mesh) || Array.isArray(o.material) || this.materials.has(o.material)) return;
       const key = o.material.customProgramCacheKey();
-      if (key === 'coach-skin') this.glaze(o.material, 'coach');
+      // Passing lamps append their finish to the cache key. Keep that
+      // stage when glazing the shell and leave windows and fabric alone.
+      if (key === 'coach-skin' || key.startsWith('coach-skin/avenue/')) this.glaze(o.material, 'coach');
       if (key === 'fifth-fleet-paint-1') this.glaze(o.material, 'car');
     });
   }

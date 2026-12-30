@@ -83,7 +83,7 @@ export function validCues(cues: Caption[]) {
   );
 }
 
-/** Private editions are opt-in. A side of the programme can be absent or corrupt
+/** An individual side of the programme can be absent or corrupt
  * without losing the city or the other sides. Only compiled ids can select a path. */
 export function readProgramme(list: readonly AlbumTrack[], payload?: string | null) {
   const found = new Map<string, Edition>();
@@ -180,6 +180,71 @@ export function readBytes(base64: string): ArrayBuffer {
   return bytes.buffer;
 }
 
+/** One same-origin record per selection. A quick second selection cancels
+ * the first request, including any retry. Never substitute another track. */
+export function recordURL(number: number, digest: string) {
+  return './pressings/' + String(number).padStart(3, '0') + '.mp3?v=' + digest.slice(0, 12);
+}
+async function verified(bytes: ArrayBuffer, expected: string, signal?: AbortSignal) {
+  signal?.throwIfAborted();
+  if (!globalThis.crypto?.subtle) return true;
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  signal?.throwIfAborted();
+  return Array.from(digest, n => n.toString(16).padStart(2, '0')).join('') === expected;
+}
+
+/** The static cover may have started this download during the first
+ * gesture. Keep exactly one transferable claim, including its abort handle. */
+export interface FirstSong {
+  url: string;
+  request: AbortController;
+  response: Promise<Response | null>;
+  timer: number;
+}
+let boarding: FirstSong | undefined;
+export function takeFirstSong(song: FirstSong) {
+  boarding = song;
+}
+
+async function fetchRecord(url: string, expected: string, signal?: AbortSignal) {
+  const first = boarding;
+  boarding = undefined;
+  if (first) {
+    window.clearTimeout(first.timer);
+    if (first.url !== url) first.request.abort();
+  }
+  let mismatch = false;
+  for (let n = 0; n < 2; n++) {
+    const early = n === 0 && first?.url === url ? first : undefined;
+    const request = early?.request ?? new AbortController();
+    const stop = () => request.abort();
+    const timeout = window.setTimeout(stop, 25000);
+    signal?.addEventListener('abort', stop, { once: true });
+    try {
+      signal?.throwIfAborted();
+      const result = await (early?.response ?? fetch(url, { signal: request.signal, mode: 'same-origin', credentials: 'same-origin',
+        redirect: 'error', cache: n ? 'reload' : 'default' }));
+      signal?.throwIfAborted();
+      if (!result) continue;
+      if (result.ok && !result.headers.get('content-type')?.includes('text/html')) {
+        const bytes = await result.arrayBuffer();
+        // A truncated or stale response may still say 200. The second
+        // attempt bypasses the cache before any audio reaches the decoder.
+        if (bytes.byteLength > 0 && await verified(bytes, expected, signal)) return bytes;
+        mismatch = true;
+      }
+      if (result.status >= 400 && result.status < 500) break;
+    } catch {
+      signal?.throwIfAborted();
+    } finally {
+      window.clearTimeout(timeout);
+      signal?.removeEventListener('abort', stop);
+    }
+  }
+  if (mismatch) throw new Error('This recording could not be verified. Please try again.');
+  throw new Error('This song could not load. Check the connection and try again.');
+}
+
 /** Classic sidecar ships only base64 bytes from the packer. It works with
  * file:// and avoids decoding the whole library (or needing a local server). */
 export async function loadSide(entry: Edition, signal?: AbortSignal): Promise<ArrayBuffer> {
@@ -192,7 +257,16 @@ export async function loadSide(entry: Edition, signal?: AbortSignal): Promise<Ar
   )
     throw new Error('This record is not paired.');
   if (signal?.aborted) throw new DOMException('Song changed', 'AbortError');
-  const bytes = await new Promise<ArrayBuffer>((resolve, reject) => {
+  if (location.protocol !== 'file:')
+    return fetchRecord(recordURL(entry.number, entry.checksum), entry.checksum, signal);
+  const bytes = await readSidecar(entry.number, signal);
+  if (!await verified(bytes, entry.checksum, signal))
+    throw new Error('This recording could not be verified. Unpack the complete game and try again.');
+  return bytes;
+}
+
+function readSidecar(number: number, signal?: AbortSignal) {
+  return new Promise<ArrayBuffer>((resolve, reject) => {
     const tag = document.createElement('script') as HTMLScriptElement & { bytes?: string };
     const dispose = () => {
       signal?.removeEventListener('abort', leave);
@@ -207,7 +281,7 @@ export async function loadSide(entry: Edition, signal?: AbortSignal): Promise<Ar
     };
     const missing = () => {
       dispose();
-      reject(new Error('Keep the Records folder beside Play.html or pair a recording here.'));
+      reject(new Error('Keep the Records folder beside the game or link a local recording.'));
     };
     signal?.addEventListener('abort', leave, { once: true });
     const watch = window.setTimeout(missing, 35000);
@@ -222,13 +296,7 @@ export async function loadSide(entry: Edition, signal?: AbortSignal): Promise<Ar
       }
     };
     tag.onerror = missing;
-    tag.src = './Records/' + String(entry.number).padStart(3, '0') + '.js';
+    tag.src = './Records/' + String(number).padStart(3, '0') + '.js';
     document.head.append(tag);
   });
-  if (globalThis.crypto?.subtle) {
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    const hex = Array.from(digest, (n) => n.toString(16).padStart(2, '0')).join('');
-    if (hex !== entry.checksum) throw new Error('This record has changed. Replace it or link the original file.');
-  }
-  return bytes;
 }

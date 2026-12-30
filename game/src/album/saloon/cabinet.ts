@@ -11,6 +11,7 @@ import type { Duty } from '../../manhattan/duty';
 import type { AlbumFrame } from '../types';
 import { screens } from './screens';
 import { Programme } from './programme';
+import { CabinetRadio } from '../stereo/mount';
 import type { IntervalBoard, Farewell } from '../types';
 
 export const width = 0.565;
@@ -167,6 +168,8 @@ function hangers() {
 
 export class Cabinets {
   readonly root = new T.Group();
+  readonly stereo = new CabinetRadio(this.root, glass);
+  private readonly panes: T.Object3D[] = [];
   private readonly tv = new Programme();
   private readonly reader = new Programme(true);
   private readonly panel = new T.PlaneGeometry(width, height);
@@ -196,6 +199,7 @@ export class Cabinets {
     }
     const face = new T.Mesh(this.panel, this.small);
     face.name = 'Cab reader';
+    this.panes.push(face,this.displays);
     face.applyMatrix4(register);
     const brackets = new T.Mesh(this.rail, enamel);
     brackets.name = 'Television brackets';
@@ -205,6 +209,7 @@ export class Cabinets {
   }
 
   update(frame: AlbumFrame, dt: number, reduced: boolean, follow = true) {
+    this.stereo.update(frame,reduced);
     this.tv.show(frame, follow && !reduced);
     this.reader.show(frame, follow && !reduced);
     // The opal strip echoes the destination's colour at a low, steady level.
@@ -215,12 +220,18 @@ export class Cabinets {
   }
 
   city(duty: Duty, upcoming?: IntervalBoard, card?: Farewell) {
+    this.stereo.update(null,true);
     this.tv.city(duty, upcoming, card);
     this.reader.city(duty);
     this.lamps.material.color.copy(this.warm);
   }
 
+  hit(camera:T.PerspectiveCamera,x:number,y:number) {
+    return this.stereo.hit(camera,x,y,this.panes);
+  }
+
   dispose() {
+    this.stereo.dispose();
     this.root.removeFromParent();
     this.displays.dispose();
     this.cases.dispose();

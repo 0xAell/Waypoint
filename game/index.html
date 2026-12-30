@@ -7,7 +7,7 @@
     <meta name="theme-color" content="#1a1016" />
     <meta name="description" content="Drive Manhattan’s night bus, explore the town in the aisle or let a ghost take the wheel for a musical journey through 89 worlds." />
     <meta property="og:title" content="Waypoint · Line 13" />
-    <meta property="og:description" content="Shift on Fifth Avenue. A town beyond the back row. Songs Between Stops takes you to 89 destinations on one night bus." />
+    <meta property="og:description" content="Drive Fifth Avenue, choose from 89 songs on the bus stereo or walk past the last seat into a hidden town." />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://0xaell.github.io/Waypoint/waypoint.jpg" />
     <meta property="og:image:alt" content="Waypoint, a journey aboard the Line 13 night bus" />
@@ -31,7 +31,7 @@
     <canvas id="view" aria-label="Waypoint, a Manhattan driving simulator with a town inside the bus"></canvas>
     <div id="flash"></div>
     <div id="hud"></div>
-    <div id="platform" class="screen title on" aria-label="Waypoint">
+    <div id="platform" class="screen title arrival on" aria-label="Waypoint">
       <picture>
         <source media="(max-aspect-ratio: 2/3)" srcset="./upright.jpg?cut=3" />
         <source media="(max-aspect-ratio: 11/10)" srcset="./tablet.jpg?cut=3" />
@@ -42,20 +42,31 @@
     </div>
     <script>
       const platform = document.getElementById('platform');
-      // Give returning players the right verb even on a slow connection.
-      try {
-        const trip = JSON.parse(localStorage.getItem('waypoint-story-v2') || 'null');
-        if (trip?.version === 1 && trip.boarded === true) {
-          platform.querySelector('.story-start span').firstChild.textContent = 'Continue story';
+      const play = platform.querySelector('[data-choice="wp-play"]');
+      document.addEventListener('keydown', function board(event) {
+        if (!platform.isConnected) return document.removeEventListener('keydown', board);
+        if (event.key === 'Enter' && !event.repeat && document.activeElement !== play) {
+          event.preventDefault();
+          play.click();
         }
-      } catch { /* The one-session game works with storage disabled. */ }
+      });
       platform.addEventListener('click', function (event) {
-        const button = event.target.closest('[data-choice]');
-        if (!button) return;
-        this.dataset.choice = button.dataset.choice;
+        if (!event.target.closest('[data-choice]') || this.dataset.choice) return;
+        play.setAttribute('aria-busy', 'true');
+        play.querySelector('span').textContent = 'Boarding';
+        this.dataset.choice = 'wp-play';
+        if (location.protocol !== 'file:') {
+          // Carry this exact request into the player. A preload hint can
+          // fetch a second copy on browsers with a separate preload cache.
+          const url = 'OPENING_TRACK_URL';
+          const request = new AbortController();
+          const timer = setTimeout(() => request.abort(), 25000);
+          const response = fetch(url, { signal: request.signal, mode: 'same-origin', redirect: 'error' }).catch(() => null);
+          this.firstSong = { url, request, response, timer };
+        }
         // An early tap can precede the main script. Unlock one silent
         // context in the gesture and let the mixer adopt it at boarding.
-        if (event.isTrusted && typeof AudioContext !== 'undefined') {
+        if ((event.isTrusted || navigator.userActivation?.isActive) && typeof AudioContext !== 'undefined') {
           try {
             const profile = JSON.parse(localStorage.getItem('waypoint-profile-v1') || 'null');
             const prefs = JSON.parse(localStorage.getItem('waypoint-preferences-v1') || 'null');
@@ -65,7 +76,6 @@
             }
           } catch { /* A subsequent gesture can unlock sound. */ }
         }
-        this.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
       });
     </script>
     <div id="problem" hidden role="alert"></div>

@@ -250,6 +250,23 @@ export class Saloon {
  reveal(){
    return this.people.find(p=>p.show(this.model))?.rider.reservedFor
  }
+ // Join the opening service at the end of the first dwell. Keep the
+ // manifest, the door interlocks and this very same cast for the rest of
+ // the route, including the people who leave at the next stop.
+ openingCall(){
+   if(this.stop || this.boardings || this.atDoor || this.openFor || this.off.length)return
+   for(const person of this.queue){
+     const fare=person.ticket
+     person.rider.startAboard(this.model,this.route,this.nearPartner(person),this.spareWindow(fare))
+     if(fare.paid)this.tap++
+     else this.paid++
+     this.boardings++
+     this.company.seat(person,true)
+   }
+   this.queue=[]
+   this.waiting=0
+   this.company.restorePoses()
+ }
  private admit(b:BusPhysics,platform:Platform){
    const traveller=this.atDoor=this.queue.shift()!
    const {rider,ticket}=traveller

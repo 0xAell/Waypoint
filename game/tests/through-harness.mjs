@@ -5,7 +5,7 @@ import { quietPage } from './quiet.mjs';
 
 // Never route the game graph or browser speech to the system output, even
 // when exercising the real audio controls. Rendering uses the normal game.
-export async function shift(check, options = {}, fixedBuild = false) {
+export async function shift(check, options = {}, fixedBuild = false, depot = true) {
   const server = fixedBuild ? null : await createServer({
     server: { host: '127.0.0.1', port: 0, open: false, watch: null, hmr: false },
     logLevel: 'error',
@@ -25,7 +25,9 @@ export async function shift(check, options = {}, fixedBuild = false) {
       if (msg.type() === 'error') errors.push(msg.text());
     });
     const site = server ? server.resolvedUrls.local[0] : await (await import('./album-negative.mjs')).negative(page);
-    const url = site + '?manual';
+    // Historical driving/story suites start at the full depot. The public
+    // one-click suite enters the same service through Play instead.
+    const url = site + (depot ? '?manual&depot' : '?manual');
     await page.goto(url, { waitUntil: 'domcontentloaded' });
     await page
       .waitForFunction(() => window.waypoint)

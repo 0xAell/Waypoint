@@ -1,13 +1,18 @@
 import { defineConfig } from 'vite';
 
-import { departureCard } from './src/waypoint/terminus.ts';
+import { openingTrack, welcome } from './src/waypoint/welcome.ts';
+import { recordURL } from './src/album/programme.ts';
+import catalogue from './src/waypoint/performances.json' with {type:'json'};
+
+const first = catalogue.tracks.find(s => s.number === openingTrack)!;
 
 export default defineConfig({
   plugins: [{
     name: 'waypoint-platform',
     transformIndexHtml: {
       order: 'pre',
-      handler: (html) => html.replace('<!-- boarding -->', () => departureCard(undefined, undefined, '', 'station')),
+      handler: (html) => html.replace('<!-- boarding -->', () => welcome('platform'))
+        .replace('OPENING_TRACK_URL', () => recordURL(first.number, first.checksum)),
     },
   }],
   base: './',

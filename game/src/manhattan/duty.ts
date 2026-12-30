@@ -208,6 +208,16 @@ export class Duty {
     this.model.indicate(this)
 
  }
+ /** Only used on the direct passenger departure. On duties, training
+  * runs and restored routes, every normal boarding rule still applies. */
+ startAboard(){
+    if(!this.circulate||!this.relief.operating||this.status!=='parked'||this.index||this.calls.length)return
+    this.doors()
+    if(!this.calls.length)return
+    this.coach.openingCall()
+    this.coach.weigh(this.bus)
+    this.model.stepwells.resume()
+ }
  continueFrom(q:Relief){
     if(q.turn&&(!validNext(q.turn,indexOfService(this.line),this.sky)||q.turn.departure!==this.start))return false
     if((q.pattern??'local')!==(this.line.pattern??'local'))return false

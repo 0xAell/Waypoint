@@ -1,0 +1,99 @@
+/* The route folding card lives on the bus. Keep the first approach free
+   of menus, and leave all existing timetables accessible from the card. */
+.ms-utility [data-city=timetable] > span {display:none}
+@media(min-width:800px) and (min-height:430px) {
+  .night-service .ms-utility [data-city=timetable].ms-onboard {
+    padding:0 .8em;gap:.48em;width:auto;color:#ffdda0;background:#f8ce7b0e
+  }
+  .night-service .ms-utility [data-city=timetable].ms-onboard > span {display:inline;font-size:.94em;font-weight:680}
+}
+dialog.ob-guide {
+  --ob-ink:#1f3735;--ob-gold:#f3ca83;--ob-coral:#9a4029;
+  max-width:min(95vw,902px);max-height:min(94dvh,760px);width:95vw;
+  color:#f9eaca;background:#192d2c;overflow:auto;overscroll-behavior:contain;
+  border:1px solid #d9b17a;border-radius:15px;
+  box-shadow:inset 0 0 0 3px #140d10,0 14px 90px #150c0eb8;
+  font:550 clamp(14px,1.13vw,16px)/1.2 var(--reading);margin:auto;padding:4px;
+  scrollbar-color:#ad8156 #392a24;
+}
+.ob-guide::backdrop{background:#100910a8;backdrop-filter:blur(5px)}
+.ob-guide[open]{animation:stOpen .23s ease-out}
+.ob-guide article{overflow:hidden;border:1px solid #deb26987;border-radius:10px}
+.ob-guide h2{font:700 1.65em/1.14 Georgia,serif;margin:0}
+.ob-guide header,.ob-guide footer {display:flex;align-items:center;gap:1em;padding:.82em 1.2em}
+.ob-guide header > b {background:#f0c889;color:var(--ob-ink);padding:.06em .43em;border-radius:4px;font:760 1.35em/1.34 'Barlow Condensed',sans-serif}
+.ob-guide header > span,.ob-guide footer small {margin-left:auto;color:var(--ob-gold);letter-spacing:.113em;text-transform:uppercase;font:650 .79em/1.2 var(--mono)}
+.ob-guide button {
+  border:0;color:inherit;background:transparent;display:flex;gap:.56em;padding:.62em .75em;
+  border-radius:.45em;align-items:center;justify-content:center;font:inherit;min-height:44px;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.ob-guide button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+.ob-guide button svg{width:1.34em;height:1.34em;flex:none}
+.ob-guide header button {border:1px solid #f8cf8733;border-radius:50%;width:44px;padding:0}
+.ob-guide button:is(:hover,:focus-visible){background:#f7cf7d25;color:#ffe7ad}
+.ob-guide .ob-paper {
+  color:var(--ob-ink);padding:1.25em 1.32em .88em;
+  background:
+    linear-gradient(90deg,transparent 32.7%,#88461610 33.25%,#fff4e885 33.4%,transparent 34.5%,transparent 65%,#84461f11 66.57%,#fff4e888 66.8%,transparent 67.6%),
+    radial-gradient(ellipse at 52% 70%,#fff4da,#f1dfbd 86%,#dec497);
+  border-block:3px double #bb8447;
+}
+.ob-guide .ob-print {display:block;width:100%;margin:0 auto .85em}
+.ob-guide .ob-line,.ob-guide .ob-pocket {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.26em;
+}
+.ob-guide .ob-line{position:relative;isolation:isolate}
+.ob-guide .ob-line:before{content:'';height:3px;position:absolute;top:1.97em;inset-inline:10%;background:#a86e43;z-index:-1}
+.ob-guide .ob-line button{flex-direction:column;justify-content:flex-start;gap:.66em;line-height:1.1;padding:.44em .1em .7em}
+.ob-guide .ob-line svg{width:3.04em;height:3.04em;padding:.73em;background:var(--ob-ink);color:#fff1d2;border-radius:50%;outline:2px solid #bf9660;border:2px solid #fae9c5}
+.ob-guide .ob-line strong {font:700 1.12em/1.14 Georgia,serif;letter-spacing:-.02em}
+.ob-guide .ob-line small {display:block;font-size:.85em;margin-top:.39em;color:#614834;line-height:1.18;font-weight:530}
+.ob-guide .ob-paper button:is(:hover,:focus-visible){background:#af72221a;color:#81371e}
+.ob-guide .ob-line :is(button:is(:hover,:focus-visible),button[aria-current]) svg{background:var(--ob-coral)}
+.ob-guide .ob-line button[aria-current] strong{color:var(--ob-coral)}
+.ob-guide .ob-pocket{margin-top:1.05em;padding-top:.8em;border-top:1px dashed #8a674b7d}
+.ob-guide .ob-pocket button {font-size:.94em;padding-inline:.25em}
+.ob-guide .ob-pocket svg{color:var(--ob-coral)}
+.ob-guide footer{gap:.59em}
+.ob-guide footer small{margin:0 auto 0 0}
+.ob-guide footer button{color:#fff7de;border:1px solid #f8cf8733;font-size:.96em}
+.ob-guide footer svg{color:var(--ob-gold)}
+@media(max-width:775px) {
+  .ob-guide .ob-paper{padding:.9em .6em}
+  .ob-guide .ob-line strong{font-size:1.04em}
+  .ob-guide .ob-line small{font-size:.82em}
+  .ob-guide .ob-pocket button{flex-direction:column;gap:.35em}
+  .ob-guide footer,.ob-guide header{padding:.55em .7em}
+}
+@media(max-width:610px) {
+  .ob-guide header>span{display:none}
+  .ob-guide header button{margin-left:auto}
+  .ob-guide .ob-paper{padding:.75em}
+  .ob-guide .ob-line{display:flex;flex-direction:column;gap:0}
+  .ob-guide .ob-line:before{width:2px;height:auto;inset-block:16px;inset-inline:1.91em auto}
+  .ob-guide .ob-line button{flex-direction:row;text-align:left;gap:.93em;padding:.335em .62em}
+  .ob-guide .ob-line svg{width:2.63em;height:2.63em;padding:.53em}
+  .ob-guide .ob-line span{flex:1;display:flex;align-items:baseline;gap:.43em;flex-wrap:wrap}
+  .ob-guide .ob-line strong{font-size:1.08em}
+  .ob-guide .ob-line small{font-size:.86em;margin:0}
+  .ob-guide .ob-line button:after{content:'›';font:600 1.4em Georgia}
+  .ob-guide .ob-pocket{margin-top:.58em;padding-top:.35em;gap:0}
+  .ob-guide .ob-pocket button{font-size:clamp(11px,2.94vw,13px)}
+  .ob-guide footer{display:grid;grid-template-columns:repeat(3,1fr);gap:.38em}
+  .ob-guide footer small{grid-column:1/-1;padding:.23em .1em}
+  .ob-guide footer button{font-size:.89em;padding:.4em .21em;gap:.42em}
+}
+@media(max-width:610px) and (max-height:665px) {
+  .ob-guide .ob-print{max-height:14dvh}
+  .ob-guide .ob-line button{padding-block:.17em}
+}
+@media(max-height:570px) {
+  .ob-guide .ob-print{display:none}
+  .ob-guide .ob-paper{padding-block:.38em}
+  .ob-guide .ob-pocket{margin-top:.38em;padding-top:.32em}
+  .ob-guide header,.ob-guide footer{padding-block:.32em}
+  .ob-guide .ob-line small{display:none}
+}
+@media(max-width:390px){.ob-guide footer svg{display:none}}
+@media(max-width:359px){.ob-guide .ob-line small{display:none}}

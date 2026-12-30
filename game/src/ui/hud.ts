@@ -14,6 +14,7 @@ import type { Profile } from '../core/profile';
 import type { Action } from '../core/input';
 import { icon } from './glyphs';
 import { departureCard } from '../waypoint/terminus';
+import { welcome } from '../waypoint/welcome';
 import type { SpecialDef } from '../passengers/rules';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', html = '') => {
@@ -91,6 +92,8 @@ export class Hud {
   onGuide: (tab?: number, rider?: string) => void = () => {};
   onPassport: () => void = () => {};
   onWindowSeat: () => void = () => {};
+  onPlay: () => void = () => {};
+  boarding = !(location.hash || new URLSearchParams(location.search).has('depot'));
   onNight: () => void = () => {};
   onCity: () => void = () => {};
   onStory: () => void = () => {};
@@ -496,6 +499,12 @@ export class Hud {
   }
 
   title(profile: Profile, selected: number, select: (n: number) => void, start: (night?: number) => void, practice: () => void) {
+    if (this.boarding) {
+      this.screen.className = 'screen title arrival on';
+      this.screen.innerHTML = welcome();
+      this.screen.querySelector<HTMLButtonElement>('.wp-play')!.onclick = this.onPlay;
+      return;
+    }
     this.screen.className = 'screen title on';
     const choose = profile.unlocked > 1;
     const record = profile.records.find((m) => m.night === selected);

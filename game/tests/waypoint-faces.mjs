@@ -141,7 +141,7 @@ function sheet() {
     drawImage(source) { transfers.push(source); },
     measureText(text) { return { width: text.length * 70 }; },
     fillText(text) { lines.push([text, this.fillStyle]); },
-    beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, stroke() {},
+    beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, stroke() {}, roundRect() {}, arc() {},
   };
   return { fields, transfers, lines, getContext: () => pen };
 }

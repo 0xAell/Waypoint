@@ -76,7 +76,7 @@ export class Controller {
       !card.active &&
       j.active &&
       !j.paused &&
-      ['game', 'sheet', 'pocket', 'plate', 'picture', 'typeset', 'camera', 'intro', 'walk', 'bags', 'air'].includes(
+      ['game', 'sheet', 'pocket', 'plate', 'picture', 'typeset', 'camera', 'intro', 'walk', 'arcade', 'bags', 'air'].includes(
         j.phase,
       )
     )
@@ -121,7 +121,7 @@ export class Controller {
       };
     if (j.active) {
       if (j.paused) return { scope: j.root.querySelector<HTMLElement>('.intermission')!, first: '[data-do="resume"]' };
-      if (['air', 'walk', 'bags'].includes(j.phase) || (j.field && !j.field.review)) return;
+      if (['air', 'walk', 'arcade', 'bags'].includes(j.phase) || (j.field && !j.field.review)) return;
       const scope = j.root.querySelector<HTMLElement>('.layer')!;
       if (j.phase === 'barrow') return { scope, first: '.line-choice|.throw-paper|.ride-options .btn' };
       if (j.phase === 'reader') return { scope, first: '.next-leaf' };
@@ -138,7 +138,7 @@ export class Controller {
       if (sheet) return { scope: sheet, first: '[data-city="resume"]|[data-city="begin"]|[data-city="again"]' };
     }
     if (g.mode === 'dialog') return { scope: hud.root.querySelector<HTMLElement>('.dialog')!, first: '.yes' };
-    return { scope: hud.screen, first: '.confirmation .secondary|.city-start|.story-start|.resume|.primary' };
+    return { scope: hud.screen, first: '.confirmation .secondary|.wp-play|.city-start|.story-start|.resume|.primary' };
   }
   private back(scope: HTMLElement) {
     const { card, g, j } = this;
@@ -270,7 +270,7 @@ export class Controller {
       if (el) el.blur();
       else
         (
-          w.querySelector<HTMLButtonElement>('[data-do="cancel"]') ??
+          w.querySelector<HTMLButtonElement>('[data-do="cancel"],[data-do="market"]') ??
           w.querySelector<HTMLButtonElement>('[data-do="back-cab"],[data-do="front"]')
         )?.click();
     } else

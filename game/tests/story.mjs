@@ -33,7 +33,7 @@ try {
     );
   });
   const open = async () => {
-    await page.goto(server.resolvedUrls.local[0] + '?manual', { timeout: 90000 });
+    await page.goto(server.resolvedUrls.local[0] + '?manual&depot', { timeout: 90000 });
     await page.waitForFunction(() => !!window.waypoint, null, { timeout: 90000 });
     await page.evaluate(async () => {
       window.j = waypoint.journey;

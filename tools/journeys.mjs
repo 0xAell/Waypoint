@@ -43,7 +43,7 @@ export function fieldBook(directory, entries) {
   if (!fs.existsSync(path.join(directory, 'game/src/waypoint/routes.json'))) return { linked: entries };
   const routes = read('src/waypoint/routes.json');
   const sets = read('src/album/sets.json');
-  const score = new Map(read('src/waypoint/score.json').map((p) => [p.name, p.title]));
+  const takes = new Map(read('src/waypoint/performances.json').tracks.map(t => [t.number, t]));
   const details = read('scripts/album/guide/notes.json');
   const linked = joinTrips(entries, routes);
   const order = sets.flatMap((side) => side.tracks);
@@ -67,7 +67,7 @@ export function fieldBook(directory, entries) {
     '',
     '## Timetable',
     '',
-    'A set includes 18 seconds of Manhattan traffic between stops. Allow a little extra time to board. The music comes from twelve original pieces, arranged to fit each road. English letters appear in the cab and on the passenger screens. The listening notes link to the songs and films that inspired the journeys.',
+    'A set includes 18 seconds of Manhattan traffic between stops. Allow a little extra time to board. All 89 songs play in full. English captions follow the recording in the cab and on the passenger screens. The listening notes link to the original films and music credits.',
     '',
     '| Set | Stops | Ride time | First view |',
     '| --- | ---: | ---: | --- |',
@@ -104,17 +104,17 @@ export function fieldBook(directory, entries) {
     book.push('| Destination | Time | Music on board | Film and recording notes |', '| --- | ---: | --- | --- |');
     for (const r of items) {
       const n = number(r.number);
-      const pieces = r.music.map((m) => {
-        assert.ok(score.has(m.piece));
-        return neutral(score.get(m.piece));
-      });
+      const take = takes.get(r.number);
+      assert.equal(take?.id, r.id);
+      assert.equal(take?.captions.id, r.id);
+      assert.ok(take.recorded);
       book.push(
         '| ' +
           game('songs/' + r.number, n + ' · ' + r.place) +
           ' | ' +
           clock(r.seconds) +
           ' | ' +
-          pieces.join(' · ') +
+          neutral(r.titleEn || r.title) +
           ' | [' +
           neutral(r.artist) +
           ' — ' +

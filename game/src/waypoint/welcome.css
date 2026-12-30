@@ -1,0 +1,87 @@
+/* One brass key on the station window, with the coach left in full view. */
+.screen.title.on.arrival {
+  --station-light:
+    radial-gradient(ellipse 37% 67% at 11% 44%, #240f14bb, transparent 72%),
+    linear-gradient(90deg,#0c0a11e6,#130d16bf 20%,#1b0f1b3b 38%,transparent 57%),
+    linear-gradient(0deg,#0b091186,transparent 18%,transparent 80%,#0a0a126b);
+  overflow:hidden;
+}
+.wp-arrival {
+  position:absolute;
+  top:43%;
+  left:max(var(--left),5.4vw);
+  transform:translateY(-50%);
+  width:min(32vw,63vh,710px);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  isolation:isolate;
+  filter:drop-shadow(0 6px 22px #0d090a73);
+}
+.screen.title .wp-arrival h1 { margin:0; padding:0; width:100%; line-height:1; transform:none; }
+.wp-arrival .wpt-lettering { width:100%; max-height:none; filter:drop-shadow(0 3px 5px #200c0973); }
+.wp-rail { display:flex; align-items:center; justify-content:center; width:87%; color:#e7bd7f; margin:1% 0 8%; }
+.wp-rail::before,.wp-rail::after {content:''; flex:1; height:1px; background:linear-gradient(90deg,transparent,currentColor);}
+.wp-rail::after{transform:rotate(180deg)}
+.wp-rail svg {width:23%; overflow:visible}
+.wp-play {
+  position:relative;
+  min-width: min(100%,clamp(150px,15vw,270px));
+  min-height:clamp(50px,7.5vh,78px);
+  display:flex; align-items:center; justify-content:center;
+  gap:.68em; padding:.44em 1.4em; color:#351813;
+  background:linear-gradient(112deg,transparent 36%,#fff9d7a1 47%,transparent 56%) 120% 50% / 310% 100% no-repeat,
+    linear-gradient(174deg,#f8d79c,#ffdfa6 34%,#e3b272 85%);
+  border:1px solid #3c1d12; border-radius:6px;
+  box-shadow:0 0 0 1px #e5b673, 0 2px 0 1px #ab683e,0 5px 0 1px #64341e,0 8px 23px #0c090ba3, inset 0 1px #fff3c4;
+  font:650 clamp(19px,1.62vw,32px)/1.1 var(--display);
+  letter-spacing:.04em;
+  text-shadow:0 1px #ffefc0;
+  transition:background-position .55s,filter .22s,transform .18s;
+}
+.wp-play::after {content:''; position:absolute; inset:4px; border:1px solid #61381683; border-radius:3px; pointer-events:none}
+.wp-play::before {content:''; pointer-events:none; position:absolute; inset:-8px; border:1px solid #ffd19572; border-radius:10px}
+.wp-play svg {width:.62em; height:auto}
+.wp-play:is(:hover,:focus-visible) {background-position:-20% 50%,0 0;filter:brightness(1.1);transform:translateY(-2px)}
+.wp-play:focus-visible {outline:2px solid #fff4d7;outline-offset:9px}
+.wp-play:is(:active,[aria-busy=true]) {transform:translateY(3px);filter:brightness(.94)}
+.wp-play[aria-busy=true]::before {animation:wpBoard 1.4s ease-in-out infinite}
+@keyframes wpBoard {50%{inset:-13px;border-color:#ffe0a667;box-shadow:0 0 28px #ffc16352}}
+.wp-pip { position:absolute; transform:translate(-50%,-50%); pointer-events:none }
+@media (max-aspect-ratio:11/10) {
+  .screen.title.on.arrival {
+    --station-light: linear-gradient(0deg,#0c0a11bb 0%,transparent 22%,transparent 59%,#120d17df 88%,#140e16e8);
+  }
+  .wp-arrival {
+    left:50%; top:max(var(--top),6vh); transform:translateX(-50%);
+    width:min(79vw,61vh);
+  }
+  .wp-rail { margin:0 0 5% }
+  .wp-play { min-width: min(50vw,220px); min-height:clamp(48px,6vh,68px) }
+}
+@media (max-height:460px) and (min-aspect-ratio:1101/1000) {
+  .wp-arrival {width:34vw}
+  .wp-play {padding:.35em .9em; min-height:42px; min-width: min(100%,122px); font-size:18px}
+}
+
+/* An early click is a ticket, even on a slow first download. */
+.wp-play[aria-busy=true] {
+  cursor:progress;pointer-events:none;padding-inline:1em;
+  gap:.55em;transition:none;
+}
+.wp-play[aria-busy=true] svg {display:none}
+.wp-play[aria-busy=true] span {position:relative}
+.wp-play[aria-busy=true] span:after {
+  content:'';position:absolute;bottom:-.24em;left:0;right:0;height:2px;
+  background:currentColor;transform-origin:left;
+  animation:wpThread 1.55s ease-in-out infinite;
+}
+@keyframes wpThread {
+  0%{transform:scaleX(.08)}
+  50%{transform:scaleX(1)}
+  100%{transform:translateX(92%) scaleX(.08)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .wp-play[aria-busy=true]::before,.wp-play[aria-busy=true] span:after {animation:none}
+  .wp-play {transition:none}
+}

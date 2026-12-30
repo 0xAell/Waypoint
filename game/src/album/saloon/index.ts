@@ -17,7 +17,7 @@ export class AlbumSaloon {
   readonly film: PictureShow;
   follow = true;
   private directing = false;
-  private readonly cabinets: Cabinets;
+  readonly cabinets: Cabinets;
   private readonly aisle: Aisle;
   private ride?: SeatRide;
   private aboard?: Guest;

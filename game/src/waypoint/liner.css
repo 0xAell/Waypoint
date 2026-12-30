@@ -57,3 +57,22 @@
  .wpt-notes h3 {margin-top:1.18em;}
  .wpt-notes h2 {margin-bottom:.39em;}
 }
+
+.wpt-letter {margin:.4em 0 1em;border-top:1px solid #e5c89050;border-bottom:1px solid #e5c89050}
+.wpt-letter summary {color:#f6d59c;padding:.62em .1em;cursor:pointer;font:550 1.08em/1.2 var(--display)}
+.wpt-letter summary:hover {color:white}
+.wpt-letter summary:focus-visible {outline:2px solid #e8c584;outline-offset:2px}
+.wpt-letter div {
+  color:#402c23;background:#f6e2ba;box-shadow:inset 0 0 17px #a7713333;
+  padding:.98em 1.17em;margin-bottom:1em;border-radius:3px;
+  font:480 1em/1.4 var(--display)
+}
+.wpt-letter p {margin:0;display:inline}
+.wpt-letter p+p:before {content:' '}
+.wpt-letter p:first-child,.wpt-letter p:last-child {display:block}
+.wpt-letter p:first-child {margin-bottom:.55em}
+.wpt-letter p:last-child {margin-top:.55em}
+@media(min-width:873px) {
+  .wpt-contact:has(.wpt-letter[open]) {align-items:start}
+  .wpt-contact:has(.wpt-letter[open]) .wpt-lens {position:sticky;top:clamp(18px,2.4vw,50px)}
+}

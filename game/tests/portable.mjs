@@ -59,8 +59,8 @@ try {
     });
   await page.goto(
     pages
-      ? host + (process.env.WAYPOINT_PAGES_ID ? '?v=' + encodeURIComponent(process.env.WAYPOINT_PAGES_ID) : '')
-      : new URL('../offline/Waypoint.html', import.meta.url).href,
+      ? host + '?depot' + (process.env.WAYPOINT_PAGES_ID ? '&v=' + encodeURIComponent(process.env.WAYPOINT_PAGES_ID) : '')
+      : new URL('../offline/Waypoint.html?depot', import.meta.url).href,
     { waitUntil: 'domcontentloaded' },
   );
   await page.waitForFunction(() => !document.querySelector('#platform') || !document.querySelector('#problem').hidden);

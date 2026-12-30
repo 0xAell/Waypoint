@@ -96,6 +96,21 @@ export class AlbumTravelers {
     this.prepared = { number, passenger, rider };
   }
 
+  /** The first song begins just as we leave the curb. Seat the artist
+   * in the same place they would claim through the front door. */
+  startAboard(call: AlbumTrack) {
+    const d=this.duty, prepared=this.prepared, seat=place(d.model.seats);
+    if (!seat || !prepared || prepared.number!==call.number || this.visit ||
+        d.index!==0 || d.status!=='loading' || d.coach.extra) return;
+    prepared.rider.resumeSeat(d.model,seat,d.route);
+    this.visit={ ...prepared, id:call.id, origin:d.stop, age:0 };
+    d.coach.extra=this.visit;
+    this.prepared=undefined;
+    this.last=call.id;
+    this.served=true;
+    d.coach.weigh(d.bus);
+  }
+
   private wait(call: AlbumTrack) {
     const d = this.duty;
     const aboard = this.visit;

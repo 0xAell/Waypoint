@@ -109,13 +109,20 @@ export class Site {
   private resolve(renderer:T.WebGLRenderer){
     const gl=renderer.getContext()
     const until=performance.now()+1.23
-    const n=Math.min(2,this.pending.length)
-    for(let i=0;i<n;i++){
+    // A large shader can be queued in front of several cheaper ones.
+    // Rotate still-linking programs without spending a completion slot.
+    // Keep both the wall-time and the number of actual lookups bounded.
+    const n=Math.min(16,this.pending.length)
+    let ready=0
+    for(let i=0;i<n&&ready<3;i++){
       const q=this.pending.shift()!
       if(!q.program||!renderer.info.programs?.includes(q))continue
       if(this.completion&&!gl.getProgramParameter(q.program as WebGLProgram,this.completion)){
         this.pending.push(q)
-      }else q.getUniforms()
+      }else{
+        q.getUniforms()
+        ready++
+      }
       if(performance.now()>=until)break
     }
   }
@@ -183,6 +190,9 @@ export class Site {
       renderer.compile(this.root,camera,scene)
       if(!eco&&renderer.shadowMap.enabled)this.shadows(renderer,camera,scene)
       if(programs)for(let i=first;i<programs.length;i++)this.pending.push(programs[i])
+      // Offscreen passes do not guarantee a frame boundary. Submit new
+      // link jobs now so the driver can work while the bus approaches.
+      if(programs && programs.length>first)renderer.getContext().flush()
       this.queued=this.root.children.length
     }finally{
       renderer.setRenderTarget(saved)

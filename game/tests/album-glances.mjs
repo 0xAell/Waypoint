@@ -13,10 +13,7 @@ const records = full
   ? JSON.parse(
       (await readFile(resolve(full, 'Play.html'), 'utf8')).match(/id="waypoint-programme">(.+?)<\/script>/)?.[1],
     ).tracks
-  : JSON.parse(await readFile('src/album/list.json', 'utf8')).map((t) => ({
-      number: t.number,
-      length: 110 + t.number,
-    }));
+  : JSON.parse(await readFile('src/waypoint/performances.json','utf8')).tracks;
 await serveTests(async (load) => {
   const { passages, vista } = await load('saloon/glances');
   let count = 0,
@@ -29,6 +26,8 @@ await serveTests(async (load) => {
   for (const { number, length, captions } of records) {
     const plan = passages(number, length, captions?.cues ?? [], 0);
     if (length >= 17) assert.ok(plan.length, 'No view for ' + number);
+    assert.ok(plan[0].open < 28, 'First view took too long for '+number);
+    if (number === 117) assert.equal(vista(plan, 12), 1, 'Reveal Calendar Road at twelve seconds');
     const centre = keyframes.get(number) * length;
     // The two last-verse landmarks fall 7.74 and 8.11 seconds before
     // the end. They must be visible on the late turn too.
@@ -62,7 +61,7 @@ await serveTests(async (load) => {
     }
     assert.equal(angle, 0);
   }
-  if (full) assert.equal(seen, records.length, 'Unverified landmark in the printed album');
+  assert.equal(seen, records.length, 'Unverified landmark in the printed album');
   assert.ok(worst < 70, 'Longest wait ' + worst);
   const continuous = passages(501, 190, [{ start: 0, end: 190 }], 0);
   assert.ok(continuous.length >= 3 && !continuous.some((s) => s.quiet));

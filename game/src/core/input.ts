@@ -120,7 +120,15 @@ export class Input {
       // Crossing from walking to driving clears movement. A repeated
       // keydown cannot restore gas until the physical key is pressed again.
       if (e.repeat && !this.held.has(code)) return;
-      if (!e.repeat && a) this.onAction(a);
+      if (!e.repeat && a) {
+        this.onAction(a);
+        // A shortcut can move focus to a search box. The keystroke
+        // that opened it must not become the first search character.
+        if (document.activeElement?.closest('dialog[open]')) {
+          e.preventDefault();
+          return;
+        }
+      }
       this.held.add(code);
     });
     addEventListener('keyup', (e) => this.held.delete(bindings.key(e.code)));

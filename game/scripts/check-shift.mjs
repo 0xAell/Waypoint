@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const groups = {
   waypoint: `
-    waypoint-media waypoint-programme waypoint-courier waypoint-sightlines waypoint-faces waypoint-archive waypoint-requests waypoint-passport rider-copy waypoint-letters waypoint-cabin-map
+    waypoint-arcade waypoint-network waypoint-media waypoint-programme waypoint-courier waypoint-sightlines waypoint-faces waypoint-archive waypoint-requests waypoint-passport rider-copy waypoint-letters waypoint-cabin-map
     waypoint-cabin album-worlds album-world-wolf album-world-visibility
     album-world-pilgrim album-world-motion album-world-mantle album-world-kittens
     album-world-hare album-world-hands album-world-flyover album-world-cues

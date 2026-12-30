@@ -38,9 +38,16 @@ await shift(async (p) => {
     c.street.fleet.group.traverse((o) => {
       if (o.material?.customProgramCacheKey().includes('snowpack')) active.push(o.name);
     });
-    return { n, blue, active };
+    const layers = new Set();
+    model.root.traverse(o => {
+      const key = o.material?.customProgramCacheKey?.();
+      if (key?.includes('coach-skin')) layers.add(key);
+    });
+    return { n, blue, active, layers: [...layers] };
   });
   console.log('Roof accretion and snow-covered traffic', marks);
   assert(marks.n > 1000 && marks.blue > 35000);
   assert(marks.active.includes('taxi · body'));
+  assert(marks.layers.some(key=>key.includes('snowpack') && key.includes('/avenue/coach')),
+    'The bus should pick up both snow and the light from passing lamps');
 });

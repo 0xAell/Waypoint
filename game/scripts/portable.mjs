@@ -83,14 +83,22 @@ const reels = sounds.map(
     '</script>',
 );
 const baseOnly = process.argv.includes('--base-only');
-// No recorded album is copied from the working directory. The public
-// standalone carries only the exact same original score and numbered pictures
-// as the web build, with script data elements instead of file requests.
+// Keep the large album outside the startup document. Only the selected side
+// is read from disk. All bytes come from the same checked distribution as the site.
 const embedded = [];
 const embed = (id, name) => {
   embedded.push('<script type="application/octet-stream" id="waypoint-' + id + '">' + pack(name) + '</script>');
 };
 if (!baseOnly) {
+  const { tracks } = JSON.parse(readFileSync(resolve(root, 'src/waypoint/performances.json'), 'utf8'));
+  assert.equal(tracks.length, 89);
+  const folder = resolve(root, 'offline', 'Records');
+  mkdirSync(folder, { recursive: true });
+  for (const {number} of tracks) {
+    const key = String(number).padStart(3,'0');
+    assert(/^\d{3}$/.test(key));
+    writeFileSync(resolve(folder, key + '.js'), 'document.currentScript.bytes="' + pack('pressings/' + key + '.mp3') + '";\n');
+  }
   const routes = JSON.parse(readFileSync(resolve(root, 'src/waypoint/routes.json'), 'utf8'));
   const score = JSON.parse(readFileSync(resolve(root, 'src/waypoint/score.json'), 'utf8'));
   for (const {name} of score) {

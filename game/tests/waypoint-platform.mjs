@@ -42,7 +42,7 @@ try {
     }
   });
   await page.addInitScript(quietPage);
-  const url = server.resolvedUrls.local[0];
+  const url = server.resolvedUrls.local[0] + '?depot';
   // Route only the boot module. The real production styles load in their
   // compiled order, the UI and controller are unmodified.
   await page.route('**/src/main.ts*', (r) =>
@@ -99,15 +99,9 @@ try {
   await page.goto(url);
   await page.waitForFunction(() => window.ready, null, { timeout: 15000 });
   const first = await page.evaluate(() => window.early);
-  assert.deepEqual(first, [
-    'city-start',
-    'night-start',
-    'story-start',
-    'big',
-    'practice-start',
-    'wpt-book',
-    'wpt-seat',
-  ]);
+  // Only Play is available before the engine takes control. This fixture
+  // exercises the full depot menu a player can open later, aboard the bus.
+  assert.deepEqual(first, ['wp-play']);
   for (const size of sizes) {
     const [width, height] = size.split('x').map(Number);
     await page.setViewportSize({ width, height });

@@ -4,7 +4,21 @@
 
 ## Your first ride
 
-Choose **Take a window seat** at the depot. The relief driver, Silas March, knows the route. At the first stop, look for Olek’s two house keys. At the second, compare the station clock with the pocket watch in the next seat. At Lantern Marsh, turn toward the windows.
+Press **Play**. You are already in a window seat. Silas March takes the wheel and the first song starts. Tap the TV or the cassette deck beneath it, or press **N**. Type a song title, an artist, a number or a destination. Select a result and it plays on the same bus.
+
+| Your window seat | Bus stereo |
+| --- | --- |
+| ![The passenger TV on Calendar Road](media/december-tv.jpg) | ![The bus stereo with the current tape, search and favourites](media/bus-stereo.jpg) |
+
+**Drive** puts you behind the wheel. When you want your seat back, use the seat button beside the song. The **On board** map opens the passenger guide. Here you can also change services, check your passport or start the story.
+
+**Beyond row 12** leads to Clock Market. In **Lantern Arcade**, walk with **WASD**, use the arrows to stop by a poster, or press **Space** to start or stop strolling. Pick a poster to play its song. The first 89 prints show every stop once. Keep walking for another order, a different sky and a new view of the rooftops. **Back to cab** returns you to the wheel while the same song continues.
+
+| Behind the wheel | The last row | Lantern Arcade |
+| --- | --- | --- |
+| ![The dashboard at Lantern Marsh](media/marsh-cab.jpg) | ![The corridor to Clock Market](media/rear-carriage.jpg) | ![Posters and lanterns in the arcade](media/lantern-arcade.jpg) |
+
+For a shorter introduction, try the [three-stop ride](https://0xaell.github.io/Waypoint/#ride/82.68.119). At the first stop, look for Olek’s two house keys. At the second, compare the station clock with the pocket watch in the next seat. At Lantern Marsh, turn toward the windows.
 
 [![Lantern Marsh in the evening, with a dandelion glowing over the bus.](../public/Views/119.webp)](https://0xaell.github.io/Waypoint/#songs/119)
 
@@ -12,7 +26,7 @@ If you only have five minutes, open **Trips** and enter the time you can spare. 
 
 ## The same coach
 
-Evelyn drives for Line 13. Her public address system, mirrors and passengers are in the same bus you ride through the musical destinations. A London plane tree on Fifth Avenue can give way to a forest that grows inside a matchbox. While driving, keep an eye on the signals. You can read Evelyn’s letters in the cab or take a seat to watch the televisions.
+Evelyn drives for Line 13. Her public address system, mirrors and passengers are in the same bus you ride through the musical destinations. A London plane tree on Fifth Avenue can give way to a forest that grows inside a matchbox. While driving, keep an eye on the signals. English captions appear by the wheel and on the televisions. The subtitle controls let you adjust the timing for individual songs.
 
 - **Drive Manhattan** to learn the streets. [Curb school](https://0xaell.github.io/Waypoint/#wheel) teaches the steering motion. [Museum Mile](https://0xaell.github.io/Waypoint/#13M) is a good first service. Choose **City only** when you want a straight shift.
 - **Songs Between Stops** to choose where the bus wanders. **Trips** prepares a short sequence. **Mixtape** lets you order the stops, repeat a favourite and set the interval between them. **TV** turns your seat toward the nearest screen. **View** changes where you’re looking.
@@ -31,7 +45,7 @@ The passport looks at your active story, places visited, photographs available i
 
 ## Local files
 
-The public route plays an original instrumental arrangement and shows a letter written for that destination. To play a recording you have, open **Songs Between Stops**, pick the destination, then use **Local files**.
+All 89 stops have a full recording and English captions. To use a different take from your own device, open **Songs Between Stops**, pick the destination, then use **Local files**.
 
 1. Choose **Pair this song** and select the matching audio. Add a timed English SRT or WebVTT file from the same performance for song subtitles.
 2. For a collection, choose **Pair several**. Use the stable three-digit number in the [timetable](../../docs/journeys.md), such as `119.m4a` and `119.srt`. Omit duplicate candidates. The game skips ambiguous pairs.

@@ -15,7 +15,7 @@ try {
   const errors=[]
   p.on('pageerror',e=>errors.push(e.stack))
   p.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
-  await p.goto(server.resolvedUrls.local[0]+'?manual')
+  await p.goto(server.resolvedUrls.local[0]+'?manual&depot')
   await p.waitForFunction(()=>window.waypoint)
   await p.locator('.city-start').click()
   const full=await p.evaluate(async()=>{

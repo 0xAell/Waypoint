@@ -1,4 +1,5 @@
 import './core/continue';
+import { takeFirstSong, type FirstSong } from './album/programme';
 import { findLibraries } from './core/archive';
 import '@fontsource/barlow-condensed/latin-500.css';
 import '@fontsource/barlow-condensed/latin-600.css';
@@ -62,6 +63,7 @@ import { printAt, fillPhoto } from './waypoint/plates';
 import { readPassport } from './waypoint/passport';
 import { Postmarks } from './waypoint/postmarks';
 import './waypoint/brand.css';
+import './waypoint/welcome.css';
 import './waypoint/passport.css';
 
 const boot = async () => {
@@ -75,7 +77,7 @@ const boot = async () => {
     failed('Waypoint needs WebGL 2. Enable hardware acceleration or try a newer browser.');
     return;
   }
-  const platform = document.getElementById('platform')! as HTMLElement & { boardingContext?: AudioContext };
+  const platform = document.getElementById('platform')! as HTMLElement & { boardingContext?: AudioContext; firstSong?: FirstSong };
   const hud = new Hud();
   const audio = new Sound();
   const captions = new SoundCaptions();
@@ -94,6 +96,7 @@ const boot = async () => {
       await nextTurn();
       lastTurn = performance.now();
     }
+    if (platform.dataset.choice === 'wp-play') break;
     if (platform.dataset.choice === 'story-start') {
       if (!reserved && platform.boardingContext) {
         reserved = true;
@@ -324,6 +327,7 @@ const boot = async () => {
     });
   };
   const city = new Manhattan(cab,game,hud,input,audio,journey,toggle,()=>{redraw=true;});
+  city.listenOn(canvas);
   // The negative is read before WebGL presents the frame. Never advance
   // the simulation, include menu layers or ask for a device camera.
   city.photo={view:canvas,eco:performanceMode,capture:()=>{
@@ -359,7 +363,13 @@ const boot = async () => {
     if(link === '#first') return city.link('#ride/82.68.119');
     city.link(link);
   };
-  const book = new StampBook(travel);
+  const book = new StampBook(link=>{
+    // Reading the stamp book keeps the same bus. Only an explicit
+    // departure from a stamp leaves the current free ride.
+    if(city.live && city.duty?.circulate)city.act('home');
+    travel(link);
+  });
+  city.hasSheet=()=>book.active||tuning.active||controlCard.active;
   const stamps = () => {
     const place=hud.screen.querySelector<HTMLButtonElement>('.wpt-book');
     if(place)book.badge(passport(),place);
@@ -372,9 +382,29 @@ const boot = async () => {
     void city.album.reload().then(stamps, () => {});
   };
   hud.onPassport = () => {
-    if(stamping || city.active || journey.active || book.active) return;
+    if(stamping || journey.active || book.active) return;
+    if(city.active && !(city.live && city.duty?.circulate && city.night.active))return;
     input.clear();
     book.open(passport(),hud.screen.querySelector<HTMLButtonElement>('.wpt-book') ?? undefined);
+  };
+  hud.onPlay = () => {
+    if (stamping || book.active || journey.active || city.active || game.mode !== 'title') return;
+    input.clear();
+    hud.boarding = false;
+    const depart = () => {
+      city.night.play();
+      redraw = true;
+    };
+    const key = hud.screen.querySelector<HTMLButtonElement>('.wp-play');
+    if (key && !manual) {
+      if (key.hasAttribute('aria-busy')) return;
+      // Keep sound in the trusted click, then paint the punched ticket
+      // before the first frame of Manhattan claims the main thread.
+      audio.start();
+      key.setAttribute('aria-busy','true');
+      key.querySelector('span')!.textContent = 'Boarding';
+      requestAnimationFrame(() => setTimeout(depart, 0));
+    } else depart();
   };
   hud.onWindowSeat = () => {
     if(stamping || book.active || journey.active) return;
@@ -388,6 +418,7 @@ const boot = async () => {
     if(book.active)return;
     city.returned();
     if(city.active){city.act(a);return}
+    if(a==='radio' && city.page==='inside' && (journey.phase==='walk'||journey.arcade) && !journey.paused){city.night.tune();return}
     if(a==='walk-cab')a='bags';
     if(a==='songs'){if(game.mode==='title'&&!inGuide()&&!journey.active&&!roadPhoto.active)hud.onNight();return}
     if(a==='shutter'||a==='packet'||a==='remind'||a==='exit'||roadPhoto.active)return;
@@ -407,7 +438,8 @@ const boot = async () => {
       return;
     }
     if (a === 'enter' && game.mode === 'title') {
-      queueMicrotask(() => hud.onCity());
+      if (hud.boarding) hud.onPlay();
+      else queueMicrotask(() => hud.onCity());
     } else if (a === 'doors') game.toggleDoors();
     else if (a === 'lights') game.toggleLights();
     else if (a === 'horn') game.horn();
@@ -439,10 +471,10 @@ const boot = async () => {
 
   const tick = (dt: number) => {
     if(roadPhoto.active)return;
-    if(journey.active?!journey.paused&&(journey.phase==='walk'||journey.rounding):game.mode==='drive')input.rotate(dt);
+    if(journey.active?!journey.paused&&(journey.phase==='walk'||journey.arcade||journey.rounding):game.mode==='drive')input.rotate(dt);
     if(journey.active){
       if(city.page==='inside'&&!journey.paused&&!journey.reading)city.step(dt);
-      journey.update(dt);return;
+      if(!city.night.stereo?.open)journey.update(dt);return;
     }
     city.returned();
     if(city.active){city.step(dt);return}
@@ -493,6 +525,18 @@ const boot = async () => {
     }
     if(journey.active){
       const world=journey.world,eco=performanceMode();
+      const arcade=journey.arcade;
+      if(arcade){
+        renderer.info.reset();
+        pass.scene=arcade.scene;
+        pass.camera=arcade.camera;
+        renderer.toneMappingExposure=1.024;
+        renderer.shadowMap.needsUpdate=false;
+        shadowScene=undefined;
+        if(eco)renderer.render(arcade.scene,arcade.camera);
+        else {print.frame(arcade.camera,6,0,.41);bloom.strength=.14;composer.render(dt);}
+        return;
+      }
       const tray=journey.workshop?.tray;
       if(tray){
         tray.frame(canvas.clientWidth,canvas.clientHeight);
@@ -646,12 +690,13 @@ const boot = async () => {
   let queued = false;
   const available = () => !stamping && !hud.duties.active && !manual && !recovery.interrupted && !document.hidden && document.hasFocus() && (
     (game.mode === 'title' && !options.touch && !performanceMode() && !scenery.ready) ||
+    (city.live && city.night.active && !scenery.ready && !!city.duty?.relief.operating) ||
     (journey.active && !game.streetReady && (journey.paused || journey.phase === 'book' || journey.phase === 'page'))
   );
   const warm = () => {
     queued = false;
     if (!available()) return;
-    if (game.mode === 'title') scenery.build();
+    if (game.mode === 'title' || city.live) scenery.build();
     else game.prepareStreet();
   };
   let lastMode = game.mode;
@@ -722,8 +767,11 @@ const boot = async () => {
   const focused = platform.querySelector(':focus')?.getAttribute('data-choice');
   if (!reserved) audio.boardingContext = platform.boardingContext;
   platform.boardingContext = undefined;
+  if (platform.firstSong) takeFirstSong(platform.firstSong);
+  platform.firstSong = undefined;
   platform.remove();
-  if (choice === 'story-start') hud.onStory();
+  if (choice === 'wp-play') hud.onPlay();
+  else if (choice === 'story-start') hud.onStory();
   else {
     game.showTitle();
     tick(STEP);

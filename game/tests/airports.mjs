@@ -47,7 +47,7 @@ try {
       settings: { muted: true, radio: false, announce: false, touch: true },
     }));
   });
-  await page.goto(server.resolvedUrls.local[0] + '?manual', { timeout: 90000 });
+  await page.goto(server.resolvedUrls.local[0] + '?manual&depot', { timeout: 90000 });
   await page.waitForFunction(() => !!window.waypoint, null, { timeout: 90000 });
   await page.locator('#hud .story-start').focus();
   await page.keyboard.press('Enter');

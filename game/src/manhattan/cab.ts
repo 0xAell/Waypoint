@@ -10,7 +10,7 @@ import {cause} from './reader'
 import {FT,MPH} from './line'
 
 function tool(id:string,label:string,pic:Parameters<typeof icon>[0]){
- return `<button data-city="${id}" aria-label="${label}" title="${label}">${icon(pic)}</button>`
+ return `<button data-city="${id}" aria-label="${label}" title="${label}">${icon(pic)}${id==='timetable'?'<span>On board</span>':''}</button>`
 }
 const pedal=(key:string,label:string,text:string)=>`<button data-pedal="${key}" aria-label="${label}">${text}</button>`
 const tag=(id:string,text='')=>`<span data-display="${id}">${text}</span>`
@@ -133,7 +133,9 @@ export class Cab {
  render(d:Duty,view:number,wheel:boolean,training:boolean,touch:boolean,muted:boolean,address?:import('./publicAddress').CabLine|null){
     const relief=d.relief,foot=d.foot,walk=foot.walk,outside=walk.active
     const walking=relief.operating
-    const guide=this.get('.ms-utility [data-city=timetable]'),title=outside?'Street guide · '+bindings.name('Z'):'Timetable'
+    const index=!outside&&d.circulate&&!!d.voyage.performance
+    const guide=this.get('.ms-utility [data-city=timetable]'),title=outside?'Street guide · '+bindings.name('Z'):index?'On board · Passenger guide':'Timetable'
+    guide.classList.toggle('ms-onboard',index)
     if(title!==guide.title){guide.title=title;guide.setAttribute('aria-label',title)}
     this.switches.update(d)
     const school=d.school?.live?d.school:undefined
