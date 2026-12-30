@@ -1,6 +1,5 @@
 import { clockText, discover, albumNumber } from '../directory';
 import { mark } from '../symbols';
-import type { AlbumSaloon } from '../saloon';
 import type { Conductor } from '../director';
 import type { Library } from '../library';
 import { runningOrder } from '../sequence';
@@ -77,7 +76,7 @@ export class Stereo {
   private get<E extends HTMLElement=HTMLElement>(s:string) { return this.paper.querySelector<E>(s)!; }
   private button(id:string){return this.get<HTMLButtonElement>('[data-st="'+id+'"]');}
 
-  constructor(private lib:Library,private p:Conductor,private saloon:AlbumSaloon,private act:Actions){
+  constructor(private lib:Library,private p:Conductor,private dial:HTMLCanvasElement,private act:Actions){
     const d=this.paper;
     d.className='bus-stereo';
     d.setAttribute('aria-labelledby','st-name');
@@ -178,7 +177,6 @@ export class Stereo {
   }
   private build(){
     this.fresh=false;
-    this.get('.st-face').append(this.saloon.cabinets.stereo.dial.canvas);
     for(const n of this.order){
       const t=this.lib.track(n);
       const row=document.createElement('div');
@@ -221,6 +219,8 @@ export class Stereo {
     this.filtering=false;
     this.last='';
     if(this.fresh)this.build();
+    // The listening seat borrows this canvas between visits.
+    this.get('.st-face').append(this.dial);
     this.filter();
     this.level.value=String(prefs.ride.song);
     this.level.setAttribute('aria-valuetext',this.level.value+'%');

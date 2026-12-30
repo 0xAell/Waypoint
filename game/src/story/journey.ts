@@ -726,7 +726,9 @@ export class Journey {
         sign.className='arc-go';
         sign.innerHTML=playerIcon('steps')+' Lantern Arcade '+icon('right');
         sign.title='Walk the endless gallery of songs';
-        get(this.content,'.mission').append(sign);
+        // The aisle and the market each have a route card. Reduced
+        // motion leaves Pip at row 12 until the player chooses to walk.
+        get(this.content,'.mission:not([hidden])').append(sign);
       }
       this.buildMarkers();
     }
@@ -958,8 +960,11 @@ export class Journey {
     const aboard = z > 7.36 && !this.collecting;
     if (cabin.hidden === aboard) {
       cabin.hidden = !aboard;
-      get(this.content, '.mission').hidden = aboard;
+      const market = get(this.content, '.mission');
+      market.hidden = aboard;
       get(this.content, '.kit').hidden = aboard;
+      const arcade = this.content.querySelector('.arc-go');
+      if (arcade) (aboard ? cabin : market).append(arcade);
     }
     if (!aboard) return;
     const name = get(cabin, '.mini');
@@ -2294,7 +2299,14 @@ export class Journey {
       this.driver.route=[];
       this.sound.hush();
       this.caption.hidden=true;
+      const fromAisle = this.driver.z > 7.36 && !this.collecting;
       this.mode('arcade',arcadePanel);
+      if (fromAisle) {
+        const back = get(this.content, '[data-do="market"]');
+        back.title = 'Return to the aisle · Esc';
+        back.setAttribute('aria-label', 'Return to the aisle');
+        get(back, 'span').textContent = 'Long Aisle';
+      }
       this.gallery??=new LanternArcade(this.input,this.sound,this.content);
       this.gallery.enter(this.stereo,this.settings.reduced);
       return;

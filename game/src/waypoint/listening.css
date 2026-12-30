@@ -1,0 +1,177 @@
+/* The listening view uses the same photography and brass fascia as the coach. */
+.listening-seat {
+  --gild:#ffd898;
+  --ink:#fff3d9;
+  --inset:clamp(25px,5.8vw,128px);
+  position:fixed;
+  inset:0;
+  z-index:30;
+  color:var(--ink);
+  isolation:isolate;
+  background:#12131b;
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  gap:12px;
+  padding:max(24px,env(safe-area-inset-top)) max(env(safe-area-inset-right),var(--inset))
+    max(24px,env(safe-area-inset-bottom)) max(env(safe-area-inset-left),var(--inset));
+  overflow:auto;
+  font:500 18px/1.23 "Barlow Condensed",sans-serif;
+  pointer-events:auto;
+  touch-action:pan-y;
+}
+.ls-window,.ls-window img,.ls-window::after {
+  position:absolute;inset:0;width:100%;height:100%;
+}
+.ls-window {overflow:hidden;z-index:-1}
+.ls-window img {object-fit:cover;opacity:0;transition:opacity 1.36s ease}
+.ls-window img.on {opacity:1}
+.ls-window::after {
+  content:"";
+  background:
+    linear-gradient(180deg,#080a14bf 0%,transparent 26%,transparent 45%,#100d16b5 72%,#100d16fc 100%),
+    linear-gradient(90deg,#0e0c14be 0%,#150f1844 42%,transparent 76%);
+}
+.listening-seat header,.listening-seat nav,.ls-name,.listening-seat a,.ls-story .ls-route,
+.ls-panel,.ls-panel button,.ls-transport,.ls-time,.listening-seat footer {display:flex;align-items:center}
+.listening-seat header,.listening-seat footer {justify-content:space-between;gap:16px}
+.ls-name {gap:20px;text-shadow:0 1px 5px #110e12}
+.ls-name .wpt-lettering {width:clamp(136px,13vw,240px);height:auto}
+.ls-name span {border-left:1px solid #f7dca169;padding-left:20px;letter-spacing:.064em}
+.listening-seat nav {gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.listening-seat a,.ls-panel button {
+  gap:.46em;
+  color:var(--ink);
+  text-decoration:none;
+  text-align:left;
+  border-radius:9px;
+  padding:.62em .94em;
+  font-weight:600;
+  line-height:1.15;
+  min-height:44px;
+}
+.listening-seat a {
+  background:#120d14a8;
+  border:1px solid #ffdaa047;
+}
+.listening-seat a:hover,.ls-panel button:hover {background:#50332be0;color:#fff4d4}
+.listening-seat a svg,.ls-panel button svg {
+  width:1.23em;height:1.23em;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linejoin:round;stroke-linecap:round;
+}
+.ls-story {
+  align-self:center;
+  max-width:min(56vw,900px);
+  text-shadow:0 2px 16px #150e1c,0 1px 3px #20111b9c;
+  padding:4vh 0;
+}
+.ls-route {gap:.7em;font-size:clamp(18px,1.5vw,30px);color:var(--gild);letter-spacing:.045em}
+.ls-route span {background:var(--gild);color:#331b13;padding:.1em .42em .16em;border-radius:4px;font-weight:700;text-shadow:none}
+.ls-route b {font-weight:600}
+.ls-story h1 {font:530 clamp(39px,min(6vw,9.7vh),118px)/1.04 var(--display);letter-spacing:-.047em;
+  margin:.22em 0 .18em;text-wrap:balance;overflow-wrap:anywhere}
+.ls-artist {font-size:clamp(22px,2.1vw,42px);font-weight:500;margin:0}
+.ls-desk {position:relative;min-width:0}
+.ls-speech {min-height:3.2em;display:grid;place-items:center;max-width:100%;margin-bottom:clamp(18px,3.7vh,64px)}
+.ls-speech p {
+  margin:0;background:#100b13d1;color:#fff7e2;padding:.21em .62em .29em;max-width:min(890px,100%);
+  font:600 clamp(26px,2.25vw,54px)/1.19 "Barlow Condensed",sans-serif;
+  border-radius:8px;text-shadow:0 2px 3px #0c080c;letter-spacing:.01em;
+  text-align:center;text-wrap:balance;white-space:pre-line;overflow-wrap:anywhere;
+}
+.ls-speech p:empty {visibility:hidden}
+.ls-panel {
+  background:linear-gradient(180deg,#30252aef,#100f14f5);
+  border:1px solid #c59b62b8;
+  border-radius:16px;
+  box-shadow:0 .5em 1.7em #09061066,inset 0 0 0 3px #1d171c, inset 0 0 0 4px #e2ba7524;
+  gap:clamp(12px,2vw,52px);padding:10px 15px;
+}
+.ls-panel [data-ls=open] {gap:16px;padding:5px 12px 5px 5px;font-size:1.18em}
+.ls-panel [data-ls=open] small {display:block;font-size:.77em;color:var(--gild);font-weight:500;margin-top:.16em}
+.ls-deck {display:block;width:clamp(115px,11vw,220px);aspect-ratio:1024/352}
+.ls-deck canvas {display:block;width:100%;height:100%;border-radius:4px}
+.ls-transport {gap:.28em}
+.ls-transport button,.ls-panel [data-ls=mute] {padding:.64em;justify-content:center;min-width:44px}
+.ls-panel [data-ls=play] {
+  color:#331b13;background:linear-gradient(#ffdda4,#edb66d);
+  box-shadow:0 2px 0 1px #0b080b,inset 0 2px 0 #fff2d366;border-radius:50%;width:49px;height:49px;
+}
+.ls-panel [data-ls=play]:hover {background:#ffe8bc;color:#331b13}
+.ls-panel [data-ls=play] svg {fill:currentColor;stroke-width:1.3}
+.ls-time {flex:1;min-width:105px;gap:.8em;color:#f4e3c3;font-variant-numeric:tabular-nums}
+.ls-time span {min-width:1.67em}
+.ls-time input {
+  appearance:none;flex:1;min-width:24px;height:32px;width:100%;margin:0;cursor:pointer;border:0;padding:0;
+  background:linear-gradient(to right,var(--gild) var(--played,0%),#fbf0cc3b var(--played,0%)) center/100% 4px no-repeat;
+}
+.ls-time input:disabled {opacity:.55;cursor:default}
+.ls-time input::-webkit-slider-thumb {
+  appearance:none;width:12px;height:12px;background:var(--gild);border-radius:50%;box-shadow:0 1px 4px #070510;
+}
+.ls-time input::-moz-range-thumb {
+  width:12px;height:12px;background:var(--gild);border:0;border-radius:50%;box-shadow:0 1px 4px #070510;
+}
+.listening-seat :focus-visible {outline:2px solid var(--gild);outline-offset:3px}
+.listening-seat footer {
+  font-size:16px;color:#ecdcc5d9;text-shadow:0 1px 3px #0a070b;
+  padding:.68em .34em 0;
+}
+.listening-seat footer span:last-child {text-align:right}
+.ls-state {color:var(--gild)}
+@media (max-width:900px) {
+  .listening-seat {--inset:4vw;font-size:16px}
+  .ls-name {flex-direction:column;align-items:start;gap:5px}
+  .ls-name span {border:none;padding:0}
+  .ls-panel {display:grid;grid-template-columns:1fr auto auto;gap:8px;padding:11px}
+  .ls-panel [data-ls=open] {font-size:18px;gap:.7em}
+  .ls-time {grid-area:2/1/3/-1;margin:0 9px}
+  .ls-story {max-width:86%}
+}
+@media(max-width:560px){
+  .listening-seat {gap:8px;padding-top:max(17px,env(safe-area-inset-top));padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  .listening-seat nav {display:grid;gap:5px}
+  .listening-seat a {padding:.43em .74em;min-height:36px}
+  .ls-name .wpt-lettering {width:min(41vw,172px)}
+  .ls-story {max-width:100%;align-self:end;padding:2vh 0}
+  .ls-story h1 {font-size:clamp(32px,9.5vw,51px)}
+  .ls-speech {height:auto;min-height:80px;margin-bottom:12px}
+  .ls-speech p {font-size:clamp(20px,6vw,27px)}
+  .ls-panel {grid-template-columns:minmax(0,1fr) auto;gap:1px 6px}
+  .ls-panel [data-ls=open] {padding:4px 6px;gap:12px}
+  .ls-panel [data-ls=open] small {font-size:16px}
+  .ls-transport {grid-area:2/1/3/-1;justify-content:center;gap:7vw;margin:3px 0}
+  .ls-time {grid-area:3/1/4/-1}
+  .ls-deck {width:27vw}
+  .listening-seat footer {align-items:flex-start;font-size:15px;gap:12px}
+  .listening-seat footer span:last-child {max-width:61%}
+  .ls-window::after {background:linear-gradient(#080a14b0,transparent 27%,#0d0a12bd 61%,#100d16 100%)}
+}
+@media(max-width:560px) and (max-height:675px){
+  .listening-seat {--inset:14px;gap:4px;padding-block:max(10px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-bottom))}
+  .ls-story {padding:4px 0}
+  .ls-story h1 {font-size:clamp(24px,8vw,34px)}
+  .ls-artist {font-size:18px}
+  .ls-speech {min-height:66px;margin-bottom:7px}
+  .ls-speech p {font-size:19px}
+  .ls-panel {padding:7px 9px}
+  .listening-seat footer {padding-top:6px;font-size:14px}
+}
+@media(max-height:540px) and (min-width:561px){
+  .listening-seat {--inset:3.4vw;padding-block:10px;gap:6px;font-size:15px}
+  .ls-name {flex-direction:row;align-items:center;gap:10px}
+  .ls-story {max-width:85%;padding:3px 0}
+  .ls-story h1 {font-size:clamp(25px,5.3vh,40px)}
+  .ls-route,.ls-artist {font-size:16px}
+  .listening-seat a {min-height:36px;padding:.35em .64em}
+  .ls-speech {margin:0 auto 7px;min-height:2.6em}
+  .ls-speech p {font-size:20px}
+  .ls-panel {display:flex;padding:4px 8px;gap:6px}
+  .ls-panel [data-ls=open] {font-size:16px}
+  .ls-deck {display:none}
+  .ls-time {margin:0 3px}
+  .ls-transport {gap:0}
+  .ls-panel [data-ls=play] {width:42px;height:42px;min-width:42px;min-height:42px}
+  .listening-seat footer {font-size:14px;padding-top:6px}
+}
+@media (prefers-reduced-motion:reduce) {.ls-window img {transition:none}}
+.steady .ls-window img {transition:none}

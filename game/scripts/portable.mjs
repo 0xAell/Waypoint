@@ -47,8 +47,14 @@ html = html.replace(script, (_, file) => {
   // The web build fetches only the route prints the reader opens. In a
   // portable game, replace those exact Vite URLs with the same local bytes.
   const bundled = new Set();
-  const body = read(file)
-    .toString()
+  const code = read(file).toString();
+  // An inlined raw catalogue at each call site adds over a megabyte.
+  const { tracks } = JSON.parse(readFileSync(resolve(root, 'src/waypoint/performances.json'), 'utf8'));
+  for (const { checksum } of tracks) {
+    const first = code.indexOf(checksum);
+    assert(first >= 0 && first === code.lastIndexOf(checksum), 'Expected one copy of each recording entry');
+  }
+  const body = code
     .replace(/new URL\(([`"'])(?:\.\/)?([\w.-]+\.(?:webp|jpg))\1,\s*import\.meta\.url\)\.href/g, (_, quote, name) => {
       bundled.add(name);
       return JSON.stringify('data:image/'+(name.endsWith('.jpg')?'jpeg':'webp')+';base64,' + pack('assets/' + name));

@@ -24,6 +24,10 @@ For a shorter introduction, try the [three-stop ride](https://0xaell.github.io/W
 
 If you only have five minutes, open **Trips** and enter the time you can spare. The planner counts the time back on the street between stops. Pick a route, ask for another suggestion or edit the order before sitting down. Leave a moment for the doors.
 
+### When 3D is unavailable
+
+On computers that block WebGL 2, **Play** opens the [listening edition](https://0xaell.github.io/Waypoint/?listen). You can still choose all 89 songs, read the English captions and open the sleeves. The photographs change as each song plays. Drag the time slider to move through a recording or press **N** for the bus stereo. To drive or walk, choose **Retry 3D** in a browser with WebGL 2 enabled.
+
 ## The same coach
 
 Evelyn drives for Line 13. Her public address system, mirrors and passengers are in the same bus you ride through the musical destinations. A London plane tree on Fifth Avenue can give way to a forest that grows inside a matchbox. While driving, keep an eye on the signals. English captions appear by the wheel and on the televisions. The subtitle controls let you adjust the timing for individual songs.

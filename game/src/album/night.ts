@@ -2,7 +2,8 @@ import type { MusicPass } from '../arcade';
 import type { Manhattan } from '../manhattan/service';
 import type { Sound } from '../core/audio';
 import { Conductor } from './director';
-import { Drawer, Library } from './library';
+import type { Library } from './library';
+import { openCollection } from './collection';
 import { byNumber } from '../waypoint/radio';
 import { passengerRequest, pickRequest, type Request } from '../waypoint/requests';
 import { firstRide } from '../waypoint/trips';
@@ -19,7 +20,6 @@ import { AlbumSaloon } from './saloon';
 import { ReturnWalk } from './saloon/return';
 import { AlbumTravelers } from './travelers';
 import songs from './list.json';
-import programme from '../waypoint/performances.json?raw';
 import './shelf.css';
 import './rail.css';
 import './stereo/controls.css';
@@ -67,12 +67,7 @@ export class NightService {
       else city.onBoard(key);
     });
     this.sound = sound;
-    const edition = document.getElementById('waypoint-programme')?.textContent;
-    this.library = new Library(
-      songs,
-      edition || programme,
-      edition && location.protocol === 'file:' && 'indexedDB' in window ? new Drawer() : undefined,
-    );
+    this.library = openCollection(true);
     this.shelf = new NightShelf(this.library, {
       begin: (q) => this.board(q),
       mute: () => city.songMute(),
@@ -249,7 +244,7 @@ export class NightService {
         (k) => this.command(k),
         () => this.sound.balance(),
       );
-      this.stereo = new Stereo(this.library,this.conductor,this.saloon,{
+      this.stereo = new Stereo(this.library,this.conductor,this.saloon.cabinets.stereo.dial.canvas,{
         clear:()=>c.releaseControls(),
         wake:()=>this.sound.wake(),
         mute:()=>c.songMute(),

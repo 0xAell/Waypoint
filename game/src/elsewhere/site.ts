@@ -114,7 +114,7 @@ export class Site {
     // Keep both the wall-time and the number of actual lookups bounded.
     const n=Math.min(16,this.pending.length)
     let ready=0
-    for(let i=0;i<n&&ready<3;i++){
+    for(let i=0;i<n&&ready<2;i++){
       const q=this.pending.shift()!
       if(!q.program||!renderer.info.programs?.includes(q))continue
       if(this.completion&&!gl.getProgramParameter(q.program as WebGLProgram,this.completion)){

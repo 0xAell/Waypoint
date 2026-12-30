@@ -14,6 +14,8 @@ const [engine='chromium',target='preview',...args]=process.argv.slice(2);
 const driver={chromium,webkit,firefox}[engine];
 assert(driver && ['preview','offline','pages'].includes(target));
 const touch=args.includes('--touch'),early=args.includes('--early');
+const denied=args.includes('--no-webgl'),chosen=args.includes('--listen');
+const listener=denied||chosen;
 assert.ok(!early || target!=='offline','The offline version is a single, inline application');
 const proof=process.env.WAYPOINT_PROOFS;
 if (proof) await mkdir(proof,{recursive:true});
@@ -38,7 +40,22 @@ try {
     hasTouch:touch,isMobile:touch&&engine!=='firefox',deviceScaleFactor:1,
   });
   page.setDefaultTimeout(42000);
-  await page.addInitScript(quietPage);
+  const probe = engine === 'chromium';
+  await page.addInitScript(quietPage,probe?'master':null);
+  const checkMix = async (audible) => {
+    if (!probe) return;
+    await page.waitForFunction(active => {
+      const peak = window.waypointPeak?.();
+      return active ? peak > .005 && peak < 1 : peak < .0001;
+    },audible,{timeout:8000});
+  };
+  if(denied)await page.addInitScript(()=>{
+    const get=HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext=function(type,...args){
+      if(type==='webgl'||type==='webgl2')return null;
+      return get.call(this,type,...args);
+    };
+  });
   await page.addInitScript(()=>{
     const capture=window.proof={lost:0,records:[],press:0};
     addEventListener('webglcontextlost',()=>capture.lost++,true);
@@ -99,12 +116,12 @@ try {
   const waitSong=async n=>{
     const secs=song(n).length;
     await page.waitForFunction(duration=>window.proof.records.some(r=>Math.abs(r.seconds-duration)<.1 && r.peak>.01),secs);
-    await page.waitForFunction(()=>/^0:0[1-9]|^0:[1-9]/.test(document.querySelector('.nr-info small')?.textContent||''));
+    await page.waitForFunction(()=>/^0:0[1-9]|^0:[1-9]/.test(document.querySelector('.nr-info small, .ls-time span')?.textContent||''));
     assert.equal(await page.locator('.nr-preview').count(),0);
   };
   const now=Date.now();
-  await page.goto(url,{waitUntil:early?'commit':'domcontentloaded',timeout:80000});
-  if(early)await page.waitForSelector('#platform .wp-play');
+  await page.goto(chosen?url+'?listen':url,{waitUntil:early?'commit':'domcontentloaded',timeout:80000});
+  if(early||listener)await page.waitForSelector('#platform .wp-play');
   else await page.waitForSelector('#platform',{state:'detached',timeout:90000});
   await page.locator('.wp-play:visible').waitFor();
   // WebKit can keep document.fonts.ready pending while an ES module is
@@ -120,15 +137,16 @@ try {
     if(engine!=='webkit')await shot('boarding');
   }
   release();
-  await page.waitForSelector('.night-rail[data-role=seat]',{state:'attached',timeout:90000});
-  console.log('Boarding ms',{before:before-now,after:Date.now()-before,early,engine,target,touch});
+  await page.waitForSelector(listener?'.listening-seat':'.night-rail[data-role=seat]',{state:'attached',timeout:90000});
+  console.log('Boarding ms',{before:before-now,after:Date.now()-before,early,engine,target,touch,listener});
   assert.equal(await page.evaluate(()=>!!window.waypoint),false);
   await waitSong(openingTrack);
   if(target!=='offline')assert.deepEqual(requests,[String(openingTrack).padStart(3,'0')+'.mp3']);
-  await page.waitForFunction(()=>/^0:(0[7-9]|[1-5]\d)/.test(document.querySelector('.nr-info small')?.textContent||''));
+  await page.waitForFunction(()=>/^0:(0[7-9]|[1-5]\d)/.test(document.querySelector('.nr-info small, .ls-time span')?.textContent||''));
+  await checkMix(true);
   await reveal();
   await shot('window');
-  await tap('[data-night=radio]');
+  await tap(listener?'[data-ls=open]':'[data-night=radio]');
   const stereo=page.locator('.bus-stereo[open]');
   await stereo.waitFor();
   assert.equal(await stereo.locator('[data-st=tune]').count(),89);
@@ -144,27 +162,73 @@ try {
   assert.equal(await stereo.locator('[data-st=tune]:visible').count(),1);
   await tap('[data-st=tune][data-track="119"]');
   await waitSong(119);
-  await reveal();
-  await tap('[data-night=wheel]');
-  await page.waitForSelector('.night-rail[data-role=drive]',{state:'attached',timeout:13000});
-  await shot('cab');
-  await reveal();
-  await tap('.ms-utility .ms-onboard');
-  await page.waitForTimeout(330);
-  await shot('guide');
-  await tap('[data-board=arcade]');
-  await page.waitForSelector('.arc-board');
-  await page.waitForTimeout(1500);
-  await shot('arcade');
-  await tap('[data-do=arc-seat]');
-  await page.waitForSelector('.night-rail[data-role=seat]',{state:'attached'});
-  await waitSong(119);
-  await shot('return');
+  if(listener){
+    await page.waitForFunction(()=>!!document.querySelector('.ls-speech p')?.textContent);
+    await tap('[data-ls=play]');
+    await page.waitForSelector('[data-ls=play][aria-label=Play]');
+    await page.waitForFunction(()=>document.querySelector('.ls-window img.on')?.naturalWidth>100);
+    assert.equal(await page.locator('.ls-route b').textContent(),'Lantern Marsh');
+    assert.equal(await page.locator('.ls-deck canvas').count(),1);
+    assert.match(await page.locator('[data-ls=drive]').textContent(),chosen?/Play in 3D/:/Retry 3D/);
+    assert.equal(await page.locator('a[href="./film/"]').count(),target==='offline'?0:1);
+    const time=await page.locator('.ls-time span').first().textContent();
+    await checkMix(false);
+    await shot('listening');
+    await tap('[data-ls=open]');
+    await stereo.waitFor();
+    assert.equal(await stereo.locator('.st-face canvas').count(),1);
+    await tap('[data-st=close]');
+    await page.waitForTimeout(1100);
+    assert.equal(await page.locator('.ls-time span').first().textContent(),time);
+    await tap('[data-ls=mute]');
+    await page.waitForSelector('[data-ls=mute][aria-label=Unmute]');
+    await tap('[data-ls=mute]');
+    await tap('[data-ls=play]');
+    await page.waitForFunction(t=>document.querySelector('.ls-time span').textContent!==t,time);
+    await checkMix(true);
+    await tap('[data-ls=mute]');
+    await checkMix(false);
+    await tap('[data-ls=mute]');
+    await checkMix(true);
+    assert.equal(requests.length,target==='offline'?0:2);
+    assert.equal(await page.locator('#platform').count(),0);
+    // Take the real seek control to a different photo and let the song
+    // finish. The photo edition has no 18-second street interlude.
+    await tap('[data-ls=play]');
+    await page.waitForSelector('[data-ls=play][aria-label=Play]');
+    await tap('.ls-time input');
+    await page.waitForFunction(()=>/^2:/.test(document.querySelector('.ls-time span').textContent));
+    await shot('seek');
+    await page.locator('.ls-time input').press('End');
+    await tap('[data-ls=play]');
+    await page.waitForFunction(()=>document.querySelector('.ls-route b').textContent!=='Lantern Marsh',null,{timeout:7800});
+    await checkMix(true);
+    assert.equal(requests.length,target==='offline'?0:3);
+    await shot('handoff');
+  }else{
+    await reveal();
+    await tap('[data-night=wheel]');
+    await page.waitForSelector('.night-rail[data-role=drive]',{state:'attached',timeout:13000});
+    await shot('cab');
+    await reveal();
+    await tap('.ms-utility .ms-onboard');
+    await page.waitForTimeout(330);
+    await shot('guide');
+    await tap('[data-board=arcade]');
+    await page.waitForSelector('.arc-board');
+    await page.waitForTimeout(1500);
+    await shot('arcade');
+    await tap('[data-do=arc-seat]');
+    await page.waitForSelector('.night-rail[data-role=seat]',{state:'attached'});
+    await waitSong(119);
+    await shot('return');
+  }
   const result=await page.evaluate(()=>window.proof);
   assert.equal(result.lost,0);
   assert.deepEqual(errors,[]);
   assert.equal(await page.locator('#problem:visible').count(),0);
-  console.log('One Play · TV and stereo · change song · cab · guide · arcade · seat',result,requests);
+  console.log(listener?'One Play · listening seat · stereo · change song · caption · pause · reopen · resume · seek · handoff'
+    :'One Play · TV and stereo · change song · cab · guide · arcade · seat',result,requests);
 }finally{
   release();
   await browser?.close();

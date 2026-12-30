@@ -81,6 +81,21 @@ await shift(async page => {
     await page.locator('[data-board='+k+']').click({timeout:4000});
     await update(.25);
   };
+  // With automatic walking disabled, the gallery must still be
+  // reachable before the driver leaves the cabin for the market.
+  const reduced=await page.evaluate(()=>waypoint.journey.settings.reduced);
+  await page.evaluate(()=>{waypoint.journey.settings.reduced=true});
+  await page.locator('[data-night=rear]:visible').first().click();
+  await update(.15);
+  await page.locator('.aisle-card .arc-go:visible').click({timeout:4000});
+  await update(.15);
+  assert.equal(await page.locator('.arc-edge [data-do=market] span').textContent(),'Long Aisle');
+  await page.locator('.arc-edge [data-do=market]').click();
+  await update(.2);
+  assert.equal(await page.locator('.aisle-card .arc-go:visible').count(),1);
+  await page.locator('[data-do=back-cab]:visible').first().click();
+  await page.evaluate(r=>{waypoint.journey.settings.reduced=r},reduced);
+  await update(1);
   await board('arcade');
   const samples=await page.evaluate(async()=>{
     const g=waypoint, a=g.journey.arcade;

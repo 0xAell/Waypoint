@@ -17,7 +17,9 @@ try {
     })
     const old=shader(),fresh=Array.from({length:11},shader)
     old.program.ready=true
+    let submissions=0
     const gl={
+      flush(){submissions++},
       getExtension:name=>name==='KHR_parallel_shader_compile'?{COMPLETION_STATUS_KHR:23}:null,
       getProgramParameter(what,flag){
         assert.equal(flag,23,'A blocking shader status check ran during the crossing')
@@ -36,6 +38,7 @@ try {
     const approach=()=>site.preload(renderer,camera,scene,false)
     const warmed=()=>fresh.reduce((n,p)=>n+p.program.times,0)
     for(let i=0;i<6;i++)approach()
+    assert.equal(submissions,1,'Submit new programs once, even before the first draw')
     assert.equal(warmed(),0,'Shader locations were requested while the linker was busy')
     const obsolete=fresh[4]
     renderer.info.programs.splice(renderer.info.programs.indexOf(obsolete),1)
@@ -53,6 +56,7 @@ try {
     renderer.info={programs:[]}
     gl.getExtension=()=>null
     for(let i=0;i<23;i++)approach()
+    assert.equal(submissions,2,'Restored programs must be submitted again')
     assert.equal(renderer.maps,2,'Context restoration stranded the noise field in a stale context')
     assert.equal(warmed(),fresh.length,'A context without parallel compilation missed the warm-up')
     site.dispose()

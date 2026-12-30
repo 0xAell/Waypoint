@@ -1,3 +1,12 @@
+/** Offer a way to stay with the music if a driver cannot restore 3D. */
+export function offerListening(pane: HTMLElement) {
+  if (new URLSearchParams(location.search).has('listen')) return;
+  const link = document.createElement('a');
+  link.href = '?listen';
+  link.textContent = 'Listen without 3D';
+  pane.append(link);
+}
+
 /** Hold the simulation and the input map through a mobile app switch
  * or GPU reset. The player can resume from the same place and time. */
 export class GraphicsRecovery {
@@ -88,5 +97,6 @@ export class GraphicsRecovery {
     button.textContent = 'Reload from save';
     button.onclick = () => location.reload();
     this.pane.append(button);
+    offerListening(this.pane);
   }
 }

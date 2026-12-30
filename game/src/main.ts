@@ -49,7 +49,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { SoundCaptions } from './ui/sounds';
 import { Sound } from './core/audio';
-import { GraphicsRecovery } from './core/recovery';
+import { GraphicsRecovery, offerListening } from './core/recovery';
 import { FrameBudget } from './core/budget';
 import { Controller } from './core/controller';
 import { Input } from './core/input';
@@ -64,6 +64,7 @@ import { readPassport } from './waypoint/passport';
 import { Postmarks } from './waypoint/postmarks';
 import './waypoint/brand.css';
 import './waypoint/welcome.css';
+import { listeningSeat } from './waypoint/listening';
 import './waypoint/passport.css';
 
 const boot = async () => {
@@ -72,12 +73,24 @@ const boot = async () => {
   await Promise.allSettled([findLibraries(), ...['500', '600', '700', '800'].map((w) => document.fonts.load(`${w} 40px "Barlow Condensed"`))]);
 
   const canvas = document.getElementById('view') as HTMLCanvasElement;
-  const context = canvas.getContext('webgl2', { antialias: false, powerPreference: 'high-performance', alpha: false });
+  const platform = document.getElementById('platform')! as HTMLElement & { boardingContext?: AudioContext; firstSong?: FirstSong };
+  // Some managed devices disable accelerated graphics entirely. Preserve
+  // the single Play gesture, the same recording and the same clock there.
+  const listening = new URLSearchParams(location.search).has('listen');
+  let context: WebGL2RenderingContext | null = null;
+  if (!listening) {
+    try {
+      context = canvas.getContext('webgl2', {
+        antialias: false, powerPreference: 'high-performance', alpha: false,
+      });
+    } catch {
+      // Managed browsers can deny a graphics context with a security error.
+    }
+  }
   if (!context) {
-    failed('Waypoint needs WebGL 2. Enable hardware acceleration or try a newer browser.');
+    listeningSeat(platform, listening, message => failed(message, false));
     return;
   }
-  const platform = document.getElementById('platform')! as HTMLElement & { boardingContext?: AudioContext; firstSong?: FirstSong };
   const hud = new Hud();
   const audio = new Sound();
   const captions = new SoundCaptions();
@@ -843,12 +856,13 @@ const boot = async () => {
   }
 };
 
-function failed(message: string) {
+function failed(message: string, graphics = true) {
   const screen = document.getElementById('problem')!;
   screen.hidden = false;
   screen.innerHTML = '<div><strong>Waypoint</strong><p></p><button class="btn primary">Reload</button></div>';
   screen.querySelector('p')!.textContent = message;
   screen.querySelector('button')!.onclick = () => location.reload();
+  if (graphics) offerListening(screen.querySelector('div')!);
 }
 
 void boot().catch((err) => {

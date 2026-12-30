@@ -1,12 +1,14 @@
 # Waypoint
 
-[**Play in your browser**](https://0xaell.github.io/Waypoint/) · [Watch the trailer](https://0xaell.github.io/Waypoint/film/) · [Download for offline play](https://github.com/0xAell/Waypoint/releases/download/v0.1.1232/Waypoint.zip) · [Song and film catalog](../README.md#watch-the-films)
+[**Play in your browser**](https://0xaell.github.io/Waypoint/) · [Watch the trailer](https://0xaell.github.io/Waypoint/film/) · [Download for offline play](https://github.com/0xAell/Waypoint/releases/download/v0.1.1233/Waypoint.zip) · [Song and film catalog](../README.md#watch-the-films)
 
 ## One bus, three ways to travel
 
 Press **Play**. You’ll hear *In the Last Days of December* as the bus turns onto Calendar Road. The man at the wheel is Silas March, a relief driver who happens to be a ghost. Click the cassette player under a TV or press **N** to pick another record. **Drive** takes you to the wheel. **Beyond row 12** takes you to Clock Market in the back of the same bus.
 
 Open the map marked **On board** for the timetable, your passport, controls and settings. Choose **Lantern Arcade** for an endless walk among the record posters. Select a poster to change the music without going back to the front.
+
+If your browser blocks WebGL 2, **Play** opens the [listening edition](https://0xaell.github.io/Waypoint/?listen). It pairs all 89 recordings with the same English captions and photographs of their worlds. Driving and exploring on foot need 3D graphics.
 
 | At the wheel | At the window | Down the aisle |
 | --- | --- | --- |
@@ -30,7 +32,7 @@ The stereo plays [89 catalogue recordings](docs/music.md), about four hours and 
 
 ## Drive Manhattan
 
-**[Drive Museum Mile](https://0xaell.github.io/Waypoint/#13M)** · [Try the wheel](https://0xaell.github.io/Waypoint/#wheel) · [Watch the trailer · 1m 28s](https://0xaell.github.io/Waypoint/through/) · [Ride the Grand tour](https://0xaell.github.io/Waypoint/#ride/13L/tour/limited) · [Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1232/Waypoint.zip) · [Field guide · 12 pages](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/through-service-field-guide.pdf)
+**[Drive Museum Mile](https://0xaell.github.io/Waypoint/#13M)** · [Try the wheel](https://0xaell.github.io/Waypoint/#wheel) · [Watch the trailer · 1m 28s](https://0xaell.github.io/Waypoint/through/) · [Ride the Grand tour](https://0xaell.github.io/Waypoint/#ride/13L/tour/limited) · [Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1233/Waypoint.zip) · [Field guide · 12 pages](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/through-service-field-guide.pdf)
 
 [![A Fifth Avenue shift from the curb to the cab and out beyond Manhattan, captured in Waypoint](docs/media/through-service.webp)](https://0xaell.github.io/Waypoint/through/)
 
@@ -98,7 +100,7 @@ Press **Y** to visit Pip in the Long Aisle while March works the route. The [dep
 
 ## Play offline or build locally
 
-The [standalone ZIP](https://github.com/0xAell/Waypoint/releases/download/v0.1.1232/Waypoint.zip) includes the game, typefaces, voices, effects and all 89 songs. Extract the entire ZIP. Keep the `Records` folder beside `Waypoint.html` and open the HTML file in a WebGL 2 browser. Saves stay local to your browser and origin. Keep a story backup before moving devices. The Manhattan checkpoint stays in the original browser. Export your driving records separately.
+The [standalone ZIP](https://github.com/0xAell/Waypoint/releases/download/v0.1.1233/Waypoint.zip) includes the game, typefaces, voices, effects and all 89 songs. Extract the entire ZIP. Keep the `Records` folder beside `Waypoint.html` and open the HTML file in a WebGL 2 browser. Saves stay local to your browser and origin. Keep a story backup before moving devices. The Manhattan checkpoint stays in the original browser. Export your driving records separately.
 
 Use Node 24 and npm. The game is written in TypeScript with Three.js and Vite.
 
@@ -124,7 +126,9 @@ npm run dev
 | `npm run test:simulation` | Run the deterministic simulation and geometry checks. |
 | `npm run test:streets` | Exercise the city, cab, passengers and other worlds in muted Chromium. |
 | `npm run test:trailer` | Check the cinema pages, captions and playable scene links in a muted browser. |
-| `npm run test:records` | Decode all 89 recordings and check the caption timeline in a muted browser. |
+| `npm run test:launch -- chromium preview --no-webgl --touch` | Test the listening edition, subtitles and stereo on a phone with graphics disabled. |
+| `npm run test:records` | Decode all 89 recordings, check the caption timeline and measure each track through the game mixer in memory. |
+| `npm run test:records -- chromium --continuous` | Advance the playback clock in 1/60 s steps through all 89 recordings, 3,784 English cues and 88 automatic transitions. Check window views and listening stamps without seeking or sending sound to a speaker. |
 | `npm run test:ride -- --all` | Test the Play button, physical cassette deck, arcade and all 89 worlds in one service. |
 | `npm run test:portable` | Build the offline HTML and its Records folder, then exercise it with HTTP disabled. |
 | `npm run archive` | Use Python 3 to check the public audio and numbered photographs against the downloadable build and create `offline/Waypoint.zip`. |
@@ -132,4 +136,4 @@ npm run dev
 
 [Through Service notes and footage](docs/through-service.md) · [Survey and measurements](docs/manhattan.md) · [Collision model](docs/physics.md) · [Project history](docs/progress.md) · [Next development tickets](docs/roadmap.md) · [Credits and notices](public/licenses/)
 
-[Latest game](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1232) · [Lighting film](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1230) · [Earlier films and field guides](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1229) · [Source and media notes](NOTICE.md)
+[Latest game](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1233) · [Lighting film](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1230) · [Earlier films and field guides](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1229) · [Source and media notes](NOTICE.md)
