@@ -18,8 +18,8 @@
     <link rel="icon" type="image/png" sizes="192x192" href="./waypoint-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="./waypoint-180.png" />
     <link rel="manifest" href="./app.webmanifest" />
-    <script type="module" crossorigin src="./assets/index-yZyKxJGy.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-vO3X1HTo.css">
+    <script type="module" crossorigin src="./assets/index-BHOCcv-p.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CZAqIaI5.css">
   </head>
   <body>
     <img hidden loading="lazy" fetchpriority="low" data-riders src="./riders.webp" alt="" />
@@ -102,31 +102,39 @@
           play.click();
         }
       });
+      // Fetch the same verified side whether Play is pressed before
+      // or after the 3D scene is ready. Begin reading during city setup.
+      platform.reserveOpening = () => {
+        if (location.protocol === 'file:') return;
+        const url = './pressings/117.mp3?v=e3d34919ceec';
+        const request = new AbortController();
+        const timer = setTimeout(() => request.abort(), 25000);
+        const response = fetch(url, { signal: request.signal, mode: 'same-origin', redirect: 'error' }).catch(() => null);
+        const body = response.then(r => r?.ok && !r.headers.get('content-type')?.includes('text/html')
+          ? r.arrayBuffer() : null).catch(() => null);
+        return { url, request, response, body, timer };
+      };
       platform.addEventListener('click', function (event) {
         if (!event.target.closest('[data-choice]') || this.dataset.choice) return;
         play.setAttribute('aria-busy', 'true');
         play.querySelector('span').textContent = 'Boarding';
         this.dataset.choice = 'wp-play';
-        if (location.protocol !== 'file:') {
-          // Carry this exact request into the player. A preload hint can
-          // fetch a second copy on browsers with a separate preload cache.
-          const url = './pressings/117.mp3?v=e3d34919ceec';
-          const request = new AbortController();
-          const timer = setTimeout(() => request.abort(), 25000);
-          const response = fetch(url, { signal: request.signal, mode: 'same-origin', redirect: 'error' }).catch(() => null);
-          this.firstSong = { url, request, response, timer };
-        }
+        this.firstSong = this.reserveOpening();
         // An early tap can precede the main script. Unlock one silent
         // context in the gesture and let the mixer adopt it at boarding.
         if ((event.isTrusted || navigator.userActivation?.isActive) && typeof AudioContext !== 'undefined') {
+          let muted = false;
           try {
             const profile = JSON.parse(localStorage.getItem('waypoint-profile-v1') || 'null');
             const prefs = JSON.parse(localStorage.getItem('waypoint-preferences-v1') || 'null');
-            if (!profile?.settings?.muted && prefs?.mix?.overall !== 0) {
+            muted = !!profile?.settings?.muted || prefs?.mix?.overall === 0;
+          } catch { /* Storage can be unavailable in private browsing. */ }
+          if (!muted) {
+            try {
               this.boardingContext ??= new AudioContext();
               this.boardingContext.resume().catch(() => {});
-            }
-          } catch { /* A subsequent gesture can unlock sound. */ }
+            } catch { /* A subsequent gesture can unlock sound. */ }
+          }
         }
       });
     </script>
