@@ -4,9 +4,12 @@ import {landing} from './shopfronts'
 /** One opaque batch for the panes, including the dark ones. The positions
  * of their four corners supply both a room number and local coordinates.
  * A street address survives instance sorting in mirrors and wet paving. */
-export function roomGlass(w:World,bays:number,bright:number,power?:(w:World)=>number){
+export function roomGlass(w:World,layout:number|'cottage',bright:number,power?:(w:World)=>number){
+  // Cottage glass shares the existing apartment program. A zero-bay
+  // facade uses the proportions of a kitchen, attic and two returns.
+  const bays=layout==='cottage'?0:layout
   const mat=w.lens(power??(()=>1))
-  mat.customProgramCacheKey=()=>'album-homes-3'
+  mat.customProgramCacheKey=()=>'album-homes-4'
   mat.onBeforeCompile=shader=>{
     const {seconds,skyline,highSky}=w.brush
     Object.assign(shader.uniforms,{seconds,skyline,highSky,bayCount:{value:bays},
@@ -17,8 +20,9 @@ export function roomGlass(w:World,bays:number,bright:number,power?:(w:World)=>nu
     `+shader.vertexShader.replace('#include <color_vertex>',/*glsl*/`
       #include <color_vertex>
       #ifdef USE_INSTANCING
-        bool shop=position.y<3.54;
-        bool side=!shop&&abs(position.z)<5.8;
+        bool cottage=bayCount==0.;
+        bool shop=!cottage&&position.y<3.54;
+        bool side=!shop&&abs(position.z)<(cottage?3.:5.8);
         bool rear=position.z < -5.8;
         float axis=side?position.z:position.x;
         float pitch=side?3.27:3.04;
@@ -27,6 +31,21 @@ export function roomGlass(w:World,bays:number,bright:number,power?:(w:World)=>nu
         float row=shop?-1.:floor((position.y-3.54)/2.94);
         vec2 centre=vec2((bay-.5*(cols-1.))*pitch,shop?1.876:5.01+2.94*row);
         vec2 size=shop?vec2(2.54,2.36):side?vec2(1.67,1.68):rear?vec2(1.52,1.64):vec2(1.72,1.79);
+        if(cottage){
+          bool centrePane=!side&&abs(position.x)<.67;
+          bool upper=position.y>3.;
+          row=upper?1.:0.;
+          if(centrePane){
+            // Loft roofs use the full second storey.
+            bay=1.;
+            centre=vec2(0.,upper?(position.y>5.62?6.76:4.64):2.13);
+            size=upper?vec2(.91,1.06):vec2(.73,.78);
+          }else{
+            bay=2.*step(0.,axis);
+            centre=vec2(sign(axis)*(side?1.79:2.44),side?2.04:upper?4.51:2.06);
+            size=side?vec2(1.27,1.32):upper?vec2(1.19,1.41):vec2(1.34,1.48);
+          }
+        }
         vec2 st=.5+(vec2(axis,position.y)-centre)/size;
 
         vec2 house=floor(instanceMatrix[3].xz+.5);
@@ -41,8 +60,15 @@ export function roomGlass(w:World,bays:number,bright:number,power?:(w:World)=>nu
         // A dim landing light remains on after the street shops close.
         if(shop&&bay==lobby)lamp=max(lamp,.31);
         vec3 wash=tint>.85?vec3(.36,.62,.91):vec3(.98,.37,.14);
-        vColor.rgb=mix(vColor.rgb,wash,(shop&&bay==lobby?.17:.61)*step(.68,tint));
-        vColor.rgb*=lamp*(.53+.77*fract(tint*6.67));
+        if(cottage){
+          // Amber oil and cooler wax in neighbouring rooms. Keep authored
+          // fades on every pane, including the one light under the gable.
+          vColor.rgb*=mix(vec3(1.,.75,.49),vec3(1.,1.1,1.38),tint)
+                     *(.79+.43*fract(tint*6.67));
+        }else{
+          vColor.rgb=mix(vColor.rgb,wash,(shop&&bay==lobby?.17:.61)*step(.68,tint));
+          vColor.rgb*=lamp*(.53+.77*fract(tint*6.67));
+        }
         paneRoom=vec4(st,furniture,shop?1.:0.);
 
         // The curtains hang just inside the sash. A lamp or a person

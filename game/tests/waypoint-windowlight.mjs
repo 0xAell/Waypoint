@@ -64,7 +64,10 @@ test('The lit path and shadow follow every cottage on both grades without a seco
         const target = new Vector3(uv.getX(i), 0, uv.getY(i)).applyMatrix4(pin.matrix);
         target.y = elevation(target.z) + 0.17 - drop('snow');
         assert.ok(target.distanceTo(actual) < 0.00016, 'Light skirt must follow the exact slope');
-        assert.ok(actual.z >= block.n && actual.z <= block.s, 'A light patch cannot bridge a change in grade');
+        assert.ok(
+          actual.z >= block.n && actual.z <= block.s,
+          'A light patch cannot bridge a change in grade',
+        );
       }
     }
     assert(uphill > 20 && downhill > 20, 'Test both edges of the great lawn');
@@ -90,4 +93,40 @@ test('The lit path and shadow follow every cottage on both grades without a seco
       'Snow follows the brightening and dimming windows',
     );
     assert.equal(read(12), early, 'Seeking recovers the path without a stale bloom');
+  }));
+
+test('Cottages have furnished rooms, matched light strings and a door lamp on every block', () =>
+  district((w, parts) => {
+    const mesh = name => w.site.root.getObjectByName(name);
+    const glass = mesh('Eaves and shutters · lamps');
+    const lamps = mesh('December eaves · lamps');
+    assert.equal(
+      glass.material.customProgramCacheKey(),
+      mesh('Lived-in terraces · lamps').material.customProgramCacheKey(),
+      'Run the same room shader as the apartment glass',
+    );
+    assert.ok(lamps?.isInstancedMesh, 'Missing the porch circuit');
+    assert.equal(parts.get('December eaves').length, parts.get('Eaves and shutters').length);
+    for (const [i, pin] of parts.get('December eaves').entries()) {
+      assert(pin.matrix.equals(parts.get('Eaves and shutters')[i].matrix), 'A light detached from its gable');
+    }
+    const p = lamps.geometry.attributes.position;
+    let bulbs = 0,
+      back = 0,
+      below = 0;
+    for (let i = 0; i < p.count; i++) {
+      const x = Math.abs(p.getX(i)),
+        y = p.getY(i),
+        z = p.getZ(i);
+      if (y < 2.91) {
+        below++;
+        assert(x > 0.77 && x < 1.38 && z > 3.47, 'The door panes must stay clear');
+      } else if (z > 3) {
+        const underside = 6.68 - 0.75 * x;
+        assert(y < underside && y > underside - 0.81, 'String must follow the slope beneath the snow');
+        bulbs++;
+      } else back++;
+    }
+    assert(bulbs > 90 && below > 24 && back > 0, 'There should be porch, eave and return lights');
+    assert.ok(p.count < 2100, 'One small instanced circuit');
   }));

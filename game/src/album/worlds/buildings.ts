@@ -38,7 +38,7 @@ export function cottages(w:World,pins:Pin[],o:Cottage){
   const white=o.trim??cream
   const heat=o.light??0xffba57
   const eave=o.loft?5.83:3.71,peak=eave+2.97
-  const emission=o.power?w.lens(o.power):undefined
+  const emission=roomGlass(w,'cottage',1,o.power)
   w.piece('Eaves and shutters',pins,(b,l)=>{
     b.box(8.03,1.11,6.83,0x5c5451,[0,-.119,0])
     b.box(7.93,eave-.26,6.76,o.face,[0,(eave+.27)*.5,0])
