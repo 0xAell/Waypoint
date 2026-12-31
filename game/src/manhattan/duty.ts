@@ -140,9 +140,10 @@ export class Duty {
  activityTime=0
  flash=''
  flashTime=0
- private displayLine?: readonly [string,string]
+ private displayLine?: readonly [string,string] | 'courtesy'
+ get courtesy(){return this.flashTime>0 && this.displayLine==='courtesy'}
  get deskText(){
-    if(this.flashTime>0 && !this.relief.operating && this.voyage.performance)return this.displayLine
+    if(this.flashTime>0 && this.displayLine!=='courtesy' && !this.relief.operating && this.voyage.performance)return this.displayLine
  }
  report=''
  reportTime=0
@@ -327,7 +328,7 @@ export class Duty {
       note:this.notes.discovered&&this.notes.kind!=='quiet'?this.notes.kind:undefined,
       leaf:invites.indexOf(this.notes.story),collected:this.notes.clues,caseSolved:this.notes.solved,favor:this.notes.asked,helped:this.notes.helped}
  }
- notice(message:string,seconds=3,displayLine?:readonly [string,string]){
+ notice(message:string,seconds=3,displayLine?:readonly [string,string] | 'courtesy'){
     this.flash=message;this.flashTime=seconds;this.displayLine=displayLine
  }
  hold(){

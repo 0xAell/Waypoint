@@ -49,7 +49,7 @@ export class ReliefDriver {
       d.model.doorTarget = 1;
       d.gear.door();
     }
-    d.notice('Mr. March has the wheel', 2.4);
+    d.notice('Mr. March has the wheel', 2.4,'courtesy');
     return true;
   }
 
@@ -59,7 +59,7 @@ export class ReliefDriver {
     this.exitRequested = false;
     this.clearFor = this.stalled = 0;
     d.queued = false;
-    d.notice(!d.circulate && d.index === d.stages && d.parked ? 'Last stop · close the doors to sign off' : 'You have the wheel', 2.4);
+    d.notice(!d.circulate && d.index === d.stages && d.parked ? 'Last stop · close the doors to sign off' : 'You have the wheel', 2.4,d.circulate?'courtesy':undefined);
     return true;
   }
 

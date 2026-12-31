@@ -210,7 +210,7 @@
 #manhattan.night-service:not(.night-guide) .ms-road.touch-road .ms-footbuttons:not(:has(button:not([hidden]):is([data-city=doors],[data-city=finish-ride],[data-city=remind]))) {display:none}
 /* The run box carries short responses at the wheel. Retain the whole
    message in the status region for assistive technology. */
-#manhattan.night-service:not(.night-guide) .ms-road:not(.open-desk,.leaning) .ms-note.on-desk {
+#manhattan.night-service:not(.night-guide) .ms-road:not(.open-desk,.leaning) :is(.ms-note.on-desk,.ms-flash.courtesy) {
   width:1px;height:1px;clip-path:inset(50%);overflow:hidden;padding:0;white-space:nowrap;
 }
 #manhattan.night-service:not(.night-guide) :is(.ms-note,.ms-flash) {
@@ -237,7 +237,7 @@
 /* On glass the rim is the steering control. Leave the road and the
    walkway clear. The optional full guide restores the old button pad. */
 #manhattan.night-service:not(.night-guide) .ms-road.touch-road:not(.open-desk,.leaning)
- :is(.ms-pad,.ms-steer,.ms-instruments,.ms-commands) {display:none!important}
+ :is(.ms-pad,.ms-steer,.ms-instruments,.ms-commands,.ms-footbuttons.physical [data-city=doors]) {display:none!important}
 #manhattan.night-service:not(.night-guide) .ms-road.touch-road .ms-go {
   align-items:end;
   gap:clamp(11px,2.1vmin,22px);

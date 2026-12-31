@@ -198,6 +198,10 @@ export class Cab {
       const flash=d.flashTime>0?d.flash:d.activityTime>0&&!outside?d.activity:''
       this.set('walkNote',flash)
       this.get('.ms-flash').hidden=!flash
+      this.get('.ms-flash').classList.toggle('courtesy',d.courtesy)
+      // All three are large touch targets on the coach itself.
+      this.get('.ms-footbuttons').classList.toggle('physical',outside?prompt==='Board bus':
+        !foot.sitting&&(foot.front||prompt==='Sit down'))
       this.set('foothelp',touch?'Drag to look around':outside?'WASD walk   ·   Shift run   ·   '+bindings.name('Z')+' guide   ·   V hide':'WASD walk   ·   Drag to look   ·   C turn   ·   V hide')
       const c=this.get('.ms-utility [data-city=camera]')
       c.hidden=outside
@@ -337,7 +341,7 @@ export class Cab {
     const note=d.flashTime>0?d.flash:d.activityTime>0&&packet.hidden?d.activity:''
     this.set('note',note)
     this.message.hidden=!note
-    this.message.classList.toggle('on-desk',!!d.deskText)
+    this.message.classList.toggle('on-desk',!!d.deskText||d.courtesy)
     this.get('[data-city=assist]').setAttribute('aria-pressed',String(wheel&&!school))
     this.get('[data-city=course]').setAttribute('aria-pressed',String(training&&!school))
     this.get('[data-city=slow]').setAttribute('aria-pressed',String(d.setBrake))

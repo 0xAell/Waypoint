@@ -342,7 +342,7 @@ export class Foot {
       r = d.relief;
     if (r.exitRequested) {
       r.exitRequested = false;
-      d.notice('Staying aboard', 1.26);
+      d.notice('Staying aboard', 1.26,'courtesy');
       return;
     }
     if (d.status === 'closing') {
@@ -363,7 +363,7 @@ export class Foot {
     else if (!r.atDoor(d))
       d.notice(
         d.status === 'approach' ? 'Mr. March will pull in where it’s clear' : 'Let the passengers through first',
-        2.47,
+        2.47,d.status==='approach'?'courtesy':undefined,
       );
     this.leave(input);
   }
@@ -383,7 +383,7 @@ export class Foot {
     this.height = deck;
     this.lift = 0;
     input.clear();
-    d.notice('Mr. March will wait here', 2.87);
+    d.notice('Mr. March will wait here', 2.87,'courtesy');
   }
   private board(input: Input) {
     if (this.path || !this.walk.canBoard || !this.d.relief.board()) return;
@@ -395,7 +395,7 @@ export class Foot {
     this.reset();
     this.path = -1;
     input.clear();
-    this.d.notice('Back on board', 1.23);
+    this.d.notice('Back on board', 1.23,'courtesy');
   }
   private freeLook() {
     if (this.returning) this.seated = undefined;

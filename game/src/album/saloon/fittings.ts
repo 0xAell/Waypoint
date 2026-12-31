@@ -7,6 +7,7 @@ import { Grip } from '../../core/grip';
 import { damp } from '../../core/math';
 import type { Duty } from '../../manhattan/duty';
 import { rearPost } from '../stereo/mount';
+import { StepPost } from './stepPost';
 import { screenFor } from './screens';
 
 type Act = 'stop' | 'door' | 'scenery' | 'relief' | 'alight';
@@ -100,6 +101,12 @@ function fitting(kind: Act, label: string) {
     g.textAlign='center';g.textBaseline='middle';
     g.fillStyle='#fff2c6';g.font='bold 99px Arial, sans-serif';g.fillText(label,w/2,h*.54,w-26);
   });
+  const cancel = rail ? canvasTexture(384,128,(g,w,h)=>{
+    g.fillStyle='#3e2115';g.fillRect(0,0,w,h);
+    g.strokeStyle='#f9bf64';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);
+    g.fillStyle='#ffd193';g.font='bold 100px Arial, sans-serif';g.textBaseline='middle';g.textAlign='center';
+    g.fillText('CANCEL',w/2,h*.54,w-24);
+  }):undefined;
   const legend = new T.MeshBasicMaterial({map:face, toneMapped:false});
   const signs=new T.PlaneGeometry(w-.025,(w-.025)/3);
   const bulb = new T.SphereGeometry(.005,10,6);
@@ -131,9 +138,12 @@ function fitting(kind: Act, label: string) {
   };
   return {
     create,
-    tell(on:boolean){glow.color.copy(on?lamp:off)},
+    tell(on:boolean){
+      glow.color.copy(on?lamp:off);
+      if(cancel)legend.map=on?cancel:face;
+    },
     dispose(){
-      geometry.dispose();keyGeometry.dispose();face.dispose();legend.dispose();
+      geometry.dispose();keyGeometry.dispose();face.dispose();cancel?.dispose();legend.dispose();
       signs.dispose();bulb.dispose();glow.dispose();other?.dispose();alt?.dispose();
     },
   };
@@ -148,6 +158,7 @@ export class RideButtons {
     stop:fitting('stop','STOP'), alight:fitting('alight','EXIT'), door:fitting('door','DOORS'),
     scenery:fitting('scenery','TOUR'), relief:fitting('relief','RELIEF'),
   };
+  readonly post:StepPost;
   private readonly stand:T.Mesh;
   private readonly ray=new T.Raycaster();
   private readonly screen=new T.Vector2();
@@ -170,11 +181,14 @@ export class RideButtons {
       else if(kind!=='alight')p.root.scale.setScalar(.9);
       this.parent.add(p.root);
       this.pads.push(p);
+      return p;
     };
     pad('stop','Rear stop',[-rearPost.x,1.62,rearPost.z],2.68);
     pad('stop','Aisle stop',[.574,1.655,2.722],-1.78);
     pad('stop','Centre stop',[.814,1.63,-.793],-.98);
     pad('stop','Front stop',[1.114,1.615,-2.723],-1.74);
+    const post=pad('stop','Step request',[1.138,1.677,-3.774],-1.24);
+    this.post=new StepPost(post.root);
     // One bank of three switches, bolted through the desktop. The pitch
     // follows the instrument binnacle, clear of the lyric glass on its right.
     const anchor:XYZ=[-.276,1.394,-5.044], yaw=-.48, pitch=-.36;
@@ -251,6 +265,7 @@ export class RideButtons {
     const city=d.voyage.sceneryChoice.cityOnly;
     this.parts.door.tell(d.model.stepwells.frontTarget>0||d.model.stepwells.rearTarget>0);
     this.parts.stop.tell(d.relief.exitRequested);
+    this.post.update(d);
     this.parts.alight.tell(d.relief.exitRequested || d.status==='curb');
     this.parts.relief.tell(d.relief.operating);
     for(const pad of this.pads){
@@ -327,6 +342,7 @@ export class RideButtons {
     for(const {root} of this.pads)root.removeFromParent();
     this.stand.removeFromParent();
     this.stand.geometry.dispose();
+    this.post.dispose();
     for(const kit of Object.values(this.parts))kit.dispose();
     this.pads.length=0;
   }

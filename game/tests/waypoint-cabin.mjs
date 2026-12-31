@@ -204,7 +204,7 @@ test('The TVs retain their cast marks. Only one cabinet serves the entire coach'
     const shell = body.getObjectByName('Saloon receivers');
     const {machine,opening}=receivers.stereo;
     const { pads, stand } = receivers.buttons;
-    assert.deepEqual(pads.map(p=>p.kind),['stop','stop','stop','stop','door','scenery','relief','alight']);
+    assert.deepEqual(pads.map(p=>p.kind),['stop','stop','stop','stop','stop','door','scenery','relief','alight']);
     const buttons = new Set([stand,...pads.map(p=>p.root)]);
     for (const button of buttons) assert.equal(button.parent,root);
     const warm=root.getObjectByName('Last reading light');
