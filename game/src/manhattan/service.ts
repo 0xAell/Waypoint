@@ -279,6 +279,13 @@ export class Manhattan {
       if(!d.foot.walk.active)return cabin?.hit(s.camera,e.clientX,e.clientY)
    }
    let finger:PointerEvent|undefined
+   type Paper=import('../album/saloon/pocket').Paper
+   const paper=(hit:Paper)=>{
+     const cabin=this.night.saloon
+     if(!cabin||!this.live||this.night.stereo?.open)return
+     const punch=cabin.transfer(hit)
+     this.sound.fx(punch?'stamp':'paper',punch?1:.93)
+   }
    let pressed:ReturnType<typeof onGlass>
    const lift=()=>{
       if(typeof pressed==='object')pressed.touch=false
@@ -287,6 +294,15 @@ export class Manhattan {
    this.input.foregroundTap=e=>{
       if(finger!==e)return false
       const buttons=this.night.saloon?.cabinets.buttons, d=this.duty
+      if(pressed==='take-guide'||pressed==='flip-guide'||
+         pressed==='ride-front'||pressed==='ride-step'||pressed==='ride-rear'){
+        const hit=pressed
+        const cabin=this.night.saloon
+        return cabin?.hold(hit!=='take-guide',()=>{
+          lift()
+          if(cabin===this.night.saloon)paper(hit==='take-guide'?hit:'flip-guide')
+        })??true
+      }
       if(typeof pressed==='object'&&pressed.kind==='scenery'&&buttons&&this.street&&d){
         return buttons.lever(this.street.camera,pressed,d,()=>{
           lift()
@@ -351,6 +367,7 @@ export class Manhattan {
               if(!d.relief.exitRequested)this.act('exit')
               return
             }
+            if(typeof hit==='string')return paper(hit)
             cabin.cabinets.buttons.press(hit,d)
             this.sound.play('relay')
             if(hit.kind==='stop'||hit.kind==='alight')this.act('exit')
@@ -658,6 +675,13 @@ export class Manhattan {
     if(this.live&&this.night.rail?.expanded&&key==='pause')return this.night.rail.stow()
     const rear=this.night.saloon?.cabinets.stereo
     const foot=this.duty?.foot
+    const pocket=this.night.saloon?.cabinets.pocket
+    if(this.live&&pocket&&(pocket.active||pocket.chosen)&&
+        (key==='pause'||key==='enter'||key==='doors')){
+      pocket.drop()
+      this.sound.fx('paper',.85)
+      return
+    }
     if(this.live&&this.duty&&this.night.active){
        const d=this.duty
        if(key==='board-step')return d.foot.use(key,this.input)

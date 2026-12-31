@@ -363,7 +363,7 @@ export class NightService {
     this.answered = true;
     if (!this.wish && this.frame?.number === 119) this.wish = new Dandelion(c.duty!.model);
     this.wish?.update(this.frame, this.travelers!.guest, reduced, this.slip && laidOut ? relief : 0);
-    this.saloon!.update(
+    const transfer=this.saloon!.update(
       this.frame,
       dt,
       reduced,
@@ -374,6 +374,7 @@ export class NightService {
       this.wish?.subject,
       this.conductor.farewell,
     );
+    if(transfer&&c.live&&!clean&&!this.stereo?.open&&!this.rail?.expanded)c.act(transfer);
     c.cab.root.classList.toggle('night-on', this.playing);
     c.cab.root.classList.toggle('night-guide', this.rail!.instruments);
     c.cab.root.classList.toggle('night-seated', this.saloon!.seated);

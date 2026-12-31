@@ -244,7 +244,7 @@ export class ReadingRoom {
        (this.photo?x>innerWidth*.83:x<innerWidth*.17))this.photo=!this.photo;
     else this.close();
   }
-  step(dt:number,camera:T.PerspectiveCamera,reduced:boolean){
+  step(dt:number,camera:T.PerspectiveCamera,reduced:boolean,clock:number){
     const s=this.pages,v=this.volume;
     if(!s||!v)return;
     if(!this.held){
@@ -283,6 +283,7 @@ export class ReadingRoom {
     s.ribbon.rotation.x=.16+.29*Math.sin(u*Math.PI);
     s.hands.root.visible=true;
     s.hands.set(u,b.h,b.w,this.focus,z-.229*Math.sin(yaw),camera);
+    s.hands.watch.set(clock);
     s.root.updateMatrixWorld(true);
   }
 }

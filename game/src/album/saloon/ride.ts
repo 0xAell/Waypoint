@@ -13,7 +13,7 @@ import type { Aisle } from './aisle';
 import { width } from './cabinet';
 import { screenFor } from './screens';
 
-export type Look = 'screen' | 'window' | 'auto' | 'free' | 'guest' | 'detail';
+export type Look = 'screen' | 'window' | 'auto' | 'free' | 'guest' | 'detail' | 'guide';
 type Pose = { yaw: number; tilt: number; fov: number };
 
 const standing = 2.047;
@@ -166,7 +166,7 @@ export class SeatRide implements SeatGuide {
     this.source.fov = this.fov;
     this.compose();
     const arc = this.target.yaw - this.source.yaw;
-    this.span = mode === 'free' ? .48 : .8 + .56 * Math.abs(this.viaFront ? arc : wrapAngle(arc));
+    this.span = mode === 'guide' ? 1.16 : mode === 'free' ? .48 : .8 + .56 * Math.abs(this.viaFront ? arc : wrapAngle(arc));
   }
 
   release() {
@@ -273,6 +273,14 @@ export class SeatRide implements SeatGuide {
     const { target, seat, screen } = this;
     const sign = Math.sign(seat.x);
     const ratio = aspect();
+    if(this.mode==='guide'){
+      target.yaw=sign*.074;
+      target.tilt=-.31;
+      // The folded guide is 27.4 cm wide, held naturally just ahead
+      // of the lap. Keep its edges clear of the frame as the phone turns.
+      target.fov=Math.atan(Math.max(.131,.158/ratio)/.307)*360/Math.PI;
+      return;
+    }
     const dx = this.end.x - screen.x;
     const dz = this.end.z - screen.z;
     const dy = screen.y - this.end.y;
@@ -332,7 +340,7 @@ export class SeatRide implements SeatGuide {
       this.tilt = lerp(lerp(source.tilt, -.135, leave), target.tilt, settle);
       this.fov = lerp(lerp(source.fov, wideLens(), leave), target.fov, settle);
     } else {
-      const t = this.span ? smooth(0, this.span, age - this.change) : 1;
+      const t = this.span ? smooth(this.mode==='guide'?.46:0, this.span, age - this.change) : 1;
       this.yaw = this.viaFront ? lerp(source.yaw, target.yaw, t) : turn(source.yaw, target.yaw, t);
       this.tilt = lerp(source.tilt, target.tilt, t);
       this.fov = lerp(source.fov, target.fov, t);

@@ -492,7 +492,7 @@ export class LanternArcade {
     }
     cam.updateMatrixWorld(true);
     this.bays.observe(dt,cam,reduced);
-    this.reading.step(dt,cam,reduced);
+    this.reading.step(dt,cam,reduced,this.sky.dials.time);
     if(dt>0&&here<-.44&&moved<0&&t.bay===0) {
       return {x:t.side,y:cam.position.y,z:-t.metres,yaw:this.pan,pitch:this.pitch,roll:0,fov:cam.fov,
         stride:{along:t.speed,across:p.vx,metres:p.stride,heel:p.phase%1},

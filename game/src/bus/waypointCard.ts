@@ -96,7 +96,7 @@ function avenue(c: Pen) {
   rect(16, 196, 864, 6, navy);
 }
 
-function imprint(c: Pen) {
+function imprint(c: Pen, tucked=true) {
   c.fillStyle = paper;
   c.fillRect(0, 0, 896, 672);
   avenue(c);
@@ -182,12 +182,18 @@ function imprint(c: Pen) {
   fold.addColorStop(1, '#fff6d800');
   c.fillStyle = fold;
   c.fillRect(429, 0, 38, 672);
+  if(!tucked){
+    label('Turn over for transfers   →', 448, 650, 31, bottle, 430);
+    return;
+  }
   const sill = c.createLinearGradient(0, 591, 0, 651);
   sill.addColorStop(0, '#381a1000');
   sill.addColorStop(1, '#381a10b8');
   c.fillStyle = sill;
   c.fillRect(0, 591, 896, 81);
 }
+
+export function unfolded(c:Pen) {imprint(c,false);}
 
 let print: T.MeshLambertMaterial | undefined;
 
@@ -196,6 +202,7 @@ let print: T.MeshLambertMaterial | undefined;
  * always behind the outer edge of the lip, out of the next rider's lap. */
 export function routeCards(parent: T.Group, seats: Placement[], bench: readonly number[]) {
   const p: number[] = [], uv: number[] = [], index: number[] = [];
+  const pockets: {center:T.Vector3;begin:number;end:number}[] = [];
   const cols = [0, .019, .25, .49, .5, .51, .75, .981, 1];
   const rows = [0, .25, .6, .976, 1];
   for (const [row, side, shift, slant] of [[1, -1, -.004, .005], [3, -1, .003, -.003],
@@ -204,6 +211,7 @@ export function routeCards(parent: T.Group, seats: Placement[], bench: readonly 
     const seat = seats.find(s => s.z === bench[row] && s.x * side > 0 && (Math.abs(s.x) > .7) === window);
     if (!seat) continue;
     const start = p.length / 3;
+    const begin=index.length;
     for (const v of rows) {
       // The pocket pushes the bottom out. Above it the paper relaxes
       // back against the varnished seat, stiffer at the centre fold.
@@ -235,6 +243,7 @@ export function routeCards(parent: T.Group, seats: Placement[], bench: readonly 
       uv.push(.01, .1, .01, .06);
       if (i) index.push(k - 2, k, k + 1, k - 2, k + 1, k - 1);
     });
+    pockets.push({center:new T.Vector3(seat.x+shift,seat.y+.89175,seat.z+.311),begin,end:index.length});
   }
   if (!p.length) return;
   const g = new T.BufferGeometry();
@@ -242,9 +251,10 @@ export function routeCards(parent: T.Group, seats: Placement[], bench: readonly 
   g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
   g.setIndex(index);
   g.computeVertexNormals();
-  print ??= new T.MeshLambertMaterial({ map: canvasTexture(896, 672, imprint) });
+  print ??= new T.MeshLambertMaterial({ map: canvasTexture(896, 672, g=>imprint(g)) });
   const guides = new T.Mesh(g, print);
   guides.name = 'Manhattan pocket guides';
   guides.receiveShadow = true;
   parent.add(guides);
+  return {guides,pockets};
 }

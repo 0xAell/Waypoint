@@ -5,6 +5,7 @@ import type { Guest } from '../travelers';
 import type { AlbumFrame, IntervalBoard, Farewell } from '../types';
 import { PictureShow } from './picture';
 import type { Shot } from './cuts';
+import type { Paper } from './pocket';
 import { Aisle } from './aisle';
 import { Cabinets } from './cabinet';
 import { SeatRide, type Look } from './ride';
@@ -49,6 +50,23 @@ export class AlbumSaloon {
 
   focus(camera:PerspectiveCamera,x:number,y:number) {
     if(!this.film.cutaway&&!this.duty.relief.exitRequested)return this.cabinets.focus(this.current,camera,x,y);
+  }
+
+  hold(flip:boolean,commit:()=>void) {
+    return this.current&&this.cabinets.pocket.grip(this.current,flip,commit);
+  }
+
+  transfer(hit:Paper) {
+    const sheet=this.cabinets.pocket;
+    if(!this.current?.inPlace)return;
+    if(hit==='take-guide'){
+      sheet.take(this.current);
+      if(sheet.active)this.look('guide');
+    } else if(sheet.active||sheet.chosen){
+      if(hit==='flip-guide')sheet.reverse=!sheet.reverse;
+      else if(hit==='stow-guide')sheet.drop();
+      else return sheet.punch(hit);
+    }
   }
 
   get neighbor() {
@@ -136,11 +154,13 @@ export class AlbumSaloon {
     this.cabinets.buttons.update(this.duty,dt,reduced);
     this.current?.visit(guest);
     this.cabinets.reading(this.current,dt,reduced);
+    const transfer=this.cabinets.pocket.step(this.current,dt,reduced,this.duty.clock);
     this.current?.listen(frame, dt, reduced, outlook);
     if (!this.seated || this.current?.looking !== 'auto' || reduced) this.directing = false;
     this.film.update(frame, this.directing && this.current?.inPlace ? shot : undefined, guest, seed);
     if (frame) this.cabinets.update(frame, dt, reduced, this.follow);
     else this.cabinets.city(this.duty, upcoming, card, dt, reduced);
+    return transfer;
   }
 
   dispose() {

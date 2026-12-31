@@ -45,6 +45,7 @@ export class BusModel {
   /** Passengers live here, in bus-local metres. */
   readonly cabin = new THREE.Group();
   readonly seats: Seat[] = [];
+  readonly guides: ReturnType<typeof routeCards>;
   readonly damage: CoachDamage;
   readonly press = new MetalPress();
   readonly windshield = new Windshield(this.body);
@@ -146,7 +147,7 @@ export class BusModel {
     this.body.add(this.keepsake.root, this.cutting.root);
 
     this.fittings = carriage(this.body, inside, this.seats);
-    if (urban) routeCards(this.body, this.seats, bench);
+    if (urban) this.guides=routeCards(this.body, this.seats, bench);
     this.mirrorLight = passengerWindows(this.body, this.seats, CABIN_LAYER);
     const fixtures = inside.mesh(matte);
     burnishRails(pack(fixtures.geometry));

@@ -14,6 +14,7 @@ import { windowBays } from '../../bus/saloon';
 import type { SeatRide } from './ride';
 import { Programme } from './programme';
 import { RideButtons } from './fittings';
+import { PocketGuide } from './pocket';
 import { RearAisle } from '../stereo/mount';
 import type { IntervalBoard, Farewell } from '../types';
 
@@ -173,6 +174,7 @@ export class Cabinets {
   readonly root = new T.Group();
   readonly stereo = new RearAisle(this.root);
   readonly buttons = new RideButtons(this.root);
+  readonly pocket: PocketGuide;
   private readonly panes: T.Object3D[] = [];
   private readonly tv = new Programme();
   private readonly reader = new Programme(true);
@@ -194,6 +196,7 @@ export class Cabinets {
   private readonly wick = new Float32Array(screens.length);
 
   constructor(private model: BusModel) {
+    this.pocket=new PocketGuide(model);
     model.rearLounge(true);
     this.root.name = 'Songs Between Stops';
     this.displays.name = 'Passenger televisions';
@@ -259,6 +262,8 @@ export class Cabinets {
   // another row or tap through the back of a hanging television.
   focus(view:SeatRide | undefined,camera:T.PerspectiveCamera,x:number,y:number) {
     if(!view?.inPlace)return;
+    const paper=this.pocket.hit(view,camera,x,y);
+    if(paper)return paper;
     this.pointer.set(2*x/innerWidth-1,1-2*y/innerHeight);
     this.ray.setFromCamera(this.pointer,camera);
     this.ray.far=3.54;
@@ -291,6 +296,7 @@ export class Cabinets {
   dispose() {
     this.model.rearLounge(false);
     this.stereo.dispose();
+    this.pocket.dispose();
     this.buttons.dispose();
     this.root.removeFromParent();
     this.displays.dispose();
