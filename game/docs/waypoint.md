@@ -10,16 +10,21 @@ Press **Play**. Silas March takes the wheel and *In the Last Days of December* s
 | --- | --- |
 | ![The jukebox to the left of the aisle](media/rear-aisle.jpg) | ![The red runner between two counters](media/lending-desk.jpg) |
 
+Once you’re seated, look down and tap the folded guide. Turn it over with a tap or **E**. The three tickets on the back take you to the wheel (**B**), the next safe stop (**Q**) or the long aisle (**Y**). Tap the ticket to punch it. **Esc** puts the guide away.
+
+![The three tickets on the back of the guide, held between Evelyn’s gloves.](media/midwinter-transfer.jpg)
+
 The small button at the top right opens **Ride controls**. Move the mouse to bring it back. **Options → Show guide** brings back the driving instruments. For larger captions you can switch on subtitles under **Lyrics**. The TV and dashboard keep their own English captions.
 
 ### Put on a record
 
 The bus has one jukebox. Walk up to it or choose **Rear aisle** from your seat.
 
-- Try **A** and then **3** on the cabinet for *Snow*. The levers turn the paper titles. A strip is also a button when you’re standing close enough.
-- Tap the glass or press **E** facing the jukebox to bring the lettering closer. Turn a page with the side levers, search for an artist or enter a code. The rack has nine places per letter and skips **I**. The last spot, **K9**, is empty.
-- In the close view, drag the record right or up to move forward and left or down to rewind. Release it to set the needle. A paused record stays paused.
-- To return to the music later, press **Y** in the coach to walk toward the rear. The recording keeps playing when you switch seats.
+- Tap the **Waypoint nameplate** or press **Z** at the cabinet to lean closer. Tap the plate again to straighten up.
+- Press **A**, then **3** on the raised keys for *Snow*. Pull a lever past the catch and release it to turn a page, or just tap it. A title strip plays that selection.
+- Tap the **W** on the grille to pause or resume. Drag around the record to move the needle. A quarter turn moves through a quarter of the song. If you start paused, the record stays paused.
+- Tap the **glass** or press **E** facing the machine for larger lettering. Turn the pages, search for an artist or enter a code. The rack has nine places per letter and skips **I**. The last spot, **K9**, is empty. **A2** plays the opening song again.
+- Press **Y** in the coach to walk toward the rear. The recording keeps playing when you switch seats.
 
 | The cabinet | The title strips |
 | --- | --- |
@@ -27,17 +32,19 @@ The bus has one jukebox. Walk up to it or choose **Rear aisle** from your seat.
 
 ### Follow the runner
 
-Pull a brass handle at either counter, then push it in. The drawers close when you walk away. Look for the books just before the high clock. Beyond it, a path winds above the rooftops.
+Pull a brass handle at either counter, then push it in. The drawers close when you walk away. Take a book from the shelves before the high clock. Swipe across the paper or tap a page corner to turn it. **Esc** puts it back. Beyond the clock, walk out onto the terrace. Tap the telescope and drag to look around. Pinch or scroll to zoom. Step away to go back to the runner.
 
-Walk with **WASD**, tap a poster to approach it or press **Space** to stroll. Each group of 89 prints covers the catalogue once. Tap a bench to sit. To head home, turn to the clock and walk under it, or tap the floor while facing back. **S** backs up. **Esc** takes you back to your seat. If you want to play as the courier, open **Storybook** in the arcade menu.
+Walk with **WASD**. Hold **Shift** to pick up the pace or press **Space** to stroll. Tap a poster to approach it. Each group of 89 prints covers the catalogue once. Tap a bench to sit. To head home, turn to the clock and walk under it, or tap the floor while facing back. **S** backs up. **Esc** takes you back to your seat. If you want to play as the courier, open **Storybook** in the arcade menu.
 
 [![The clock at the return to Line 13](media/clock.jpg)](https://0xaell.github.io/Waypoint/one-walk.mp4)
 
 ### Stepping outside
 
-Press the **STOP** button on a rail, choose **Get off** or press **Q**. March pulls in and waits for the passengers to clear the step. Let him brake and open the doors. On special stretches without a safe pavement, he continues to the next suitable stop.
+Pull the cord beside a window, press **STOP** on a rail or use **Q**. March pulls in and waits for the passengers to clear the step. Let him brake and open the doors. On special stretches without a safe pavement, he continues to the next suitable stop.
 
-Explore on foot with **WASD**. Drag to look around. The city and each song have their own walking areas. March waits at the curb, even if the recording changes. Face the open front door and walk up to it, or tap the door from nearby. From farther away use **Back to bus**.
+Explore on foot with **WASD**. Drag to look around. The city and each song have their own walking areas. March waits at the curb, even if the recording changes. Tap the bus to walk back, then tap the open front door to board. You can also walk up to the step yourself.
+
+**On [Calendar Road](midwinter.md)**, try the Night Office across the snow. Tap the door to walk inside, then the desk calendar to turn a page. A bench overlooks the skating pond at the end of the wooden path.
 
 | At the stop | Back aboard |
 | --- | --- |
@@ -46,6 +53,8 @@ Explore on foot with **WASD**. Drag to look around. The city and each song have 
 ### Take the wheel
 
 Press **B** or choose **Drive**. You walk up front and take over from March. Wait until you’re seated, then use **W** for power, **A/D** to steer and **S** to brake. **RELIEF** or **B** lets March drive again. Tap an empty seat nearby to sit down.
+
+When parked, tap the mirror for a closer look down the aisle. The cab display tells you when to open the doors. While it says **BOARDING**, wait for the step to clear. When **CLOSE DOORS** appears, use the switch or **E**.
 
 The **TOUR / CITY** switch changes the scenery while the same record plays. With **City route** selected the coach stays in Manhattan. Use the switch again to resume the record tour.
 
@@ -98,4 +107,4 @@ Audio decoding and subtitle timing happen on your device. Outside links in **Pho
 
 Use **Saved games** at the depot to export Pip’s story before moving browsers. In **Local files**, **Save progress** exports listening progress. Review a file in **Load progress** before merging and choose whether to change the Continue position. The progress file carries no recordings. Keep any driving reports you want as separate exports. The active Manhattan checkpoint remains local.
 
-The [offline release](https://github.com/0xAell/Waypoint/releases/download/v0.1.1237/Waypoint.zip) includes all 89 songs. Extract the archive and open `Waypoint.html`. Keep the `Records` folder beside it. The browser may keep separate saves for local files and the website.
+The [offline release](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint.zip) includes all 89 songs. Extract the archive and open `Waypoint.html`. Keep the `Records` folder beside it. The browser may keep separate saves for local files and the website.

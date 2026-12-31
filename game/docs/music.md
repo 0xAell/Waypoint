@@ -6,8 +6,8 @@ Your first ride opens with *In the Last Days of December* by билборды. L
 
 ## Pick the next stop
 
-1. Tap the jukebox at the end of the aisle. If you’re facing the front, open the round menu in the upper right and choose **Rear aisle**.
-2. Tap a title strip or search for an artist, place or code. Try **A2** for the opening record. Press **Enter** to play the first match.
+1. Press **Y** to walk back to the jukebox. Press **Z** or touch its nameplate to lean in. Pull a lever to browse, then press a title or use the raised keys. **A2** plays the opening record.
+2. Turn the disc by hand to cue the record. For larger titles, tap the glass or press **E** facing the cabinet. Search for an artist, place or code. Press **Enter** to play the first match.
 3. Open the sliders on the jukebox and choose **Sleeve** for photos, credits and Evelyn’s letter.
 4. Follow the English words on the TV or the driver’s display. Under **Ride controls → Lyrics**, open the songbook to read ahead or jump to a line.
 

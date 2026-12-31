@@ -16,11 +16,17 @@ Farther along, [each bay](../src/arcade/course.ts) measures twelve metres along 
 | --- | --- |
 | ![The dark blue sky and warm lamps beyond the tea counter.](media/lantern-arcade.jpg) | ![Clock over the return to Line 13.](media/clock.jpg) |
 
+At the lending desk, take a book off the shelf. Each volume carries a letter home. Beyond the clock, the [telescope](../src/arcade/observe.ts) looks over the rooftops. The [mail train](../src/arcade/mail.ts) crosses the viaduct below it.
+
+[![The observatory terrace under the stars.](media/midwinter-lookout.jpg)](midwinter.md)
+
 ## Hold the view steady
 
 The street moves relative to the bus. The corridor moves with the bus. Both are drawn from the same eye, at the same scale and field of view. The tricky view is sideways, with your feet between the last seats and the record machine.
 
 Near that point the old rectangular boundary could have two corners behind the camera. The resulting projection cut away much of the view. [FloorJoin](../src/arcade/through.ts) tests each sightline against the end of the coach and writes depth only where that sightline crosses it. [Camera effects](../src/core/photography.ts) ease across the join. You can stop on the line, look up, turn around or walk backwards.
+
+The [shader queue](../src/core/linkQueue.ts) spreads work across frames. The join prepares the objects visible from the aisle without asking the renderer to warm every material in the street.
 
 The [join test](../tests/waypoint-join.mjs) compares frames on both sides of the last row at portrait and landscape sizes. The [passage test](../tests/waypoint-passage.mjs) records camera displacement, angle and lens changes while walking and handing the wheel to March. It catches single-frame jumps that a screenshot misses.
 

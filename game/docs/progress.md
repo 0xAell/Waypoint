@@ -2,6 +2,15 @@
 
 [Play](https://0xaell.github.io/Waypoint/) · [Current release](https://github.com/0xAell/Waypoint/releases/latest) · [Walkthrough](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Roadmap](roadmap.md)
 
+## 0.1.1238 · Calendar Road
+
+[Play the winter shift](https://0xaell.github.io/Waypoint/) · [Film and production notes](midwinter.md) · [Release files](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1238)
+
+- **In the last row**, a record drops, a pickup swings over it and the raised keys operate the same 89 records as the large-print selector. Follow the woven runner past the tea counter, take a book off a shelf or stop at the telescope. The [bend](bend.md) keeps the street in view behind you.
+- **At the wheel**, Evelyn reaches for the door control. Check the convex mirror for movement and the lower display for a clear step. Pass the work to March, take a seat and turn the pocket guide over for three transfer tickets.
+- **In the snow**, pull the window cord to get off. The driver waits. Follow the path to two skaters, walk into the Night Office and change the date on the street. There’s a reply waiting on the coach.
+- **Behind the camera**, [the one-take walk](../scripts/waypoint/one-walk.mjs) records the player camera. A separate [winter cut](../scripts/waypoint/calendar-camera.mjs) follows the first record with 39 shots. Both sets of frames also supply the silent README previews.
+
 ## 0.1.1237 · The bend in the aisle
 
 The last row opens onto a winding lending desk. Look back mid-turn and you can see the passengers through the opening. The same first-person view follows the runner out under the lanterns, back to the driver’s desk and down the steps to the pavement.

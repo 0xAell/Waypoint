@@ -1,46 +1,57 @@
 # Waypoint
 
-[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Walk the aisle in one take](https://0xaell.github.io/Waypoint/one-walk.mp4)　·　[Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1237/Waypoint.zip)　·　[Browse the films](#watch-the-films)
+[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch 48 seconds of play](https://0xaell.github.io/Waypoint/one-walk.mp4)　·　[Download the film](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint-Calendar-Road.mp4)　·　[Offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint.zip)　·　[Song catalog](#watch-the-films)
 
 [![A Line 13 bus and a yellow cab pass a dandelion taller than the trees at Lantern Marsh.](game/public/waypoint.jpg)](https://0xaell.github.io/Waypoint/)
 
 **Drive the night bus. See where a song takes you.**
 
-On Fifth Avenue, the job is to pull in close enough for a woman with a shopping cart. Two stops later she’s gone, the streetlights are growing in the reeds, and a passenger beside you has a tiny sun in her hands.
+You’re Evelyn Price, the driver of Line 13. On Fifth Avenue, the job is to pull in close enough for a woman with a shopping cart. Two stops later she’s gone, the streetlights are growing in the reeds, and the passenger beside you has a tiny sun in her hands.
 
-You’re Evelyn Price, the driver of Line 13. When you get up, Silas March takes the wheel. He’s worked this route longer than anyone else on the payroll. He’s also a ghost.
+When you get up, Silas March takes the wheel. He’s worked this route longer than anyone else on the payroll. He’s also a ghost.
 
-[**Play**](https://0xaell.github.io/Waypoint/) opens on the last row. The jukebox on your left is playing *In the Last Days of December*. Follow the carpet around the tea counter. By the time you reach the lending desk, you can see the rooftops.
+## Your first ride
+
+[**Play**](https://0xaell.github.io/Waypoint/) starts *In the Last Days of December* on the jukebox by the last row. Stand still for a window seat or follow the carpet around the counter. You can walk all the way back to the driver’s seat without leaving first person.
 
 | Row eleven | Around the corner |
 | --- | --- |
-| [![The jukebox beside the last row of seats](game/docs/media/rear-aisle.jpg)](https://0xaell.github.io/Waypoint/) | [![A curved runner leads past the lending counter into the night](game/docs/media/lending-desk.jpg)](game/docs/media/lantern-walk.webp) |
+| [![The only jukebox beside the last row of seats.](game/docs/media/rear-aisle.jpg)](https://0xaell.github.io/Waypoint/) | [![The moon and a passing whale above the telescope on the terrace.](game/docs/media/midwinter-lookout.jpg)](game/docs/bend.md) |
 
-## Where to start
+- **Explore** with **W** or a tap on the runner. Pull a drawer, open a book or try the telescope. The high clock marks the way back. **Y** takes you to the rear aisle.
+- **Drive** with **B**. Use **W** for power, **A/D** to steer and **S** to brake. Set the cab switch to **City** to stay in Manhattan while the record plays.
+- **Step outside** with **Q** or the red stop button. March pulls in and waits. On Calendar Road, look for a little office across the snow. Tap the bus to walk back and the open door to board.
 
-- **Explore.** Hold **W** or tap the runner. Pull a brass handle, take a seat outside under the lanterns, then turn back toward the clock. The entire walk is first person.
-- **Drive.** Press **B** to walk to the cab. Accelerate with **W**, steer with **A/D**, brake with **S**. The **City** switch keeps you in Manhattan while the record plays.
-- **Step outside.** Press a red **STOP** button or **Q**. March pulls in and waits while you walk. Tap the open front door to get back on.
-
-| In the cab | Out on Fifth Avenue | On the way back |
+| At the wheel | Out on Calendar Road | On the way back |
 | --- | --- | --- |
-| [![The wheel and brass controls above the dash](game/docs/media/driver-panel.jpg)](https://0xaell.github.io/Waypoint/) | [![The bus waiting at the museum stop in snow](game/docs/media/winter-stop.jpg)](game/docs/waypoint.md#stepping-outside) | [![The aisle and the street beyond the moving coach](game/docs/media/line-13-return.jpg)](https://0xaell.github.io/Waypoint/one-walk.mp4) |
+| [![The driver’s hands, road instruments and passenger mirror.](game/docs/media/driver-panel.jpg)](game/docs/driver.md) | [![Line 13 waiting beside a snow-covered pavement.](game/docs/media/winter-stop.jpg)](game/docs/waypoint.md#stepping-outside) | [![The aisle seen from the bend on the return to the bus.](game/docs/media/line-13-return.jpg)](https://0xaell.github.io/Waypoint/one-walk.mp4) |
 
-[Passenger guide](game/docs/waypoint.md) · [Driver’s handbook](game/docs/driver.md) · [Original story trailer](https://0xaell.github.io/Waypoint/film/) · [Game source and build instructions](game/README.md)
+[Passenger guide](game/docs/waypoint.md) · [Driver’s handbook](game/docs/driver.md) · [How the aisle turns](game/docs/bend.md) · [Game source and builds](game/README.md)
+
+## Calendar Road
+
+<a href="game/docs/midwinter.md">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="game/docs/media/midwinter-dance.jpg">
+    <img src="game/docs/media/calendar-road.webp" width="800" alt="A silent preview of the winter ride, from the wheel to the skaters on the pond">
+  </picture>
+</a>
+
+Evelyn owes Marek eight nights in December. Ask March for a stop on the first song and look for the Night Office. Turn the pages on the desk, then check the clip beside the driver’s mirror.
+
+[Download the film with music and optional English subtitles](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint-Calendar-Road.mp4) (MP4, 2m 18s) · [Making the winter route](game/docs/midwinter.md) · [Original story trailer](https://0xaell.github.io/Waypoint/film/)
 
 ## Songs Between Stops
 
-The bus has **89 destinations** drawn from the songs below. Each one has a street, a moment to watch for and a letter from Evelyn. In 29 of them, a visitor can board with a little piece of the world you just drove through. Watch what Lev does with his matchbox on the [breakfast shift](https://0xaell.github.io/Waypoint/#ride/36.120.88).
+The jukebox holds **89 full recordings**. Each one has its own street, a moment to watch for and a letter from Evelyn. In 29 of them, a visitor can board with a little piece of the world you just drove through. Watch what Lev does with his matchbox on the [breakfast shift](https://0xaell.github.io/Waypoint/#ride/36.120.88).
 
-There’s one **jukebox** for all **89 full recordings**. Try the page levers and tap a paper strip, or press **A** followed by **3** for *Snow*. Tap the glass for a larger view. The words follow you from the passenger TVs to the driver’s display.
+At the cabinet, pull the page lever or press **A** then **3** for *Snow*. Tap the glass for the large-print list. English captions follow the music on the passenger TVs and beside the wheel.
 
-| Window seat | Title rack | Lantern Arcade |
+| Window seat | The record changer | Lantern Arcade |
 | --- | --- | --- |
-| [![Calendar Road from the window seat](game/docs/media/calendar-road.jpg)](https://0xaell.github.io/Waypoint/) | [![The jukebox with numbered title strips and a search field](game/docs/media/jukebox.jpg)](game/docs/music.md) | [![The promenade winds under lanterns and a whale swims over the rooftops](game/docs/media/lantern-arcade.jpg)](game/docs/waypoint.md#your-first-ride) |
+| [![Fireworks over the night office seen from the window.](game/docs/media/calendar-road.jpg)](https://0xaell.github.io/Waypoint/) | [![The record, title strips and raised letter keys.](game/docs/media/cabinet.jpg)](game/docs/music.md) | [![The carpet winds under lanterns past the bookcases.](game/docs/media/lantern-arcade.jpg)](game/docs/waypoint.md#follow-the-runner) |
 
-Watch how the cabin and the arcade meet in the [continuous gameplay capture](https://0xaell.github.io/Waypoint/one-walk.mp4). It’s silent so the recordings stay in the game.
-
-[See the walk out and back](game/docs/media/lantern-walk.webp) · [Music and caption credits](game/docs/music.md) · [Illustrated route map (PDF)](docs/Line-13.pdf) · [All twelve sets](docs/journeys.md) · [Six short rides](game/docs/letters-from-the-road.md) · [Meet the passengers](game/docs/album-travelers.md) · [How to bring your own files](game/docs/waypoint.md#local-files)
+[Walk out and back](game/docs/media/lantern-walk.webp) · [Music and caption credits](game/docs/music.md) · [Illustrated route map (PDF)](docs/Line-13.pdf) · [All twelve sets](docs/journeys.md) · [Six short rides](game/docs/letters-from-the-road.md) · [Meet the passengers](game/docs/album-travelers.md) · [Bring your own files](game/docs/waypoint.md#local-files)
 
 ## The film collection
 
