@@ -1,6 +1,6 @@
 # The bend in the aisle
 
-[Play Waypoint](https://0xaell.github.io/Waypoint/) · [Watch the 49-second walk](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Controls](waypoint.md)
+[Play Waypoint](https://0xaell.github.io/Waypoint/) · [Watch the 48-second walk](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Controls](waypoint.md)
 
 Turn around at the lending desk. You can still see the windows of the bus between the books and the tea tins. Keep walking in the other direction and those windows disappear behind the counter. The bend is what lets the coach grow.
 
@@ -48,4 +48,4 @@ npm run test:ride -- --all
 node scripts/waypoint/one-walk.mjs ../../walk-proof --proof
 ```
 
-The [capture script](../scripts/waypoint/one-walk.mjs) runs the game with a fixed passenger seed and timed inputs. The proof writes 960 × 540 frames at 5 frames per second. Omit `--proof` for the 1920 × 1080 sequence at 30 frames per second. The [film](https://0xaell.github.io/Waypoint/one-walk.mp4) is a silent, uninterrupted capture. Stepping the game clock makes the shots repeatable, so the clip cannot measure real-time performance.
+The [capture script](../scripts/waypoint/one-walk.mjs) runs the game with a fixed passenger seed and timed inputs. The proof writes 960 × 540 frames at 5 frames per second. Omit `--proof` for the 1920 × 1080 sequence at 60 frames per second (2,856 frames in 47.6 seconds). The [film](https://0xaell.github.io/Waypoint/one-walk.mp4) is a silent, uninterrupted capture. Stepping the game clock makes the shots repeatable, so the clip cannot measure real-time performance.

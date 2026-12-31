@@ -9,7 +9,7 @@ import {shift} from '../../tests/through-harness.mjs';
 assert(process.argv[2], 'Give a folder outside public for the frames');
 const output = resolve(process.argv[2]);
 const proof = process.argv.includes('--proof');
-const fps = proof ? 5 : 30;
+const fps = proof ? 5 : 60;
 const width = proof ? 960 : 1920;
 const height = width * 9 / 16;
 const frames = join(output,'frames');
@@ -46,18 +46,30 @@ await shift(async page => {
     assert(x>0 && y>0 && x<width && y<height, 'The lever should be within reach');
     await page.mouse.click(x,y);
   }
-  let exit = -1;
+  let exit = -1, driving=0;
   for(let i=0;i<frame(75);i++){
     if(i===frame(1))await k.down('w');
     if(i===frame(2.37))await k.up('w');
-    if(i===frame(3.84))await lever('>');
-    if(i===frame(4.62))await lever('<');
-    if(i===frame(5.85))await k.down('w');
-    if(i===frame(12.2))await k.up('w');
-    if(i===frame(16.15))await k.press('b');
-    if(i===frame(30.93))await k.down('w');
-    if(i===frame(31.25))await k.up('w');
-    if(i===frame(31.67))await k.press('q');
+    // The lean, title leaves, pickup and return are the actual cabinet.
+    if(i===frame(3.24)||i===frame(5.34))await k.press('z');
+    if(i===frame(4.05))await lever('>');
+    if(i===frame(4.82))await lever('<');
+    if(i===frame(6.13))await k.down('w');
+    if(i===frame(11.72))await k.up('w');
+    if(i===frame(15.08))await k.press('b');
+    if(i===frame(28.86))await k.down('w');
+    if(i===frame(29.22))await k.up('w');
+    // Press the real plunger. Let March handle the stop.
+    if(i===frame(31.42)){
+      const [x,y]=await page.evaluate(()=>{
+        const {city:c,THREE:T}=waypoint;
+        const pad=c.night.saloon.cabinets.buttons.pads.find(p=>p.root.name==='Driver exit');
+        const p=pad.head.getWorldPosition(new T.Vector3()).project(c.street.camera);
+        return [(p.x+1)*innerWidth/2,(1-p.y)*innerHeight/2];
+      });
+      assert(x>0&&x<width&&y>0&&y<height,'Driver exit must be in view');
+      await page.mouse.click(x,y);
+    }
     if(exit>=0){
       if(i-exit===frame(1.1))await k.down('w');
       if(i-exit===frame(4.34))await k.up('w');
@@ -66,14 +78,14 @@ await shift(async page => {
       const g=waypoint, c=g.city, n=c.night, a=g.journey.arcade;
       const d=c.duty, f=d.foot, w=f.walk;
       const ease=(lo,hi)=>.5-.5*Math.cos(Math.PI*Math.max(0,Math.min(1,(t-lo)/(hi-lo))));
-      if(a&&t>=2.37&&t<5.85){
-        const aim=ease(2.37,3.51)-ease(4.85,5.85);
+      if(a&&t>=2.37&&t<6.13){
+        const aim=ease(2.37,3.51)-ease(5.14,6.13);
         g.input.lookX=.066+.768*aim;
         g.input.lookY=.08+.365*aim;
       }
-      if(a&&t>=12.2&&t<16.15){
-        g.input.lookX=.066-.993*ease(12.2,13.58)-(Math.PI-.927)*ease(13.67,15.8);
-        g.input.lookY=.08-.222*ease(12.2,13.75)+.236*ease(13.75,15.66);
+      if(a&&t>=11.72&&t<15.08){
+        g.input.lookX=.066-.993*ease(11.72,12.94)-(Math.PI-.927)*ease(13.06,14.81);
+        g.input.lookY=.08-.222*ease(11.72,13.15)+.236*ease(13.15,14.69);
       }
       if(t>33.15 && d.relief.exitRequested && !f.aisleGuide && !w.active){
         // Look across at March while the queue moves up the stepwell.
@@ -99,10 +111,11 @@ await shift(async page => {
         raw:document.querySelector('canvas#view').toDataURL('image/jpeg',.965),
       };
     },[i/fps,1/fps,exit<0?-1:exit/fps]);
-    if(state.atCurb&&exit<0) exit=i;
+    if(state.atCurb&&exit<0)exit=i;
+    if(state.mode==='wheel'&&state.speed>1)driving++;
     seen.add(state.mode);
-    if(i===frame(4.4))assert.equal(state.code,'B','Right lever turns the strips');
-    if(i===frame(5.4))assert.equal(state.code,'A','Left lever returns them');
+    if(i===frame(4.55))assert.equal(state.code,'B','Right lever turns the strips');
+    if(i===frame(5.51))assert.equal(state.code,'A','Left lever returns them');
     if(i%fps===0)console.log(JSON.stringify(state));
     const file=join(frames,'f'+String(i).padStart(4,'0')+'.jpg');
     await writeFile(file, Buffer.from(raw.split(',')[1],'base64'));
@@ -112,5 +125,6 @@ await shift(async page => {
       break;
     }
   }
+  assert(exit>0 && driving>=frame(2.8),'Keep the wheel in motion before handing the route back to March');
   assert.deepEqual([...seen],['aisle','arcade','wheel','street']);
 }, {viewport:{width,height}}, false, false);
