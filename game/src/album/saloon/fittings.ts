@@ -6,6 +6,7 @@ import { deck } from '../../bus/aisle-fit';
 import { Grip } from '../../core/grip';
 import { damp } from '../../core/math';
 import type { Fare } from '../../manhattan/schedule';
+import { GripZone } from '../../manhattan/palm';
 import type { Duty } from '../../manhattan/duty';
 import { rearPost } from '../stereo/mount';
 import { StepPost } from './stepPost';
@@ -171,6 +172,7 @@ export class RideButtons {
   private readonly local=new T.Ray();
   private readonly point=new T.Vector3();
   private readonly box=new T.Box3();
+  private readonly rim=new GripZone();
   private readonly face=new T.Sphere(new T.Vector3(),.158);
   private down?:Pad;
   private drag?:number;
@@ -355,7 +357,10 @@ export class RideButtons {
       if(cord)return cord;
     }
     if(box(1.22,1.4,-4.38,.12,1.05,.57,3.2))return 'front';
-    if(!relief.exitRequested && box(-.712,1.47,-4.2,.264,.52,.33,4.7))return 'wheel';
+    // From the aisle offer the same tilted rim, spokes and centre pad
+    // you can take hold of once seated. Keep the chair as a second target.
+    if(!relief.exitRequested && (box(pilot.x,1.47,pilot.z,.264,.52,.33,4.7) ||
+       this.rim.hit({wheel:d.model.wheel,cam},this.screen,4.7)))return 'wheel';
     if(foot.sitting||relief.exitRequested)return;
     // The pack of folding seats under the rear lounge is not in use.
     // Probe each pan and upright separately. An occupied place stops

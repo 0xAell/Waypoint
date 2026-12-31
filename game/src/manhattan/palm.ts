@@ -14,7 +14,7 @@ export class GripZone {
   private cursor = new Vector3();
   /** Ray to the actual tilted wheel plane. The window beyond the column
    * remains available for looking around, even at extreme aspect ratios. */
-  hit({ wheel, cam }: Mark, ndc: { x: number; y: number }) {
+  hit({ wheel, cam }: Mark, ndc: { x: number; y: number }, reach = Infinity) {
     this.inverse.copy(wheel.matrixWorld).invert();
     const { origin, direction } = this.sight;
     origin.setFromMatrixPosition(cam.matrixWorld).applyMatrix4(this.inverse);
@@ -23,6 +23,7 @@ export class GripZone {
     const t = -origin.z / direction.z;
     if (t <= 0) return;
     this.sight.at(t, this.cursor);
+    if (this.cursor.distanceToSquared(origin) > reach * reach) return;
     const radius = this.cursor.length();
     if (radius <= 0.068) return 'horn';
     if (radius <= 0.276) return 'steer';

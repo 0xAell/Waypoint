@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const groups = {
   walk: `
-    waypoint-boarding-work waypoint-opening waypoint-glance waypoint-cushions waypoint-folding waypoint-blind waypoint-cord waypoint-march waypoint-tailcoat waypoint-hello waypoint-pocket waypoint-passage waypoint-stride waypoint-look waypoint-touch album-return album-handoff album-saloon-ride album-neighbor waypoint-wallbox waypoint-window waypoint-softkeys waypoint-changer waypoint-pickup waypoint-levers waypoint-wheel waypoint-pickwheel waypoint-ink waypoint-lean waypoint-strips waypoint-keybed waypoint-keycaps waypoint-sightline waypoint-join waypoint-runner waypoint-horizon waypoint-railway waypoint-dials waypoint-distance waypoint-stop
+    waypoint-boarding-work waypoint-opening waypoint-glance waypoint-cushions waypoint-folding waypoint-blind waypoint-cord waypoint-march waypoint-reach-wheel waypoint-tailcoat waypoint-hello waypoint-pocket waypoint-passage waypoint-stride waypoint-look waypoint-touch album-return album-handoff album-saloon-ride album-neighbor waypoint-wallbox waypoint-window waypoint-softkeys waypoint-changer waypoint-pickup waypoint-levers waypoint-wheel waypoint-pickwheel waypoint-ink waypoint-lean waypoint-strips waypoint-keybed waypoint-keycaps waypoint-sightline waypoint-join waypoint-runner waypoint-horizon waypoint-railway waypoint-dials waypoint-distance waypoint-stop
     waypoint-steps waypoint-step-light waypoint-terrace waypoint-view waypoint-glass waypoint-pull-in waypoint-curbside waypoint-desk waypoint-desk-reach waypoint-pedals waypoint-signals waypoint-legend waypoint-fittings waypoint-bench waypoint-regulars waypoint-library waypoint-counter waypoint-service-counters waypoint-grip waypoint-ride
   `.trim().split(/\s+/),
   waypoint: `
