@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const groups = {
   walk: `
     waypoint-boarding-work waypoint-opening waypoint-glance waypoint-cushions waypoint-folding waypoint-blind waypoint-cord waypoint-march waypoint-reach-wheel waypoint-tailcoat waypoint-hello waypoint-pocket waypoint-passage waypoint-stride waypoint-look waypoint-touch album-return album-handoff album-saloon-ride album-neighbor waypoint-wallbox waypoint-window waypoint-softkeys waypoint-changer waypoint-pickup waypoint-levers waypoint-wheel waypoint-pickwheel waypoint-ink waypoint-lean waypoint-strips waypoint-keybed waypoint-keycaps waypoint-sightline waypoint-join waypoint-runner waypoint-horizon waypoint-railway waypoint-dials waypoint-distance waypoint-stop
-    waypoint-steps waypoint-neighbours waypoint-greeting waypoint-elbow waypoint-passing waypoint-shoes waypoint-powder waypoint-snowlight waypoint-lodge waypoint-promenade waypoint-welcome waypoint-guestbook waypoint-porch waypoint-yard waypoint-waystation waypoint-correspondence waypoint-lettering waypoint-fired waypoint-threshold waypoint-retrace waypoint-hail waypoint-screening waypoint-homeward waypoint-folds waypoint-stanchion waypoint-footboard waypoint-step-light waypoint-terrace waypoint-view waypoint-glass waypoint-pull-in waypoint-curbside waypoint-desk waypoint-berth waypoint-reminder waypoint-melt waypoint-visor waypoint-shimmer waypoint-desk-reach waypoint-pedals waypoint-guidance waypoint-coasting waypoint-rockers waypoint-signals waypoint-legend waypoint-fittings waypoint-bench waypoint-regulars waypoint-library waypoint-counter waypoint-service-counters waypoint-grip waypoint-ride
+    waypoint-steps waypoint-neighbours waypoint-greeting waypoint-elbow waypoint-passing waypoint-shoes waypoint-powder waypoint-snowlight waypoint-lodge waypoint-promenade waypoint-welcome waypoint-guestbook waypoint-porch waypoint-yard waypoint-waystation waypoint-correspondence waypoint-lettering waypoint-fired waypoint-threshold waypoint-retrace waypoint-hail waypoint-screening waypoint-homeward waypoint-folds waypoint-stanchion waypoint-footboard waypoint-step-light waypoint-terrace waypoint-view waypoint-glass waypoint-pull-in waypoint-curbside waypoint-desk waypoint-berth waypoint-reminder waypoint-melt waypoint-midwinter waypoint-visor waypoint-shimmer waypoint-desk-reach waypoint-pedals waypoint-guidance waypoint-coasting waypoint-rockers waypoint-signals waypoint-legend waypoint-fittings waypoint-bench waypoint-regulars waypoint-library waypoint-counter waypoint-service-counters waypoint-grip waypoint-ride
   `.trim().split(/\s+/),
   waypoint: `
     waypoint-arcade waypoint-network waypoint-media waypoint-programme waypoint-courier waypoint-sightlines waypoint-faces waypoint-archive waypoint-requests waypoint-passport rider-copy waypoint-letters waypoint-cabin-map
@@ -14,7 +14,7 @@ const groups = {
     album-world-pilgrim album-world-motion album-world-mantle album-world-kittens
     album-world-hare album-world-hands album-world-flyover album-world-cues
     album-world-clearance album-world-canter album-wind album-wharf
-    album-welcome album-watchpost album-verge waypoint-windowlight waypoint-lawn waypoint-glide album-trim
+    album-welcome album-watchpost album-verge waypoint-windowlight waypoint-lawn waypoint-glide waypoint-sparks album-trim
     album-traveler-sleeves album-traveler-seat album-traveler-reach album-traveler-fitting
     album-transfer album-street-lens album-sleeve album-sight
     album-shoals album-sequence album-save-tail album-roaster

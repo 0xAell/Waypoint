@@ -1279,6 +1279,7 @@ export class Manhattan {
         rpm:d.gear.rpm,active:d.gear.engine||!!d.operation.cranking,throttle:b.throttle,speed:b.v,
         voice:this.sound.speaking||this.pa.busy,open:d.model.stepwells.airGap,
         wet:a.falling==='rain',sweep:d.model.windshield.sweep,
+        sky:a.performance?.worlds.outing?.celebration?.(walk.active?walk.x:b.x,walk.active?walk.z:b.z,b.yaw+yaw),
         skates:walk.active?a.performance?.worlds.outing?.skates?.(walk):undefined,
         seat:eye.z,distance:this.sound.streetDistance,inside:walk.inside,view:d.relief.operating?0:this.view,
         side,kind:a.kind,ticket:a.plan.kind,age:a.age,lift:a.lift,blend:a.blend

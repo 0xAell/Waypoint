@@ -10,6 +10,7 @@ import {boardwalk,besideGarden} from '../winter/boardwalk'
 import {iron as railings} from '../winter/iron'
 import {pond} from '../winter/pond'
 import {rink} from '../winter/rink'
+import {winterSky} from '../winter/sparks'
 import {Veranda} from '../winter/veranda'
 import {WinterPlots} from '../post/lawns'
 import {decemberEaves} from '../post/eaves'
@@ -340,6 +341,7 @@ export const calendarRoad:Place={
     const blades=pond(w)
     railings(w)
     yield
+    winterSky(w)
     yield* rink(w,blades)
     yield
     yield* station(w,office)

@@ -1,6 +1,7 @@
 import { clamp, clamp01, smooth } from '../core/math';
 import type { Detour } from './events';
 import { orchestra } from './sounds';
+import { SkyRoll, type DistantRoll } from './skyRoll';
 import { BladeSound, type SkatePass } from './blades';
 
 export { orchestra };
@@ -36,6 +37,7 @@ export interface InteriorSound {
   wet: boolean;
   sweep?: number;
   skates?: SkatePass;
+  sky?: DistantRoll;
   voice: boolean;
   seat: number;
   distance: number;
@@ -101,6 +103,7 @@ export class TravellingSound {
   private cutAt = -1;
   private blades: BladeSound;
   private skates: BladeSound;
+  private sky: SkyRoll;
 
   constructor(
     private ctx: BaseAudioContext,
@@ -112,6 +115,7 @@ export class TravellingSound {
     this.cut.frequency.value = 9600;
     this.cut.Q.value = -1;
     this.cut.connect(ambient);
+    this.sky = new SkyRoll(ctx, this.cut);
     this.blades = new BladeSound(ctx, this.cut);
     this.skates = new BladeSound(ctx, this.cut, 81673);
   }
@@ -251,6 +255,7 @@ export class TravellingSound {
     const pane = voice * far * (outside ? 0.51 : 1 - 0.85 * smooth(-4.12, 1.26, f.seat));
     this.blades.update(f.sweep ?? 0, pane, f.wet, side);
     this.skates.skim(f.skates, air);
+    if (f.sky) this.sky.play(f.sky, air * (0.24 + 0.66 * open));
     const speed = Math.abs(f.speed);
     const rpm = clamp(f.rpm, 435, 2620);
     const load = clamp01(f.throttle);
@@ -328,6 +333,7 @@ export class TravellingSound {
   stop() {
     this.blades.stop();
     this.skates.stop();
+    this.sky.stop();
     for (const q of this.voices) this.release(q);
     this.played.clear();
     this.busy = false;
