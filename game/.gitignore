@@ -59,6 +59,9 @@ captures/
 !/public/film/film.mp4
 !/public/film/en.vtt
 !/public/film/poster.jpg
+!/public/calendar-road/film.mp4
+!/public/calendar-road/en.vtt
+!/public/calendar-road/poster.jpg
 !/public/after-dark/lamps.mp4
 !/public/one-walk.mp4
 !/public/after-dark/avenue.jpg

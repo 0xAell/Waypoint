@@ -1,6 +1,6 @@
 # Calendar Road
 
-[Play Waypoint](https://0xaell.github.io/Waypoint/) · [48 seconds in one take](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Download the film](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint-Calendar-Road.mp4) · [Passenger guide](waypoint.md)
+[Play Waypoint](https://0xaell.github.io/Waypoint/) · [48 seconds in one take](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Watch the film](https://0xaell.github.io/Waypoint/calendar-road/) · [Passenger guide](waypoint.md)
 
 [![Evelyn’s bus at the curb in the snow with the city waking up behind it.](media/midwinter-home.jpg)](https://0xaell.github.io/Waypoint/)
 
@@ -55,7 +55,7 @@ Above the pond the [fireworks](../src/album/worlds/winter/sparks.ts) follow the 
 
 ## Making the film
 
-[**Calendar Road**](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint-Calendar-Road.mp4) · MP4 · 2m 18s · 1920 × 1080 · 60 fps · selectable English subtitles
+[**Watch in the browser**](https://0xaell.github.io/Waypoint/calendar-road/) · [Download 1080p](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint-Calendar-Road.mp4) · 2m 18s · 60 fps · selectable English subtitles
 
 The cut follows *In the Last Days of December* by билборды. Its 39 shots use the game’s street, cast and animation, with cameras placed for the film. The [silent walk](https://0xaell.github.io/Waypoint/one-walk.mp4) is a separate 47.6-second take that shows the player’s view going out and back. Both captures step the game clock one frame at a time. They show the intended movement at 60 fps. Live performance depends on the device.
 
@@ -68,9 +68,10 @@ node scripts/waypoint/one-walk.mjs ../../walk
 node scripts/waypoint/calendar-reel.mjs ../../calendar ../../walk/frames
 node scripts/waypoint/calendar-print.mjs ../../calendar --check
 node scripts/waypoint/calendar-print.mjs ../../calendar
+node scripts/waypoint/calendar-screen.mjs ../../calendar
 ```
 
-The film lands at `../../calendar/Waypoint-Calendar-Road.mp4`. To make the two silent previews for the project pages, run the following on the same frames.
+The film lands at `../../calendar/Waypoint-Calendar-Road.mp4`. The [web print](../scripts/waypoint/calendar-screen.mjs) makes a separate `projection-` folder. It scales the original frames to 720p, copies the audio from the finished master and writes the English text as WebVTT. The [screening room](../public/calendar-road/index.html) waits for a click before requesting the movie. To make the two silent previews for the project pages, run the following on the same frames.
 
 ```sh
 node scripts/loops.mjs ../../walk --walk

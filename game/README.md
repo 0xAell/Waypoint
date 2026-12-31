@@ -1,6 +1,6 @@
 # Waypoint
 
-[**Play in your browser**](https://0xaell.github.io/Waypoint/) · [Walk from the back to the street](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Download for offline play](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint.zip) · [Song and film catalog](../README.md#watch-the-films)
+[**Play in your browser**](https://0xaell.github.io/Waypoint/) · [Walk from the back to the street](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Watch Calendar Road](https://0xaell.github.io/Waypoint/calendar-road/) · [Download for offline play](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint.zip) · [Song and film catalog](../README.md#watch-the-films)
 
 ## One continuous ride
 
@@ -26,9 +26,9 @@ Press **Q** during the first record. Tap the door of the Night Office to walk ov
 
 | Night mail | A pair on the ice |
 | --- | --- |
-| [![The daybook under an illustrated railway print.](docs/media/midwinter-mail.jpg)](docs/midwinter.md) | [![Two skaters round a corner on a single edge.](docs/media/midwinter-dance.jpg)](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint-Calendar-Road.mp4) |
+| [![The daybook under an illustrated railway print.](docs/media/midwinter-mail.jpg)](docs/midwinter.md) | [![Two skaters round a corner on a single edge.](docs/media/midwinter-dance.jpg)](https://0xaell.github.io/Waypoint/calendar-road/) |
 
-[Download Calendar Road](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint-Calendar-Road.mp4) (2m 18s, 1080p60, optional English subtitles). [Production notes](docs/midwinter.md#making-the-film) include the shot list, the camera rigs and the commands for making a local print.
+[Watch Calendar Road](https://0xaell.github.io/Waypoint/calendar-road/) in the browser or [download the full HD print](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint-Calendar-Road.mp4) (2m 18s, 1080p60, optional English subtitles). [Production notes](docs/midwinter.md#making-the-film) include the shot list, the camera rigs and the commands for making a local print.
 
 If your browser blocks WebGL 2, **Play** opens the [listening edition](https://0xaell.github.io/Waypoint/?listen). It pairs all 89 recordings with the same English captions and photographs of their worlds. Driving and exploring on foot need 3D graphics.
 
@@ -137,6 +137,7 @@ npm run dev
 | Command | What it does |
 | --- | --- |
 | `npx playwright install chromium` | Install the test browser once. |
+| `node tests/waypoint-projection.mjs` | Check the film page at eight sizes, play and scrub the browser cut, and compare every English subtitle with the opening song. |
 | `npm run test:walk` | Walk both ways through the last row, use the in-world controls, drive, make a curb stop and board again. |
 | `npm run test:waypoint` | Check the route index, timetables, story text, stamps, passenger poses and street geometry. |
 | `npm run test:boarding` | Start the featured trip from its shared link. Read on the television, swap seats twice and check which visits earn a stamp. Add `-- chromium preview --full` to play all nine minutes. |

@@ -9,6 +9,18 @@ const first = catalogue.tracks.find(s => s.number === openingTrack)!;
 export default defineConfig({
   plugins: [{
     name: 'waypoint-platform',
+    // Pages resolves these directory URLs to their own index. Mirror them
+    // before Vite's SPA fallback so a local film link never boots the game.
+    configureServer(server) {
+      server.middlewares.use((request, _response, next) => {
+        const route = request as { url?: string };
+        if (route.url) route.url = route.url.replace(
+          /^\/(after-dark|cab|calendar-road|film|through|watch)\/(?=\?|$)/,
+          '/$1/index.html',
+        );
+        next();
+      });
+    },
     transformIndexHtml: {
       order: 'pre',
       handler: (html) => html.replace('<!-- boarding -->', () => welcome('platform'))

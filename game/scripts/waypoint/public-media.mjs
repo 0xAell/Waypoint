@@ -29,7 +29,7 @@ const audio = new Map([
   ...scores.map(({ name, sha256 }) => ['orchestra/' + name + '.mp3', sha256]),
   ...Object.entries(voices).map(([name, hash]) => ['sound/' + name, hash]),
 ]);
-const movie = /^(?:through|cab|watch|film)\/(?:film\.mp4|index\.html|en\.vtt)$/;
+const movie = /^(?:through|cab|watch|film|calendar-road)\/(?:film\.mp4|index\.html|en\.vtt)$/;
 const cinema = new Set([
   'watch/programme.js',
   'film/cinema.js',

@@ -1,6 +1,6 @@
 # Waypoint
 
-[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch 48 seconds of play](https://0xaell.github.io/Waypoint/one-walk.mp4)　·　[Download the film](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint-Calendar-Road.mp4)　·　[Offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint.zip)　·　[Song catalog](#watch-the-films)
+[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch 48 seconds of play](https://0xaell.github.io/Waypoint/one-walk.mp4)　·　[Watch Calendar Road](https://0xaell.github.io/Waypoint/calendar-road/)　·　[Offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint.zip)　·　[Song catalog](#watch-the-films)
 
 [![A Line 13 bus and a yellow cab pass a dandelion taller than the trees at Lantern Marsh.](game/public/waypoint.jpg)](https://0xaell.github.io/Waypoint/)
 
@@ -30,7 +30,7 @@ When you get up, Silas March takes the wheel. He’s worked this route longer th
 
 ## Calendar Road
 
-<a href="game/docs/midwinter.md">
+<a href="https://0xaell.github.io/Waypoint/calendar-road/">
   <picture>
     <source media="(prefers-reduced-motion: reduce)" srcset="game/docs/media/midwinter-dance.jpg">
     <img src="game/docs/media/calendar-road.webp" width="800" alt="A silent preview of the winter ride, from the wheel to the skaters on the pond">
@@ -39,7 +39,7 @@ When you get up, Silas March takes the wheel. He’s worked this route longer th
 
 Evelyn owes Marek eight nights in December. Ask March for a stop on the first song and look for the Night Office. Turn the pages on the desk, then check the clip beside the driver’s mirror.
 
-[Download the film with music and optional English subtitles](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint-Calendar-Road.mp4) (MP4, 2m 18s) · [Making the winter route](game/docs/midwinter.md) · [Original story trailer](https://0xaell.github.io/Waypoint/film/)
+[Watch the film with English subtitles](https://0xaell.github.io/Waypoint/calendar-road/) (2m 18s) · [Download 1080p](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint-Calendar-Road.mp4) · [Making the winter route](game/docs/midwinter.md) · [Original story trailer](https://0xaell.github.io/Waypoint/film/)
 
 ## Songs Between Stops
 
