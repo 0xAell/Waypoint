@@ -6,6 +6,7 @@ import {prefs} from '../core/preferences'
 import {BusModel} from '../bus/model'
 import type {Controls} from '../bus/physics'
 import {roofEye} from '../bus/cockpit'
+import {AisleMirror} from './visor'
 import {clamp,smooth} from '../core/math'
 import type {Hud} from '../ui/hud'
 import type {Sound} from '../core/audio'
@@ -62,6 +63,7 @@ class Street {
  readonly camera=new T.PerspectiveCamera(76,1,.069,1900)
  readonly validator:Validator
  readonly console:Console
+ readonly visor:AisleMirror
  readonly mirror=new T.PerspectiveCamera(40,3.3,.11,43)
  constructor(road:HTMLElement,readonly district:District,readonly fleet:Fleet,readonly model:BusModel,
      readonly neighbors:Neighbors,readonly platforms:Platforms){
@@ -69,6 +71,7 @@ class Street {
    this.flashers=new Flashers(model.body)
    this.validator=new Validator(model.body)
    this.console=new Console(this.model,this.camera,road)
+   this.visor=new AisleMirror(this.model.body)
    this.district.scene.add(this.model.root,this.fleet.group,this.neighbors.group,this.platforms.group)
    this.district.packing.transit(this.model.root)
    this.district.packing.transit(this.fleet.group)
@@ -284,6 +287,7 @@ export class Manhattan {
         }
         return false
       }
+      if(!d.relief.operating&&s.visor.hit(s.camera,e.clientX,e.clientY))return 'visor' as const
       const focus=this.night.saloon?.focus(s.camera,e.clientX,e.clientY)
       if(focus&&focus!=='window')return focus
       const item=cabin?.buttons.hit(d,s.camera,e.clientX,e.clientY)
@@ -309,6 +313,7 @@ export class Manhattan {
    this.input.foregroundTap=e=>{
       if(finger!==e)return false
       const buttons=this.night.saloon?.cabinets.buttons, d=this.duty
+      if(pressed==='visor')return this.street!.visor.grasp()
       if(pressed==='take-guide'||pressed==='flip-guide'||
          pressed==='ride-front'||pressed==='ride-step'||pressed==='ride-rear'){
         const hit=pressed
@@ -376,6 +381,7 @@ export class Manhattan {
           else {
             const d=this.duty, cabin=this.night.saloon
             if(!d||!cabin)return
+            if(hit==='visor')return this.street!.visor.tap(d,this.input.lookX,this.input.lookY)
             if(hit==='screen'||hit==='window'||hit==='guest'||hit==='detail')
               return cabin.look(cabin.looking===hit?'auto':hit)
             if(hit==='board'||hit==='approach')return this.act('board-step')
@@ -546,6 +552,7 @@ export class Manhattan {
     const {model,district,fleet}=this.street??=this.openRoad()
     this.input.onFoot=false
     this.duty=new Duty(patterned(services[line],pattern),sky,seed,model,district,fleet,this.sound,checkpoint?.rest??repeatRest??!!(this.log[0]?.visit||this.log[0]?.note),choice,connection)
+    this.street.visor.reset()
     const d=this.duty,neighbors=this.street.neighbors
     const zones=this.street.platforms
     zones.assign(fleet)
@@ -1234,6 +1241,9 @@ export class Manhattan {
     this.street!.validator.update(d)
     const atWheel=this.street!.console.wheelView
     this.street!.console.step(d,dt,this.settings.reduced,human.throttle,d.relief.operating||this.view!==0||!!this.check)
+    this.street!.visor.step(d,dt,this.settings.reduced,
+       d.relief.operating||this.view!==0||!!this.check||this.street!.console.busy,
+       human.throttle>.03||!!human.steer||!!shoulder,this.input.lookX,this.input.lookY)
     if(atWheel&&!this.street!.console.wheelView)this.palm.clear()
     this.street!.clip.update(dt,d.notes,this.settings.reduced)
     this.street!.flashers.update(d.operation.hazards?2:d.turn,d.operation.hazards?d.operation.hazard:d.lit)
@@ -1352,6 +1362,7 @@ export class Manhattan {
           if(fitting)this.sight.syncLens(this.cab.panel,cam.fov)
        }
        st.console.pose(this.target)
+       if(!fitting&&!st.console.busy)st.visor.pose(cam,this.target)
     }else if(view===3){
        seat(cam.position,.04,2.14,-4.27)
        seat(this.target,.04+Math.sin(x)*6,1.47-y*4,-4.27+Math.cos(x)*6)
@@ -1393,6 +1404,8 @@ export class Manhattan {
     d.voyage.render(renderer,cam,eco)
     if(!d.voyage.landscape.substituted)D.park.render(renderer,cam,eco)
     if(!d.voyage.landscape.substituted)D.wet.render(renderer,D.scene,cam,d.route,d.s,b.wetness,this.settings.reduced?0:d.roadTime,!eco&&(view!==3||proximity>0),small)
+    if(!this.check&&!this.finder&&st.visor.mount.visible)
+       D.wet.withoutReflection(()=>st.visor.render(renderer,D.scene,cam,small||eco||!mirrors))
     m.finish.begin(d.voyage.rain,proximity||1)
     if(!this.check&&proximity>0){
       D.wet.withoutReflection(()=>m.finish.traffic(renderer,D.scene,cam,m.body,m.root,eco||touch||!mirrors))
