@@ -65,6 +65,17 @@ try {
   assert.ok(company.responses.every(r=>r.event==='return'))
   run(38)
   assert.deepEqual(lines,[],'An inaudible handoff replayed after a quiet period')
+  // A finger on the left can single out a person across the aisle even
+  // when the head is still facing right. Invalid picks must not fall back.
+  set(front)
+  run(.28,{...aisle,yaw:-Math.PI/2,quiet:true})
+  assert.equal(company.greet(0,aisle.z,tickets[5]),false)
+  assert.equal(company.greet(0,aisle.z-2.12,tickets[0]),false)
+  assert.ok(company.greet(0,aisle.z,tickets[0]))
+  assert.equal(find(0).event,'greet')
+  assert.notEqual(find(1).event,'greet')
+  company.departing(front)
+  assert.equal(company.greet(0,aisle.z,tickets[1]),false)
   // Taking the wheel back at once must cancel an unsaid reaction. It
   // should leave room for an actual handoff seconds later.
   set(front)

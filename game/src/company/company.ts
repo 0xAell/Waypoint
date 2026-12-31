@@ -205,10 +205,11 @@ export class Company {
     const guest=this.context.position==='aisle'&&p.member.guest
     return guest?{...p.response,name:guest.name}:p.response
   }
-  greet(x:number,z:number){
+  greet(x:number,z:number,ticket?:Fare){
     if(this.context.position!=='aisle')return false
-    const p=this.nearest(x,z)
-    if(!p||this.now-p.greeted<1.9)return false
+    const p=ticket?this.stage.get(ticket):this.nearest(x,z)
+    if(!p||p.leaving||this.now-p.greeted<1.9)return false
+    if(ticket&&(p.member.rider.state!=='seated'||Math.hypot(p.response.x-x,p.response.z-z)>2.04))return false
     p.greeted=this.now
     this.react(p,'greet')
     if(p.part.voice&&!this.context.quiet)this.talk.cue('greet',p.part.voice)

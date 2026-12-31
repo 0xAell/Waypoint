@@ -288,7 +288,7 @@ export class Manhattan {
    }
    let pressed:ReturnType<typeof onGlass>
    const lift=()=>{
-      if(typeof pressed==='object')pressed.touch=false
+      if(typeof pressed==='object'&&'touch' in pressed)pressed.touch=false
       finger=undefined
    }
    this.input.foregroundTap=e=>{
@@ -303,7 +303,7 @@ export class Manhattan {
           if(cabin===this.night.saloon)paper(hit==='take-guide'?hit:'flip-guide')
         })??true
       }
-      if(typeof pressed==='object'&&pressed.kind==='scenery'&&buttons&&this.street&&d){
+      if(typeof pressed==='object'&&'kind' in pressed&&pressed.kind==='scenery'&&buttons&&this.street&&d){
         return buttons.lever(this.street.camera,pressed,d,()=>{
           lift()
           if(this.live&&this.duty===d&&!d.relief.operating&&!this.night.stereo?.open){
@@ -319,7 +319,7 @@ export class Manhattan {
       if(e.button!==0||!e.isPrimary)return
       lift()
       pressed=onGlass(e)
-      if(typeof pressed==='object')pressed.touch=true
+      if(typeof pressed==='object'&&'touch' in pressed)pressed.touch=true
       finger=pressed!==false&&pressed!==undefined?e:undefined
    },true)
    for(const event of ['pointercancel','lostpointercapture'] as const)
@@ -368,6 +368,10 @@ export class Manhattan {
               return
             }
             if(typeof hit==='string')return paper(hit)
+            if(!('kind' in hit)){
+              d.coach.company.greet(d.foot.x,d.foot.z,hit)
+              return
+            }
             cabin.cabinets.buttons.press(hit,d)
             this.sound.play('relay')
             if(hit.kind==='stop'||hit.kind==='alight')this.act('exit')

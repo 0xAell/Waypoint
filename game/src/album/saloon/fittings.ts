@@ -5,6 +5,7 @@ import { pilot } from '../../bus/cockpit';
 import { deck } from '../../bus/aisle-fit';
 import { Grip } from '../../core/grip';
 import { damp } from '../../core/math';
+import type { Fare } from '../../manhattan/schedule';
 import type { Duty } from '../../manhattan/duty';
 import { rearPost } from '../stereo/mount';
 import { StepPost } from './stepPost';
@@ -150,7 +151,7 @@ function fitting(kind: Act, label: string) {
 }
 
 type Pad = ReturnType<ReturnType<typeof fitting>['create']>;
-export type Contact = Pad | 'front' | 'wheel' | 'board' | 'approach' | number;
+export type Contact = Pad | Fare | 'front' | 'wheel' | 'board' | 'approach' | number;
 
 export class RideButtons {
   readonly pads: Pad[] = [];
@@ -167,6 +168,7 @@ export class RideButtons {
   private readonly local=new T.Ray();
   private readonly point=new T.Vector3();
   private readonly box=new T.Box3();
+  private readonly face=new T.Sphere(new T.Vector3(),.158);
   private down?:Pad;
   private drag?:number;
   private hold=0;
@@ -320,8 +322,27 @@ export class RideButtons {
         closest=distance;hit=pad;
       }
     }
+    if(!relief.operating)return hit;
+    // Use the animated face, not the chair or the nearest rider to the aisle.
+    // The fare is stable across a nod between press and release. Hands,
+    // eyes and voices all stay with that passenger when the bus turns.
+    let person:Fare|undefined;
+    if(!foot.sitting&&!relief.exitRequested&&!foot.aisleGuide){
+      const gaze=this.ray.ray;
+      for(const p of d.coach.people){
+        const r=p.rider;
+        if(r.state!=='seated'||p.guest||!r.fig.root.visible)continue;
+        const at=this.face.center.set(0,.014,0).applyMatrix4(r.fig.head.matrixWorld);
+        if(at.distanceToSquared(gaze.origin)>1.89**2||!gaze.intersectSphere(this.face,this.point))continue;
+        const reach=this.point.distanceTo(gaze.origin);
+        if(reach<closest){
+          closest=reach;
+          person=p.ticket;
+        }
+      }
+    }
+    if(person)return person;
     if(hit)return hit;
-    if(!relief.operating)return;
     if(box(1.22,1.4,-4.38,.12,1.05,.57,3.2))return 'front';
     if(!relief.exitRequested && box(-.712,1.47,-4.2,.264,.52,.33,4.7))return 'wheel';
     if(foot.sitting||relief.exitRequested)return;
