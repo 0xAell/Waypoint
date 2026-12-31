@@ -310,7 +310,7 @@ export class NightService {
     if(key==='arcade')return c.onBoard('arcade');
     if(key==='wheel'||key==='walk')return d.relief.position==='aisle' ? c.act('bags') : undefined;
     if(key==='rear')return c.act('rear');
-    if(key==='stand'&&aisle?.ready)return c.standInAisle();
+    if(key==='stand'&&aisle?.showing)return c.standInAisle();
     aisle?.dismiss();
     if (key === 'map') c.act('map');
     else if (key === 'retry') {

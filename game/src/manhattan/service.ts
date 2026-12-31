@@ -221,7 +221,7 @@ export class Manhattan {
  }
  standInAisle(){
     const rear=this.night.saloon?.cabinets.stereo
-    if(!rear?.ready||!this.duty||!this.street)return
+    if(!rear?.showing||!this.duty||!this.street)return
     const at=rear.departure(this.street.camera)
     this.duty.foot.atRear(-at.x,aisleOrigin-at.z,at.yaw+Math.PI,at.pitch,at.y+walkFloor,at.fov)
     this.input.onFoot=true
@@ -618,8 +618,7 @@ export class Manhattan {
          return
        }
        if(key==='exit'||key==='bags'){
-         if(rear?.ready)this.standInAisle()
-         else rear?.dismiss()
+         this.standInAisle()
          if(d.foot.crossingStep)return
          if(key==='bags'&&d.relief.operating){
            this.input.handOff()
@@ -643,6 +642,7 @@ export class Manhattan {
     if(this.live&&rear&&foot&&(key==='doors'||key==='enter')&&!this.night.rail?.expanded&&
        !this.hasSheet()&&!this.minimal&&this.street&&!foot.walk.active&&this.duty?.relief.operating){
        if((rear.showing||(!foot.sitting&&foot.z>2.35))&&rear.inSight(this.street.camera))return this.night.useCabinet()
+       if(rear.showing)return this.standInAisle()
        // Interacting at the last row keeps the same walk and lens.
        if(!foot.sitting&&foot.rear&&Math.cos(foot.yaw)<-.32)return this.onBoard('arcade')
     }
@@ -1063,10 +1063,10 @@ export class Manhattan {
     if(foyer?.showing&&this.night.active&&!behind&&!this.finder&&!this.hasSheet()&&
        !this.night.stereo?.open&&!this.night.rail?.expanded){
        if(foyer.ready&&(human.throttle>.3||foyer.walkWhenReady))return this.onBoard('arcade')
-       if(!foyer.ready&&human.throttle>.3&&d.foot.sitting)foyer.requestWalk(this.street!.camera)
-       if(foyer.ready&&((human.reverse??0)>.3||human.steer||this.input.lookX||this.input.lookY)){
-         this.standInAisle()
-       }
+       // Looking or sidestepping takes over the moving eye. Only a
+       // deliberate walk toward the arcade should continue the swivel.
+       if((human.reverse??0)>.3||human.steer||this.input.lookX||this.input.lookY)this.standInAisle()
+       else if(!foyer.ready&&human.throttle>.3&&d.foot.sitting)foyer.requestWalk(this.street!.camera)
     }
     this.night.before(dt)
     const shoulder=!this.street!.console.busy&&this.view===0&&!this.check?this.input.shoulder:0

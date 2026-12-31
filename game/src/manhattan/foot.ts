@@ -51,7 +51,7 @@ export class Foot {
   private angle = left;
   private tilt = firstLook;
   private path = 0;
-  private intent = NaN;
+  private intent?: { yaw:number; span:number; from:number; tilt:number; time:number; duration:number };
   private lift = 0;
   private reserved?: Seat;
   private viewing?: SeatGuide;
@@ -73,11 +73,7 @@ export class Foot {
       // hand-directed look keeps its pitch, even as the lens opens.
       const tilt = guide.aiming && this.tilt > .1 ? this.tilt : undefined;
       this.lens = { from: guide.fov, tilt, progress: 0 };
-      const neighbour = this.d.model.seats.find(p =>
-        p.taken && Math.abs(p.x) < .7 && p.x * this.x > 0 && Math.abs(p.z - this.z) < .38);
-      if (neighbour && Math.abs(this.x) > .7) {
-        this.sidestep = { x: this.x, z: this.z, lift: this.lift, forward: neighbour.z - .373, age: 0 };
-      }
+      this.makeRoom();
     }
     if (this.reserved) delete this.reserved.visitor;
     this.reserved = s;
@@ -85,6 +81,13 @@ export class Foot {
     this.returning = undefined;
     if (s) s.visitor = true;
     else this.observing = false;
+  }
+  private makeRoom() {
+    const neighbour = this.d.model.seats.find(p =>
+      p.taken && Math.abs(p.x) < .7 && p.x * this.x > 0 && Math.abs(p.z - this.z) < .38);
+    if (neighbour && Math.abs(this.x) > .7) {
+      this.sidestep = { x:this.x, z:this.z, lift:this.lift, forward:neighbour.z - .373, age:0 };
+    }
   }
   private readonly target = new Vector3();
   private readonly eye = new Vector3();
@@ -142,7 +145,7 @@ export class Foot {
     this.lift = 1;
     this.angle = -side * 1.17;
     this.tilt = .029;
-    this.intent = NaN;
+    this.intent = undefined;
     this.observing = true;
   }
 
@@ -155,7 +158,7 @@ export class Foot {
     this.angle = left;
     this.tilt = firstLook;
     this.height = deck;
-    this.intent = NaN;
+    this.intent = undefined;
     this.landing = undefined;
     this.along = this.across = 0;
     this.speed = this.amount = this.stride = this.lift = this.path = 0;
@@ -174,13 +177,17 @@ export class Foot {
   atRear(x:number,z:number,yaw:number,pitch:number,y:number,fov:number,gait?:Stride) {
     this.seated=undefined;
     this.sidestep=undefined;
-    this.intent=NaN;
-    this.x=this.lane=clamp(x,-.26,.26);
+    this.intent=undefined;
+    // The opening glance can be interrupted between the runner and the
+    // window. Constrain the feet to the lane, never the eye to its target.
+    this.x=x;
+    this.lane=clamp(x,-.26,.26);
     this.z=this.standing=clamp(z,-3.88,4.53);
     this.angle=wrapAngle(yaw);
     this.tilt=pitch;
     this.height=y;
-    this.lift=gait?0:clamp((deck-y)/.39,0,1);
+    this.lift=gait?0:(deck-y)/.39;
+    if(!gait)this.makeRoom();
     this.landing=gait;
     if(gait){
       this.stride=gait.metres;
@@ -222,7 +229,7 @@ export class Foot {
     this.seated = undefined;
     this.sidestep = undefined;
     this.lens = undefined;
-    this.intent = NaN;
+    this.intent = undefined;
     this.returning = view;
     return true;
   }
@@ -244,7 +251,7 @@ export class Foot {
     if (this.seated !== place) this.observing = true;
     this.seated = place;
     this.viewing = view;
-    this.intent = NaN;
+    this.intent = undefined;
     view.step(0, false);
     this.follow(view);
     return true;
@@ -269,7 +276,7 @@ export class Foot {
     this.lift = clamp((deck - this.height) / .39, 0, 1);
     this.speed = 0;
     if (view.aiming) {
-      this.intent = NaN;
+      this.intent = undefined;
       this.angle = view.yaw;
       this.tilt = view.tilt;
     }
@@ -397,8 +404,10 @@ export class Foot {
   }
   private snap(yaw: number, tilt: number) {
     this.freeLook();
-    this.intent = yaw;
-    this.tilt = tilt;
+    const span = wrapAngle(yaw - this.angle);
+    const length = Math.hypot(span, tilt - this.tilt);
+    const duration = Math.max(.26, length * (this.d.relief.exitRequested ? .53 : .23));
+    this.intent = { yaw: this.angle, span, from: this.tilt, tilt, time: 0, duration };
   }
   use(key: string, input: Input) {
     const w = this.walk,
@@ -504,13 +513,16 @@ export class Foot {
       return;
     }
     if (turn || look) {
-      this.intent = NaN;
+      this.intent = undefined;
       this.freeLook();
     }
-    if (!Number.isNaN(this.intent)) {
-      const span = wrapAngle(this.intent - this.angle);
-      this.angle = wrapAngle(this.angle + (reduced ? span : clamp(span, -dt * 8.8, dt * 8.8)));
-      if (Math.abs(span) < 0.001) this.intent = NaN;
+    if (this.intent) {
+      const aim = this.intent;
+      aim.time += dt;
+      const t = reduced ? 1 : smooth(0, aim.duration, aim.time);
+      this.angle = wrapAngle(aim.yaw + aim.span * t);
+      this.tilt = lerp(aim.from, aim.tilt, t);
+      if (t >= 1) this.intent = undefined;
     }
     this.angle = wrapAngle(this.angle - (turn % (2 * Math.PI)));
     this.tilt = clamp(this.tilt + look, -1.21, 1.26);
@@ -530,7 +542,9 @@ export class Foot {
     }
     if (this.lens) {
       const lens = this.lens;
-      lens.progress = reduced ? 1 : lens.progress + dt / .56;
+      const wide = aisleLens(innerWidth / innerHeight);
+      const duration = Math.max(.56, Math.abs(wide - lens.from) / 58);
+      lens.progress = reduced ? 1 : lens.progress + dt / duration;
       if (lens.tilt !== undefined) this.tilt = lerp(lens.tilt, -.08, smooth(0, 1, lens.progress));
       if (lens.progress >= 1) this.lens = undefined;
     }
