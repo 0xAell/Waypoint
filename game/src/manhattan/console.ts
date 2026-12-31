@@ -140,6 +140,7 @@ export class Console {
       this.travel = i ? 1 : 0;
     }
     this.frame.classList.toggle('leaning', !!i);
+    this.bar.classList.toggle('engraved',this.rack.through && (i===-1 || i===1));
     this.frame.classList.toggle('looking-wheel', this.wheelView);
     // Announce a change of task without reading every degree of steering.
     if (this.wheelView) this.lower.setAttribute('aria-live', 'polite');
@@ -180,7 +181,9 @@ export class Console {
     this.marker.style.top = ((1 - pos.y) * 50).toFixed(2) + 'vh';
   }
   openAt(x: number, y: number) {
-    if (this.travel) return '';
+    return this.travel ? '' : this.region(x,y);
+  }
+  private region(x: number, y: number) {
     const { origin, direction } = this.ray;
     origin.setFromMatrixPosition(this.cam.matrixWorld);
     direction.set(x, y, 0.5).unproject(this.cam).sub(origin).normalize();
@@ -308,7 +311,7 @@ export class Console {
     }
     // A tap on the windscreen or side window lifts our gaze. Leave the
     // gaps between the keys inert so a near miss won't shut the panel.
-    if (!winner && this.rack.through && Math.abs(x)*width>height*.48) return 'forward';
+    if (!winner && this.rack.through && !this.region(x, y)) return 'forward';
     return winner;
   }
 }

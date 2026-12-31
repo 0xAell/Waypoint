@@ -71,3 +71,12 @@
 @media (min-width: 760px) and (min-height: 621px) {
   #manhattan .looking-wheel .ln-keys button {font-size:1.03em; min-width:7.6em}
 }
+
+/* The driver can read the plate and tap outside it to look up. Keep
+   command navigation for keyboard focus, the controller and Show guide. */
+#manhattan.night-service:not(.night-guide) .ms-lean.engraved:not(:focus-within):not(:has(.ln-marker:not([hidden]))) :is(.ln-title, .ln-keys) {
+  opacity: 0;
+}
+#manhattan.night-service:not(.night-guide) .ms-lean.engraved:not(:focus-within):not(:has(.ln-marker:not([hidden]))) .ln-keys button {
+  pointer-events: none;
+}

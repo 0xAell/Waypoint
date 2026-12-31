@@ -272,9 +272,18 @@ export class Manhattan {
    const onGlass=(e:PointerEvent) => {
       const s=this.street, d=this.duty
       if(!this.live||!s||!d||this.minimal||this.finder||this.check||this.night.stereo?.open||this.night.rail?.expanded||
-          s.console.busy||(!d.relief.operating&&this.view!==0)||
+          (!d.relief.operating&&this.view!==0)||
           (this.night.saloon?.film.cutaway&&!this.night.saloon.cabinets.stereo.showing))return false
       const cabin=this.night.saloon?.cabinets
+      if(s.console.busy){
+        // The red plunger above the instrument bank is still in reach
+        // when leaning in. The panel handles the other switches itself.
+        if(s.console.side===-1&&s.console.rack.through&&!d.relief.operating){
+          const key=cabin?.buttons.hit(d,s.camera,e.clientX,e.clientY)
+          if(typeof key==='object'&&'kind' in key&&key.kind==='alight')return key
+        }
+        return false
+      }
       const focus=this.night.saloon?.focus(s.camera,e.clientX,e.clientY)
       if(focus&&focus!=='window')return focus
       const item=cabin?.buttons.hit(d,s.camera,e.clientX,e.clientY)
@@ -921,6 +930,7 @@ export class Manhattan {
        else if(key==='course')this.training=!this.training
        else this.toggle(key==='mute'?'muted':'radio')
        if(key==='mute'){this.pa.cancel();if(this.live)this.primeCrew()}
+       if((key==='assist'||key==='course')&&this.live&&d?.circulate)this.sound.play('relay')
        this.store()
        if(this.page==='dispatch')this.choose(key)
        else if(!this.live)this.pause(this.page,key)
