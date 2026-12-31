@@ -146,7 +146,7 @@ export class RearAisle {
     // counterpart only in the magnified reader.
     const visible = !!this.dial.canvas.closest?.('dialog[open]');
     if (this.dial.paint(frame, reduced,visible)) this.texture.needsUpdate = true;
-    this.machine.panel.step(this.dial.selection,dt,reduced);
+    this.machine.panel.step(this.dial.selection,dt,reduced,frame?.number??0);
     this.machine.panel.wheel.step(dt,frame?(this.dial.cueAt??frame.time)/Math.max(.01,frame.duration):0,reduced);
   }
   get promenade() {

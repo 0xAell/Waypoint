@@ -11,7 +11,7 @@ await shift(async page=>{
     const c=a.camera,m=g.city.night.saloon.cabinets.stereo.machine;
     const p=(x,y,z)=>m.root.localToWorld(new g.THREE.Vector3(x,y,z)).project(c);
     const width=Math.abs(p(.292,.712,.013).x-p(-.292,.712,.013).x)*.5;
-    const inside=[[-.342,.568,.032],[.342,.568,.032],[0,.892,.012],[-.293,.828,.013],[.293,.62,.013]];
+    const inside=[[0,.21,.039],[0,1.247,.004],[-.342,.568,.032],[.342,.568,.032],[0,.892,.012],[-.293,.828,.013],[.293,.62,.013]];
     const reach=inside.every(t=>{const k=p(...t);return Math.abs(k.x)<.997&&Math.abs(k.y)<.998});
     return {width,eye:c.position.toArray(),yaw:a.pan,tilt:a.pitch,reach,bank:g.city.night.saloon.cabinets.stereo.dial.selection[0],
       side:g.city.night.frame.number,open:g.city.night.stereo.open,seat:a.seated,foot:a.trail.metres,field:c.fov,near:!!a.rack};

@@ -2,22 +2,24 @@ import * as T from 'three';
 import { CueWheel } from './wheel';
 import type { Change } from './mechanism';
 import { Levers } from './levers';
-import { damp } from '../../core/math';
+import { damp, smooth } from '../../core/math';
+import { PrintingPress, u, v } from './strips';
 import { faceHeight, faceWidth, keys, titleSlots } from './face';
 
 type Cap = { key:string; x:number; y:number; z:number; top:number; index:number; count:number };
 
-/** One moving mesh, one existing label texture. Each top samples the precise
- * patch of enamel on the shared machine face. Bevels are shaded locally.
- * A letter stays down while the rider looks for its matching number. */
+/** One moving mesh for ivory keys and paper. Every ticket has two
+ * fixed halves and a single hinged leaf printed on both sides. */
 export class Panel {
   readonly levers:Levers;
   readonly wheel:CueWheel;
   readonly caps: Cap[]=[];
   readonly mesh: T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>;
   readonly sleeves: {x:number; y:number; top:number; half:number; index:number; face:number}[]=[];
-  private bank = '';
-  private turn = 1;
+  private readonly press=new PrintingPress();
+  private turn = .459;
+  private readonly paper:T.BufferAttribute;
+  private readonly light:T.BufferAttribute;
   private readonly hits=new T.Raycaster();
   private readonly pointer=new T.Vector2();
   private readonly local=new T.Vector3();
@@ -29,11 +31,13 @@ export class Panel {
   constructor(map:T.CanvasTexture, width:number){
     const unit=width/faceWidth;
     const positions:number[]=[], uv:number[]=[], colors:number[]=[], indices:number[]=[];
+    let moving=false;
     const rectangle=(x:number,y:number,w:number,h:number,z:number,k:number)=>{
       for(const corner of [[-1,-1],[-1,1],[1,1],[1,-1]]){
         const tx=x+corner[0]*w/2,ty=y+corner[1]*h/2;
         positions.push((tx-faceWidth/2)*unit,(faceHeight-ty)*unit,z);
-        uv.push(tx/faceWidth,1-ty/faceHeight);
+        if(moving)uv.push(u(tx),v(ty));
+        else uv.push(tx/faceWidth,1-ty/faceHeight);
         colors.push(k,k,k);
       }
     };
@@ -56,33 +60,53 @@ export class Panel {
       this.caps.push({key,top,x:(x-faceWidth/2)*unit,y:(faceHeight-y)*unit,z:top,index:index+4,count:8});
       this.edge.push(start);
     };
-    for(let i=0;i<keys.length;i++)raised(124+23.5*i,655.5,20,35,.031,keys[i]);
-    for(const [x,key] of [[86,'<'],[586,'>']] as const)raised(x,651,30,44,.041,key);
-    // The strip trays and the convex lighting tubes have real parallax too.
-    for (const {x,y} of titleSlots) {
-      const top=.013, half=23*unit;
-      this.sleeves.push({
-        x:(x+72-faceWidth/2)*unit, y:(faceHeight-y-22)*unit, top, half,
-        index:positions.length/3+9, face:indices.length/3,
-      });
-      raised(x+72,y+22,148,46,top);
-    }
+    // The light tubes sample the existing chrome at cabinet resolution.
     for(const s of [-1,1]) {
       raised(336+s*294,676,17,565,.012);
       for(const x of [155,179,203])raised(336+s*x,841,13,249,.009);
     }
-    const geometry=new T.BufferGeometry();
-    this.positions=new T.Float32BufferAttribute(positions,3).setUsage(T.DynamicDrawUsage);
-    geometry.setAttribute('position',this.positions);
-    geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-    geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-    geometry.setIndex(indices);
-    geometry.computeBoundingSphere();
-    this.mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({map,vertexColors:true,toneMapped:false,fog:false}));
+    const finish=(texture:T.Texture)=>{
+      const g=new T.BufferGeometry();
+      g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+      g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+      g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+      g.setIndex(indices);
+      g.computeBoundingSphere();
+      return new T.Mesh(g,new T.MeshBasicMaterial({map:texture,vertexColors:true,toneMapped:false,fog:false}));
+    };
+    const tubes=finish(map);
+    positions.length=uv.length=colors.length=indices.length=0;
+    moving=true;
+    for(let i=0;i<keys.length;i++)raised(124+23.5*i,655.5,20,35,.031,keys[i]);
+    for(const [x,key] of [[86,'<'],[586,'>']] as const)raised(x,651,30,44,.041,key);
+
+    // Two fixed halves, followed by recto and verso sharing the hinge.
+    for (const {x,y} of titleSlots) {
+      const top=.013,half=22*unit;
+      const card=(at:number,reverse=false)=>{
+        const i=positions.length/3;
+        rectangle(x+72,at,144,22,top,1);
+        if(reverse)indices.push(i,i+2,i+1,i,i+3,i+2);
+        else indices.push(i,i+1,i+2,i,i+2,i+3);
+      };
+      const face=indices.length/3;
+      card(y+11);card(y+33);
+      this.sleeves.push({
+        x:(x+72-faceWidth/2)*unit, y:(faceHeight-y-22)*unit, top,half,index:positions.length/3,face,
+      });
+      card(y+11);card(y+11,true);
+    }
+    this.mesh=finish(this.press.map);
+    this.mesh.add(tubes);
+    const movingPart=(key:string)=>(this.mesh.geometry.getAttribute(key) as T.BufferAttribute).setUsage(T.DynamicDrawUsage);
+    this.positions=movingPart('position');
+    this.paper=movingPart('uv');
+    this.light=movingPart('color');
     this.mesh.name='Ivory plungers and selection levers';
     this.levers=new Levers(this.mesh);
     this.wheel=new CueWheel(this.mesh,map);
   }
+  dispose(){this.press.map.dispose()}
   inReach(camera:T.PerspectiveCamera) {
     // A hand must be in front of the glass. The bevels are double-edged
     // in profile, so a side view of the shell cannot operate the rack.
@@ -119,7 +143,7 @@ export class Panel {
     if(i>=0)return this.caps[i].key;
     // Only the face of a readable strip takes a selection. Farther away,
     // a tap still opens the accessible, large-print version of the rack.
-    const card=this.sleeves.findIndex(s=>face>=s.face+16&&face<s.face+18);
+    const card=this.sleeves.findIndex(s=>face>=s.face&&face<s.face+8);
     if(card>=0)return String(card+1);
   }
   push(key:string){
@@ -128,33 +152,42 @@ export class Panel {
     this.pressed=key;
     this.pressTime=.16;
   }
-  // The top edges stay pinned. The cam releases the three rows a beat
-  // apart, then gravity drops them back against their brass stops.
-  private changePage(bank:string,dt:number,still:boolean) {
-    if(bank!==this.bank){
-      if(this.bank && bank)this.turn=0;
-      this.bank=bank;
-    }
+  private changePage(dt:number,still:boolean) {
     if(this.turn>=.46)return;
     this.turn=still?.46:Math.min(.46,this.turn+dt);
+    const next=this.press.slot,old=1-next;
+    const side=(i:number,y:number,h:number,slot:number)=>{
+      this.paper.setY(i,v(y,slot));this.paper.setY(i+3,v(y,slot));
+      this.paper.setY(i+1,v(y+h,slot));this.paper.setY(i+2,v(y+h,slot));
+    };
     for(const [i,s] of this.sleeves.entries()){
-      const t=(this.turn-Math.floor(i/3)*.047)/.36;
-      const angle=t>0 && t<1 ? Math.pow(Math.sin(t*Math.PI),2)*.43 : 0;
-      for(const offset of [-4,0]){
-        const h=s.half*(offset?1:43.5/46);
-        const y=s.y+h-2*h*Math.cos(angle);
-        const z=s.top-(offset?.003:0)+2*h*Math.sin(angle);
-        for(const j of [s.index+offset,s.index+offset+1]){
-          this.positions.setY(j,y);
-          this.positions.setZ(j,z);
-        }
+      const t=this.turn-Math.floor(i/3)*.042-(i%3)*.009;
+      const fraction=smooth(0,.34,t);
+      const moving=fraction>0&&fraction<1;
+      const y=titleSlots[i].y;
+      // The next title is behind the previous face and its artist is
+      // printed on the back of that falling leaf. No scrolling text.
+      side(s.index-8,y,22,fraction===0?old:next);
+      side(s.index-4,y+22,22,fraction===1?next:old);
+      side(s.index,y,22,old);
+      side(s.index+4,y+44,-22,next);
+      const angle=fraction*Math.PI;
+      const rise=moving?s.half*Math.cos(angle):0;
+      const out=moving?s.half*Math.sin(angle):0;
+      for(let j=0;j<8;j++){
+        const hinge=j%4===1||j%4===2;
+        const k=1-(j<4?.7:.2)*Math.sin(angle);
+        this.light.setXYZ(s.index+j,k,k,k);
+        this.positions.setY(s.index+j,s.y+(hinge?0:rise));
+        this.positions.setZ(s.index+j,s.top+(moving?.00055:0)+(hinge?0:out));
       }
     }
-    this.positions.needsUpdate=true;
+    this.positions.needsUpdate=this.paper.needsUpdate=this.light.needsUpdate=true;
   }
-  step(display:string,dt:number,still:boolean) {
+  step(display:string,dt:number,still:boolean,number:number) {
     this.levers.step(dt,still);
-    this.changePage(display[0]||'',dt,still);
+    if(this.press.print(display,number))this.turn=0;
+    this.changePage(dt,still);
     this.pressTime=Math.max(0,this.pressTime-dt);
     for(const c of this.caps) {
       const down=c.key===this.pressed&&this.pressTime>0;

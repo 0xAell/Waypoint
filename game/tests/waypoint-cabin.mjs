@@ -215,6 +215,9 @@ test('The TVs retain their cast marks. Only one cabinet serves the entire coach'
       if(map)deckMaps.add(map);
     });
     assert.equal(deckMaps.size,4,'One set of label, grooves, magazine and code maps');
+    const cards=machine.panel.mesh.material.map;
+    assert(cards!==machine.front.material.map,'Folded paper and curved artwork have distinct resolutions');
+    deckMaps.add(cards);
     for(const map of deckMaps)map.addEventListener('dispose',e=>deckMaps.delete(e.target));
     assert.equal(opening.parent,root);
     assert.equal(machine.root.getObjectsByProperty('name','Illuminated title strips').length,1);

@@ -180,6 +180,7 @@ export class Jukebox {
     });
     for (const r of resources) r.dispose();
     this.deck.dispose();
+    this.panel.dispose();
     this.sole.dispose();
     this.founding.dispose();
     this.grain.dispose();

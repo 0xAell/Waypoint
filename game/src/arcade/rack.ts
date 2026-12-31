@@ -41,8 +41,9 @@ export class RackView {
     const amount=smooth(0,1,this.raised);
     this.detail=still?this.target:damp(this.detail,this.target,13,dt);
     // Both ends of the keybed must stay in frame when the phone turns.
-    const area=Math.max(.922,.898/cam.aspect);
-    const field=2*Math.atan(area*(1-.52*Math.max(0,this.detail))/1.932)*180/Math.PI;
+    const area=Math.max(1.131,.898/cam.aspect);
+    const closer=lerp(.532,.603,smooth(.86,1.23,cam.aspect));
+    const field=2*Math.atan(area*(1-closer*Math.max(0,this.detail))/1.932)*180/Math.PI;
     cam.fov=lerp(cam.fov,field,amount);
     cam.updateProjectionMatrix();
     cam.position.lerp(this.anchor,amount);
