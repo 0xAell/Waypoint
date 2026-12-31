@@ -1,5 +1,6 @@
 import { Landscape } from '../../../core/scenery';
 import { handcart, mailbags } from '../../../air/handcart';
+import { signs } from './lettering';
 import { warmth } from './warmth';
 import type { World, Pin } from '../world';
 import { coords, type NightOffice } from './grounds';
@@ -28,6 +29,7 @@ export function* station(w: World, office: NightOffice) {
   yield;
   gableRoof(w, wood);
   yardLights(w);
+  signs(w, wood);
   w.piece('Post · almanac', [postPin()], daybook, { far: 36, pigment: wood });
   calendar(w, office.items);
   yield;
@@ -40,11 +42,7 @@ export function* station(w: World, office: NightOffice) {
   mailbags(trolley);
   const bag = trolley.b.finish(w.site.root, wood)!;
   bag.name = 'Post · inbound mail';
-  postPin(cart.x, 0, cart.z).matrix.decompose(
-    bag.position,
-    bag.quaternion,
-    bag.scale,
-  );
+  postPin(cart.x, 0, cart.z).matrix.decompose(bag.position, bag.quaternion, bag.scale);
   w.site.move.push(() => {
     bag.visible = w.site.focus.distanceToSquared(bag.position) < 45 * 45;
   });
