@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { cabinetX, cabinetYaw, cabinetZ, centreX, entranceZ, tangent, laneWidth, galleryZ, pathX } from '../src/arcade/entrance.ts';
 import { gallery, sweep, onCurve } from '../src/arcade/course.ts';
 import { ArcadeLine, Stroll, span } from '../src/arcade/itinerary.ts';
+import { Rest, benchZ, benchX } from '../src/arcade/rest.ts';
 import { runningOrder } from '../src/album/sequence.ts';
 import { labelFor, pressingFor, bankFor } from '../src/album/stereo/codes.ts';
 
@@ -15,6 +16,18 @@ for (const n of runningOrder) {
 }
 assert.equal(pressingFor('A2'), 117);
 assert.equal(pressingFor('I1'), undefined);
+
+// Each timber frame is straight. Neither the arch radius nor an address
+// far past the end of the first set of prints should bend a cushion.
+for(const bay of [0,1,2,3,4,8,12,91,1507,606023])for(const side of [-1,1]){
+  const anchor=gallery(bay*span-benchZ,side*(benchX-.045));
+  for(const pad of [-1,0,1]){
+    const seat=new Rest(bay,side,pad), eye=gallery(seat.at,seat.seatX);
+    const dx=eye.x-anchor.x-.63*pad*Math.sin(anchor.yaw);
+    const dz=eye.z-anchor.z-.63*pad*Math.cos(anchor.yaw);
+    assert(Math.hypot(dx,dz)<1e-6,`Cushion ${pad} at span ${bay}`);
+  }
+}
 assert.equal(pressingFor('K9'), undefined);
 
 // The actual runner, the view and the two-way walk must agree. A camera

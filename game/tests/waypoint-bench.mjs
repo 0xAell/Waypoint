@@ -23,6 +23,21 @@ await shift(async page=>{
   });
   const start=await measure();
   assert(start.at>-entranceZ,'Start walking on the same floor');
+  // The cushions have to occupy the same transverse line as the picked
+  // seat. A second copy sliding off the rail on a bend is not a place to sit.
+  const pads=await page.evaluate(([at,across])=>{
+    const a=waypoint.journey.arcade, T=waypoint.THREE;
+    const ray=new T.Raycaster(),origin=new T.Vector3(),down=new T.Vector3(0,-1,0);
+    const root=a.bays.slots.find(s=>s.bay===0).stock;
+    return [-.64,0,.64].map(offset=>{
+      origin.set(across,.84,at+offset);
+      root.localToWorld(origin);
+      ray.set(origin,down);
+      const front=ray.intersectObject(root,true)[0];
+      return {distance:front?.distance, woven:!!front?.object.material?.map?.isCanvasTexture};
+    });
+  },[benchZ,benchX]);
+  assert(pads.every(p=>p.distance>.255&&p.distance<.4&&p.woven),'Three upholstered places on the rail '+JSON.stringify(pads));
   // Drive the simulated clock into the clear section of the first bay.
   await page.keyboard.down('w');
   await page.evaluate(()=>{const g=waypoint;g.run(10,()=>g.journey.arcade.trail.metres>-5.18);g.draw()});
@@ -50,6 +65,29 @@ await shift(async page=>{
   await tick(1.43);
   await page.keyboard.up('w');
   assert(!(await measure()).seat);
+  // Sit on each end. The bench shouldn't magnetise everyone to its
+  // centre, or use the recentering of the scenery as a lateral offset.
+  for(const end of [-.63,.63]){
+    const [px,py]=await page.evaluate(([x,z])=>{
+      const g=waypoint,a=g.journey.arcade;
+      a.trail.stop();
+      const point=new g.THREE.Vector3(x,.511,z);
+      const delta=point.clone().sub(a.camera.position);
+      g.input.lookX=Math.atan2(-delta.x,-delta.z);
+      g.input.lookY=Math.atan2(-delta.y,Math.hypot(delta.x,delta.z));
+      g.run(.87);
+      g.draw();
+      point.project(a.camera);
+      return [(point.x+1)*innerWidth/2,(1-point.y)*innerHeight/2];
+    },[arcadeX+benchX-.14,benchZ+end]);
+    await page.mouse.click(px,py);
+    await tick(3.42);
+    const place=await measure();
+    assert(place.seat&&Math.abs(place.cam[2]-(benchZ+end))<.067,'Sit on the chosen end '+JSON.stringify({px,py,end,place}));
+    await page.keyboard.press('e');
+    await tick(1.53);
+    assert(!(await measure()).seat);
+  }
   // Follow the runner into a turning span and aim at a real cushion.
   const bays=await page.evaluate(()=>waypoint.journey.arcade.bays.slots.map(r=>[r.bay,r.variant]));
   const [bay,variant]=bays.sort(([a],[b])=>a-b).find(([id,v])=>

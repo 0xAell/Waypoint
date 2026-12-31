@@ -4,7 +4,8 @@ import { Rng } from '../core/math';
 import { Paint, beam, curve, gold, brass, half, star, type XYZ, PI } from '../inside/art';
 import { garden } from './conservatory';
 import { onCurve, span } from './course';
-import { benchX, benchZ, hasSeat } from './rest';
+import { benchZ, hasSeat } from './rest';
+import { installBench } from './parlour';
 
 const black='#171723', timber='#59352e', iron='#193337', amber='#ffd579';
 const colours=['#593243','#184348','#483556','#21405c','#813a32','#2d4c3f'];
@@ -134,21 +135,6 @@ function shelf(p:Paint,random:Rng,z:number,palette:string){
   }
 }
 
-function bench(p:Paint,side:number,z:number,colour:string) {
-  const x=side*benchX;
-  p.b.box(.586,.142,1.94,timber,[x,.377,z]);
-  p.b.box(.61,.16,1.986,colour,[x,.511,z]);
-  p.b.box(.14,.597,2.02,colour,[x+.261*side,.808,z],[0,0,-.11*side]);
-  for(const y of [.463,1.098])
-    p.b.box(.172,.035,2.064,brass,[x+(y>.8?.25:-.221)*side,y,z]);
-  for(const d of [-1,1]){
-    p.b.box(.48,.459,.112,iron,[x,.24,z+d*.847]);
-    p.b.cyl(.035,.046,.56,brass,[x-.192*side,.464,z+d*.97]);
-    p.b.box(.6,.046,.09,brass,[x,.75,z+d*.967]);
-  }
-  for(let n=-3;n<=3;n++)p.b.ball(.025,brass,[x+.165*side,.853,z+n*.257],1,5);
-}
-
 export function frame(k: number, tile: T.MeshStandardMaterial) {
   const p=new Paint();
   girder(p,5.91,.312,'#2f2130',[0,-.163,0]);
@@ -197,7 +183,7 @@ export function fittings(id:number,k:number) {
   install(poster,...vitrines,tilt);
   const furniture=new Paint();
   if (!hasSeat(id,-1)) shelf(furniture,rng,0,colour);
-  for (const side of [-1,1]) if (hasSeat(id,side)) bench(furniture,side,0,colour);
+  for (const side of [-1,1]) if (hasSeat(id,side)) installBench(c,k,side,id);
   install(furniture,0,0,benchZ);
   const pot = (x:number,z:number) => {
     const leaves=new Paint();

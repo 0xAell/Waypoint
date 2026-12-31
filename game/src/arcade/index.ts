@@ -225,7 +225,7 @@ export class LanternArcade {
     const t = this.trail;
     if(t.metres>-5.87){
       const item=this.bays.tap(this.camera,innerWidth/2,innerHeight/2);
-      if(item?.side)this.sit(item.bay,item.side);
+      if(item?.side)this.sit(item.bay,item.side,item.pad);
       return;
     }
     const dx=cabinetX-pathX(-t.metres,t.side),dz=cabinetZ+t.metres;
@@ -234,11 +234,11 @@ export class LanternArcade {
       this.player?.tune();
     }
   }
-  private sit(bay:number,side:number) {
+  private sit(bay:number,side:number,pad:number) {
     this.headingBack=false;
     this.goal=undefined;
     this.trail.stop();
-    this.rest=new Rest(bay,side);
+    this.rest=new Rest(bay,side,pad);
   }
   interactive(x:number,y:number){
     if(this.rest&&!this.rest.leaving)return true;
@@ -261,7 +261,7 @@ export class LanternArcade {
       return this.player?.tune(key);
     }
     const item=this.bays.tap(this.camera,x,y);
-    if(item?.side&&this.trail.metres>-5.87){this.sit(item.bay,item.side);return}
+    if(item?.side&&this.trail.metres>-5.87){this.sit(item.bay,item.side,item.pad);return}
     if(Math.cos(this.pan)<-.36){this.walkHome();return}
     if(item&&!item.side&&item.bay>=0) {
       this.headingBack=false;

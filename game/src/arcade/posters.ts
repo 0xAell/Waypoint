@@ -180,7 +180,7 @@ export class Bays {
     this.ray.setFromCamera(this.cursor,cam);
     const hit=this.ray.intersectObjects(this.cases,false).find(h=>h.object.parent?.visible);
     const item=hit && this.slots.find(slot=>slot.print.board===hit.object);
-    let target=item ? {bay:item.bay,side:0} : undefined;
+    let target=item ? {bay:item.bay,side:0,pad:0} : undefined;
     let range=Math.min(hit?.distance ?? Infinity,6.2);
     for(const slot of this.slots) {
       if(!slot.root.visible)continue;
@@ -189,12 +189,19 @@ export class Bays {
       this.local.copy(this.ray.ray).applyMatrix4(this.bench);
       for(const side of [-1,1]){
         if(!hasSeat(slot.variant,side))continue;
-        const x=side*benchX;
-        this.bounds.min.set(x-.339,.278,-1.03);
-        this.bounds.max.set(x+.339,1.128,1.03);
+        const x=side*(benchX-.075);
+        this.bounds.min.set(x-.378,.021,-1.05);
+        this.bounds.max.set(x+.378,1.221,1.05);
         if(!this.local.intersectBox(this.bounds,this.hit))continue;
-        const distance=this.hit.distanceTo(this.local.origin);
-        if(distance<range){target={bay:slot.bay,side};range=distance}
+        const bench=slot.stock.children.find(c=>c.userData.seat===side);
+        if(!bench)continue;
+        // Diagonal rays enter the broad-phase volume well before the
+        // cushion. Measure the actual first contact, including the arms.
+        const contact=this.ray.intersectObject(bench,true).find(h=>h.point.y>.02);
+        if(!contact||contact.distance>=range)continue;
+        const at=this.hit.copy(contact.point).applyMatrix4(this.bench);
+        target={bay:slot.bay,side,pad:Math.min(1,Math.max(-1,Math.round(at.z/.63)))};
+        range=contact.distance;
       }
     }
     return target;
