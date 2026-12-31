@@ -7,7 +7,7 @@ import type { V, World } from '../world';
 import { atGarden, radius, reach } from './veranda';
 
 const sides = [-1, 1] as const;
-const bulbY = 5.13,
+export const bulbY = 5.13,
   top = 4.69;
 
 function standard(b: Builder, l: Builder) {
@@ -129,9 +129,11 @@ function festoon(b: Builder, l: Builder) {
   string(b, l, [-reach, top - 0.13, radius], [reach, top - 0.13, -radius], 0.878, 31);
 }
 
+export const lighting = (w: World) => 0.71 + 0.29 * w.cue(1, 6) - 0.53 * w.cue(122, 137);
+
 export function iron(w: World) {
   const bases = sides.flatMap(a => sides.map(b => atGarden(reach * a, 0, radius * b)));
-  const lit = (w: World) => 0.71 + 0.29 * w.cue(1, 6) - 0.53 * w.cue(122, 137);
+  const lit = lighting;
   const ink = pigment(w, 'foil'),
     lamp = w.lens(lit),
     props = { pigment: ink, emission: lamp, far: 122, cast: false };

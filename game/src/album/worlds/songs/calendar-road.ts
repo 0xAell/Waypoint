@@ -9,6 +9,7 @@ import {clearForOffice,station} from '../post/index'
 import {boardwalk,besideGarden} from '../winter/boardwalk'
 import {iron as railings} from '../winter/iron'
 import {pond} from '../winter/pond'
+import {rink} from '../winter/rink'
 import {Veranda} from '../winter/veranda'
 import {WinterPlots} from '../post/lawns'
 import {decemberEaves} from '../post/eaves'
@@ -336,8 +337,10 @@ export const calendarRoad:Place={
     yield
     office.veranda=new Veranda()
     boardwalk(w)
-    pond(w)
+    const blades=pond(w)
     railings(w)
+    yield
+    yield* rink(w,blades)
     yield
     yield* station(w,office)
     mist(w,0xb1c4e9,.39,w=>.41+w.cue(62,74))

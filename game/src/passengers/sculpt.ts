@@ -81,39 +81,45 @@ function skinLight() {
 }
 
 const grain = swatch();
-const puppet = new T.MeshPhongMaterial({ vertexColors: true, specular: 0xbdb3a6, shininess: 44 });
-puppet.onBeforeCompile = (shader) => {
-  shader.uniforms.thread = { value: grain };
-  const common = 'centroid varying vec3 vFinish; centroid varying vec2 vWeave;\n';
-  shader.vertexShader = common + 'attribute vec3 finish;\n' + shader.vertexShader.replace(
-    '#include <begin_vertex>',
-    `#include <begin_vertex>
-    // The same three floats encode comb coordinates for a ribbon of hair.
-    vFinish = finish.z<0.0 ? vec3(.047, .002, .83) : finish;
-    vWeave = finish.z<0.0 ? vec2(finish.x, finish.y) :
-      vec2(position.x + position.z * .63, position.y - position.z * .42);`,
-  );
-  shader.fragmentShader = common + 'uniform sampler2D thread;\n' + shader.fragmentShader.replace(
-    '#include <color_fragment>',
-    `#include <color_fragment>
-    // Three wraps of the fine grain per wrap of the broad one. The two
-    // edges of a combed lock therefore meet at the same texel on both.
-    float grain = texture2D(thread, vWeave * 3.51).r + .53 * texture2D(thread, vWeave * 1.17).r - .765;
-    // At a sub-pixel triangle edge MSAA may shade just outside the
-    // triangle. Extrapolated colours must remain valid for the root below.
-    diffuseColor.rgb = clamp(diffuseColor.rgb,0.0,1.25) * max(.1,1.0 + grain * vFinish.z);
-    totalEmissiveRadiance += max(0.,vFinish.y) * diffuseColor.rgb;`,
-  ).replace(
-    '#include <lights_phong_fragment>',
-    `#include <lights_phong_fragment>
-    material.specularStrength = clamp(vFinish.x,0.0,1.0);
-    material.specularShininess = 15.0 + 77.0 * material.specularStrength;
-    float nap = 1.0 - clamp(dot(normalize(vViewPosition),normal),0.0,1.0);
-    totalEmissiveRadiance += .146 * vFinish.z * nap * nap * sqrt(diffuseColor.rgb);`,
-  ).replace('#include <lights_phong_pars_fragment>', skinLight())
-    .replace('#include <lights_pars_begin>', lampSpread(784));
-};
+/** Wool, skin and metal before the lamps of a particular room are applied. */
+export function wardrobe() {
+  const puppet = new T.MeshPhongMaterial({ vertexColors: true, specular: 0xbdb3a6, shininess: 44 });
+  puppet.onBeforeCompile = (shader) => {
+    shader.uniforms.thread = { value: grain };
+    const common = 'centroid varying vec3 vFinish; centroid varying vec2 vWeave;\n';
+    shader.vertexShader = common + 'attribute vec3 finish;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
+      // The same three floats encode comb coordinates for a ribbon of hair.
+      vFinish = finish.z<0.0 ? vec3(.047, .002, .83) : finish;
+      vWeave = finish.z<0.0 ? vec2(finish.x, finish.y) :
+        vec2(position.x + position.z * .63, position.y - position.z * .42);`,
+    );
+    shader.fragmentShader = common + 'uniform sampler2D thread;\n' + shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      // Three wraps of the fine grain per wrap of the broad one. The two
+      // edges of a combed lock therefore meet at the same texel on both.
+      float grain = texture2D(thread, vWeave * 3.51).r + .53 * texture2D(thread, vWeave * 1.17).r - .765;
+      // At a sub-pixel triangle edge MSAA may shade just outside the
+      // triangle. Extrapolated colours must remain valid for the root below.
+      diffuseColor.rgb = clamp(diffuseColor.rgb,0.0,1.25) * max(.1,1.0 + grain * vFinish.z);
+      totalEmissiveRadiance += max(0.,vFinish.y) * diffuseColor.rgb;`,
+    ).replace(
+      '#include <lights_phong_fragment>',
+      `#include <lights_phong_fragment>
+      material.specularStrength = clamp(vFinish.x,0.0,1.0);
+      material.specularShininess = 15.0 + 77.0 * material.specularStrength;
+      float nap = 1.0 - clamp(dot(normalize(vViewPosition),normal),0.0,1.0);
+      totalEmissiveRadiance += .146 * vFinish.z * nap * nap * sqrt(diffuseColor.rgb);`,
+    ).replace('#include <lights_phong_pars_fragment>', skinLight())
+      .replace('#include <lights_pars_begin>', lampSpread(784));
+  };
 
+  return puppet;
+}
+
+const puppet = wardrobe();
 streetLit(puppet, 'rider');
 
 const colours = new Map<string, T.Color>();
