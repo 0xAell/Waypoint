@@ -18,7 +18,7 @@ try{
  const failed=[]
  let total=0,rise=0,speed=0
  const all=process.argv.includes('--all')
- const cases=new Set([14,53,75,85,92,101,131,267,300,481,568,716,744,768,813,828,926,939,943,1044,1280])
+ const cases=new Set([14,53,75,85,92,101,131,267,300,481,568,716,744,768,813,828,926,939,943,1044,1170,1280])
  for(const mode of ['sides','intact','damage']){
    const w=new Stroll(d)
    for(const {id,entry:e} of lots){

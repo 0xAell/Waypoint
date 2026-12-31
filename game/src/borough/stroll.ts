@@ -14,6 +14,7 @@ import {bank,gates} from '../park/chart'
 import {bounds,buildings,streetLevel} from './streets'
 import {collapse,door,Journal,type Directory} from './journal'
 import {Room,type Fixture} from './rooms'
+import {Homebound} from './homebound'
 import {distance,Trail} from './trail'
 import {detour} from './detour'
 import {Sidewalk,outdoors} from './sidewalk'
@@ -46,6 +47,7 @@ export class Stroll {
   private readonly customers
   private readonly log=new Journal()
   private readonly trail=new Trail()
+  private readonly returnPace=new Homebound()
   private readonly rooms=new Map<number,Room>()
   private readonly errands=new Map<number,'asked'|'ready'>()
   private readonly counter=new Counter()
@@ -324,6 +326,7 @@ export class Stroll {
   dispose(){this.stop();this.hands.dispose();this.display.dispose()}
   private cancel(){
     this.auto=false;this.passage.length=0
+    this.returnPace.reset()
     this.passageRoom=undefined
     this.rest?.chess?.clear()
     this.rest=undefined
@@ -480,7 +483,10 @@ export class Stroll {
     const prev={x:this.x,z:this.z}
     for(const r of this.rooms.values()){
       const e=r.entry,{u,d}=local(e,this.here)
-      if((!this.room||this.room===r)&&Math.abs(u)<1.06&&Math.abs(d)<1.23){
+      // A shoulder reaching the jamb from the side (even through a
+      // broken pane) must wake the door before the closed leaf pins it.
+      const jamb=r.leaves[0].w*.5+body+.043
+      if((!this.room||this.room===r)&&Math.abs(u)<Math.max(1.06,jamb)&&Math.abs(d)<1.23){
         if(Math.abs(d)<.53||d*(dx*e.nx+dz*e.nz)>.0001||this.auto)this.open(r)
       }
       r.speaking=Math.max(0,r.speaking-dt)
@@ -546,6 +552,11 @@ export class Stroll {
     this.duty.notice('Route blocked · step clear and try again')
   }
 
+  private toLanding(){
+    if(this.distance>3.21)return Infinity
+    const blocks=this.stepBlocks()
+    return this.trail.until(this.here,2.5,p=>distance(p,this.busDoor)<=1.72&&reachable(this.duty.bus,p,blocks))
+  }
   private guide(dt:number){
     while(this.passage.length&&distance(this.here,this.passage[0])<.055)this.passage.shift()
     if(!this.passage.length)this.passageRoom=undefined
@@ -566,19 +577,24 @@ export class Stroll {
       return [0,0]
     }
     if(this.auto&&this.canBoard){
-      const turn=wrapAngle(Math.atan2(this.x-this.busDoor.x,this.z-this.busDoor.z)-this.heading)
-      const delta=this.reduced?turn:clamp(turn*(1-Math.exp(-dt*9)),-dt*3.5,dt*3.5)
-      this.heading=wrapAngle(this.heading+delta)
+      const face=Math.atan2(this.x-this.busDoor.x,this.z-this.busDoor.z)
+      this.heading=this.reduced?face:this.returnPace.face(this.heading,face,dt)
       this.tilt=damp(this.tilt,-.079,7,dt)
-      if(Math.abs(turn-delta)<.037){
+      if(Math.abs(wrapAngle(face-this.heading))<.037){
         this.cancel();this.duty.notice('The coach is waiting',1.6,'courtesy')
       }
       return [0,0]
     }
     const target=this.auto?this.trail.next(this.here):this.passage[0]
     if(!target)return
+    if(this.auto){
+      const back=this.returnPace.pace(this.trail,this.here,target,this.heading,this.toLanding(),this.inside,dt)
+      this.heading=back.aim
+      this.tilt=damp(this.tilt,-.079,5,dt)
+      return back.stride
+    }
     const dx=target.x-this.x,dz=target.z-this.z,len=Math.hypot(dx,dz)
-    const speed=this.auto&&!this.inside?3.8:1.69
+    const speed=1.69
     const k=Math.min(1,speed*dt/Math.max(.001,len))
     const yaw=Math.atan2(-dx,-dz)
     this.heading=wrapAngle(this.heading+clamp(wrapAngle(yaw-this.heading),-dt*4.75,dt*4.75))
@@ -608,7 +624,7 @@ export class Stroll {
     const span=this.move(dx,dz,dt)
     if(this.auto||this.passage.length){
       const progress=(this.x-x)*dx+(this.z-z)*dz
-      const waiting=dx===0&&dz===0&&this.auto&&!this.canBoard
+      const waiting=dx===0&&dz===0&&this.auto&&!this.returnPace.pivot&&!this.canBoard
       if(waiting||progress<(dx*dx+dz*dz)*.21)this.stalled+=dt
       else this.stalled=Math.max(0,this.stalled-dt*2)
       // Wait long enough for a closed pair of sliding leaves to open.
