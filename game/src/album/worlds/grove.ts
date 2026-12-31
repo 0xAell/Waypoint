@@ -34,6 +34,39 @@ class Sprays {
   }
 }
 
+/** A distant spruce needs a broken silhouette even on a phone. Each
+ * bough meets its cap on the same edge. The dark fringe underneath is
+ * longer than the cap and the gaps turn with every tier of branches. */
+export function spruce(b:Builder,n:number,h:number,tones:readonly number[],frost?:number){
+  const rng=new Rng(58319+n*311)
+  const fans=tones.map(()=>new Sprays()),drift=new Sprays()
+  b.cyl(.083,.31,h*.859,0x513c32,[0,h*.389,0],undefined,5)
+  for(let i=0;i<8;i++){
+    const u=i/7
+    const jMax=i<4?7:5
+    const bend=.1+.062*(1-u)
+    const span=(.21*(1-u)+.041)*h
+    const y=(.271+.613*u)*h
+    for(let j=0;j<jMax;j++){
+      const d=2.39996*i+tau*(j+rng.range(-.13,.13))/jMax
+      const x=Math.cos(d),z=Math.sin(d),r=span*rng.range(.793,1.119)
+      const base=y+h*rng.range(-.027,.027)
+      const limb=(reach:number,side:number,fall:number):V=>[
+        r*(x*reach-z*side),base-bend*h*fall,r*(z*reach+x*side),
+      ]
+      const crown:V=[0,i===7?h:base+h*(.209-.073*u),0]
+      const leaf=fans[rng.int(0,fans.length-1)]
+      const wet=frost&&rng.chance(.81)?drift:leaf
+      const l=limb(.59,-.447,.21),r1=limb(.82,.127,rng.range(.23,.53))
+      const p=limb(.57,.439,.137)
+      wet.fan(crown,l,r1,p)
+      leaf.fan(r1,l,limb(.887,-.36,1.0),limb(1,0,.67),limb(.912,.337,.938),p)
+    }
+  }
+  fans.forEach((group,i)=>group.merge(b,tones[i]))
+  if(frost)drift.merge(b,frost)
+}
+
 /** An exposed pass grows a crooked windward shoulder. In a sheltered
  * hollow the limbs spread out in tiers. High, narrow trees keep their
  * hanging sprays much closer to the trunk. Use a separate seed so the

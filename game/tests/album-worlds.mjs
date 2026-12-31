@@ -137,6 +137,14 @@ try{
       for(let i=0;i<attr.array.length;i++)assert(Number.isFinite(attr.array[i]),o.name)
     })
     assert(shapes.size>12,id)
+    const forest=root.getObjectByName('Far needles')
+    if(forest){
+      const p=forest.geometry.attributes.position
+      const heights=new Set()
+      for(let i=0;i<p.count;i++)heights.add(Math.round(p.getY(i)*100))
+      assert(heights.size>65,id+' the tree line still has straight bands around each crown')
+      assert(p.count<550&&forest.isInstancedMesh,id+' long-distance fir budget')
+    }
     if(['city','works'].includes(p.setting.horizon[0])){
       const highrise=root.children.filter(item=>item.name.startsWith('Outer blocks '))
       assert.equal(highrise.length,4,id+' windows should share a single pass with each tower')

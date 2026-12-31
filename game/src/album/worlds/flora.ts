@@ -4,7 +4,7 @@ import {Builder} from '../../core/builder'
 import {pin,type Pin,type World,type V,tau} from './world'
 import {Strokes,twig,boulder,stem,type Color} from './forms'
 import {pigment} from './pigment'
-import {evergreen,plant,woodland} from './grove'
+import {evergreen,plant,spruce,woodland} from './grove'
 import {drop} from './ground'
 import {elevation} from '../../manhattan/line'
 
@@ -143,8 +143,7 @@ export function fir(b:Builder,seed:number,h:number,wide:number,bark:Color,tones:
 
 export function conifers(w:World,pins:Pin[],tones:readonly number[],frost?:number,h=12,width=2.48,far=271){
   plant(w,'Fir line',pins,b=>{
-    if(woodland(w))evergreen(w,b,h,width,tones,frost)
-    else fir(b,91491,h,width,0x533d35,tones,frost)
+    evergreen(w,b,h,width,tones,frost)
   },far,h)
 }
 
@@ -237,12 +236,7 @@ export function forestEdge(w:World,tones:readonly number[],h=17,frost?:number){
   for(const z of [-3160,238])for(let i=0;i<56;i++)
     lots.push(pin(-132+i*8.7,elevation(z)-.23,z+r.range(-29,29),r.next()*tau,r.range(.75,1.51)))
   w.piece('Far needles',lots,b=>{
-    b.cyl(.183,.39,h*.51,0x513c32,[0,h*.21,0],undefined,5)
-    for(let i=0;i<4;i++){
-      const wide=(.28-.041*i)*h
-      b.cone(wide,h*.41,tones[i%tones.length],[0,h*(.31+i*.169),0],undefined,6)
-      if(frost)b.cone(wide*.74,h*.32,frost,[0,h*(.399+i*.169),0],undefined,6)
-    }
+    spruce(b,w.place.number,h,tones,frost)
   },{far:447,cast:false,receive:false})
 }
 
