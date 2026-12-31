@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Rng, smooth, lerp } from '../core/math';
 import { Paint, PI, beam, curve, gold, type XYZ, halo, blur } from '../inside/art';
+import { nightPlate } from './moon';
 import { rooftops } from './skyline';
 import { Whale } from '../inside/pod';
 import { wrap, span } from './itinerary';
@@ -20,19 +21,22 @@ function sky() {
     side:T.BackSide, depthWrite:false, fog:false,
     uniforms:{
       top:{value:new T.Color()}, haze:{value:new T.Color()}, band:{value:new T.Color()},
-      lunar:{value:new T.Color()}, time:{value:0}
+      lunar:{value:new T.Color()}, time:{value:0}, night:{value:nightPlate()}
     },
     vertexShader:`
       varying vec3 v;
       void main(){
         v=position;
-        vec4 clip=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        // Keep translation out of both sides of the last-row plane.
+        // Crossing the aisle can change the skyline, never the moon.
+        vec4 clip=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
         gl_Position=clip.xyww;
       }`,
     fragmentShader:`
       varying vec3 v;
       uniform vec3 top,haze,band,lunar;
       uniform float time;
+      uniform sampler2D night;
       float hash(vec2 s) {
         vec3 p=fract(s.xyx*vec3(0.1031,0.1113,0.0973));
         p+=dot(p,p.yzx+33.33);
@@ -42,23 +46,50 @@ function sky() {
         vec3 d=normalize(v);
         float a=atan(d.x,-d.z);
         float h=clamp(d.y+.05,0.,1.);
-        vec3 col=mix(haze,top,1.-exp(-4.7*h));
-        float body=(h-.22-.094*cos(3.*a+time*.15)-.026*sin(9.*a-time*.22));
-        float stripe=sin(257.*a+.31*sin(5.*a+time))*.08+.78;
-        float light=exp(-max(0.,body)*7.-max(0.,-body)*90.)*stripe;
-        col+=band*.26*light;
+        float skyAltitude=1.-exp(-4.7*h);
+        vec3 col=mix(haze,top,skyAltitude);
+        float theta=a*.15915494309;
+        vec2 field=texture2D(night,vec2(2.*theta-time*.00043,d.y*.65-time*.00019)).gb-.5;
+        vec2 mist=texture2D(night,vec2(5.*theta+time*.00063,d.y*.91+.02*field.x)).gb-.5;
+        float curtain=smoothstep(-.01,.12,d.y)*(1.-smoothstep(.5,.87,d.y));
+        float body=(h-.222-.094*cos(3.*a+time*.15)-.026*sin(9.*a-time*.22))+field.x*.032;
+        float stripe=sin(257.*a+.31*sin(5.*a+time))*.059+field.y*.47+.78;
+        float light=exp(-max(0.,body)*7.-max(0.,-body)*85.)*stripe;
+        col+=band*.29*light*curtain;
         body+=.034+.022*sin(a*8.+time*.11);
-        col+=band*.153*exp(-max(0.,body)*9.-max(0.,-body)*144.);
-        vec2 st=vec2(a,asin(d.y))*74.;
+        col+=band*.15*exp(-max(0.,body)*9.-max(0.,-body)*144.)*curtain;
+        // Stereographic projection has no cut at the back of the walk.
+        vec2 st=134.*d.xz/(1.+max(d.y,-.08));
         vec2 cell=floor(st);
         float k=hash(cell);
         vec2 offset=fract(st)-vec2(.177+.663*hash(cell+6.),.177+.663*hash(cell+27.));
-        float spark=(1.-smoothstep(.013,.117,length(offset)))*smoothstep(.907,1.,k);
-        col+=vec3(1.4,1.68,2.)*spark*(1.+.36*sin(k*689.+time*1.3))*smoothstep(.04,.42,h);
-        float disc=length(d-normalize(vec3(.738,.318,-1.)));
-        col+=lunar*.458*exp(-10.4*disc);
-        col+=lunar*.218*exp(-135.*abs(disc-.102));
-        col=mix(col,2.06*lunar,1.-smoothstep(.081,.084,disc));
+        float core=length(offset);
+        float spark=exp(-core*core*215.)*smoothstep(.886,1.,k);
+        float bloom=.08*smoothstep(.987,1.,k)*exp(-core*core*22.);
+        vec3 star=mix(vec3(1.25,1.6,2.),vec3(1.63,1.3,.94),hash(cell+5.));
+        col+=star*(spark+bloom)*(1.+.28*sin(k*689.+time*1.3))*smoothstep(.015,.47,h);
+        // Low banks are elongated towards the horizon and nearly still.
+        float bank=.52*field.x+.238*field.y+.335*mist.x+.13*mist.y;
+        float cloud=smoothstep(.024,.29,bank)*exp(-abs(d.y-.076)*4.6);
+        col=mix(col,band*.59+haze*.36,cloud*.51);
+        col*=.996+field.x*.109;
+        vec3 aim=normalize(vec3(.738,.318,-1.));
+        vec3 east=normalize(cross(aim,vec3(0.,1.,0.)));
+        vec3 north=cross(east,aim);
+        float disc=length(d-aim);
+        col+=lunar*.411*exp(-10.7*disc);
+        col+=lunar*.128*exp(-120.*abs(disc-.115));
+        vec2 uv=vec2(dot(d,east),dot(d,north))/.082;
+        float radial=clamp(dot(uv,uv),0.,1.);
+        vec3 normal=vec3(uv,sqrt(1.-radial));
+        float paper=texture2D(night,.5+uv*(.429+.056*radial)).r;
+        float phase=dot(normal,normalize(vec3(-.46,.21,1.)));
+        vec3 ice=mix(vec3(.225,.31,.49),lunar,smoothstep(-.31,.325,phase));
+        vec3 terrain=ice*(.49+paper*1.78)*(.77+.39*max(phase,0.));
+        terrain+=lunar*.217*pow(radial,5.);
+        float rim=clamp(fwidth(disc),.00021,.003)*.63;
+        col=mix(col,terrain,1.-smoothstep(.082-rim,.082+rim,disc));
+        col+=lunar*cloud*.08;
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
