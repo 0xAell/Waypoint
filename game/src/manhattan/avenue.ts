@@ -8,7 +8,7 @@ import {Builder,glow,canvasTexture} from '../core/builder'
 import {Rng} from '../core/math'
 import type {Colliders} from '../world/colliders'
 import {avenues,strip,cutThrough} from './pavement'
-import {FIFTH,half,elevation,latitude,width} from './line'
+import {FIFTH,half,elevation,latitude,width,services} from './line'
 import {local,lots} from '../borough/addresses'
 import {buildings} from '../borough/streets'
 import {remember} from '../borough/rest'
@@ -157,7 +157,13 @@ export function* streetscape(scene:T.Scene,col:Colliders,lightUniforms:Record<st
         const p=z+24*d,y=elevation(p)+.18
         firePlug(b,edge+.835*d,y,p)
         col.post(edge+.835*d,p,.19)
-        const tz=z-23.85*d
+        // A driver can miss the painted mark by almost five metres.
+        // Keep baskets behind the shelter and outside the whole door
+        // sweep on either avenue. The album streets reuse these boxes.
+        let tz=z-23.85*d
+        for(const line of services)for(const {point:[ax,az],uptown} of line.calls){
+          if(ax===x&&uptown===(d===1)&&Math.abs(tz-az+4.38*d)<6.18)tz=az+7.8*d
+        }
         col.post(at,tz,.34)
         b.cyl(.344,.284,.912,'#265344',[at,elevation(tz)+.61,tz],undefined,9)
         b.cyl(.364,.362,.057,iron,[at,elevation(tz)+1.087,tz],undefined,9)

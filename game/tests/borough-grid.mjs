@@ -38,10 +38,12 @@ export function accessible(boxes,{west,north,east,south}){
 // cases shift the stand to the inside of the bench, still outside the shop.
 // Actual route berths are checked independently by borough-access.
 export function approach(walk,bus,e,range=.93){
-  for(const offset of [range,.49,1.18]){
+  // If all three centred stands put a folded leaf through the
+  // shelter post, pull forward or back by one short step.
+  for(const [offset,shift] of [[range,0],[.49,0],[1.18,0],[range,.36],[range,-.36]]){
     bus.x=bus.z=0
     bus.yaw=e.yaw+Math.PI/2
-    const out=bus.toWorld(2.21,0,-4.38)
+    const out=bus.toWorld(2.21,0,-4.38-shift)
     bus.x=e.x+offset*e.nx-out.x;bus.z=e.z+offset*e.nz-out.z
     if(walk.start())return
   }

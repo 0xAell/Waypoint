@@ -27,7 +27,7 @@ import {heading,stopTime} from './stopPrint'
 import {seat,type Rest} from './rest'
 import {Promenade} from './promenade'
 import {plaque} from './gardens'
-import {body,clearSegment,landing,reachable,stepWell,vehicle,vehicleReach,type Car} from './landing'
+import {body,clearSegment,foldedLeaves,landing,landings,reachable,stepWell,vehicle,vehicleReach,type Car} from './landing'
 
 export interface Stride {
   forward?:number; right?:number; turn?:number; look?:number; run?:boolean
@@ -59,6 +59,7 @@ export class Stroll {
   private rest?:Rest
   private readonly last={x:Infinity,z:Infinity}
   private steps:Box[]=[]
+  private wings:Box[]=[]
   private streetCount=-1
   private room?:Room
   private passage:Point[]=[]
@@ -273,7 +274,7 @@ export class Stroll {
         .filter(a=>distance(a,this.busDoor)<2.16+Math.hypot(a.hx,a.hz))
       this.streetCount=col.all.length
     }
-    const blocks=[...this.steps,...this.outdoor(this.busDoor.x,this.busDoor.z,2.16)]
+    const blocks=[...this.wings,...this.steps,...this.outdoor(this.busDoor.x,this.busDoor.z,2.16)]
     const cars=this.cars?.()
     if(cars)for(const c of cars)if(distance(c,this.busDoor)<2.16+vehicleReach)blocks.push(vehicle(c))
     return blocks
@@ -283,6 +284,7 @@ export class Stroll {
   landing(){
     const b=this.duty.bus
     const threshold=b.toWorld(b.hx,0,stepWell)
+    this.wings=foldedLeaves(b)
     this.busDoor.x=threshold.x;this.busDoor.z=threshold.z
     this.streetCount=-1
     return landing(b,this.stepBlocks())
@@ -417,6 +419,7 @@ export class Stroll {
       let depth=0
       if(exposed){
         depth+=this.contact(this.duty.bus)
+        if(this.distance<1.18)for(const leaf of this.wings)depth+=this.contact(leaf)
         for(const b of stops)depth+=this.contact(b)
         for(const b of other){
           const s=buildings.get(b)
@@ -494,7 +497,7 @@ export class Stroll {
     this.lastBlock={...this.here}
     const r=this.room??this.passageRoom
     const reach=this.attempts===1?7.86:12.89
-    const blocks:Box[]=[this.duty.bus,...this.outdoor(this.x,this.z,reach+1)]
+    const blocks:Box[]=[this.duty.bus,...this.wings,...this.outdoor(this.x,this.z,reach+1)]
     for(const b of this.duty.district.col.near(this.x,this.z,reach+1)){
       const lot=buildings.get(b)
       if(r&&lot?.entry===r.entry&&lot.bay)continue
@@ -514,8 +517,10 @@ export class Stroll {
     if(this.attempts<4){
       const options=this.auto?this.trail.nearby(this.here,reach):this.passage.slice(-1)
       if(this.auto&&this.distance<reach-1.6){
-        const other=landing(this.duty.bus,this.stepBlocks())
-        if(other)options.unshift(other)
+        // A post can leave a valid landing between itself and the
+        // folded leaves which can only be reached from inside the bus.
+        // Let the pedestrian search choose a point on the near side.
+        options.unshift(...landings(this.duty.bus,this.stepBlocks()))
       }
       const path=detour(this.here,options,blocks,reach)
       if(path){

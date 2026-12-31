@@ -1,5 +1,5 @@
-import { CatmullRomCurve3, Vector3, type Matrix4 } from 'three';
-import { stepWell } from '../borough/landing';
+import { CatmullRomCurve3, Vector3, Matrix4 } from 'three';
+import { frontLine, landingTurn, stepWell } from '../borough/landing';
 import { clamp, smooth, wrapAngle } from '../core/math';
 
 type Pose = { x: number; y: number; z: number; yaw: number; pitch: number };
@@ -14,6 +14,10 @@ export class FrontSteps {
     0.44,
   );
   private readonly bearing = new Vector3();
+  private readonly landing = new Vector3();
+  private readonly corner = new Vector3();
+  private readonly frame = new Matrix4();
+  private approach = 0;
   private arc = 0;
   private pivot = 0;
   private travel = 1;
@@ -28,18 +32,27 @@ export class FrontSteps {
     // Round the farebox without turning backwards when the player is
     // already near the edge of the driver's partition.
     p[1].set(Math.max(0.32, eye.x + 0.16), height - 0.016, stepWell + 0.12).applyMatrix4(body);
-    p[2].set(1.23, height - 0.13, stepWell).applyMatrix4(body);
+    p[2].set(1.23, height - 0.13, frontLine).applyMatrix4(body);
   }
 
   private land(walk: Pose) {
-    this.route.points[3].set(walk.x, walk.y + 1.636, walk.z);
+    this.landing.set(walk.x, walk.y + 1.636, walk.z);
   }
 
   begin(inside: Pose, walk: Pose, body: Matrix4, leaving: boolean) {
     const { x, y, z, yaw, pitch } = inside;
     this.locate(this.bearing.set(x, y, z), body, y);
     this.land(walk);
-    this.route.arcLengthDivisions = 48;
+    const p = this.route.points;
+    const at = this.corner.copy(this.landing).applyMatrix4(this.frame.copy(body).invert());
+    const turn = landingTurn(at.x, at.z);
+    p.length = 3;
+    if (turn) {
+      this.corner.set(turn.x, at.y + .034, turn.z).applyMatrix4(body);
+      p.push(this.corner);
+    }
+    p.push(this.landing);
+    this.route.arcLengthDivisions = 88;
     this.route.updateArcLengths();
     const length = this.route.getLength();
     const c = Math.cos(pitch);
@@ -49,19 +62,22 @@ export class FrontSteps {
     // Choose the half-circle only once. Re-evaluating the shortest arc
     // as the player pans could reverse the turn midway through the door.
     const inCab = Math.atan2(-aim.x, -aim.z);
+    this.incline = walk.pitch - Math.asin(clamp(aim.y, -1, 1));
     this.arc = wrapAngle(walk.yaw - inCab);
-    this.pivot = 0;
+    this.pivot = this.approach = 0;
     if (!leaving) {
       // Look at the opening before taking the first step. Choose the
       // actual free landing, including a door offset round a lamppost.
-      const [, , frame, spot] = this.route.points;
-      const door = Math.atan2(spot.x - frame.x, spot.z - frame.z);
-      this.arc = wrapAngle(door - inCab);
+      // Turn towards the mat, then square up with the folded leaves.
+      const mat = this.bearing.set(.74,y,frontLine).applyMatrix4(body);
+      const door = Math.atan2(this.landing.x - mat.x, this.landing.z - mat.z);
+      const level = Math.atan2(body.elements[0], body.elements[2]);
+      this.arc = wrapAngle(level - inCab);
+      this.approach = wrapAngle(door - level);
       this.pivot = wrapAngle(walk.yaw - door);
       // With the bus exactly behind you, turn past its long side.
       if (this.pivot < -Math.PI + 0.055) this.pivot += 2 * Math.PI;
     }
-    this.incline = walk.pitch - Math.asin(clamp(aim.y, -1, 1));
     this.beat = 0;
     this.count = Math.max(3, Math.round(length / 0.616));
     this.travel = Math.max(1.04, length / 2.02, Math.abs(this.arc) / 1.89);
@@ -82,12 +98,13 @@ export class FrontSteps {
     const remaining = -path * this.duration;
     const entry = this.pivot * smooth(0.73 * this.travel, this.duration, remaining);
     // Follow the stanchion on the way in, then look up at the driver.
-    return entry + this.arc * smooth(0.321, 0.885, this.distanceTime(path));
+    const t = this.distanceTime(path);
+    return entry + this.approach * smooth(.61, 1, t) + this.arc * smooth(0.321, 0.885, t);
   }
 
   turn(path: number) {
     const offset = this.bearingToDoor(path);
-    this.arc = this.pivot = 0;
+    this.arc = this.pivot = this.approach = 0;
     return offset;
   }
 

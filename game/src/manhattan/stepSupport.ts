@@ -1,6 +1,7 @@
 import { Matrix4, Vector3, type Group, type Mesh } from 'three';
 import { lerp, smooth } from '../core/math';
 import { boardingArm } from '../bus/driver';
+import { frontLine } from '../borough/landing';
 import { stepRail } from '../bus/footboard';
 import { armLength, sleeveCut } from './watch';
 
@@ -81,6 +82,8 @@ export class StepSupport {
       lerp(here.y - 0.848, rail.grasp, rise),
       rail.z - sn * peel + (fromAisle ? 1.35 : 0.57) * arc,
     );
+    // When walking beside the bus, the lowered arm still follows the body.
+    tip.position.z += (here.z - frontLine) * smooth(.61, 1.092, s);
     glove.pose(open, 0);
     wrist
       .set(side * 0.037, -0.039, 0.094)
