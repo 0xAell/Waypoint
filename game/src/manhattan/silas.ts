@@ -306,26 +306,41 @@ export function spectral(root: T.Group) {
       '#include <opaque_fragment>',
       `
      float edge = 1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0., 1.);
-     vec3 pearl=vec3(.27, .66, .84);
-     float silver=dot(diffuseColor.rgb,vec3(.28,.61,.11));
-     vec3 tint=mix(diffuseColor.rgb, pearl * silver, .52);
-     outgoingLight=outgoingLight*vec3(.19,.32,.43)+tint*vec3(.77,.89,1.06)
-       +pearl*(.075+pow(edge,3.4)*1.04);
-     diffuseColor.a = min(.998,diffuseColor.a*(.87+.49*edge+.28*silver));
+     vec3 pearl = vec3(.32, .78, .82);
+     vec3 dye = diffuseColor.rgb;
+     float silver = dot(dye, vec3(.28, .61, .11));
+     // The metalwork catches the last warm light from the coach.
+     float brass = smoothstep(.19, .52, dye.r - dye.b) * smoothstep(.24, .55, dye.r);
+     vec3 tint = mix(dye, pearl * silver, .58 - .45 * brass);
+     vec3 light = outgoingLight / (1. + outgoingLight);
+     outgoingLight = light * vec3(.25, .34, .39) + tint * vec3(.76, .86, .94)
+       + mix(pearl, vec3(1.,.74,.32), brass) * (.038 + pow(edge, 3.6)*.64);
+     diffuseColor.a = min(.988, diffuseColor.a * (.94 + .31 * edge + .18 * silver));
      #include <opaque_fragment>
    `,
     );
   };
-  material.customProgramCacheKey = () => 'march-v1';
+  material.customProgramCacheKey = () => 'march-v2';
   root.name = 'Silas March';
-  root.traverse((o) => {
-    if (o instanceof T.Mesh) {
-      o.castShadow = false;
-      o.receiveShadow = false;
-      o.material = material;
-      // Keep the face in front of his pupils when viewed from behind.
-      o.renderOrder = 2;
-    }
-  });
+  // Write the silhouette once before blending it with the coach. Sorting
+  // a transparent figure by limb alone leaves the far cheek, inner sleeve
+  // and back of the watch visible through the near side.
+  const shell = new T.MeshBasicMaterial({ transparent: true, colorWrite: false, fog: false });
+  shell.onBeforeRender = () => {
+    // During the handover the incoming driver's gloves take this space.
+    shell.depthWrite = material.visible && material.opacity > .015;
+  };
+  const parts: T.Mesh[] = [];
+  root.traverse(o => { if (o instanceof T.Mesh) parts.push(o); });
+  for (const part of parts) {
+    part.castShadow = part.receiveShadow = false;
+    part.material = material;
+    part.renderOrder = 2;
+    const surface = new T.Mesh(part.geometry, shell);
+    surface.renderOrder = 1;
+    surface.layers.mask = part.layers.mask;
+    surface.raycast = () => {};
+    part.add(surface);
+  }
   return material;
 }

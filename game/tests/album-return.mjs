@@ -219,7 +219,7 @@ try {
       march.root.updateMatrixWorld(true);
       const parts = meshes();
       for (const glove of gloves) {
-        const grip = parts.find(o => o.geometry === glove.geometry && o.material.visible && o.material.opacity > opacity);
+        const grip = parts.find(o => o.geometry === glove.geometry && o.material.colorWrite && o.material.visible && o.material.opacity > opacity);
         assert.ok(grip && grip.matrixWorld.equals(glove.matrixWorld), 'both gloves stay on the moving rim');
       }
     }
@@ -279,7 +279,16 @@ try {
       }
     }
     aisle.restore();
-    assert.ok(coat.visible && original.every(o => o.material === coat));
+    const visibleParts = original.filter(o => o.material.colorWrite);
+    assert(visibleParts.length >= 12 && coat.visible && visibleParts.every(o => o.material === coat));
+    // The depth-only pass must match the parts that were returned,
+    // including the gloves. It cannot stand in for a visible hand above.
+    const shells = original.filter(o => !o.material.colorWrite);
+    assert.equal(shells.length, visibleParts.length);
+    for (const shell of shells) {
+      assert(shell.parent.material === coat && shell.geometry === shell.parent.geometry);
+      assert(shell.renderOrder < shell.parent.renderOrder);
+    }
   }
 
   // A person entering through the front may reach our row while we
@@ -459,7 +468,7 @@ if (process.argv.includes('--browser')) {
           for (const glove of gloves) {
             let held = false;
             march.traverseVisible(o => {
-              if (o.isMesh && o.geometry === glove.geometry && o.material.visible && o.material.opacity > .86)
+              if (o.isMesh && o.geometry === glove.geometry && o.material.colorWrite && o.material.visible && o.material.opacity > .86)
                 held = true;
             });
             if (!held) throw Error('Lost grip on the wheel');
