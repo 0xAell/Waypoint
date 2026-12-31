@@ -1,5 +1,6 @@
 import * as T from 'three';
-import { lerp, smooth } from '../core/math';
+import { Grip, gripOn } from '../core/grip';
+import { damp, lerp, smooth } from '../core/math';
 import type { Sound } from '../core/audio';
 import { plate } from '../core/joinery';
 import { Paint, PI, beam, curve, gold, half, ink, pool, star, type XYZ } from '../inside/art';
@@ -136,6 +137,7 @@ export class NightTea {
   );
   private clock=0;
   private time=-1;
+  private held=false;
   private served=0;
   private turning=false;
   private turns=0;
@@ -150,13 +152,32 @@ export class NightTea {
   }
   clear(){
     this.time=-1;
+    this.held=false;
     this.served=this.turns=this.clock=0;
     this.kettle.rotation.z=this.tray.rotation.y=0;
     this.stream.visible=false;
     for(const c of this.cups)c.surface.visible=c.vapour.visible=false;
   }
+  grip(cam:T.Camera,pointer:PointerEvent,sound:Sound,stop:()=>void){
+    if(this.time>=0||this.served)return;
+    const handle=(a:number)=>new T.Vector3(-.2,.026,0).applyAxisAngle(new T.Vector3(0,0,1),a).add(this.kettle.position);
+    const start=handle(this.kettle.rotation.z),end=handle(-.508);
+    if(!gripOn(cam,this.root,pointer,start,end,25))return;
+    return new Grip(start,end,f=>{
+      if(!this.held)stop();
+      this.held=true;
+      this.kettle.rotation.z=-.329*f;
+    },(f,cancel)=>{
+      this.held=false;
+      if(cancel)this.kettle.rotation.z=0;
+      else if(f>.58){
+        this.start(sound);
+        this.time=.033+.267*f;
+      }
+    });
+  }
   start(sound:Sound){
-    if(this.time>=0)return;
+    if(this.time>=0||this.held)return;
     this.time=0;
     this.turning=this.served>0;
     sound.fx(this.turning?'gear':'switch',.78);
@@ -164,7 +185,12 @@ export class NightTea {
   step(dt:number, sound:Sound, reduced:boolean){
     if(!reduced)this.clock+=dt;
     for(const cup of this.cups)if(cup.vapour.visible)cup.rise(this.clock);
-    if(this.time<0)return;
+    if(this.held)return;
+    if(this.time<0){
+      const angle=this.kettle.rotation.z;
+      if(angle)this.kettle.rotation.z=reduced||angle>-.002?0:damp(angle,0,18,dt);
+      return;
+    }
     this.time+=dt;
     const change=this.turning ? .71 : 0;
     if(this.turning){

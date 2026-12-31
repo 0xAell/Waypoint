@@ -1,3 +1,4 @@
+import type { Grip } from './grip';
 import { WalkingThumb } from './thumb';
 import { bindings } from './bindings';
 import type { Pad } from './pad';
@@ -105,7 +106,8 @@ export class Input {
   onAction: (a: Action) => void = () => {};
   lookX = 0;
   lookY = 0;
-  private drag: { id: number; x: number; y: number } | null = null;
+  grasp?: (event:PointerEvent)=>Grip|undefined;
+  private drag: { id: number; x: number; y: number; grip?:Grip } | null = null;
 
   constructor(private canvas: HTMLElement) {
     addEventListener('pointerdown', () => bindings.usingPad(false), { capture: true });
@@ -167,7 +169,7 @@ export class Input {
         canvas.setPointerCapture(e.pointerId);
         return;
       }
-      this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+      this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, grip:this.grasp?.(e) };
       canvas.setPointerCapture(e.pointerId);
     });
     for (const ev of ['pointerup','pointercancel','lostpointercapture'] as const) {
@@ -176,6 +178,14 @@ export class Input {
         // pixel has finished a walk. Don't commit a tap beneath it.
         if(this.thumb.release(e)&&ev==='pointerup') {
           e.stopImmediatePropagation();
+          return;
+        }
+        const drag=this.drag;
+        if(drag?.id===e.pointerId && drag.grip?.held){
+          drag.grip.release(ev!=='pointerup');
+          this.drag=null;
+          canvas.style.cursor='';
+          if(ev==='pointerup')e.stopImmediatePropagation();
           return;
         }
         if (!this.surface?.active) return;
@@ -198,6 +208,13 @@ export class Input {
       }
       const d = this.drag;
       if (!d || d.id !== e.pointerId) return;
+      if(d.grip) {
+        if(d.grip.move(e.clientX-d.x,e.clientY-d.y)){
+          if(d.grip.held) canvas.style.cursor='grabbing';
+          return;
+        }
+        d.grip=undefined;
+      }
       this.turn((d.x - e.clientX) * 0.005, (e.clientY - d.y) * 0.004);
       d.x = e.clientX;
       d.y = e.clientY;
@@ -231,6 +248,7 @@ export class Input {
   }
   resetLook() {
     this.turning = false;
+    this.drag?.grip?.release(true);
     this.surface?.clear();
     if(this.canvas.style?.cursor)this.canvas.style.cursor='';
     this.drag = null;
@@ -253,7 +271,7 @@ export class Input {
   throughAisle(change:()=>void) {
     const keys=[...this.held].filter(k=>/^(Key[WASDUOIK]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(k));
     const {forward,back,steer,x,y}=this.stick;
-    const drag=this.drag;
+    const drag=this.drag?.grip ? null : this.drag;
     // The same canvas still has capture. Leave the physical camera
     // gesture intact, even if either scene clears its own focus state.
     this.crossing=true;

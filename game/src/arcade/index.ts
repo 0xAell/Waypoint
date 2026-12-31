@@ -119,6 +119,13 @@ export class LanternArcade {
     t.auto=gait?!!from?.strolling:!reduced||!!from;
     // Manual look has the same gain and response on either side of
     // the last row. Only scripted turns need interpolation.
+    this.input.grasp=event=>{
+      if(this.trail.metres>=-5.84||this.rest)return;
+      const stop=()=>{this.trail.stop();this.headingBack=false;this.goal=undefined};
+      const u=event.clientX/innerWidth*2-1,v=1-2*event.clientY/innerHeight;
+      return this.hall.service.grip(this.camera,event,this.sound,stop)??
+        this.hall.drawers.grip(this.camera,u,v,event,this.sound,stop);
+    };
     this.input.turnView=(yaw,down)=>{
       this.pan=wrapAngle(this.pan+yaw);
       this.pitch=clamp(this.pitch-down,-1.21,1.26);
@@ -150,7 +157,7 @@ export class LanternArcade {
   leave(){
     if(this.trail.bay>0)this.resumeAt=this.trail.bay;
     this.lyric=this.board=this.stroll=undefined;
-    this.input.turnView=undefined;
+    this.input.grasp=this.input.turnView=undefined;
     this.input.clear();
   }
   action(key:string){

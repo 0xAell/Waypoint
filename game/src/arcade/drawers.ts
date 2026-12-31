@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { Grip, gripOn } from '../core/grip';
+import type { Sound } from '../core/audio';
 import { Rng, clamp } from '../core/math';
 import { moulding } from '../core/sweep';
 import { Paint, brass, type XYZ } from '../inside/art';
@@ -75,6 +77,7 @@ export class Drawers {
   private readonly closed = new T.Vector3();
   private readonly extended = new T.Vector3();
   private current?: Runner;
+  private held?: { drawer:Runner; travel:number };
   private moving=false;
   constructor(){
     const p=new Paint(),wood=new Panels(),cat=new Catalogue(p);
@@ -126,11 +129,40 @@ export class Drawers {
     if(unit.side*(grip-aisleX(ray.origin.z+ray.direction.z*t+depth))>.722)return;
     return unit;
   }
+  grip(cam:T.PerspectiveCamera,u:number,v:number,pointer:PointerEvent,sound:Sound,stop:()=>void){
+    const unit=this.find(cam,u,v);
+    if(!unit)return;
+    const wasOpen=this.current===unit, distance=unit.travel;
+    const theta=Math.atan2(aisleX(unit.z+.017)-aisleX(unit.z-.017),.034)-unit.side*Math.PI/2;
+    const at=(t:number)=>new T.Vector3(
+      unit.x-unit.side*(t+.004)+.04*Math.sin(theta),unit.y-.048,unit.z+.04*Math.cos(theta),
+    );
+    const start=at(distance),end=at(wasOpen?0:.308);
+    if(!gripOn(cam,this.root,pointer,start,end,Math.min(42,Math.max(16,innerHeight*.037))))return;
+    return new Grip(start,end,f=>{
+      if(this.held?.drawer!==unit){
+        stop();
+        this.held={drawer:unit,travel:distance};
+        this.current=unit;
+        sound.fx('wood',.8+unit.y*.34);
+      }
+      this.held.travel=distance+((wasOpen?0:.308)-distance)*f;
+      this.moving=true;
+    },(f,cancel)=>{
+      const open=cancel||f<.44?wasOpen:!wasOpen;
+      this.current=open?unit:undefined;
+      this.held=undefined;
+      this.moving=true;
+      if(!cancel)sound.fx('wood',open?1.24:.79);
+    });
+  }
   pull(unit:Runner) {
+    if(this.held)return;
     this.current=this.current===unit?undefined:unit;
     this.moving=true;
   }
   putAway() {
+    this.held=undefined;
     this.current=undefined;
     this.units.forEach(r=>{
       if(r.travel)this.write(r,0);
@@ -157,7 +189,8 @@ export class Drawers {
       if(this.current===unit&&Math.abs(point-unit.z)>1.27)this.current=undefined;
       if(!unit.travel&&!unit.speed&&this.current!==unit)continue;
       const clearance=clamp(.52-unit.side*(x-arcadeX-aisleX(point)),0,.308);
-      const target=this.current===unit?clearance:0;
+      const manual=this.held?.drawer===unit?this.held.travel:.308;
+      const target=this.current===unit?Math.min(manual,clearance):0;
       const was=unit.travel;
       if(reduced){unit.travel=target;unit.speed=0}
       else{
@@ -165,7 +198,8 @@ export class Drawers {
         let left=Math.min(dt,.2);
         while(left>0){
           const h=Math.min(left,1/120);
-          unit.speed+=(196*(target-unit.travel)-23*unit.speed)*h;
+          unit.speed+=(this.held?.drawer===unit?
+            1056*(target-unit.travel)-56*unit.speed:196*(target-unit.travel)-23*unit.speed)*h;
           unit.travel+=unit.speed*h;
           if(unit.travel<0||unit.travel>clearance){
             unit.travel=clamp(unit.travel,0,clearance);

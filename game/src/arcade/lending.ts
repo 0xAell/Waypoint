@@ -3,7 +3,8 @@ import { labelFor } from '../album/stereo/codes';
 import type { Sound } from '../core/audio';
 import { canvasTexture } from '../core/builder';
 import { ease, plate } from '../core/joinery';
-import { lerp, smooth } from '../core/math';
+import { Grip, gripOn } from '../core/grip';
+import { damp, lerp, smooth } from '../core/math';
 import { beam, brass, gold, half, ink, Paint, PI, pool, star, type XYZ } from '../inside/art';
 import { surfaceFrame } from '../inside/cabinet';
 import { byNumber } from '../waypoint/radio';
@@ -150,6 +151,7 @@ export class LendingDesk {
     new T.MeshBasicMaterial({map:this.paper,color:0xffecc8}),
   );
   private time=-1;
+  private held=false;
   number=0;
   issue=-1;
 
@@ -160,6 +162,7 @@ export class LendingDesk {
     this.clear();
   }
   clear(){
+    this.held=false;
     this.time=this.issue=-1;
     this.number=this.arm.rotation.z=0;
     this.card.visible=false;
@@ -169,13 +172,36 @@ export class LendingDesk {
     const z=lerp(-.046,.117,f);
     this.card.position.set(centre,feedHeight(z),z);
   }
-  start(sound:Sound){
+  grip(cam:T.Camera,pointer:PointerEvent,sound:Sound,stop:()=>void){
     if(this.time>=0)return;
+    const knob=(a:number)=>new T.Vector3(-.111,.139,.021).applyAxisAngle(new T.Vector3(0,0,1),a).add(this.arm.position);
+    const start=knob(this.arm.rotation.z), end=knob(.95);
+    if(!gripOn(cam,this.root,pointer,start,end,25))return;
+    return new Grip(start,end,f=>{
+      if(!this.held)stop();
+      this.held=true;
+      this.arm.rotation.z=f*.95;
+    },(f,cancel)=>{
+      this.held=false;
+      if(cancel)this.arm.rotation.z=0;
+      else if(f>.59){
+        this.start(sound);
+        this.time=.246*f;
+      }
+    });
+  }
+  start(sound:Sound){
+    if(this.time>=0||this.held)return;
     this.time=0;
     sound.fx('press',.97);
   }
   step(dt:number, sound:Sound, reduced:boolean, line:ArcadeLine){
-    if(this.time<0)return;
+    if(this.held)return;
+    if(this.time<0){
+      const a=this.arm.rotation.z;
+      if(a)this.arm.rotation.z=reduced||a<.002?0:damp(a,0,18,dt);
+      return;
+    }
     const before=this.time;
     this.time+=dt;
     const t=this.time;

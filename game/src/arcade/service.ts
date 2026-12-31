@@ -41,6 +41,10 @@ export class CounterService {
       }
     }
   }
+  grip(cam:T.PerspectiveCamera,pointer:PointerEvent,sound:Sound,stop:()=>void){
+    const hold=()=>{this.inUse=true;stop()};
+    return this.tea.grip(cam,pointer,sound,hold)??this.desk.grip(cam,pointer,sound,hold);
+  }
   use(unit:NightTea|LendingDesk,sound:Sound){
     this.inUse=true;
     unit.start(sound);
