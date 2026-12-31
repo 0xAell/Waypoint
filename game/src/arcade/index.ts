@@ -269,6 +269,7 @@ export class LanternArcade {
       const item=this.bays.tap(this.camera,innerWidth/2,innerHeight/2);
       if(item?.glass)return this.observe(item.glass,item.bay);
       if(item?.volume)return this.read(item.volume);
+      if(item?.person)return item.person.greet();
       if(item?.side)this.sit(item.bay,item.side,item.pad);
       return;
     }
@@ -294,7 +295,11 @@ export class LanternArcade {
   tap(x:number,y:number){
     if(this.lowerGlass())return;
     if(this.reading.active){this.reading.tap(x,this.camera);return}
-    if(this.rest) {this.rest.leaving=true;return}
+    if(this.rest) {
+      const person=this.rest.seated&&this.bays.tap(this.camera,x,y)?.person;
+      if(person)return person.greet();
+      this.rest.leaving=true;return
+    }
     const u=x/innerWidth*2-1,v=1-2*y/innerHeight;
     if(this.handle(u,v))return;
     if (this.hall.hit(this.camera,u,v)) {
@@ -310,6 +315,7 @@ export class LanternArcade {
     const item=this.bays.tap(this.camera,x,y);
     if(item?.glass)return this.observe(item.glass,item.bay);
     if(item?.volume&&this.trail.metres>-5.87)return this.read(item.volume);
+    if(item?.person)return item.person.greet();
     if(item?.side&&this.trail.metres>-5.87){this.sit(item.bay,item.side,item.pad);return}
     if(Math.cos(this.pan)<-.36){this.walkHome();return}
     if(item&&!item.side&&item.bay>=0) {
@@ -435,6 +441,7 @@ export class LanternArcade {
     cam.rotation.set(this.pitch,this.pan+bearing(t.metres),(start?.roll??0)*(1-blend),'YXZ');
     this.viewer?.apply(cam,dt,reduced);
     cam.updateMatrixWorld(true);
+    this.bays.observe(dt,cam,reduced);
     this.reading.step(dt,cam,reduced);
     if(dt>0&&here<-.44&&moved<0&&t.bay===0) {
       return {x:t.side,y:cam.position.y,z:-t.metres,yaw:this.pan,pitch:this.pitch,roll:0,fov:cam.fov,

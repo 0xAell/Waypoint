@@ -8,13 +8,14 @@ import { byNumber } from '../waypoint/radio';
 import { printAt } from '../waypoint/plates';
 import { fittings, frame, paving, tilt, vitrines } from './architecture';
 import { instrument } from './optics';
-import { seating, hasTerrace, finderM, finderX } from './floorplan';
+import { seating, hasTerrace, finderM, finderX, regularAt } from './floorplan';
+import { Regular } from './regulars';
 import { ArcadeLine, span, wrap } from './itinerary';
 import { bindings, volumeTriangles, type Binding } from './bindings';
 import { Rng } from '../core/math';
 
 export type Volume={mesh:T.Mesh; book:Binding};
-type Pick={bay:number;side:number;pad:number;volume?:Volume;glass?:T.Group};
+type Pick={bay:number;side:number;pad:number;volume?:Volume;glass?:T.Group;person?:Regular};
 
 const paper=new T.PlaneGeometry(2.153,1.555);
 const w=768,h=554;
@@ -123,6 +124,10 @@ class Store {
  * the metalwork supplies every arch and each group uses one of six shops. */
 export class Bays {
   private readonly tile=paving();
+  readonly guests:Regular[]=[];
+  observe(dt:number,cam:T.PerspectiveCamera,reduced:boolean) {
+    for(const actor of this.guests)actor?.step(dt,cam,reduced);
+  }
   private readonly vaults=new Store();
   private readonly stock=new Store();
   private vault(k:number,lookout:boolean) {
@@ -163,6 +168,7 @@ export class Bays {
     this.centre=centre;
     this.view=line;
     const shift=origin(centre);
+    for(const actor of this.guests)if(actor){actor.home.visible=false;actor.home.removeFromParent()}
     for(let i=-4;i<=4;++i){
       const id=centre+i;
       const slot=this.slots[wrap(id,this.slots.length)];
@@ -195,6 +201,14 @@ export class Bays {
         slot.shelf=slot.stock.getObjectByName('Letters from the line') as T.Mesh|undefined;
         slot.print.board.userData.song=n;
         slot.print.set(n);
+      }
+      const visitor=regularAt(id,slot.variant);
+      if(visitor){
+        const bench=slot.stock.children.find(c=>c.userData.seat===visitor.side);
+        if(bench){
+          const person=this.guests[visitor.index]??=new Regular(visitor.index);
+          person.place(slot.root,bench,id,visitor.side,visitor.pad);
+        }
       }
       if(i>=-1&&i<=2)slot.print.load(n);
     }
@@ -241,6 +255,20 @@ export class Bays {
         if(!hasSeat(slot.variant,side))continue;
         if(range>6.2)range=6.2;
         const x=side*(benchX-.075);
+        const guest=regularAt(slot.bay,slot.variant);
+        const person=guest?.side===side?this.guests[guest.index]:undefined;
+        if(person&&guest){
+          const z=.63*guest.pad;
+          this.bounds.min.set(x-(side>0?.59:.26),.064,z-.243);
+          this.bounds.max.set(x+(side>0?.26:.59),1.632,z+.243);
+          if(this.local.intersectBox(this.bounds,this.hit)){
+            const depth=this.hit.distanceTo(this.local.origin);
+            if(depth<range){
+              target={bay:slot.bay,side,pad:guest.pad,person};
+              range=depth;
+            }
+          }
+        }
         this.bounds.min.set(x-.378,.021,-1.05);
         this.bounds.max.set(x+.378,1.221,1.05);
         if(!this.local.intersectBox(this.bounds,this.hit))continue;
@@ -251,7 +279,8 @@ export class Bays {
         const contact=this.ray.intersectObject(bench,true).find(h=>h.point.y>.02);
         if(!contact||contact.distance>=range)continue;
         const at=this.hit.copy(contact.point).applyMatrix4(this.bench);
-        target={bay:slot.bay,side,pad:Math.min(1,Math.max(-1,Math.round(at.z/.63)))};
+        const pad=Math.min(1,Math.max(-1,Math.round(at.z/.63)));
+        target={bay:slot.bay,side,pad,person:guest?.pad===pad?person:undefined};
         range=contact.distance;
       }
     }

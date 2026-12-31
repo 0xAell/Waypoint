@@ -74,6 +74,8 @@ const regulars:Record<Voice,Style>={
 // supplies secondary colours and the tiny differences in the performance.
 export type Pattern=[hair:Hair,outfit:Outfit,skin:number,hairColour:number,build:number,glasses?:boolean]
 const fittings:Record<string,Pattern>={
+  Odette:['bun','blazer',1,0,2,true], Silvio:['workcap','pea',4,2,3],
+  Maribel:['coils','cardigan',5,1,2], Étienne:['part','varsity',3,3,3,true],
   Alma:['bun','pea',5,2,2,true], Sid:['fade','quilt',6,1,4], Pat:['sweep','blazer',1,3,2],
   Ruth:['wave','cardigan',0,0,1,true],Leo:['workcap','varsity',4,5,3],Danny:['part','blazer',3,1,3,true],
   Mira:['braids','parka',6,5,1], Gia:['bob','varsity',0,4,1], Ted:['knit','pea',1,2,4],

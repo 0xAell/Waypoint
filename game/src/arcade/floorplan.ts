@@ -7,6 +7,16 @@ import { laneWidth } from './entrance.ts';
 export const seating=(bay:number,number:number)=>(bay+number*7)%6;
 export const hasSeat=(variant:number,side:number)=>
   side<0?variant%3===1:variant%2===0||variant===3;
+// People keep one end of a bench. Their knees, the cushions and the
+// target for a greeting all use the same absolute addresses.
+const tables = new Map([[1,0],[4,1],[9,2],[14,3]]);
+export function regularAt(bay:number,variant:number) {
+  const index=tables.get(bay%20);
+  if(bay<0||index===undefined)return;
+  const side=hasSeat(variant,1)?1:hasSeat(variant,-1)?-1:0;
+  if(side)return {index,side,pad:index%2?1:-1};
+}
+
 export function hasTerrace(bay:number){
   return bay>=0 && [0,6,12].includes(bay%20);
 }
@@ -41,7 +51,11 @@ export function clearance(m:number,sign:number,line:{at(bay:number):number}) {
   const solid=(pos:number,half:number,cut:number,slope=.79)=>{
     d=Math.min(d,cut+slope*Math.max(0,Math.abs(at-pos)-half));
   };
-  if(hasSeat(variation,sign))solid(-3,1.212,1.673);
+  if(hasSeat(variation,sign)){
+    solid(-3,1.212,1.673);
+    const guest=regularAt(bay,variation);
+    if(guest?.side===sign)solid(-3-.63*guest.pad,.356,1.38);
+  }
   else if(sign<0)solid(-3,1.546,2.032);
   if(sign<0){
     // The case is turned towards the approaching rider. Keep its inner

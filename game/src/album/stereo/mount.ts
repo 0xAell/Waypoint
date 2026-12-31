@@ -207,6 +207,7 @@ export class RearAisle {
     hall.locate(0);
     hall.bays.arrange(hall.order(this.frame?.number),0);
     hall.sky.move(dt,-entranceZ,entranceZ,this.still);
+    hall.bays.observe(dt,c,this.still);
   }
   get joined(){return this.drawing}
   // The final depth samples use the near camera's clip range. At the

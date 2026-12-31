@@ -241,8 +241,7 @@ function sleeves(b:Sculpt,a:Arm,s:Style,cane:boolean,winter:boolean){
   if(outfit==='inez')b.on(a.elbow,()=>band(b,cloth,-.18,.069,.068,.063))
 }
 
-export function tailor(part:Identity,winter=false){
-  const s=style(part)
+export function tailor(part:Identity,winter=false,s=style(part)){
   const width=s.breadth*.211,depth=s.breadth*.162
   const fig=new Figure({
     role:'local',scale:s.scale,seed:s.seed,head:[0,.768,-.021],shoulder:width-.013,hunch:s.hunch,hipWidth:.089*s.breadth,
