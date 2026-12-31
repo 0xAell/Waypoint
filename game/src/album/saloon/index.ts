@@ -135,7 +135,7 @@ export class AlbumSaloon {
     if (!this.seated || this.current?.looking !== 'auto' || reduced) this.directing = false;
     this.film.update(frame, this.directing && this.current?.inPlace ? shot : undefined, guest, seed);
     if (frame) this.cabinets.update(frame, dt, reduced, this.follow);
-    else this.cabinets.city(this.duty, upcoming, card);
+    else this.cabinets.city(this.duty, upcoming, card, dt, reduced);
   }
 
   dispose() {

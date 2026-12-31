@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { Levers } from './levers';
 import { damp } from '../../core/math';
 import { faceHeight, faceWidth, keys, titleSlots } from './face';
 
@@ -8,6 +9,7 @@ type Cap = { key:string; x:number; y:number; z:number; top:number; index:number;
  * patch of enamel on the shared machine face. Bevels are shaded locally.
  * A letter stays down while the rider looks for its matching number. */
 export class Panel {
+  readonly levers:Levers;
   readonly caps: Cap[]=[];
   readonly mesh: T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>;
   readonly sleeves: {x:number; y:number; top:number; half:number; index:number; face:number}[]=[];
@@ -75,6 +77,7 @@ export class Panel {
     geometry.computeBoundingSphere();
     this.mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({map,vertexColors:true,toneMapped:false,fog:false}));
     this.mesh.name='Ivory plungers and selection levers';
+    this.levers=new Levers(this.mesh);
   }
   contact(camera:T.PerspectiveCamera,x:number,y:number) {
     this.hits.setFromCamera(this.pointer.set(x,y),camera);
@@ -85,6 +88,8 @@ export class Panel {
     // key's depth independently used to send K and 9 to different UIs.
     if(eye.z<=.04||Math.hypot(eye.x,eye.y-.635,eye.z-.029)>2.045)return;
     this.hits.far=2.49;
+    const lever=this.levers.contact(this.hits);
+    if(lever)return lever;
     const hit=this.hits.intersectObject(this.mesh,false)[0];
     const face=hit?.faceIndex;
     if(face==null)return;
@@ -96,6 +101,7 @@ export class Panel {
     if(card>=0)return String(card+1);
   }
   push(key:string){
+    this.levers.push(key);
     this.pressed=key;
     this.pressTime=.16;
   }
@@ -124,6 +130,7 @@ export class Panel {
     this.positions.needsUpdate=true;
   }
   step(display:string,dt:number,still:boolean) {
+    this.levers.step(dt,still);
     this.changePage(display[0]||'',dt,still);
     this.pressTime=Math.max(0,this.pressTime-dt);
     for(const c of this.caps) {

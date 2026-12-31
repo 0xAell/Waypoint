@@ -169,14 +169,17 @@ export class Input {
     });
 
     canvas.addEventListener('pointerdown', (e) => {
-      if (this.thumb.down(e,canvas))return;
+      // A grip already under the finger belongs to the fitting. Empty
+      // lower-left space remains the walking pad, including a second touch.
+      const grip=!this.drag && !this.surface?.active && e.button===0 ? this.grasp?.(e) : undefined;
+      if (!grip && this.thumb.down(e,canvas))return;
       if (this.drag || this.surface?.active || e.button !== 0) return;
       if (!this.foregroundTap?.(e) && this.surface?.down(e, canvas)) {
         canvas.style.cursor = 'grabbing';
         canvas.setPointerCapture(e.pointerId);
         return;
       }
-      this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, grip:this.grasp?.(e) };
+      this.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, grip };
       canvas.setPointerCapture(e.pointerId);
     });
     for (const ev of ['pointerup','pointercancel','lostpointercapture'] as const) {

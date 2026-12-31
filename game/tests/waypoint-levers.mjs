@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import { shift } from './through-harness.mjs';
+import { stand } from './front-of-rack.mjs';
+import { banks } from '../src/album/stereo/codes.ts';
+
+await shift(async page=>{
+  const {point,step,touch}=await stand(page,.626);
+  const state=()=>page.evaluate(()=>{
+    const g=waypoint,a=g.journey.arcade, rear=g.city.night.saloon.cabinets.stereo;
+    const p=rear.machine.panel;
+    return { yaw:g.input.lookX, tilt:g.input.lookY, depth:a.trail.metres, bank:rear.dial.selection[0],
+      playing:g.city.night.frame.number, reader:g.city.night.stereo.open,
+      left:p.levers?.left.value??0,right:p.levers?.right.value??0 };
+  });
+  const pos=dir=>point(dir*.35,.498,.117);
+  const initial=await state(), next=banks[(banks.indexOf(initial.bank)+1)%banks.length];
+  const move=async (x,y)=>{await page.mouse.move(x,y,{steps:5});await step(.063)};
+  const {x,y}=await pos(1);
+  await move(x,y);
+  await page.mouse.down();
+  await move(x,y+19);
+  const part=await state();
+  assert(part.right>.09 && part.right<.98 && part.left===0,'A partial pull should tilt one handle '+JSON.stringify(part));
+  assert.equal(part.bank,initial.bank);
+  await move(x,y);
+  await page.mouse.up();
+  await step(.63);
+  assert.equal((await state()).bank,initial.bank,'Returning without releasing cancels a choice');
+  await page.mouse.down();
+  await move(x,y+79);
+  const held=await state();
+  assert(held.right>.98 && held.bank===initial.bank && !held.reader,JSON.stringify(held));
+  await page.mouse.up();
+  await step(.082);
+  const drop=await state();
+  assert(drop.right<1 && drop.right>0 && !drop.reader && drop.bank===next,'Release changes one rack and engages the spring '+JSON.stringify(drop));
+  await step(.65);
+  assert.equal((await state()).right,0);
+  const left=await pos(-1);
+  assert(left.x<1024*.41 && left.y>815*.52,'Exercise touch above the walk pad '+JSON.stringify(left));
+  await touch('Start',left);
+  await touch('Move',{x:left.x,y:left.y+84});
+  await step(.2);
+  const touchHeld=await state();
+  assert(touchHeld.left===1 && touchHeld.bank===next,'The handle remains reachable over the thumb area '+JSON.stringify(touchHeld));
+  await touch('Cancel');
+  await step(.8);
+  assert.equal((await state()).bank,next);
+  await touch('Start',left);
+  await touch('Move',{x:left.x,y:left.y+78});
+  await touch('End');
+  await step(.71);
+  const back=await state();
+  assert.deepEqual(back,initial,'The other lever returns to the same page. Never rotate the camera, walk, play or open a reader.');
+  await page.mouse.click(x,y);
+  await step(.15);
+  const tap=await state();
+  assert(tap.right>.05 && tap.bank===next && !tap.reader,'A single tap also drives the lever');
+  await step(.7);
+  console.log('Manual page pull · abandon · full stroke · spring · touch over gait · restore · tap',initial.bank,next);
+}, {hasTouch:true,viewport:{width:1024,height:815}},false,false);

@@ -222,8 +222,8 @@ export class Cabinets {
     this.lamps.material.color.lerp(light, reduced ? 1 : damp(0, 1, 1.5, dt));
   }
 
-  city(duty: Duty, upcoming?: IntervalBoard, card?: Farewell) {
-    this.stereo.update(null,true);
+  city(duty: Duty, upcoming?: IntervalBoard, card?: Farewell, dt=0, reduced=true) {
+    this.stereo.update(null,reduced,dt);
     this.tv.city(duty, upcoming, card);
     this.reader.city(duty);
     this.lamps.material.color.copy(this.warm);

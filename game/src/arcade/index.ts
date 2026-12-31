@@ -150,6 +150,9 @@ export class LanternArcade {
         return;
       }
       const u=event.clientX/innerWidth*2-1,v=1-2*event.clientY/innerHeight;
+      if(this.hall.hit(this.camera,u,v)){
+        return this.hall.panel?.levers.grip(this.camera,event,stop,key=>this.player?.tune(key));
+      }
       return this.hall.service.grip(this.camera,event,this.sound,stop)??
         this.hall.drawers.grip(this.camera,u,v,event,this.sound,stop);
     };
