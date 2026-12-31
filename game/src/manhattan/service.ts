@@ -1410,7 +1410,7 @@ export class Manhattan {
     if(!d.voyage.landscape.substituted)D.park.render(renderer,cam,eco)
     if(!d.voyage.landscape.substituted)D.wet.render(renderer,D.scene,cam,d.route,d.s,b.wetness,this.settings.reduced?0:d.roadTime,!eco&&(view!==3||proximity>0),small)
     if(!this.check&&!this.finder&&st.visor.mount.visible)
-       D.wet.withoutReflection(()=>st.visor.render(renderer,D.scene,cam,small||eco||!mirrors))
+       D.wet.withoutReflection(()=>st.visor.render(renderer,D.scene,cam,small||eco||!mirrors,eco))
     m.finish.begin(d.voyage.rain,proximity||1)
     if(!this.check&&proximity>0){
       D.wet.withoutReflection(()=>m.finish.traffic(renderer,D.scene,cam,m.body,m.root,eco||touch||!mirrors))

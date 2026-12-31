@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { LinkQueue } from '../core/linkQueue';
 import { Builder, enamel } from '../core/builder';
 import { plate, ease } from '../core/joinery';
 import { approach, clamp, damp, lerp, smooth } from '../core/math';
@@ -109,6 +110,11 @@ export class AisleMirror {
   private priorX = 0;
   private priorY = 0;
   private moving = false;
+  private readonly links = new LinkQueue();
+  private readonly probes = new T.Group();
+  private readonly front: T.Object3D[] = [];
+  private readonly coaches: T.Object3D[] = [];
+  private lead = 0;
   private texture?: T.WebGLRenderTarget;
   constructor(private body: T.Group) {
     this.bezel.add(rim(), this.glass);
@@ -203,26 +209,7 @@ export class AisleMirror {
     const focus = (2 * Math.atan(0.238 / Math.max(0.01, span * cam.aspect * 0.73)) * 180) / Math.PI;
     cam.fov = lerp(cam.fov, clamp(focus, 22, cam.fov), f);
   }
-  render(r: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCamera, compact: boolean) {
-    if (!this.mount.visible) return;
-    const centre = this.glass.getWorldPosition(this.spot);
-    if (centre.distanceToSquared(cam.position) > 39) return;
-    const p = this.rotated.copy(centre).project(cam);
-    if (Math.abs(p.x) > 1.65 || Math.abs(p.y) > 1.31 || Math.abs(p.z) >= 1) return;
-    const close = this.peek > 0.05 || this.moving;
-    if (this.age < 1 / (close ? 30 : compact ? 8 : 15)) return;
-    // Downsample a single reflection. MSAA would compile another set of
-    // pipelines for everything in view the first time the mirror lights up.
-    const target = (this.texture ??= compact
-      ? new T.WebGLRenderTarget(448, 122, { generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter })
-      : new T.WebGLRenderTarget(864, 234, {
-          generateMipmaps: true,
-          minFilter: T.LinearMipmapLinearFilter,
-        }));
-    if (this.glass.material.map !== target.texture) {
-      this.glass.material.map = target.texture;
-      this.glass.material.needsUpdate = true;
-    }
+  private aim(centre: T.Vector3, compact: boolean) {
     // Reflect the incident ray about the ball joint. Changing the aim
     // moves the reflected field twice as far as the case.
     const eye = this.eye;
@@ -236,6 +223,103 @@ export class AisleMirror {
     eye.position.copy(centre);
     eye.lookAt(this.rotated.copy(centre).add(this.direction));
     eye.updateMatrixWorld();
+    return eye;
+  }
+  private target(compact: boolean) {
+    // Downsample a single reflection. MSAA would compile another set of
+    // pipelines for everything in view the first time the mirror lights up.
+    const target = (this.texture ??= compact
+      ? new T.WebGLRenderTarget(448, 122, {
+          generateMipmaps: true,
+          minFilter: T.LinearMipmapLinearFilter,
+        })
+      : new T.WebGLRenderTarget(864, 234, {
+          generateMipmaps: true,
+          minFilter: T.LinearMipmapLinearFilter,
+        }));
+    return target;
+  }
+
+  // The compact mirror sees a different set of lights. In Eco the
+  // coach is also rendered straight to the screen, so program variants
+  // for a linear offscreen reflection are missing on the first turn.
+  // Borrow only visible drawables, never lights or subtrees. Allow the
+  // landing and the first frame to finish before any of this work.
+  private approach(r: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCamera, eco: boolean) {
+    if (this.links.resetIfChanged(r)) {
+      this.coaches.length = this.front.length = this.lead = 0;
+    }
+    this.links.resolve(r);
+    if (this.lead < 8) {
+      if (++this.lead < 8 || this.glass.visible) return;
+      const eye = this.aim(this.glass.getWorldPosition(this.spot), true);
+      const visible = new T.Frustum().setFromProjectionMatrix(
+        new T.Matrix4().multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse),
+      );
+      const mirrors = new Set<string>(),
+        coach = new Set<string>();
+      // Both axles are siblings of the sprung body. They share visible
+      // materials with trim, but instanced and plain geometry link apart.
+      const assembly = this.body.parent ?? this.body;
+      assembly.traverseVisible(o => {
+        if (
+          !(o instanceof T.Mesh) ||
+          o.children.length ||
+          Array.isArray(o.material) ||
+          !o.material.visible
+        )
+          return;
+        const key = [
+          o.material.id,
+          +(o instanceof T.InstancedMesh),
+          +(o instanceof T.InstancedMesh && !!o.instanceColor),
+          o.geometry.attributes.color?.itemSize ?? 0,
+        ].join('.');
+        if (
+          !mirrors.has(key) &&
+          o.layers.test(eye.layers) &&
+          (!o.frustumCulled || visible.intersectsObject(o))
+        ) {
+          mirrors.add(key);
+          this.coaches.push(o);
+        }
+        if (eco && !coach.has(key) && o.layers.test(cam.layers)) {
+          coach.add(key);
+          this.front.push(o);
+        }
+      });
+    }
+    const reflect = !!this.coaches.length;
+    const batch = reflect ? this.coaches : this.front;
+    if (!batch.length) return;
+    const saved = r.getRenderTarget(),
+      first = r.info.programs?.length ?? 0;
+    const probes = this.probes;
+    try {
+      r.setRenderTarget(reflect ? this.target(true) : null);
+      for (let i = 0; i < 2 && batch.length; i++) probes.children.push(batch.pop()!);
+      r.compile(probes, reflect ? this.eye : cam, scene);
+      this.links.collect(r, first);
+    } finally {
+      probes.children.length = 0;
+      r.setRenderTarget(saved);
+    }
+  }
+  render(r: T.WebGLRenderer, scene: T.Scene, cam: T.PerspectiveCamera, compact: boolean, eco = false) {
+    if (!this.mount.visible) return;
+    if (compact) this.approach(r, scene, cam, eco);
+    const centre = this.glass.getWorldPosition(this.spot);
+    if (centre.distanceToSquared(cam.position) > 39) return;
+    const p = this.rotated.copy(centre).project(cam);
+    if (Math.abs(p.x) > 1.65 || Math.abs(p.y) > 1.31 || Math.abs(p.z) >= 1) return;
+    const close = this.peek > 0.05 || this.moving;
+    if (this.age < 1 / (close ? 30 : compact ? 8 : 15)) return;
+    const target = this.target(compact);
+    if (this.glass.material.map !== target.texture) {
+      this.glass.material.map = target.texture;
+      this.glass.material.needsUpdate = true;
+    }
+    const eye = this.aim(centre, compact);
     const previous = r.getRenderTarget(),
       clear = r.getClearColor(this.saved),
       alpha = r.getClearAlpha();

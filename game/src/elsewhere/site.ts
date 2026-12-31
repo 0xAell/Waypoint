@@ -1,5 +1,6 @@
 import * as T from 'three'
 import type {BusPhysics} from '../bus/physics'
+import {LinkQueue} from '../core/linkQueue'
 import {Rng} from '../core/math'
 import {elevation} from '../manhattan/line'
 import {destinations,type Place} from './atlas'
@@ -54,10 +55,8 @@ export class Site {
   private uploaded=new Set<T.Texture>()
   private preview?:T.WebGLRenderTarget
   private queued=0
-  private pending:T.WebGLProgram[]=[]
+  private readonly links=new LinkQueue()
   private casters=new Set<T.Material>()
-  private device?:T.WebGLInfo
-  private completion?:number
   private eco=false
   private materials=new Set<T.Material>()
   time=0
@@ -102,31 +101,6 @@ export class Site {
   texture<Tex extends T.Texture>(tex:Tex){this.maps.add(tex);return tex}
   material<M extends T.Material>(mat:M){this.materials.add(mat);return mat}
 
-  // Linking is asynchronous where supported. Three defers the first
-  // location queries until getUniforms, so compile alone would still
-  // charge every shader to the first frame on the new road. Pick up
-  // only programs made for this visit, a couple per approach frame.
-  private resolve(renderer:T.WebGLRenderer){
-    const gl=renderer.getContext()
-    const until=performance.now()+1.23
-    // A large shader can be queued in front of several cheaper ones.
-    // Rotate still-linking programs without spending a completion slot.
-    // Keep both the wall-time and the number of actual lookups bounded.
-    const n=Math.min(16,this.pending.length)
-    let ready=0
-    for(let i=0;i<n&&ready<2;i++){
-      const q=this.pending.shift()!
-      if(!q.program||!renderer.info.programs?.includes(q))continue
-      if(this.completion&&!gl.getProgramParameter(q.program as WebGLProgram,this.completion)){
-        this.pending.push(q)
-      }else{
-        q.getUniforms()
-        ready++
-      }
-      if(performance.now()>=until)break
-    }
-  }
-
   // Shade displaced leaves and fabric with their own depth shaders.
   // The shadow pass uses the same lights but has no scene fog. Probe
   // just the newly introduced caster types without drawing any pixels.
@@ -161,19 +135,16 @@ export class Site {
   // space while the build is still hidden. One map per frame and no
   // extra animation loop. Compilation uses Three's regular program cache.
   preload(renderer:T.WebGLRenderer,camera:T.PerspectiveCamera,scene:T.Scene,eco:boolean){
-    if(this.device!==renderer.info){
-      // The renderer replaces its WebGLInfo on context restoration.
-      this.device=renderer.info
-      this.completion=renderer.getContext().getExtension('KHR_parallel_shader_compile')?.COMPLETION_STATUS_KHR
+    if(this.links.resetIfChanged(renderer)){
       this.uploaded.clear()
       this.casters.clear()
-      this.pending.length=this.queued=0
+      this.queued=0
     }
     if(this.eco!==eco){
       this.eco=eco
       this.queued=0
     }
-    if(this.pending.length)this.resolve(renderer)
+    this.links.resolve(renderer)
     for(const map of this.maps){
       if(this.uploaded.has(map))continue
       renderer.initTexture(map)
@@ -189,10 +160,7 @@ export class Site {
       const first=programs?.length??0
       renderer.compile(this.root,camera,scene)
       if(!eco&&renderer.shadowMap.enabled)this.shadows(renderer,camera,scene)
-      if(programs)for(let i=first;i<programs.length;i++)this.pending.push(programs[i])
-      // Offscreen passes do not guarantee a frame boundary. Submit new
-      // link jobs now so the driver can work while the bus approaches.
-      if(programs && programs.length>first)renderer.getContext().flush()
+      this.links.collect(renderer,first)
       this.queued=this.root.children.length
     }finally{
       renderer.setRenderTarget(saved)
@@ -210,9 +178,8 @@ export class Site {
   }
 
   dispose(){
-    this.pending.length=0
+    this.links.clear()
     this.casters.clear()
-    this.device=undefined
     this.preview?.dispose()
     this.root.removeFromParent()
     for(const free of this.cleanup)free()
