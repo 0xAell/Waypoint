@@ -15,6 +15,19 @@ await shift(async (p) => {
       run,
       draw,
       input,
+      land() {
+        // A turn on the inner step takes longer than a straight descent.
+        // Check the entire crossing and the first actionable tick.
+        const duty = c.duty, foot = duty.foot;
+        let count = 0;
+        run(1 / 60);
+        while (foot.crossingStep && count++ < 154) {
+          window.ok(duty.bus.locked && duty.model.stepwells.front > .99, 'Bus moved on steps');
+          window.ok(!foot.prompt, 'Inert action before clearing the sill');
+          run(1 / 60);
+        }
+        window.ok(!foot.crossingStep, 'Crossing did not finish');
+      },
       ok(x, s) {
         if (!x) throw Error(s + ' at ' + [d.index, d.status, d.relief.position, b.v]);
       },
@@ -53,7 +66,7 @@ await shift(async (p) => {
     ok(document.querySelector('.ms-walk [data-city=doors]').hidden, 'Inert board button shown');
     run(0.3);
     ok(!d.foot.prompt && d.foot.crossingStep, 'Prompt during the continuous descent');
-    run(.7);
+    land();
     ok(d.foot.prompt === 'Board bus', 'Missing first usable action at the step');
     draw();
     ok(d.relief.position === 'street' && d.foot.walk.active, 'Failed to walk into the city');
@@ -110,13 +123,13 @@ await shift(async (p) => {
   await p.evaluate(() => {
     ok(!walk.active && d.relief.position === 'aisle', 'No way back in');
     ok(!d.foot.prompt, 'Offered to get off while still climbing the steps');
-    run(1, () => !d.foot.crossingStep);
+    land();
     ok(d.foot.prompt === 'Get off', 'No exit prompt once back on board');
     a('exit');
-    run(1, () => !d.foot.crossingStep);
+    land();
     ok(d.relief.position === 'street', 'Locked in after first walk');
     a('doors');
-    run(1, () => !d.foot.crossingStep);
+    land();
     ok(d.relief.position === 'aisle', 'No way back in on second walk');
     a('camera');
     run(0.48);
@@ -146,10 +159,11 @@ await shift(async (p) => {
       d.index === 0 && d.relief.position === 'street' && count === d.coach.boardings,
       'Last second request counted passengers twice',
     );
+    if(d.foot.crossingStep) land();
     a('doors');
     a('doors');
     ok(d.relief.position === 'aisle', 'Double tap ejected the driver');
-    run(1, () => !d.foot.crossingStep);
+    land();
   });
   await p.keyboard.down('w');
   await key('b');
