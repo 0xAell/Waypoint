@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { deck } from '../../bus/saloon';
+import { lastTread, walkFloor as floor } from '../../bus/aisle-fit';
 import { smooth, wrapAngle } from '../../core/math';
 import { boardwalk, type Boardwalk } from '../../arcade/hall';
 import { FloorJoin } from '../../arcade/through';
@@ -9,10 +9,9 @@ import { Jukebox } from './cabinet';
 import { vestibule } from './vestibule';
 import type { AlbumFrame } from '../types';
 
-const edge = 4.764,
+const edge = lastTread,
   width = 2.363,
   height = 2.253;
-const floor = deck + 0.012;
 export const rearPost = {x:width/2-.104, z:edge-.155};
 const rollIn = 6.9;
 const angles = new T.Euler(0, 0, 0, 'YXZ');
@@ -31,6 +30,9 @@ export class RearAisle {
   private hall?: Boardwalk;
   private readonly join=new FloorJoin(width,height);
   readonly opening=new T.Group();
+  // One warm practical at the last pair of seats. Keep it attached to
+  // the coach. Turning around mustn't turn the light on or off.
+  private readonly readingLamp=new T.PointLight('#ffddaf',3.68,3.85,1.58);
   private walk?:T.PerspectiveCamera;
   private drawing=false;
   private aboard=true;
@@ -77,7 +79,9 @@ export class RearAisle {
     this.opening.name = 'Last row · open aisle to Lantern Arcade';
     this.opening.visible = false;
     this.opening.add(this.sill.woodwork);
-    parent.add(this.opening);
+    this.readingLamp.name='Last reading light';
+    this.readingLamp.position.set(.025,2.205,edge-.344);
+    parent.add(this.opening,this.readingLamp);
     this.update(null, true);
   }
   reveal(hold = false, cam?:T.PerspectiveCamera) {
@@ -272,6 +276,8 @@ export class RearAisle {
     this.machine.dispose();
     this.sill.dispose();
     this.opening.removeFromParent();
+    this.readingLamp.removeFromParent();
+    this.readingLamp.dispose();
     this.join.dispose();
     this.texture.dispose();
   }

@@ -4,7 +4,8 @@ import { pack } from './packing';
 import { Swing } from './swing';
 import type { BusPhysics } from './physics';
 
-export const rackHeight = 2.504;
+import { rackHeight } from './aisle-fit';
+export { rackHeight };
 const brass = '#b99a65', bronze = '#754c34', leather = '#582f2c', ivory = '#e0ceb0';
 const cross: [number, number, number] = [0, 0, Math.PI / 2];
 const along: [number, number, number] = [Math.PI / 2, 0, 0];

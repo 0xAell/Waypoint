@@ -3,6 +3,7 @@ import { canvasTexture } from '../core/builder';
 import { Rng, smooth } from '../core/math';
 import { sweep, moulding } from '../core/sweep';
 import { carpet } from '../bus/runner';
+import { rackAboveRug, rackOffset, runnerRadius } from '../bus/aisle-fit';
 import { Paint, type XYZ, PI, half, ink, curve, brass } from './art';
 import { aisleX, bendStart, harbourEnd, boardingEdge } from './layout';
 
@@ -82,7 +83,8 @@ function wood() {
 }
 
 function oak(p: Paint, coach?: Paint) {
-  const radius = coach ? width : (z: number) => width(z) - .143 * smooth(bendStart - 1.14, bendStart, z);
+  const radius = coach ? width : (z: number) =>
+    runnerRadius + (width(z) - runnerRadius) * smooth(bendStart, bendStart - 1.94, z);
   const base = harbourEnd - 0.018;
   // Extend the existing planks beneath the selector. Keep the UVs in
   // metres so the side well does not stretch the grain across the bend.
@@ -104,12 +106,23 @@ function oak(p: Paint, coach?: Paint) {
     },
     3.11,
   );
+  if(!coach){
+    const {position,color}=floor.attributes;
+    for(let i=0;i<position.count;i++){
+      const rise=smooth(0,.76,bendStart-position.getZ(i));
+      position.setY(i,position.getY(i)-.0026*(1-rise));
+      const lux=color.getX(i)*(.51+.49*rise);
+      color.setXYZ(i,lux*.84,lux*.94,lux);
+    }
+    floor.computeVertexNormals();
+  }
   const m = new T.Mesh(floor, wood());
   m.receiveShadow = true;
   m.name = 'Quarter sawn workshop floor';
   p.group.add(m);
   moulding(p.b, base, bendStart, 46, (z) => [aisleX(z), -0.053, 3.11, 0.101], dark);
-  carpet((coach ?? p).group, base, coach ? boardingEdge + .022 : bendStart + .012, aisleX, radius, .013);
+  carpet((coach ?? p).group, base, coach ? boardingEdge + .022 : bendStart + .012, aisleX, radius, .013,
+    coach ? undefined : {z:bendStart, direction:-1});
   for (const d of [-1, 1]) {
     moulding(p.b, base, bendStart, 64, (z) => [aisleX(z) + d * (radius(z) + 0.021), 0.009, 0.016, 0.013], peach);
     for (const u of [0, 1]) {
@@ -123,7 +136,7 @@ function oak(p: Paint, coach?: Paint) {
       );
     }
   }
-  for (const z of coach ? [base, bendStart, boardingEdge] : [base, bendStart]) {
+  for (const z of coach ? [base, bendStart, boardingEdge] : [base]) {
     const threshold = z === boardingEdge && coach ? coach.b : p.b;
     threshold.box(radius(z) * 2 + 0.035, 0.013, 0.043, '#c38b4c', [aisleX(z), 0.017, z]);
     for (let j = -1; j <= 1; j++)
@@ -245,8 +258,10 @@ function vault(p: Paint, booth: boolean) {
     const path: XYZ[] = [];
     for (let j = 0; j <= 32; j++) {
       const z = start + ((end - start) * j) / 32,
-        dx = spacing(z);
-      path.push([aisleX(z) + d * dx, arch(z, dx) - 0.298, z]);
+        socket = booth ? smooth(bendStart - 1.15, bendStart - .28, z) : 0,
+        dx = T.MathUtils.lerp(spacing(z), rackOffset, socket);
+      const y = T.MathUtils.lerp(arch(z,dx)-.298, rackAboveRug, socket);
+      path.push([aisleX(z) + d * dx, y, z]);
       if (j % 4 === 0) {
         const [x, y] = path[j];
         b.cyl(0.012, 0.014, 0.269, brass, [x, y + 0.124, z], undefined, 8);

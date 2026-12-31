@@ -4,7 +4,7 @@ import { Paint, PI, beam, curve, gold, type XYZ, halo, blur } from '../inside/ar
 import { rooftops } from './skyline';
 import { Whale } from '../inside/pod';
 import { wrap, span } from './itinerary';
-import { arcadeX, centreX } from './entrance';
+import { arcadeX, centreX, entranceZ } from './entrance';
 import { gallery, swingWidth } from './course';
 
 const colours = [
@@ -130,9 +130,9 @@ function balloon(c:string){
 
 export class Heights {
   private dome=sky();
-  private sun=new T.DirectionalLight('#ffd49f',2.3);
+  private sun=new T.DirectionalLight('#ffd9ad',1.69);
   private rim=new T.DirectionalLight('#969eed',2.02);
-  private shade=new T.HemisphereLight('#ffead2','#de9995',1.495);
+  private shade=new T.HemisphereLight('#f5ecd7','#ca8178',1.07);
   private inside=new T.PointLight('#ffd291',10.8,9,1.46);
   private horizon=new T.FogExp2('#614e66',.045);
   private roots=[island(1),island(2),island(3),island(4),island(5)];
@@ -169,14 +169,24 @@ export class Heights {
     for(const [value,key] of [[sky.top.value,'zenith'],[sky.haze.value,'haze'],[sky.band.value,'band'],[sky.lunar.value,'sun'],[this.horizon.color,'fog']] as const)
       value.set(a[key]).lerp(this.tint.set(b[key]),dawn);
     this.rim.color.copy(sky.band.value).lerp(this.tint.set('#90a4ed'),.48);
-    this.sun.intensity=lerp(2.39,1.98,(1+Math.sin(t*.29))/2);
     const outdoor=smooth(-8,-3,metres);
+    const noon=.5+.5*Math.sin(t*.29);
+    this.sun.intensity=lerp(1.52,lerp(2.39,1.98,noon),outdoor);
+    this.rim.intensity=lerp(1.38,2.02,outdoor);
+    this.shade.intensity=lerp(1,1.495,outdoor);
     const track=gallery(metres);
     const run=-track.z;
     const block=arcadeX+swingWidth*.5;
     const aisle=metres>0?arcadeX+track.x:centreX(-metres);
-    this.inside.position.set(aisle+.16,2.199+outdoor*1.28,here-.92+outdoor*2.25);
-    this.inside.intensity=1.87+outdoor*8.93;
+    // The nearest lamp hangs over the record rack. A light following
+    // the eye here used to sweep across the wood when the player stood.
+    const lamp=entranceZ-.89;
+    this.inside.position.set(
+      lerp(centreX(lamp),aisle+.16,outdoor),
+      lerp(2.044,3.479,outdoor),
+      lerp(lamp,here+1.33,outdoor)
+    );
+    this.inside.intensity=lerp(1.44,10.8,outdoor);
     this.horizon.density=.025+outdoor*.02;
     this.dust.material.opacity=.78*outdoor;
     this.dome.position.set(aisle,0,here);

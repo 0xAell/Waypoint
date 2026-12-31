@@ -114,6 +114,10 @@ function yarn() {
   return (moquette = new T.MeshLambertMaterial({ map, vertexColors: true }));
 }
 
+// Both meshes use the last tread as the origin of the weave. The
+// shop uses the opposite X and Z axes.
+const repeat = 1.047;
+
 export function carpet(
   parent: T.Group,
   start: number,
@@ -121,6 +125,7 @@ export function carpet(
   center: (z: number) => number,
   halfWidth: (z: number) => number,
   y: number,
+  join?: { z: number; direction: -1 | 1 },
 ) {
   const rug = sweep(
     start,
@@ -139,8 +144,25 @@ export function carpet(
         [x + r, y - 0.008, 1, 0.5],
       ];
     },
-    1.047,
+    repeat,
   );
+  if (join) {
+    const { uv, position, color } = rug.attributes;
+    const at = uv.getY(uv.count - 1) - (end - join.z) / repeat;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setY(i, (uv.getY(i) - at) * join.direction);
+      const distance = join.z - position.getZ(i);
+      const taper = smooth(.76, 0, distance);
+      const light = color.getX(i) * (1 + (join.direction < 0 ? -.136 : .134) * taper);
+      color.setXYZ(i, light, light, light);
+      if (join.direction < 0) {
+        uv.setX(i, 1 - uv.getX(i));
+        // Carry the pile up the very shallow rise in the parquet.
+        position.setY(i,position.getY(i)-.010 * taper);
+      } else position.setY(i, position.getY(i)+.004*taper);
+    }
+    rug.computeVertexNormals();
+  }
   const m = new T.Mesh(rug, yarn());
   m.receiveShadow = true;
   m.name = 'Alderwick · inspection runner';

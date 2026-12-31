@@ -4,12 +4,13 @@ import { ease, plate } from '../core/joinery';
 import { luggage } from './luggage';
 import { fittedSeats } from './fittings';
 import { carpet, saloonLine } from './runner';
+import { deck, lastTread, rackOffset, runnerRadius } from './aisle-fit';
 import { rowPlates, roadRows } from './rowPlates';
 import { handholds, rackHeight } from './grips';
 import type { Seat } from './model';
 import { BUS } from './physics';
 
-export const deck = 0.42;
+export {deck};
 export const bench = [-3.109, -1.991, -1.198, -0.391, 0.418, 1.232, 2.027, 2.835, 3.619, 4.394, 5.164] as const;
 const ink = '#17252a',
   edge = '#554039',
@@ -163,7 +164,7 @@ function gantry(parent: T.Group, b: Builder) {
   // Match the long interior's socket finish and grab straps. A standing
   // passenger has room beneath the crossbar and between the hand posts.
   for (const side of [-1, 1]) {
-    const x = 0.574 * side;
+    const x = rackOffset * side;
     // Break the rack over the middle doors. Leave the headroom by the
     // centre aisle clear and access to the actuators above the steps.
     const runs = side < 0 ? [[-3.31, 5.335]] : [[-3.31, -.767], [.68, 5.335]];
@@ -234,7 +235,7 @@ export function carriage(parent: T.Group, b: Builder, seats: Seat[]) {
     }
   }
   for (const x of [-0.912, -0.456, 0, 0.456, 0.912]) seat(x, 10);
-  carpet(parent, -3.9, 5.069, saloonLine, () => 0.268, deck + 0.011);
+  carpet(parent, -3.9, 5.069, saloonLine, () => runnerRadius, deck + .011, {z:lastTread, direction:1});
   const fold=fittedSeats(parent, seats, true);
   const rear=seats.filter(s=>s.z===bench[10]||s.z===bench[9]&&s.x>0);
   const reserved=new Set<Seat>();
