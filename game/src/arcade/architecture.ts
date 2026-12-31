@@ -2,7 +2,9 @@ import * as T from 'three';
 import { canvasTexture } from '../core/builder';
 import { Rng } from '../core/math';
 import { Paint, beam, curve, gold, brass, half, star, type XYZ, PI } from '../inside/art';
-import { span } from './itinerary';
+import { garden } from './conservatory';
+import { onCurve, span } from './course';
+import { benchX, benchZ, hasSeat } from './rest';
 
 const black='#171723', timber='#59352e', iron='#193337', amber='#ffd579';
 const colours=['#593243','#184348','#483556','#21405c','#813a32','#2d4c3f'];
@@ -130,10 +132,37 @@ function arch(p:Paint,z:number){
   return p;
 }
 
+// The long members share the floor's stations. A plain box would draw a
+// straight chord between the ends and come loose from the uprights.
+const divisions = 36;
+function girder(p: Paint, width: number, height: number, colour: string, at: XYZ, rot?: XYZ) {
+  p.b.add(new T.BoxGeometry(width,height,span,1,1,divisions),colour,at,rot);
+}
+
+function curveDeck(group: T.Group, k: number) {
+  if (!k) return group;
+  for (const piece of group.children) {
+    if (!(piece instanceof T.Mesh)) continue;
+    const g = piece.geometry;
+    const p = g.getAttribute('position'), n = g.getAttribute('normal');
+    for (let i=0; i<p.count; i++) {
+      const right=p.getX(i);
+      const {x,z,yaw}=onCurve(k,right,p.getZ(i));
+      const c=Math.cos(yaw),s=Math.sin(yaw);
+      p.setXYZ(i,x,p.getY(i),z);
+      const nx=n.getX(i), nz=n.getZ(i)/(1-k*right), ny=n.getY(i);
+      const length=Math.hypot(nx,ny,nz) || 1;
+      n.setXYZ(i,(nx*c+nz*s)/length,ny/length,(nz*c-nx*s)/length);
+    }
+    g.computeBoundingSphere();
+  }
+  return group;
+}
+
 function rail(p:Paint,x:number) {
   for(const h of [.18,.76,.94]){
-    p.b.box(.112,.078,span,h===.94?brass:iron,[x,h,0]);
-    p.b.box(.075,.026,span,black,[x,h-.039,0]);
+    girder(p,.112,.078,h===.94?brass:iron,[x,h,0]);
+    girder(p,.075,.026,black,[x,h-.039,0]);
   }
   for(let i=0;i<36;i++){
     const z=i/3-6;
@@ -174,7 +203,7 @@ function shelf(p:Paint,random:Rng,z:number,palette:string){
 }
 
 function bench(p:Paint,side:number,z:number,colour:string) {
-  const x=side*2.37;
+  const x=side*benchX;
   p.b.box(.586,.142,1.94,timber,[x,.377,z]);
   p.b.box(.61,.16,1.986,colour,[x,.511,z]);
   p.b.box(.14,.597,2.02,colour,[x+.261*side,.808,z],[0,0,-.11*side]);
@@ -188,42 +217,28 @@ function bench(p:Paint,side:number,z:number,colour:string) {
   for(let n=-3;n<=3;n++)p.b.ball(.025,brass,[x+.165*side,.853,z+n*.257],1,5);
 }
 
-function garden(p:Paint,x:number,z:number,rng:Rng){
-  p.b.cyl(.268,.158,.477,'#955031',[x,.266,z],undefined,9);
-  p.b.cyl(.287,.276,.076,brass,[x,.484,z],undefined,9);
-  p.b.cyl(.243,.246,.021,'#311b1b',[x,.524,z],undefined,9);
-  for(let i=0;i<15;i++){
-    const a=i*2.401,r=rng.range(.121,.277);
-    const y=rng.range(.63,1.34);
-    const q:XYZ=[x+r*Math.sin(a),y,z+r*Math.cos(a)];
-    beam(p.b,[x,.491,z],q,.014,iron);
-    p.b.ball(.121,rng.pick(['#376857','#64865c','#295c47','#88a873']),q,[1.2,1.82,.66],7);
-    if(i%3===0) p.b.ball(.072,'#e69671',[q[0],y+.147,q[2]],1,6);
-  }
-}
-
-export function frame() {
+export const paving = () => canvasTexture(512,1024,tiles);
+export function frame(k: number, tile: T.Texture) {
   const p=new Paint();
-  p.b.box(5.91,.312,span,'#2f2130',[0,-.163,0]);
+  girder(p,5.91,.312,'#2f2130',[0,-.163,0]);
   for(const d of [-1,1]){
-    p.b.box(.169,.249,span,iron,[d*2.82,.04,0]);
-    p.b.box(.21,.054,span,brass,[d*2.82,.179,0]);
-    p.b.box(.149,.231,span,iron,[d*2.675,3.726,0]);
-    p.b.box(.22,.047,span,brass,[d*2.675,3.798,0]);
+    girder(p,.169,.249,iron,[d*2.82,.04,0]);
+    girder(p,.21,.054,brass,[d*2.82,.179,0]);
+    girder(p,.149,.231,iron,[d*2.675,3.726,0]);
+    girder(p,.22,.047,brass,[d*2.675,3.798,0]);
     rail(p,2.722*d);
-    p.b.box(.017,.006,span,gilding,[1.475*d,.006,0]);
+    girder(p,.017,.006,gilding,[1.475*d,.006,0]);
   }
   // Two vaults in each section. Never draw the far edge twice.
   arch(p,-6);arch(p,0);
-  const tile=canvasTexture(512,1024,tiles);
-  const floor=new T.Mesh(new T.PlaneGeometry(5.64,span),
+  const floor=new T.Mesh(new T.PlaneGeometry(5.64,span,1,divisions).rotateX(-half),
     new T.MeshStandardMaterial({map:tile,roughness:.46,metalness:.055}));
-  floor.rotation.x=-half;
   p.group.add(floor);
-  return p.finish();
+  return curveDeck(p.finish(),k);
 }
 
-export function fittings(id:number) {
+export function fittings(id:number,k:number) {
+  const rigid=new Paint();
   const p=new Paint();
   const rng=new Rng(id*3189+197);
   const colour=colours[id%colours.length];
@@ -241,25 +256,37 @@ export function fittings(id:number) {
   }
   poster.b.box(1.92,.071,.198,brass,[0,.93,.103]);
   poster.l.box(1.81,.054,.143,amber,[0,.899,.122],undefined,2.22);
-  const obj=poster.finish();
-  obj.position.set(...vitrines);obj.rotation.y=tilt;
-  p.group.add(obj);
-  if(id%3!==1) shelf(p,rng,3,colour);
-  else bench(p,-1,3,colour);
-  if(id%2===0)bench(p,1,3,colour);
-  if(id%3!==2)garden(p,2.29,-.94,rng);
-  garden(p,-2.31,5.31,rng);
-  garden(p,-2.28,-4.55,rng);
+  // Bind each solid object once to its tangent. The curved pavement
+  // must never bow a record, a window in a frame, or the books in a row.
+  const install = (part: Paint, x: number, y: number, z: number, turn=0) => {
+    const at=onCurve(k,x,z);
+    if(!part.b.empty)rigid.b.merge(part.b,[at.x,y,at.z],turn+at.yaw);
+    if(!part.l.empty)rigid.l.merge(part.l,[at.x,y,at.z],turn+at.yaw);
+  };
+  install(poster,...vitrines,tilt);
+  const furniture=new Paint();
+  if (!hasSeat(id,-1)) shelf(furniture,rng,0,colour);
+  for (const side of [-1,1]) if (hasSeat(id,side)) bench(furniture,side,0,colour);
+  install(furniture,0,0,benchZ);
+  const pot = (x:number,z:number) => {
+    const leaves=new Paint();
+    garden(leaves,0,0,rng);
+    install(leaves,x,0,z);
+  };
+  if(id%3!==2)pot(2.29,-.94);
+  pot(-2.31,5.31);
+  pot(-2.28,-4.55);
+  c.add(rigid.finish());
   if(id===1||id===4){
     // Promenade through a glass winter garden.
     for(let i=0;i<14;i++){
       const a=(i+.5)*PI/14;
       const r=2.697;
-      p.b.box(.056,.081,span,iron,[r*Math.cos(a),3.42+r*Math.sin(a),0],[0,0,a]);
+      girder(p,.056,.081,iron,[r*Math.cos(a),3.42+r*Math.sin(a),0],[0,0,a]);
     }
-    const glass=new T.Mesh(new T.CylinderGeometry(2.713,2.713,span,28,1,true,-half,PI),
+    const glass=new T.Mesh(new T.CylinderGeometry(2.713,2.713,span,28,divisions,true,-half,PI).rotateX(-half).translate(0,3.42,0),
       new T.MeshBasicMaterial({color:'#4aaedd',side:T.DoubleSide,transparent:true,opacity:.129,depthWrite:false}));
-    glass.rotation.x=-half; p.group.add(glass);
+    p.group.add(glass);
   }
   for(let k=-1;k<=0;k++){
     const side=id%2===0?1:-1;
@@ -274,6 +301,6 @@ export function fittings(id:number) {
     }
     curve(p.b,pts,.014,black);
   }
-  c.add(p.finish());
+  c.add(curveDeck(p.finish(),k));
   return c;
 }

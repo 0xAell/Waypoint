@@ -1,10 +1,10 @@
-import { Vector3 } from 'three';
+import { type PerspectiveCamera, Vector3 } from 'three';
 import { roofEye } from '../../bus/cockpit';
 import { saloonLine } from '../../bus/runner';
 import { bench } from '../../bus/saloon';
 import { approach, lerp, smooth, wrapAngle } from '../../core/math';
 import type { Duty } from '../../manhattan/duty';
-import type { AisleGuide } from '../../manhattan/foot';
+import { frontBay, type AisleGuide } from '../../manhattan/foot';
 import { cabLens, deckDrop, type CabFit } from '../../manhattan/seating';
 import { screens } from './screens';
 
@@ -13,7 +13,9 @@ const vestibule = -3.57;
 const aisleTilt = -.147;
 const wide = () => innerWidth < innerHeight * .95 ? 91 : 73;
 
-/** Retrace the passenger's route to the cab. The guide moves only Foot.
+type Destination = 'wheel' | 'rear' | 'aisle' | 'step' | 'cabinet';
+
+/** Walk either way through the coach. The guide moves only Foot.
  * March continues running the actual bus until the last step has landed. */
 export class ReturnWalk implements AisleGuide {
   readonly eye = new Vector3();
@@ -35,18 +37,61 @@ export class ReturnWalk implements AisleGuide {
   private age = 0;
   private speed = 0;
   private reach = 0;
+  private destination: Destination = 'wheel';
+  private walkThrough = false;
+  private fromCab = false;
+  get settlingAtWheel() { return this.destination === 'wheel' && this.reach > 0; }
+  get toStep() { return this.destination === 'step'; }
+  get atCabinet(): boolean { return this.active && this.destination === 'cabinet' && this.reach >= 1; }
+  get toRear() { return this.destination === 'rear' || this.destination === 'cabinet'; }
+  /** A second forward command during the walk extends it through the
+   * bend without starting the trip again, or moving the camera twice. */
+  continuePastCabinet() {
+    if (!this.active || this.destination !== 'cabinet' || this.atCabinet) return false;
+    if (this.walkThrough) return false;
+    // Once the lean towards the record rack has started, finish it
+    // before handing the lens to the promenade. Aborting that motion
+    // in the last half step would drop the eye and widen the lens.
+    if (this.eye.z > 2.45) this.walkThrough = true;
+    else this.destination = 'rear';
+    return true;
+  }
 
   constructor(private readonly duty: Duty, private readonly fit: CabFit) {}
 
-  get active() { return this.duty.foot.aisleGuide === this; }
-  begin() {
-    if (this.active) return true;
+  get active(): boolean { return this.duty.foot.aisleGuide === this; }
+  begin(destination: Destination = 'wheel', camera?: PerspectiveCamera) {
+    if (this.active && destination === this.destination) return true;
     const { foot, model } = this.duty;
+    if (this.active) this.cancel();
+    this.walkThrough = false;
+    this.destination = destination;
+    this.fromCab = !!camera;
     this.eye.set(foot.x, foot.y, foot.z);
-    this.start.copy(this.eye);
     this.yaw = foot.yaw;
-    this.fromTilt = this.tilt = foot.pitch;
-    this.fromLens = this.fov = foot.passengerFov(wide());
+    this.tilt = foot.pitch;
+    this.fov = foot.passengerFov(wide());
+    if (camera) {
+      const inverse = model.body.matrixWorld.clone().invert();
+      const cab = this.fit.eye(roofEye);
+      this.eye.copy(camera.position).applyMatrix4(inverse);
+      // The overhead/chase lenses are observer views. Start from the
+      // driver's fitted eye if the current lens is outside the bus.
+      if (this.eye.distanceTo(cab) < .5) {
+        const aim = camera.getWorldDirection(new Vector3()).transformDirection(inverse);
+        this.yaw = Math.atan2(-aim.x, -aim.z);
+        this.tilt = Math.asin(Math.max(-1, Math.min(1, aim.y)));
+        this.fov = camera.fov;
+      } else {
+        this.eye.copy(cab);
+        this.yaw = 0;
+        this.tilt = -.16;
+        this.fov = this.fit.fov(cabLens(innerWidth, innerHeight));
+      }
+    }
+    this.start.copy(this.eye);
+    this.fromTilt = this.tilt;
+    this.fromLens = this.fov;
     if (!foot.guideAisle(this)) return false;
     const { x, y, z } = this.start;
     const seated = z > vestibule && (Math.abs(x - saloonLine(z)) > .31 || y < 1.93);
@@ -64,7 +109,7 @@ export class ReturnWalk implements AisleGuide {
     const low = screens.some(p => p.x * x > 0 && Math.abs(p.z - this.cut) < .24);
     this.headroom = low ? 2.002 : standing;
     this.rise = z <= vestibule ? 0 : seated ? 1.04 : .31;
-    const ahead = this.ahead();
+    const ahead = this.toRear ? Math.PI : this.ahead();
     this.fromYaw = ahead + wrapAngle(this.yaw - ahead);
     this.turn = Math.max(1.08, Math.hypot(this.fromYaw - ahead, this.fromTilt - aisleTilt) * .72);
     this.age = this.crossing = this.speed = this.reach = 0;
@@ -72,10 +117,12 @@ export class ReturnWalk implements AisleGuide {
   }
 
   cancel() { this.duty.foot.releaseAisle(this); }
-  after(reduced: boolean, take: () => void) {
-    if (!this.active || (!reduced && this.reach < 1)) return;
+  after(reduced: boolean, take: (destination: Destination) => void) {
+    if (!this.active || (this.atCabinet && !this.walkThrough)) return;
+    if (this.reach < 1 && !(reduced && this.destination === 'wheel')) return;
+    const destination = this.walkThrough ? 'rear' : this.destination;
     this.cancel();
-    take();
+    take(destination);
   }
 
   private ahead() {
@@ -130,9 +177,73 @@ export class ReturnWalk implements AisleGuide {
     this.pass(saloonLine(eye.z) + Math.sin(phase) * .014 * moving, dt);
   }
 
+  private leaveWheel() {
+    const { eye, start } = this;
+    const t = Math.min(1, this.age / 1.14);
+    const u = smooth(0, 1, t);
+    // Stand, slide behind the fare reader, then turn toward the requested
+    // step. The camera and the driver's sleeves share the same flight.
+    eye.y = lerp(start.y, standing, smooth(0, .56, t));
+    eye.z = lerp(start.z, frontBay, smooth(.09, 1, t));
+    eye.x = lerp(start.x, .131, smooth(.18, .91, t));
+    const bearing = this.toStep ? -.92 : .62;
+    this.yaw = this.fromYaw + wrapAngle(bearing - this.fromYaw) * u;
+    this.tilt = lerp(this.fromTilt, this.toStep ? -.187 : -.317, u);
+    this.fov = lerp(this.fromLens, wide(), u);
+    if (t < 1) return;
+    if (!this.toRear) {
+      this.reach = 1;
+      return;
+    }
+    this.age = 0;
+    this.fromCab = false;
+    this.fromYaw = this.yaw;
+    this.fromTilt = this.tilt;
+    this.fromLens = this.fov;
+    this.cut = frontBay;
+    this.rise = 0;
+    this.turn = 1.39;
+  }
+
+  private towardRear(dt: number) {
+    if (this.atCabinet) return;
+    const turn = smooth(0, this.turn, this.age);
+    this.yaw = lerp(this.fromYaw, Math.PI, turn);
+    this.tilt = lerp(this.fromTilt, -.084, turn);
+    this.fov = lerp(this.fromLens, wide(), smooth(0, .78, this.age));
+    if (this.crossing < this.rise) return this.cross(dt);
+    if (Math.cos(this.yaw) > -.48) return;
+    // Walk down the runner to the same tread as manual movement. A
+    // fresh directional input will have released the guide already.
+    const rack = this.destination === 'cabinet';
+    const narrow = smooth(1.43, .56, innerWidth / innerHeight);
+    const mark = rack ? 3.134 - .13 * narrow : 4.427;
+    const braking = rack ? Math.sqrt(9 * Math.abs(this.eye.z - mark)) : 1.85;
+    this.speed = Math.min(1.85, this.speed + dt * 4.5, braking);
+    this.eye.z = approach(this.eye.z, mark, this.speed * dt);
+    this.eye.y = standing + Math.sin((this.eye.z - this.cut) * 10.2) * .009 * this.speed / 1.85;
+    if (rack) {
+      // The same view as the opening glance, reached on foot. Lean in
+      // long enough to read the plates, staying in the centre of the lane.
+      const settle = smooth(.66, 0, Math.abs(this.eye.z - mark)) * turn;
+      this.pass(lerp(saloonLine(this.eye.z), .136 + .068 * narrow, settle), dt);
+      this.yaw += (.066 + .088 * narrow) * settle;
+      this.tilt = lerp(this.tilt, -.058, settle);
+      this.fov = lerp(this.fov, 63 + narrow * 29, settle);
+      this.eye.y = lerp(this.eye.y, 1.77 + .065 * narrow, settle);
+      if (settle >= 1) this.reach = 1;
+    } else {
+      this.pass(saloonLine(this.eye.z), dt);
+      if (this.eye.z >= 4.416 && turn >= 1) this.reach = 1;
+    }
+  }
+
   step(dt: number, reduced: boolean) {
-    if (reduced || dt <= 0) return;
-    this.age += dt;
+    if (dt <= 0) return;
+    this.age += reduced ? 4 : dt;
+    if (this.fromCab) return this.leaveWheel();
+    if (this.toRear) return this.towardRear(dt);
+    if (reduced) return;
     const { eye, fit, threshold } = this;
     const cab = fit.eye(roofEye);
     if (this.crossing < this.rise) this.cross(dt);

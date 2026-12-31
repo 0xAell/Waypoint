@@ -39,6 +39,8 @@ export class Panels {
     this.quad([l, y, near], [r, y, near], [r, y, far], [l, y, far], color, region);
   }
 
+  get vertexCount() { return this.pos.length / 3; }
+
   get empty() {
     return this.pos.length === 0;
   }

@@ -195,6 +195,7 @@
 }
 #st-options .st-level {width:34%}
 .st-songs {
+  container-type:size;
   min-height:0;
   flex:1;
   padding:4px 4px 0;
@@ -298,4 +299,181 @@
 }
 @media (max-height:540px) and (max-width:470px) {
   #st-options {display:block}
+}
+
+/* The title rack, chrome leaf levers and ivory keys are one cabinet.
+   The fine rule under each title is part of its printed paper strip. */
+.st-case {isolation:isolate; perspective:1200px}
+.st-case .st-face {touch-action:none;cursor:grab}
+.st-case .st-face[data-held] {cursor:grabbing}
+.st-case .st-face[data-held] span {opacity:0}
+.st-stylus {
+  position:absolute;
+  left:50%;
+  transform:translate(-50%,-90%);
+  padding:.4em .8em;
+  border-radius:4px;
+  box-shadow:0 1px 4px #0f0808;
+  border:1px solid #c98b50;
+  background:#231d19;
+  color:#ffc971;
+  font:700 13px var(--mono);
+  pointer-events:none;
+}
+.st-mechanism {
+  --stroke:0px;
+  display:grid;
+  grid-template-columns: clamp(34px,6.3vw,51px) 1fr clamp(34px,6.3vw,51px);
+  column-gap:5px;
+  flex:none;
+  background:
+     linear-gradient(90deg,#291c12,#764b25 2%,#f1d797 11%,#967342 21%,#734725 30%,#e7d1a0 42%,#ffdd97 59%,#66492f 73%,#c3a16b 88%,#f1d99d 97%,#3c2413);
+  border:1px solid #33251d;
+  border-radius:5px 5px 10px 10px;
+  margin-top:8px;
+  padding:5px;
+  box-shadow:inset 0 1px 1px 1px #fff0c190,inset 0 -2px 2px #120a05c2,0 4px 7px #050605aa;
+}
+.st-keys{
+  display:grid;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  background:linear-gradient(105deg,#36110a,#1f1a13 22%,#0f0e0d 81%,#321f15);
+  border-radius:4px;
+  padding:4px 4px 7px;
+  gap:5px 3px;
+  box-shadow:0 1px #fff1c8, inset 0 2px 3px #100b07;
+}
+.st-case .st-keys button{
+  min-width:0;
+  height:clamp(34px,4.8dvh,45px);
+  min-height:0;
+  border:1px solid #fef4d4;
+  border-radius:4px;
+  color:#692519;
+  font:900 clamp(15px,2vw,21px)/1 'Arial',sans-serif;
+  text-shadow:0 1px #ffffd5;
+  background:linear-gradient(90deg,#ab7646,#f8d99d 6%,#fff4ca 18%,#fff4d4 75%,#f7d09b 94%,#b3844c);
+  box-shadow:0 -1px 0 #684227,inset 0 -2px 2px #6a402658,inset 0 3px 3px #fffef4,0 3px #99643b,0 4px #301809,0 5px 5px #140e08fc;
+}
+.st-case .st-keys [data-st=clear]{
+  color:#fff2d6;
+  text-transform:uppercase;
+  font-size:clamp(9px,1.3vw,12px);
+  text-shadow:0 -1px #280c07;
+  border-color:#d78050;
+  background:linear-gradient(90deg,#7c2017,#bb3d25 12%,#982e19 75%,#672011);
+  box-shadow:inset 0 2px 2px #ed965a,0 3px #561710,0 5px 5px #130c09;
+}
+.st-case .st-keys button:disabled{
+  opacity:.39;
+  filter:saturate(.2) brightness(.7);
+  box-shadow:none;
+  transform:translateY(2px);
+}
+.st-case .st-keys button:not(:disabled):hover,
+.st-case .st-keys button[aria-pressed=true],
+.st-case .st-keys button:not(:disabled):active {
+  color:#8a2015;
+  border-color:#ffdda0;
+  background:linear-gradient(90deg,#dc753a,#ffc362 7%,#fff7ae 36%,#fff1a0 76%,#e98b3c);
+  box-shadow:0 0 11px #ffac4675,inset 0 0 6px #fd7d28,0 3px #a8673a;
+}
+.st-case .st-keys button:is([aria-pressed=true],:not(:disabled):active) {
+  transform:translateY(3px);
+  box-shadow:0 0 11px #ffac4675,inset 0 0 8px #ef6712,inset 0 3px 3px #831e0e65;
+}
+.st-case .st-keys button:focus-visible {outline-color:#9d1e11}
+.st-case .st-lever {
+  position:relative;
+  min-width:0;
+  touch-action:none;
+  cursor:grab;
+  border-radius:4px;
+  border:1px solid #49270f;
+  background:linear-gradient(90deg,#1e1711 0%,#563929 7%,#281810 22%,#4a2516 50%,#2c1911 74%,#5b4934 96%,#0c0705);
+  box-shadow:0 1px 0 #ffedb4bd,inset 0 4px 8px #090808;
+}
+.st-lever::before {
+  content:'';
+  position:absolute;
+  height:81%;
+  width:21%;
+  border-radius:5px;
+  background:#0e0907;
+  box-shadow:1px 1px #b1875c,0 -1px #060606;
+}
+.st-lever i, .st-lever b {
+  position:absolute;
+  transition:transform .32s cubic-bezier(.2,1.55,.32,1);
+  transform:translateY(var(--stroke));
+  pointer-events:none;
+}
+.st-lever i{
+  height:43%;
+  width:89%;
+  border-radius:6px;
+  background:linear-gradient(#5e482f,#ffe8bb 13%,#d5bd97 20%,#584432 62%,#dac29b 78%,#604120);
+  box-shadow:0 4px 5px #0a0603,0 1px 6px #140e0a;
+}
+.st-lever b{
+  display:grid;
+  place-items:center;
+  width:76%;
+  height:32%;
+  font:750 25px/.8 var(--reading);
+  padding-bottom:3px;
+  background:linear-gradient(#3b3632,#15191a 20%,#1e1916 80%,#111314);
+  border-radius:4px;
+  color:#fbeaaf;
+  text-shadow:0 1px 6px #f39f40a3;
+  box-shadow:inset 0 2px 1px #f6e2bb55,0 1px #fff0bc5b;
+}
+.st-case .st-lever:active {--stroke:9px;cursor:grabbing}
+.st-case .st-lever[data-held] :is(b,i){transition:none}
+@media (min-height:680px) {
+  .bus-stereo {height:min(94dvh,846px);width:min(95vw,584px);--dial:clamp(139px,21dvh,210px)}
+  .st-songs button[data-st=tune]{padding-block:4px}
+  .st-songs [data-st=tune] > div {padding-block:1px}
+  .st-songs b{padding-bottom:1px;line-height:1.15}
+  .st-songs small{padding-top:2px;line-height:1.12}
+}
+/* Fit one nine-title leaf in the available window. A translated title
+   can still wrap, and on a short screen the list keeps its scroll. */
+@container (min-height:383px) {
+  .st-songs > div {
+    min-height:calc(100cqh / 9 - 2.54px);
+    margin-bottom:2.5px;
+    max-height:none;
+  }
+  .st-songs button[data-st=tune] {padding-block:clamp(1px,calc(5.4cqh - 20px),5px)}
+  .st-songs [data-st=tune] > div {align-self:center;padding-block:0}
+  .st-songs b {font-size:clamp(16px,4cqh,17px);line-height:1.12;padding-bottom:1px}
+  .st-songs small {line-height:1.12;padding-top:1px}
+}
+@media (max-width:480px){
+  .st-mechanism {padding:4px;column-gap:3px;grid-template-columns:30px 1fr 30px}
+  .st-keys {gap:5px 2px;padding:3px 3px 6px}
+  .st-keys button {border-radius:3px}
+}
+@media (max-width:375px){
+  .st-mechanism {grid-template-columns:24px 1fr 24px;padding:3px}
+  .st-keys{column-gap:1px}
+}
+@media (max-height:600px){
+  .st-keys {gap:4px 3px}
+  .st-case .st-keys button {height:29px}
+  .st-mechanism {margin-top:4px;padding:3px}
+}
+@media (max-height:512px){
+  .st-case:has(#st-options:not([hidden])) .st-mechanism {display:none}
+  .st-case .st-row {margin-top:-2px}
+}
+@media (max-height:342px){
+  .st-case .st-row :is(input,button) {min-height:30px;height:30px}
+  .st-mechanism {grid-template-columns:30px 1fr 30px}
+  .st-case .st-keys button {height:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  .bus-stereo[open]{animation:none}
+  .st-lever :is(i,b) {transition:none}
 }

@@ -138,7 +138,7 @@ function sheet() {
   });
   const pen = {
     createLinearGradient: gradient, createRadialGradient: gradient, createConicGradient: gradient,
-    translate(){},scale(){},rotate(){},save(){},restore(){},clip(){},rect(){},clearRect(){},
+    translate(){},scale(){},rotate(){},save(){},restore(){},clip(){},rect(){},clearRect(){},strokeRect(){},
     fillRect(x, y, w, h) { if (w === 1440) fields.push({ y, h, paint: this.fillStyle }); },
     drawImage(source) { transfers.push(source); },
     measureText(text) { return { width: text.length * 70 }; },

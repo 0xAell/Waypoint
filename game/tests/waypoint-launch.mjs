@@ -17,6 +17,11 @@ const touch=args.includes('--touch'),early=args.includes('--early');
 const denied=args.includes('--no-webgl'),chosen=args.includes('--listen');
 const handsOff=args.includes('--hands-off');
 const listener=denied||chosen;
+const street=args.includes('--street');
+assert(!street || (!listener && !touch), 'The pavement test uses a keyboard in the 3D game.');
+const allowMute=args.includes('--mute-if-stalled');
+assert(!allowMute || (engine!=='chromium' && !listener && !handsOff),
+  'Output recovery is a separate test from the hands-off and signal tests.');
 assert.ok(!early || target!=='offline','The offline version is a single, inline application');
 const proof=process.env.WAYPOINT_PROOFS;
 if (proof) await mkdir(proof,{recursive:true});
@@ -175,6 +180,23 @@ try {
     await tap('[data-st=close]');
     await panel.waitFor({state:'detached'});
   }
+  if(allowMute){
+    // Headless WebKit on a Mac with no audio output can decode a full
+    // recording and report "running" while currentTime is stuck at zero.
+    // Exercise the visible mute recovery. Don't substitute a fake clock.
+    const state=await page.waitForFunction(()=>{
+      if(document.querySelector('.nr-warning:not([hidden])')?.textContent.includes('Waiting for sound'))return 'stalled';
+      if(/^0:0[1-9]/.test(document.querySelector('.nr-info small')?.textContent||''))return 'playing';
+    });
+    if(await state.jsonValue()==='stalled'){
+      await reveal();
+      await openMenu();
+      await tap('[data-night=mute]');
+      await page.waitForSelector('[data-night=mute][title="Unmute sound"]');
+      await tap('[data-night=menu]');
+      console.log('No hardware clock · continuing in the user-selected silent ride');
+    }
+  }
   await waitSong(openingTrack);
   if(target!=='offline')assert.deepEqual(requests,[String(openingTrack).padStart(3,'0')+'.mp3']);
   await page.waitForFunction(()=>/^0:(0[7-9]|[1-5]\d)/.test(document.querySelector('.nr-info small, .ls-time span')?.textContent||''));
@@ -182,7 +204,8 @@ try {
   await checkMix(true);
   if(handsOff&&!listener){
     // A passive ride must reach the first verse without another input.
-    await page.waitForFunction(()=>!!document.querySelector('.nr-copy')?.textContent,null,{timeout:21000});
+    await page.waitForFunction(()=>/^0:(1[3-9]|[2-5]\d)/.test(document.querySelector('.nr-info small')?.textContent||''),null,{timeout:21000});
+    assert.equal(await page.locator('.nr-copy:visible').count(),0,'The first verse belongs on the TV');
     assert.equal(requests.length,target==='offline'?0:1);
     assert.equal(await page.evaluate(()=>window.recordState()),'running');
     await shot('first-verse');
@@ -278,7 +301,7 @@ try {
     await reveal();
     await openMenu();
     await tap('[data-night=turn]');
-    await page.waitForSelector('.night-rail[data-foyer][data-role=seat]',{state:'attached'});
+    await page.waitForSelector('.night-rail[data-foyer][data-at-rear][data-role=foot]',{state:'attached'});
     await openMenu();
     await tap('[data-night=arcade]');
     await page.waitForSelector('[data-do=arc-menu]');
@@ -309,6 +332,41 @@ try {
     }
     await waitSong(119);
     await shot('return');
+    if(street){
+      // No developer clock or state changes. Walk a few paces away, then
+      // return to the step and take the wheel using only public controls.
+      const role=(name,timeout=15000)=>page.waitForSelector('.night-rail[data-role='+name+']',{state:'attached',timeout});
+      const hold=async(key,ms)=>{
+        await page.keyboard.down(key);
+        try{await page.waitForTimeout(ms)}finally{await page.keyboard.up(key)}
+      };
+      const current=()=>page.locator('.nr-info small').first().textContent();
+      await page.waitForTimeout(1100);
+      await page.keyboard.press('q');
+      await role('street',120000);
+      await page.waitForTimeout(1800);
+      const before=await current();
+      await shot('step');
+      await hold('d',2250);
+      await page.keyboard.press('e');
+      await page.waitForTimeout(1250);
+      await role('street',1500);
+      await shot('street');
+      await page.keyboard.press('r');
+      await page.waitForTimeout(5900);
+      await page.keyboard.press('e');
+      await role('foot');
+      await page.waitForTimeout(1550);
+      await shot('back-on');
+      await page.keyboard.press('b');
+      await role('drive');
+      await hold('w',1500);
+      await shot('relieve');
+      assert.notEqual(await current(),before,'The same record keeps playing on the pavement');
+      assert.equal(await page.evaluate(()=>window.proof.records.length),2);
+      assert.equal(await page.locator('.nr-drawer:visible, dialog[open]').count(),0);
+      console.log('Requested a real stop · left the bus · no distant boarding · walked back · drove');
+    }
   }
   const result=await page.evaluate(()=>window.proof);
   assert.equal(result.lost,0);

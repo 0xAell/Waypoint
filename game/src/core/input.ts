@@ -92,6 +92,8 @@ const KEYS: Record<string, Action> = {
 export class Input {
   stick = neutral();
   surface?: SurfaceControl;
+  // A raised switch can cover the otherwise clickable instrument panel.
+  foregroundTap?: (e: PointerEvent) => boolean;
   onDeck?: (pad: Pad) => boolean;
   private turning = false;
   private held = new Set<string>();
@@ -155,7 +157,7 @@ export class Input {
 
     canvas.addEventListener('pointerdown', (e) => {
       if (this.drag || this.surface?.active || e.button !== 0) return;
-      if (this.surface?.down(e, canvas)) {
+      if (!this.foregroundTap?.(e) && this.surface?.down(e, canvas)) {
         canvas.style.cursor = 'grabbing';
         canvas.setPointerCapture(e.pointerId);
         return;

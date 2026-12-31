@@ -21,7 +21,7 @@ export const top = 0.919,
   pad = 0.93;
 export const serviceAt = (i: number) => first - i * step;
 const start = serviceAt(divisions - 1) - step * 0.5,
-  end = first + step * 0.5;
+  fullEnd = first + step * 0.5;
 const slope = (z: number) => Math.atan2(aisleX(z + 0.017) - aisleX(z - 0.017), 0.034);
 const turn = (z: number, d: number) => slope(z) - d * half;
 const between = (z: number, across: number, d: number) => aisleX(z) + across * d;
@@ -37,7 +37,7 @@ const widthAt = (z: number) => step / Math.cos(slope(z));
 // A bookcase and a tea bar are opposite hands of the same joinery. Each
 // face follows the measured centreline of the aisle. The convex side is
 // allowed to run long, so the lip is continuous on tight corners.
-function cases(p: Paint, wood: Panels, d: number, base: string) {
+function cases(p: Paint, wood: Panels, d: number, base: string, end: number) {
   const { b } = p;
   const part = (offset: number, y: number, dx: number, h: number, shade: string, segments = 35) =>
     moulding(b, start, end, segments, (z) => [between(z, offset, d), y, dx, h], shade);
@@ -89,7 +89,9 @@ function cases(p: Paint, wood: Panels, d: number, base: string) {
   }
 }
 
-function drawers(p: Paint, wood: Panels, cat: Catalogue, d: number, i: number, base: string) {
+export function drawers(p: Paint, wood: Panels, cat: Catalogue, d: number, i: number,
+  filing?: (row:number, y:number, z:number) => void) {
+  const base = d < 0 ? '#1c4950' : '#673429';
   const { b } = p,
     z = serviceAt(i),
     angle = turn(z, d),
@@ -141,6 +143,7 @@ function drawers(p: Paint, wood: Panels, cat: Catalogue, d: number, i: number, b
       beam(b, q, sf(0.074 * side, y - 0.048, 0.041), 0.007, brass, 1, 7);
     }
     beam(b, sf(-0.078, y - 0.048, 0.04), sf(0.078, y - 0.048, 0.04), 0.008, patina, 1, 8);
+    filing?.(k,y,z);
   }
 }
 
@@ -267,14 +270,17 @@ function plaque(p: Paint, d: number) {
   }
 }
 
-export function cabinetry(p: Paint, cat: Catalogue) {
+export function cabinetry(p: Paint, cat: Catalogue, booth = false) {
   const wood = new Panels();
   for (const d of [-1, 1]) {
     const base = d < 0 ? '#1c4950' : '#673429';
-    cases(p, wood, d, base);
-    for (let i = 0; i < divisions; i++) {
+    const from = booth && d < 0 ? 2 : 0;
+    cases(p, wood, d, base, fullEnd - from * step);
+    for (let i = from; i < divisions; i++) {
       const z = serviceAt(i);
-      drawers(p, wood, cat, d, i, base);
+      // The walking edition batches these separately so the brassware,
+      // slips and drawer linings can travel together on a pull.
+      if (!booth) drawers(p, wood, cat, d, i);
       sockets(p, d, z + step * 0.5);
       onShelf(p, cat, d, i);
       if (i === (d < 0 ? 2 : 4)) padFor(p, z, d);

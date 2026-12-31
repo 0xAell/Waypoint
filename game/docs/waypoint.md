@@ -4,27 +4,56 @@
 
 ## Your first ride
 
-Press **Play**. Silas March takes the wheel as the music begins. Straight ahead, the jukebox stands to the left of a lamplit street. Tap the machine to pick a song or tap the path to step into Lantern Arcade. Stay aboard and the view settles into a window seat.
+Press **Play**. Silas March takes the wheel and *In the Last Days of December* starts on the jukebox. The tea counter curves out of sight beyond the last row of seats. Tap the runner or hold **W** to follow it. Stay put and the view settles into a window seat.
 
-| Past the last row | The jukebox |
+| Row eleven | Around the corner |
 | --- | --- |
-| ![Lantern Arcade and the jukebox from the rear aisle](media/rear-aisle.jpg) | ![The jukebox search field and numbered song strips](media/jukebox.jpg) |
+| ![The jukebox to the left of the aisle](media/rear-aisle.jpg) | ![The red runner between two counters](media/lending-desk.jpg) |
 
-Open **Ride controls** with the round button in the upper right. **Rear aisle** turns you toward the jukebox. For the long way, use **Views → Stand up** and walk to the last row.
+The small button at the top right opens **Ride controls**. Move the mouse to bring it back. **Options → Show guide** brings back the driving instruments. For larger captions you can switch on subtitles under **Lyrics**. The TV and dashboard keep their own English captions.
 
-The jukebox is the only place to choose a song. Tap a title strip, search for an artist or type a code such as **A2** and press **Enter**. With a keyboard, use **E** when facing the machine. The TV and the dashboard follow the same English captions.
+### Put on a record
 
-**Drive** puts you behind the wheel. Choose **Sit down** to let March drive. The song continues through both handovers. **Options** holds your passport, timetable and settings.
+The bus has one jukebox. Walk up to it or choose **Rear aisle** from your seat.
 
-Hold **W** to follow the runner past the jukebox into **Lantern Arcade**. Back up with **S**, or drag the view around until you see **Line 13**. Tap the floor or walk forward to return on foot. The song keeps playing and March keeps driving.
+- Try **A** and then **3** on the cabinet for *Snow*. The levers turn the paper titles. A strip is also a button when you’re standing close enough.
+- Tap the glass or press **E** facing the jukebox to bring the lettering closer. Turn a page with the side levers, search for an artist or enter a code. The rack has nine places per letter and skips **I**. The last spot, **K9**, is empty.
+- In the close view, drag the record right or up to move forward and left or down to rewind. Release it to set the needle. A paused record stays paused.
+- To return to the music later, press **Y** in the coach to walk toward the rear. The recording keeps playing when you switch seats.
 
-[![Look back past the jukebox to see the moving bus and the passengers aboard](media/line-13-return.jpg)](media/lantern-walk.webp)
+| The cabinet | The title strips |
+| --- | --- |
+| ![The record and the brass levers](media/cabinet.jpg) | ![The larger print reader with keys, search and the current record](media/jukebox.jpg) |
 
-Walk with **WASD** or tap a poster to approach it. Press **Space** to start or stop strolling. The first 89 prints show every stop once. Walk on for another order, a different sky and a new view of the rooftops. The corner menu takes you to **Clock Market**, back to your seat or up to the cab.
+### Follow the runner
 
-| Behind the wheel | In the window seat | Lantern Arcade |
+Pull a brass handle at either counter, then push it in. The drawers close when you walk away. Look for the books just before the high clock. Beyond it, a path winds above the rooftops.
+
+Walk with **WASD**, tap a poster to approach it or press **Space** to stroll. Each group of 89 prints covers the catalogue once. Tap a bench to sit. To head home, turn to the clock and walk under it, or tap the floor while facing back. **S** backs up. **Esc** takes you back to your seat. If you want to play as the courier, open **Storybook** in the arcade menu.
+
+[![The clock at the return to Line 13](media/clock.jpg)](https://0xaell.github.io/Waypoint/one-walk.mp4)
+
+### Stepping outside
+
+Press the **STOP** button on a rail, choose **Get off** or press **Q**. March pulls in and waits for the passengers to clear the step. Let him brake and open the doors. On special stretches without a safe pavement, he continues to the next suitable stop.
+
+Explore on foot with **WASD**. Drag to look around. The city and each song have their own walking areas. March waits at the curb, even if the recording changes. Face the open front door and walk up to it, or tap the door from nearby. From farther away use **Back to bus**.
+
+| At the stop | Back aboard |
+| --- | --- |
+| ![Line 13 waits while you walk on the snowy pavement](media/winter-stop.jpg) | ![The aisle back to the passengers](media/line-13-return.jpg) |
+
+### Take the wheel
+
+Press **B** or choose **Drive**. You walk up front and take over from March. Wait until you’re seated, then use **W** for power, **A/D** to steer and **S** to brake. **RELIEF** or **B** lets March drive again. Tap an empty seat nearby to sit down.
+
+The **TOUR / CITY** switch changes the scenery while the same record plays. With **City route** selected the coach stays in Manhattan. Use the switch again to resume the record tour.
+
+To make your own stop during a song, brake alongside a clear, straight curb away from crossings and stops. Use the **DOORS** button or **E** once stationary. You can walk down through the open front step. This short stop leaves the next scheduled call on your route.
+
+| At the wheel | By the window | Lantern Arcade |
 | --- | --- | --- |
-| ![The driver’s view on Fifth Avenue](media/marsh-cab.jpg) | ![The passenger TV on Calendar Road](media/december-tv.jpg) | ![Posters and lanterns in the arcade](media/lantern-arcade.jpg) |
+| ![Dash and controls on the approach](media/driver-panel.jpg) | ![Passenger TV on Calendar Road](media/december-tv.jpg) | ![Lanterns and the gallery](media/lantern-arcade.jpg) |
 
 For a shorter introduction, try the [three-stop ride](https://0xaell.github.io/Waypoint/#ride/82.68.119). At the jukebox, open the sliders, choose **Trip planner** and select **Update ride**. The stops join the queue after the opening track. At the first stop, look for Olek’s two house keys. At the second, compare the station clock with the pocket watch in the next seat. At Lantern Marsh, turn toward the windows.
 
@@ -42,7 +71,7 @@ Evelyn drives for Line 13. Her public address system, mirrors and passengers are
 
 - **Drive Manhattan** to learn the streets. [Curb school](https://0xaell.github.io/Waypoint/#wheel) teaches the steering motion. [Museum Mile](https://0xaell.github.io/Waypoint/#13M) is a good first service. Choose **City only** when you want a straight shift.
 - **Rear aisle** takes you to the jukebox. Use its **Trip planner** to set the order and choose how long to spend in Manhattan between destinations.
-- **Views → Long Aisle** takes you to Pip while March drives. Follow the green scarf past row eleven.
+- **Storybook** in Lantern Arcade opens the earlier adventure. You can also start from the [original depot](https://0xaell.github.io/Waypoint/?depot).
 
 If the map feels unfamiliar, [the driver’s guide](driver.md) explains your first two stops. [The operator’s handbook](operator.md) covers wheel, air and door controls. [The original story guide](long-aisle.md) covers Pip’s journeys.
 
@@ -69,4 +98,4 @@ Audio decoding and subtitle timing happen on your device. Outside links in **Pho
 
 Use **Saved games** at the depot to export Pip’s story before moving browsers. In **Local files**, **Save progress** exports listening progress. Review a file in **Load progress** before merging and choose whether to change the Continue position. The progress file carries no recordings. Keep any driving reports you want as separate exports. The active Manhattan checkpoint remains local.
 
-The [offline release](https://github.com/0xAell/Waypoint/releases/download/v0.1.1236/Waypoint.zip) includes all 89 songs. Extract the archive and open `Waypoint.html`. Keep the `Records` folder beside it. The browser may keep separate saves for local files and the website.
+The [offline release](https://github.com/0xAell/Waypoint/releases/download/v0.1.1237/Waypoint.zip) includes all 89 songs. Extract the archive and open `Waypoint.html`. Keep the `Records` folder beside it. The browser may keep separate saves for local files and the website.

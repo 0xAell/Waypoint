@@ -1,4 +1,5 @@
-// File a matching set of publicity stills and three first-frame crops.
+// File the original story and avenue stills. The live first frame and walk
+// gallery are a separate shoot. Do not replace them with the old station.
 // Pass the directories from shoot.mjs stills, shoot.mjs details and manhattan.mjs, in order.
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -17,15 +18,17 @@ const variants = {
   timetable: 'paper',
 };
 const prints = {
-  'public/preview.jpg': [stills, 'preview'],
-  'public/upright.jpg': [stills, 'cover960'],
-  'public/tablet.jpg': [stills, 'cover1200'],
   'public/manhattan.jpg': [city, 'rotunda'],
   'public/watch/poster.jpg': [stills, 'title'],
   'public/cab/poster.jpg': [city, 'dusk'],
 };
+const walk = new Set([
+  'rear-aisle', 'cabinet', 'jukebox', 'lending-desk', 'lending-files', 'night-tea', 'lantern-arcade',
+  'clock', 'line-13-return', 'driver-panel', 'winter-stop',
+]);
 for (const file of (await readdir('docs/media')).filter((f) => f.endsWith('.jpg')).sort()) {
   const name = file.slice(0, -4);
+  if (walk.has(name)) continue;
   prints['docs/media/' + file] = name.startsWith('manhattan-')
     ? [city, name.slice(10)]
     : [characters.has(name) ? details : stills, variants[name] || name];

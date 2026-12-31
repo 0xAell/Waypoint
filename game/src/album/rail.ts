@@ -25,7 +25,10 @@ ${btn('menu', 'Ride controls', 'menu', '', 'nr-menu')}
    ${btn('arcade', 'Step into Lantern Arcade', 'steps', 'Walk on')}
    ${btn('switch', 'Sit by a window', 'seat', 'Window seat')}
    ${btn('wheel', 'Take the wheel · B', 'wheel', 'Drive')}
+   ${btn('exit', 'Request or cancel a stop · Q', 'doors', 'Get off')}
    ${btn('desk', 'Driver panel', 'adjust', 'Cab')}
+   ${btn('board-step', 'Walk back to the front door and board', 'steps', 'Back to bus')}
+   ${btn('guide', 'Street guide · Z', 'map', 'Guide')}
  </div>
  <nav class="nr-tabs" aria-label="More ride controls">
    ${btn('look', 'Seats and views', 'pane', 'Views')}
@@ -34,8 +37,9 @@ ${btn('menu', 'Ride controls', 'menu', '', 'nr-menu')}
  </nav>
  <div class="nr-angles" hidden>
    ${btn('camera', 'Change view', 'camera', 'View')}
-   ${btn('exit', 'Request or cancel a stop', 'doors', 'Get off')}
    ${btn('slow', 'Parking brake', 'hold', 'Park')}
+   ${btn('doors', 'Operate doors when stopped · E', 'doors', 'Doors')}
+   ${btn('bags', 'Leave the wheel to Mr. March · B', 'steps', 'Stand up')}
    ${btn('horn', 'Horn', 'sound', 'Horn')}
    ${btn('assist', 'Toggle steering assistance', 'wheel', 'Steering')}
    ${btn('course', 'Toggle pedal coach', 'adjust', 'Pedal coach')}
@@ -47,8 +51,7 @@ ${btn('menu', 'Ride controls', 'menu', '', 'nr-menu')}
    ${btn('free', 'Look around freely', 'expand', 'Free')}
    ${btn('lighter', 'Opposite window seat', 'seat', 'Other side')}
    ${btn('stand', 'Stand up in the aisle', 'stand', 'Stand up')}
-   ${btn('walk', 'Walk to the cab · Shift + B', 'steps', 'Walk up')}
-   ${btn('rear', 'Explore the Long Aisle · Y', 'doors', 'Long Aisle')}
+   ${btn('rear', 'Walk to the jukebox · Y', 'steps', 'Walk to back')}
  </div>
  <div class="nr-tools" hidden>
    ${btn('pause', 'Pause the ride · Esc', 'hold', 'Pause ride')}
@@ -57,7 +60,9 @@ ${btn('menu', 'Ride controls', 'menu', '', 'nr-menu')}
    ${btn('passport', 'View your stamps', 'ticket', 'Passport')}
    ${btn('timetable', 'View timetable', 'map', 'Timetable')}
    ${btn('keys', 'Keyboard and gamepad', 'gamepad', 'Controls')}
-   ${btn('leave', 'Return to the city', 'route', 'City only')}
+   ${btn('scenery', 'Keep listening on the city route', 'route', 'City route')}
+   ${btn('hud', 'Toggle navigation and dashboard overlays', 'adjust', 'Instruments')}
+   ${btn('leave', 'Stop the record and return to the city', 'hold', 'End record')}
    ${cutaway}
  </div>
  <div class="nr-listen" hidden>
@@ -103,9 +108,10 @@ export class AlbumRail {
   private dim = false;
   private hold = false;
   private drag = false;
-  private driveText = true;
+  instruments = false;
+  private overlay: 'off' | 'on' | 'auto' = 'off';
+  get extraLyrics() { return this.overlay !== 'off'; }
   private readonly readout = new Readout();
-  private seatText: 'auto' | 'on' | 'off' = 'auto';
   private mode = '';
   private lastWarn = '';
   private until = 0;
@@ -266,9 +272,10 @@ export class AlbumRail {
         this.levels.reset();
         break;
       case 'lines':
-        if (this.seat.seated)
-          this.seatText = this.seatText === 'auto' ? 'on' : this.seatText === 'on' ? 'off' : 'auto';
-        else this.driveText = !this.driveText;
+        this.overlay = this.overlay === 'off' ? 'on' : this.overlay === 'on' ? 'auto' : 'off';
+        break;
+      case 'hud':
+        this.instruments = !this.instruments;
         break;
       case 'follow':
         this.seat.follow = !this.seat.follow;
@@ -302,7 +309,8 @@ export class AlbumRail {
       p = this.player,
       s = this.seat;
     const seated = s.seated;
-    if (!visible || clean || d.foot.walk.active) {
+    const outside = d.foot.walk.active;
+    if (!visible || clean) {
       this.hide();
       return;
     }
@@ -315,8 +323,9 @@ export class AlbumRail {
       if (this.book.shown && (!playing || !seated)) this.open(false);
       else this.book.update(seated, s.follow && !quiet);
     }
-    const foyer=s.cabinets.stereo.showing;
-    n.toggleAttribute('data-at-rear',s.cabinets.stereo.ready);
+    const atCabinet=!!d.foot.aisleGuide?.atCabinet;
+    const foyer=s.cabinets.stereo.showing || atCabinet;
+    n.toggleAttribute('data-at-rear',s.cabinets.stereo.ready || atCabinet);
     if(n.hasAttribute('data-foyer')!==foyer){
       n.toggleAttribute('data-foyer',foyer);
       const back=this.b('turn');
@@ -326,7 +335,7 @@ export class AlbumRail {
       this.wake();
     }
     const copy = this.get('.nr-copy');
-    const subtitles = seated ? this.seatText === 'on' || (this.seatText === 'auto' && (foyer||s.outside)) : this.driveText;
+    const subtitles = this.overlay === 'on' || (this.overlay === 'auto' && (!seated || foyer || s.outside));
     const text = playing && subtitles && !this.extra ? (f.cue?.text ?? '') : '';
     this.readout.paint(copy, text, text && f && !quiet && s.follow ? readLight(f.cue, f.time) : still);
     this.timer -= dt;
@@ -346,11 +355,7 @@ export class AlbumRail {
     }
     const now = performance.now();
     const dim =
-      seated &&
-      p.performing &&
-      !p.paused &&
-      !p.outputStalled &&
-      this.seenMove + 5400 < now &&
+      this.seenMove + 2600 < now &&
       !this.expanded &&
       !this.node.matches(':focus-within') &&
       !document.activeElement?.closest('#manhattan .ms-utility') &&
@@ -360,7 +365,7 @@ export class AlbumRail {
       document.body.classList.toggle('listening', dim);
       this.dim = dim;
     }
-    const role = seated ? 'seat' : d.relief.operating ? 'foot' : 'drive';
+    const role = outside ? 'street' : seated ? 'seat' : d.relief.operating ? 'foot' : 'drive';
     if (this.mode !== role) {
       this.mode = role;
       this.stow();
@@ -387,8 +392,9 @@ export class AlbumRail {
       invite?.name,
       p.sleeve.offset(p.current),
       p.sleeve.saved,
-      this.driveText,
-      this.seatText,
+      this.overlay,
+      this.instruments,
+      d.voyage.sceneryChoice.cityOnly,
       s.follow,
       role,
     ].join('-');
@@ -409,14 +415,26 @@ export class AlbumRail {
       audio.title = muted ? 'Unmute sound' : 'Mute sound';
       audio.setAttribute('aria-label', audio.title);
       audio.innerHTML = mark(muted ? 'quiet' : 'sound');
-      this.b('turn').hidden = !!d.relief.exitRequested;
+      this.b('turn').hidden = outside || !!d.relief.exitRequested;
       this.b('arcade').hidden = !foyer;
-      this.b('wheel').hidden = role === 'drive' || !!d.relief.exitRequested;
-      this.b('camera').hidden = seated;
-      this.b('exit').hidden = role !== 'foot';
-      for (const id of ['desk','slow','horn','assist','course']) this.b(id).hidden = role !== 'drive';
+      this.b('wheel').hidden = outside || role === 'drive' || !!d.relief.exitRequested;
+      this.b('camera').hidden = outside || seated;
+      this.b('exit').hidden = outside;
+      this.b('guide').hidden = this.b('board-step').hidden = !outside;
+      this.b('look').hidden = outside;
+      this.b('scenery').hidden = outside;
+      const city=d.voyage.sceneryChoice.cityOnly;
+      const scene=this.b('scenery');
+      scene.setAttribute('aria-pressed',String(city));
+      scene.title=city?'See the record landscapes again':'Keep listening in the city';
+      scene.setAttribute('aria-label',scene.title);
+      scene.querySelector('span')!.textContent=city?'Record tour':'City route';
+      const hud=this.b('hud');
+      hud.setAttribute('aria-pressed',String(this.instruments));
+      hud.querySelector('span')!.textContent=this.instruments?'Hide guide':'Show guide';
+      for (const id of ['desk','doors','bags','slow','horn','assist','course']) this.b(id).hidden = role !== 'drive';
       for (const id of ['auto','screen','window','free','stand']) this.b(id).hidden = !seated;
-      this.b('rear').hidden = role === 'drive';
+      this.b('rear').hidden = outside || role === 'drive' || foyer;
       const look = this.b('look');
       const name = role === 'drive' ? 'Driving' : seated ? 'Views' : 'Aisle';
       look.querySelector('span')!.textContent = name;
@@ -441,7 +459,7 @@ export class AlbumRail {
       n.style.setProperty('--accent', f?.accent ?? '#f6d286');
       const invitation = invite ? 'Join ' + invite.name + ' by the window' : '';
       const seatButton = this.b('switch');
-      seatButton.hidden = seated || !!d.relief.exitRequested;
+      seatButton.hidden = outside || seated || !!d.relief.exitRequested;
       seatButton.title = invitation || 'Sit by a window while Mr. March drives';
       seatButton.setAttribute('aria-label', seatButton.title);
       seatButton.querySelector('span')!.textContent = invite ? 'Join ' + invite.name.split(' ')[0] : 'Sit down';
@@ -465,18 +483,11 @@ export class AlbumRail {
       this.b('lighter').hidden = !seated;
       this.b('leave').disabled = !p.performing && !p.waiting && !p.rest;
       const lines = this.b('lines');
-      const setting =
-        seated && this.seatText === 'auto'
-          ? 'Auto'
-          : (seated ? this.seatText === 'on' : this.driveText)
-            ? 'On'
-            : 'Off';
+      const setting = this.overlay === 'auto' ? 'Auto' : this.overlay === 'on' ? 'On' : 'Off';
       lines.setAttribute('aria-pressed', setting === 'Auto' ? 'mixed' : String(setting === 'On'));
-      lines.querySelector('span')!.textContent = 'Lyrics · ' + setting;
-      lines.title =
-        setting === 'Auto'
-          ? 'Show English subtitles when looking away from TV'
-          : 'Extra English subtitles · ' + setting;
+      lines.querySelector('span')!.textContent = 'Subtitles · ' + setting;
+      lines.title = setting === 'Auto' ? 'Show English subtitles away from the TV'
+        : setting === 'Off' ? 'English lyrics on the TV and dashboard only' : 'Show English subtitles everywhere';
       lines.setAttribute('aria-label', lines.title);
       const guest = this.b('guest');
       guest.hidden = !seated || (!s.neighbor && !invite);
@@ -496,7 +507,6 @@ export class AlbumRail {
         guest.querySelector('span')!.textContent = focus ? 'Closer' : s.neighbor.name.split(' ')[0].slice(0, 7);
       }
       this.b('film').hidden = quiet || !seated;
-      this.b('walk').hidden = role === 'drive' || quiet || !!d.relief.exitRequested;
       for (const k of ['auto', 'film', 'screen', 'window', 'free'])
         this.b(k).setAttribute('aria-pressed', String(s.looking === k));
       for (const k of ['earlier', 'later', 'reset']) this.b(k).disabled = !p.performing;

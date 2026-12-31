@@ -63,7 +63,7 @@ function topic(mode: Mode, touch: boolean) {
         ['Take a walk', `Use ${k('Z','Guide')} for a street guide, ${k('R','Walk back')} for a walk back to the bus and ${k('E','Board')} at the front step. Open ${k('Slash','Pocket camera')} to save a view.`],
         ['Choose your shift', 'In Dispatch, By request serves riders who hail you or ask to get off. Open Journey and pick Water main for a work zone. For a quiet view from the back, try Ride along.'],
       ],
-      keys:[['W','Accelerate'],['S','Brake · reverse at rest'],['AD','Steer'],['E','Doors'],['Space','Emergency brake'],['1','Signal left'],['2','Signal right'],['G','Steering assist'],['X','Pedal coach'],['T','Parking brake'],['C','Change view'],['F','Remind a rider'],['B','Hand over or drive'],['Q','Step off at a stop'],['R','Walk back to bus'],['Z','Street guide'],['Slash','Pocket camera'],['Y','The Long Aisle'],['J','Read a note'],['P','Pause and timetable','menu']],
+      keys:[['W','Accelerate'],['S','Brake · reverse at rest'],['AD','Steer'],['E','Doors'],['Space','Emergency brake'],['1','Signal left'],['2','Signal right'],['G','Steering assist'],['X','Pedal coach'],['T','Parking brake'],['C','Change view'],['F','Remind a rider'],['B','Hand over or drive'],['Q','Step off at a stop'],['R','Walk back to bus'],['Z','Street guide'],['Slash','Pocket camera'],['Y','Walk to the back'],['J','Read a note'],['P','Pause and timetable','menu']],
     },
     story: {
       label: 'Pip’s first night',

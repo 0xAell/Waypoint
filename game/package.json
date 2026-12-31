@@ -1,7 +1,7 @@
 {
   "name": "waypoint",
   "private": true,
-  "version": "0.1.1236",
+  "version": "0.1.1237",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -17,6 +17,7 @@
     "test:boarding": "npm run build && node tests/waypoint-boarding.mjs",
     "test:platform": "npm run build && node tests/waypoint-panels.mjs && node tests/waypoint-platform.mjs && node tests/waypoint-cycle.mjs",
     "test:simulation": "node scripts/check-shift.mjs simulation",
+    "test:walk": "node scripts/check-shift.mjs walk",
     "test:streets": "node scripts/check-shift.mjs streets",
     "test:through": "node tests/through.mjs && node tests/grand-tour.mjs",
     "test:manhattan": "node tests/sheet.mjs && node tests/manhattan.mjs && node tests/avenues.mjs && node tests/lost-property.mjs && node tests/relief.mjs",

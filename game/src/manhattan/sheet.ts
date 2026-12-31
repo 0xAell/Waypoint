@@ -200,7 +200,7 @@ export function review(d:Duty,steering:boolean,training:boolean,tab:string,muted
  <dt>WASD</dt><dd>Walk on board or outside. Hold Shift to hurry. Drag to look around.</dd>
  <dt>C / E</dt><dd>Turn in the aisle. E to sit, enter a shop, inspect an object or board.</dd>
  <dt>F / R</dt><dd>Greet someone in the aisle or break a fixture outside. R walks back to the coach.</dd>
- <dt>Y</dt><dd>Visit the Long Aisle while Mr. March keeps running the route.</dd>
+ <dt>Y</dt><dd>Walk to the back while Mr. March drives. On a record tour, look for the jukebox beside the tea counter.</dd>
  <dt>J / F</dt><dd>Read found papers / remind a rider</dd>
  <dt>H / L</dt><dd>Horn / saloon lights</dd>
  ${d.voyage.performance?'<dt>M</dt><dd>Mute or unmute sound. Choose music at the rear jukebox.</dd>':'<dt>M / N</dt><dd>Mute sound / toggle cab radio</dd>'}

@@ -1,4 +1,4 @@
-import { clamp, smooth } from '../core/math';
+import { clamp, smooth } from '../core/math.ts';
 
 // The upholstery ends at row twelve. The handrails turn past the shop
 // counters and continue into the quay. These are metres in a single scene.
@@ -9,6 +9,7 @@ export const frontWall = 27.27;
 export const boardingEdge = 25.65;
 export const doorCenter = (frontWall + boardingEdge) * 0.5;
 export const frontStop = 25.39;
+export const bendStart = 15.14, harbourEnd = 8.04;
 export const aisleX = (z: number) => 2.58 * smooth(8.7, 14.9, z);
 export const aisleHalf = (z: number) => 0.49 + 0.31 * smooth(15.19, 13.83, z) + 0.29 * smooth(10.5, 8.24, z);
 // Legal lateral travel of Pip's centre. Unlike a camera, he needs

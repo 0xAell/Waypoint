@@ -52,6 +52,8 @@ await shift(async (p) => {
     ok(!d.foot.prompt, 'Boarding was offered during the step down while E is ignored');
     ok(document.querySelector('.ms-walk [data-city=doors]').hidden, 'Inert board button shown');
     run(0.3);
+    ok(!d.foot.prompt && d.foot.crossingStep, 'Prompt during the continuous descent');
+    run(.7);
     ok(d.foot.prompt === 'Board bus', 'Missing first usable action at the step');
     draw();
     ok(d.relief.position === 'street' && d.foot.walk.active, 'Failed to walk into the city');
@@ -108,13 +110,13 @@ await shift(async (p) => {
   await p.evaluate(() => {
     ok(!walk.active && d.relief.position === 'aisle', 'No way back in');
     ok(!d.foot.prompt, 'Offered to get off while still climbing the steps');
-    run(0.32);
+    run(1, () => !d.foot.crossingStep);
     ok(d.foot.prompt === 'Get off', 'No exit prompt once back on board');
     a('exit');
-    run(0.5);
+    run(1, () => !d.foot.crossingStep);
     ok(d.relief.position === 'street', 'Locked in after first walk');
     a('doors');
-    run(0.2);
+    run(1, () => !d.foot.crossingStep);
     ok(d.relief.position === 'aisle', 'No way back in on second walk');
     a('camera');
     run(0.48);
@@ -147,7 +149,7 @@ await shift(async (p) => {
     a('doors');
     a('doors');
     ok(d.relief.position === 'aisle', 'Double tap ejected the driver');
-    run(0.68);
+    run(1, () => !d.foot.crossingStep);
   });
   await p.keyboard.down('w');
   await key('b');

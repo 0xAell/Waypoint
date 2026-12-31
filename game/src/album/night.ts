@@ -63,10 +63,11 @@ export class NightService {
     window.addEventListener('pagehide', () => this.conductor?.flush());
   }
   /** Only the cabinet ray and its in-world keyboard equivalent reach this method. */
-  useCabinet() {
+  useCabinet(key?:string) {
     if (!this.stereo || this.shelf.open || (!this.city.live && this.city.page !== 'inside')) return;
     if (this.city.duty?.foot.walk.active || this.stereo.open) return;
     this.rail?.stow();
+    if(key)return this.stereo.key(key);
     this.stereo.show();
   }
 
@@ -220,7 +221,8 @@ export class NightService {
       this.passage = {
         line:()=>this.saloon!.cabinets.stereo.promenade.enter(this.conductor?.departure||this.frame?.number),
         through:pose=>c.returnThroughAisle(pose),
-        tune:()=>this.useCabinet(),
+        tune:key=>this.useCabinet(key),
+        captions:()=>!!this.rail?.extraLyrics,
         frame:()=>this.frame,
         windowSeat:()=>{
           c.returned();
@@ -272,12 +274,16 @@ export class NightService {
     if (placed) this.city.windowRide();
     else this.rail?.say('Wait for a free window seat or finish boarding.');
   }
+  resumeWindow() {
+    if (!this.saloon?.seated) this.seat();
+    this.watch('auto');
+  }
   walkBack() {
     const c = this.city,
       d = c.duty;
     if (!c.live || !d || d.relief.position !== 'aisle') return;
     if (d.relief.exitRequested || d.foot.walk.active) return;
-    if (!this.returnWalk?.begin()) this.rail?.say('Finish stepping into the aisle or press B to drive now.');
+    if (!this.returnWalk?.begin()) this.rail?.say('Finish stepping into the aisle first.');
   }
   private watch(where: 'auto' | 'screen' | 'window' | 'free' | 'film') {
     if (this.saloon?.seated && !this.saloon.look(where))
@@ -291,21 +297,22 @@ export class NightService {
     const aisle=this.saloon?.cabinets.stereo;
     if (key === 'mute') return c.songMute();
     if (key === 'controls') return c.releaseControls();
-    if (['pause','camera','desk','slow','horn','assist','course','exit'].includes(key)) return c.act(key);
+    if (key==='board-step') return c.act(key);
+    if (key==='guide') return c.act('timetable');
+    if (['pause','camera','desk','slow','horn','assist','course','exit','scenery','bags','doors'].includes(key)) return c.act(key);
     if (['options','passport','keys','timetable'].includes(key)) return c.onBoard(key);
     if (key==='turn'){
       if(aisle?.showing)aisle.dismiss(true);
-      else {
-        if (!this.saloon?.seated) this.seat();
-        if (this.saloon?.seated) aisle?.reveal(true,c.street?.camera);
-      }
+      else if (d.foot.aisleGuide?.atCabinet) this.seat();
+      else c.act('cabinet');
       return;
     }
     if(key==='arcade')return c.onBoard('arcade');
+    if(key==='wheel'||key==='walk')return d.relief.position==='aisle' ? c.act('bags') : undefined;
+    if(key==='rear')return c.act('rear');
     if(key==='stand'&&aisle?.ready)return c.standInAisle();
     aisle?.dismiss();
-    if (key === 'rear') c.act('rear');
-    else if (key === 'map') c.act('map');
+    if (key === 'map') c.act('map');
     else if (key === 'retry') {
       const p=this.conductor!;
       if (p.frame?.preview) p.select(p.frame.number,'all');
@@ -315,10 +322,7 @@ export class NightService {
     else if (key === 'stand') {
       // A late tap after standing must not trigger the front step or doors.
       if (d.foot.sitting && d.relief.position === 'aisle') c.act('doors');
-    } else if (key === 'wheel') {
-      if (d.relief.position === 'aisle') c.act('bags');
-    } else if (key === 'walk') this.walkBack();
-    else if (key === 'switch' || (key === 'guest' && this.saloon?.invitation)) this.seat(undefined, true);
+    } else if (key === 'switch' || (key === 'guest' && this.saloon?.invitation)) this.seat(undefined, true);
     else if (key === 'lighter') this.seat((d.foot.passengerSeat?.x ?? 0) < 0 ? 1 : -1);
     else if (key === 'film') this.watch(this.saloon?.looking === 'film' ? 'auto' : 'film');
     else if (key === 'guest') this.saloon?.look(this.saloon.looking === 'guest' ? 'detail' : 'guest');
@@ -344,7 +348,10 @@ export class NightService {
     if (!this.conductor) return;
     this.travelers!.update(this.frame, dt, reduced, this.conductor.platform);
     this.conductor.arrived(this.travelers!.guest?.number);
-    this.returnWalk?.after(reduced, () => c.act('bags'));
+    this.returnWalk?.after(reduced, destination => {
+      if (destination === 'wheel') c.finishHandover();
+      if (destination === 'rear') c.onBoard('arcade');
+    });
     const last = this.library.log.complete.at(-1);
     // Leave the timetable uncovered whenever Evelyn takes the wheel.
     const laidOut = c.duty!.relief.operating;
@@ -367,9 +374,10 @@ export class NightService {
       this.conductor.farewell,
     );
     c.cab.root.classList.toggle('night-on', this.playing);
+    c.cab.root.classList.toggle('night-guide', this.rail!.instruments);
     c.cab.root.classList.toggle('night-seated', this.saloon!.seated);
     const aisle=this.saloon!.cabinets.stereo;
-    aisle.advance(dt,c.live&&this.saloon!.seated,clean||this.stereo?.open===true||!!this.rail?.expanded);
+    aisle.advance(dt,c.live&&this.saloon!.seated,clean||this.stereo?.open===true||!!this.rail?.expanded,c.duty!.clock);
     this.stereo?.update();
     const cabPanel = !laidOut && c.duty!.operation.panel;
     this.rail!.step(dt, c.live, clean || cabPanel || !!this.stereo?.open || c.hasSheet(), reduced, this.sound.muted);
@@ -401,7 +409,7 @@ export class NightService {
     this.conductor = undefined;
     this.rail = undefined;
     this.saloon = undefined;
-    this.city.cab.root.classList.remove('night-service', 'night-seated', 'night-on');
+    this.city.cab.root.classList.remove('night-service', 'night-seated', 'night-on', 'night-guide');
     if (this.route) {
       this.city.sky = this.route.sky;
       this.city.selected = this.route.line;

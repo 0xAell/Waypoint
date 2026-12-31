@@ -2,7 +2,7 @@
 // movement and an isolated Web Audio output for decoding. No ship-time hook.
 import assert from 'node:assert/strict';
 import { shift } from './through-harness.mjs';
-import { cabinetZ } from '../src/arcade/entrance.ts';
+import { cabinetZ, entranceZ, arcadeX } from '../src/arcade/entrance.ts';
 import { runningOrder } from '../src/album/sequence.ts';
 import { labelFor } from '../src/album/stereo/codes.ts';
 import { openingTrack } from '../src/waypoint/welcome.ts';
@@ -49,14 +49,15 @@ await shift(
           captions: n.conductor.text?.number,
           warning: n.conductor.warning,
           seat: n.saloon.seated,
+          atCabinet: !!c.duty.foot.aisleGuide?.atCabinet,
         };
       });
-    const check = (r, n) => {
+    const check = (r, n, station='seat') => {
       assert.equal(r.track, n, JSON.stringify(r));
       assert.ok(!r.preview && !r.warning, JSON.stringify(r));
       assert.ok(r.clock >= 6.4 && r.built && r.visible, JSON.stringify(r));
       assert.equal(r.captions, n);
-      assert(r.seat);
+      assert(r[station],'Expected '+station+' after the record change '+JSON.stringify(r));
     };
     await page.evaluate(() => waypoint.city.night.conductor.ready);
     await update(0.45);
@@ -69,19 +70,42 @@ await shift(
     };
     await single();
     const click = (css) => page.locator(css + ':visible').first().click({timeout:4000});
+    const arrive = async destination => {
+      const complete = await page.evaluate(where=>{
+        const g=waypoint,c=g.city,d=c.duty;
+        const there=()=>where==='rear'?!!g.journey.arcade:c.live&&(
+          where==='seat'?d.foot.sitting&&d.foot.seatGuide?.inPlace:d.relief.position==='wheel');
+        g.run(22,there);
+        g.draw();
+        return !!there();
+      },destination);
+      assert(complete, 'Walking to '+destination);
+    };
     const board = async k => {
+      if(k==='turn'&&await page.locator('.night-rail[data-at-rear]').count())return;
       await click('[data-night=menu]');
       if (['stand','rear'].includes(k)) await click('[data-night=look]');
       await click('[data-night=' + k + ']');
-      await update(k==='turn'?1.61:.25);
+      if(k==='wheel'||k==='rear')await arrive(k);
+      if(k==='turn'){
+        await page.evaluate(()=>{
+          const g=waypoint;
+          g.run(14,()=>!!g.city.duty.foot.aisleGuide?.atCabinet);
+          g.draw();
+        });
+        assert(await page.locator('.night-rail[data-role="foot"][data-at-rear]').count(),'Walk to the rear aisle');
+      }
+      await update(.25);
     };
     const arcade = async k => {
       await click('[data-do=arc-menu]');
       await click('[data-do=' + k + ']');
+      if(k==='arc-seat')await arrive('seat');
+      if(k==='back-cab')await arrive('wheel');
     };
     // Both sides use the actual eye position in the same continuous aisle.
     const project = (surface) =>
-      page.evaluate((surface) => {
+      page.evaluate(({surface,edge}) => {
         const g = waypoint,
           c = g.city,
           cam = c.street.camera,
@@ -92,7 +116,7 @@ await shift(
           const { opening, eye, machine } = rear;
           const p=surface==='jukebox'
             ? machine.front.getWorldPosition(new T.Vector3()).project(eye)
-            : new T.Vector3(.15,1.23,3).project(eye);
+            : new T.Vector3(.14,1.23,edge - .93).project(eye);
           const x = ((p.x + 1) * innerWidth) / 2,
             y = ((1 - p.y) * innerHeight) / 2;
           return {
@@ -120,7 +144,7 @@ await shift(
             });
         }
         return points.sort((a, b) => a.distance - b.distance)[0];
-      }, surface);
+      }, {surface,edge:entranceZ});
     const tap = await project('jukebox');
     assert.ok(tap.visible && tap.single, 'The world and exactly one cabinet are visible on Play');
     assert.equal(tap.hit, 'radio');
@@ -232,7 +256,7 @@ await shift(
     assert((await project('jukebox')).visible);
     const stride=async (key, length) => {
       await page.keyboard.down(key);
-      const result=await page.evaluate(async length=>{
+      const result=await page.evaluate(async ({length,edge})=>{
         const {city:c,journey:j}=waypoint;
         const rear=c.night.saloon.cabinets.stereo;
         const track=c.night.frame.number, conductor=c.night.conductor, service=c.duty;
@@ -252,7 +276,7 @@ await shift(
           const da=eye.yaw-at.yaw;
           maxSwing=Math.max(maxSwing,Math.abs(Math.atan2(Math.sin(da),Math.cos(da))));
           maxZoom=Math.max(maxZoom,Math.abs(eye.fov-at.fov));
-          if(Math.abs(at.z-4.1)<.26){
+          if(Math.abs(at.z-edge)<.26){
             // A mis-clipped frame can show a closed back panel even
             // when the eye is moving perfectly smoothly.
             ctx.drawImage(waypoint.renderer.domElement,0,0,40,24);
@@ -269,8 +293,8 @@ await shift(
           eye=at;
           if(i%12===0)await new Promise(requestAnimationFrame);
         }
-        return {maxStep,maxSwing,maxZoom,frames,contrast,city:c.live,metres:4.1-eye.z};
-      },length);
+        return {maxStep,maxSwing,maxZoom,frames,contrast,city:c.live,metres:edge-eye.z};
+      },{length,edge:entranceZ});
       await page.keyboard.up(key);
       console.log('Continuous aisle',key,result);
       assert(result.maxStep<.16&&result.maxSwing<.1&&result.maxZoom<2);
@@ -323,14 +347,14 @@ await shift(
       waypoint.input.lookX=Math.PI;
     });
     await update(.82);
-    const floorPoint=await page.evaluate(()=>{
+    const floorPoint=await page.evaluate(center=>{
       const cam=waypoint.journey.arcade.camera;
-      const pt=new waypoint.THREE.Vector3(0,0,4.1).project(cam);
+      const pt=new waypoint.THREE.Vector3(center,0,4.1).project(cam);
       return [innerWidth*(1+pt.x)/2,innerHeight*(1-pt.y)/2];
-    });
+    },arcadeX);
     await page.mouse.click(...floorPoint);
     assert(await page.evaluate(()=>waypoint.journey.arcade.headingBack),'the open runner should respond to a tap');
-    await update(4.6);
+    await update(9.5);
     assert(await page.evaluate(()=>waypoint.city.live&&!waypoint.city.duty.foot.sitting),'tapping the bus floor returns on foot');
     await board('switch');
     await update(.7);
@@ -342,14 +366,18 @@ await shift(
     });
     await board('rear');
     await update(0.15);
-    await click('[data-do=arc-menu]');
-    await page.locator('.aisle-card .arc-go:visible').click({ timeout: 4000 });
-    await update(0.15);
+    assert(await page.evaluate(()=>!!waypoint.journey.arcade),'Y must always begin in the first-person arcade');
     await single();
     await arcade('market');
     await update(0.2);
     await click('[data-do=arc-menu]');
     assert.equal(await page.locator('.aisle-card .arc-go:visible').count(), 1);
+    await page.locator('.aisle-card .arc-go:visible').click({timeout:4000});
+    await update(.2);
+    await single();
+    await arcade('market');
+    await update(.2);
+    await click('[data-do=arc-menu]');
     await page.locator('[data-do=back-cab]:visible').first().click();
     await page.evaluate((r) => {
       waypoint.journey.settings.reduced = r;
@@ -363,6 +391,9 @@ await shift(
       if (!a) throw Error('No arcade');
       const trail = a.trail;
       trail.stop();
+      // Sample the middle of each 12 m bay. The coach approach now runs
+      // another 13 m behind the first print and deliberately does not wrap.
+      trail.offset=0; trail.side=0; trail.speed=0;
       const label = () => Number(document.querySelector('.arc-board').dataset.track);
       const first = label();
       const seen = new Set(),
@@ -370,11 +401,12 @@ await shift(
       for (let i = 0; i < 205; i++) {
         const bay = i < 100 ? i : i < 200 ? i - 200 : [1717123, -2321345, -1, 1, 0][i - 200];
         trail.bay = bay;
+        trail.offset = 0;
         g.run(1 / 30);
         if (i < 89) seen.add(label());
         const machine = g.city.night.saloon.cabinets.stereo.machine.root;
         if (machine.visible !== Math.abs(bay) <= 2) throw Error('Repeated jukebox at ' + bay);
-        if (machine.visible && Math.abs(machine.position.z - bay * 12 - z) > 0.001) throw Error('Cabinet moved');
+        if (machine.visible && Math.abs(machine.position.z - a.shift - z) > 0.001) throw Error('Cabinet moved');
         if (a.bays.slots.length !== 9 || a.route.cached > 3 || a.route.at(bay) !== label())
           throw Error('Rebase ' + bay);
         if (i % 6 === 0 || i >= 200) {
@@ -398,7 +430,17 @@ await shift(
       t.bay = 573;
     });
     await update(0.15);
-    await arcade('arc-seat');
+    await click('[data-do=arc-menu]');
+    await click('[data-do=arc-seat]');
+    await update(1.47);
+    assert(await page.evaluate(()=>waypoint.journey.arcade?.headingBack),'A deep return must start on foot');
+    // Advance the distance fixture to the last few metres of the same walk.
+    // This avoids running two kilometres of identical gallery sections.
+    await page.evaluate(()=>{
+      const t=waypoint.journey.arcade.trail;
+      t.bay=0; t.offset=-10;
+    });
+    await arrive('seat');
     await update(0.5);
     assert.equal(await page.evaluate(() => waypoint.city.night.saloon.seated), true);
     await board('turn');
@@ -424,7 +466,7 @@ await shift(
       if (done % 3 === 0) await filter.press('Enter');
       else await stereo.locator('[data-st=tune][data-track="' + number + '"]').click({ timeout: 3500 });
       const r = await ride();
-      check(r, number);
+      check(r, number, 'atCabinet');
       if (++done % 10 === 0) console.log('Switched records', done);
     }
     if (all) assert.equal(urls.size, 89);
@@ -432,6 +474,10 @@ await shift(
     // The view shortcut isn't required. Get up, turn around and walk the
     // actual bus floor. The threshold should take us across exactly once.
     await page.mouse.move(37, 201);
+    await click('[data-night=menu]');
+    await click('[data-night=turn]'); // At the cabinet this returns to a window.
+    await arrive('seat');
+    await update(.15);
     await board('stand');
     await update(1.1);
     const currentSong = await page.evaluate(() => {

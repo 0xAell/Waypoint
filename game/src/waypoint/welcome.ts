@@ -22,6 +22,5 @@ export function welcome(plate = 'arrival') {
       <svg width="16" height="19" viewBox="0 0 16 19" fill="currentColor" aria-hidden="true"><path d="M1 2Q1 0 3 1L15 8.4Q16.7 9.5 15 10.6L3 18Q1 19 1 17Z"/></svg>
       <span>Play</span>
     </button>
-  </div>
-  <i class="wp-pip" aria-hidden="true" hidden></i>`;
+  </div>`;
 }

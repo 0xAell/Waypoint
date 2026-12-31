@@ -15,7 +15,8 @@ import type {Sound} from '../core/audio'
 import {Rng,clamp} from '../core/math'
 import {datum,District,skies} from './district'
 import {obstructed} from './plate'
-import {services,alignment,dock,MPH,type Service} from './line'
+import {services,alignment,dock,latitude,width,MPH,type Service} from './line'
+import {crossStreet} from '../borough/addresses'
 import {allSignals,berth,lights,manifest,run} from './schedule'
 import {academy,drive} from './instructor'
 import {people,inCrosswalk} from './crossing'
@@ -53,7 +54,7 @@ export function readLog():RecordCard[]{
   }catch{ /* A shift still works on a public terminal. */ }
   return []
 }
-export type Status='approach'|'loading'|'closing'|'parked'|'finished'
+export type Status='approach'|'loading'|'closing'|'parked'|'curb'|'finished'
 export interface Landing {clear?:boolean;miss:boolean;early:number;exact:boolean;gap:number;seconds:number;dwell:number;meter?:Measure}
 export class Duty {
  slot?:number
@@ -305,7 +306,9 @@ export class Duty {
  get timely(){return this.calls.filter((x,i)=>!x.clear&&!x.miss&&x.early>=-80&&(x.early-x.dwell<=35||i===this.stages)).length}
  get holdUntil(){return this.index===this.stages?0:Math.max(0,Math.ceil(this.stop.due-this.time-35))}
  get active(){return this.status!=='finished'}
- get parked(){return (this.status==='loading'&&this.coach.clear&&!this.operation.edge&&this.model.doors>.97&&this.model.stepwells.settled)||this.status==='parked'||this.status==='approach'&&this.setBrake&&this.gap.can}
+ get parked(){
+   if(this.status==='curb')return this.model.stepwells.front>.99&&this.model.stepwells.settled&&this.bus.locked
+   return (this.status==='loading'&&this.coach.clear&&!this.operation.edge&&this.model.doors>.97&&this.model.stepwells.settled)||this.status==='parked'||this.status==='approach'&&this.setBrake&&this.gap.can}
  get requested(){return this.stopRequest||this.status==='approach'&&this.relief.exitRequested&&!this.rolling}
  get points(){
    const calls=this.served
@@ -347,9 +350,36 @@ export class Duty {
     this.gear.door(charge)
     this.audio.play('door',open)
  }
+ // A personal stop on a straight avenue is independent of the next
+ // scheduled call. No alighting queue, new fares, or punched tickets.
+ private pullIn(){
+    if(!this.voyage.performance||this.status!=='approach'||this.relief.operating||
+       this.operation.detailed||this.school?.live||!this.voyage.canLeave||this.operation.edge||
+       !this.model.stepwells.sealed)return false
+    const r=this.route,p=r.at(this.s), n=crossStreet(this.bus.z)
+    // Keep the full chassis clear of corners, crossings and scheduled stops.
+    if(Math.abs(p.tx)>.001||Math.abs(this.bus.z-latitude(n))<width(n)+9||
+       r.stops.some(s=>Math.abs(r.delta(this.s,s))<9))return false
+    if(!berth(r,this.bus,this.s).can||!this.foot.walk.landing())return false
+    this.status='curb'
+    this.queued=false
+    this.bus.locked=true
+    this.setBrake=false
+    this.pneumatic=.47
+    this.audio.play('airbrake')
+    this.valve('front',true)
+    this.flashTime=0
+    return true
+ }
  doors(which:DoorLever='both'){
     if(!this.active||this.relief.position==='street')return
     const w=this.model.stepwells
+    if(this.status==='curb'){
+      if(which==='rear'||this.foot.crossingStep||(w.frontTarget&&this.relief.exitRequested))return
+      this.valve('front',!w.frontTarget)
+      this.pneumatic=.47
+      return
+    }
     if(this.status==='closing'){
       // A single handle reverses the doors in the safety interval.
       // Keep the same signed call, counters, passenger queue and clock.
@@ -387,6 +417,7 @@ export class Duty {
     const g=this.gap
     if(!g.can){
       if(Math.abs(this.bus.v)>.115)return this.notice('Stop completely before opening')
+      if(which!=='rear'&&this.pullIn())return
       if(g.blocked)return this.notice(this.operation.access?'Plate blocked · ease ahead until clear':'Door blocked · ease ahead until clear')
       if(Math.abs(g.longitudinal)>4.75)return this.notice(g.longitudinal>0?'Pull up to the stop pole':'Ease back to the pole or call recovery')
       return this.notice('Keep both doors parallel and within 3 ft of the curb')
@@ -665,6 +696,12 @@ export class Duty {
        m.load=this.coach.boardings-this.coach.exits
      }
      if(this.queued&&this.model.stepwells.settled&&this.operation.canClose)this.close()
+   }else if(this.status==='curb'&&this.model.stepwells.sealed){
+     this.pneumatic-=dt
+     if(this.pneumatic<=0){
+       this.audio.play('relay')
+       this.status='approach'
+     }
    }else if(this.status==='closing'&&this.model.stepwells.sealed){
      this.pneumatic-=dt
      if(this.pneumatic<=0){

@@ -1,8 +1,8 @@
 /* One brass key on the station window, with the coach left in full view. */
 .screen.title.on.arrival {
   --station-light:
-    radial-gradient(ellipse 37% 67% at 11% 44%, #240f14bb, transparent 72%),
-    linear-gradient(90deg,#0c0a11e6,#130d16bf 20%,#1b0f1b3b 38%,transparent 57%),
+    radial-gradient(ellipse 37% 67% at 11% 44%, #240f14cc, transparent 72%),
+    linear-gradient(90deg,#0c0a11e6,#130d16c9 22%,#1b0f1b66 38%,transparent 55%),
     linear-gradient(0deg,#0b091186,transparent 18%,transparent 80%,#0a0a126b);
   overflow:hidden;
 }
@@ -47,10 +47,9 @@
 .wp-play:is(:active,[aria-busy=true]) {transform:translateY(3px);filter:brightness(.94)}
 .wp-play[aria-busy=true]::before {animation:wpBoard 1.4s ease-in-out infinite}
 @keyframes wpBoard {50%{inset:-13px;border-color:#ffe0a667;box-shadow:0 0 28px #ffc16352}}
-.wp-pip { position:absolute; transform:translate(-50%,-50%); pointer-events:none }
 @media (max-aspect-ratio:11/10) {
   .screen.title.on.arrival {
-    --station-light: linear-gradient(0deg,#0c0a11bb 0%,transparent 22%,transparent 59%,#120d17df 88%,#140e16e8);
+    --station-light: linear-gradient(0deg,#0c0a11bb 0%,transparent 22%,transparent 59%,#120d17b8 80%,#120d17ef 92%,#140e16e8);
   }
   .wp-arrival {
     left:50%; top:max(var(--top),6vh); transform:translateX(-50%);

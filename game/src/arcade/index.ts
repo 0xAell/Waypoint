@@ -1,25 +1,28 @@
 import * as T from 'three';
 import { Walker } from '../inside/quays';
-import { Pip } from '../inside/pip';
 import { clamp, damp, smooth, wrapAngle } from '../core/math';
 import type { Input } from '../core/input';
 import type { Sound } from '../core/audio';
 import type { AlbumFrame } from '../album/types';
 import { mark } from '../album/symbols';
 import { byNumber } from '../waypoint/radio';
-import { ArcadeLine, Stroll, span } from './itinerary';
+import { ArcadeLine, Stroll } from './itinerary';
+import { gallery, origin } from './course';
+import { Rest } from './rest';
 import { boardwalk } from './hall';
-import { cabinetX, cabinetZ, entranceZ } from './entrance';
+import { arcadeX, cabinetX, cabinetZ, depthWeight, entranceZ, pathX, tangent } from './entrance';
 import './promenade.css';
 
 export interface WalkPose {
   x:number; y:number; z:number;
   yaw:number; pitch:number; roll:number; fov:number;
+  goal?:'wheel'|'stop'|'seat';
 }
 export interface MusicPass {
   through(pose:WalkPose):void;
   line():ArcadeLine;
-  tune():void;
+  tune(key?:string):void;
+  captions():boolean;
   windowSeat():void;
   frame():AlbumFrame|null;
 }
@@ -31,8 +34,10 @@ export const rideControls = (gallery: boolean) => `
   </button>
   <div id="arc-drawer" class="arc-drawer" role="group" aria-label="Ride controls" hidden>
     <div class="arc-edge">
+      ${gallery ? `<button type="button" data-do="arc-wheel" title="Walk to the wheel · B">${mark('wheel')} <span>Drive</span></button>
+      <button type="button" data-do="arc-stop" title="Get off at the next safe stop · Q">${mark('doors')} <span>Get off</span></button>` : ''}
       <button type="button" data-do="arc-seat" title="Return to a window seat · Esc">${mark('seat')} <span>Window seat</span></button>
-      ${gallery ? `<button type="button" data-do="market">${mark('steps')} <span>Clock Market</span></button>` : ''}
+      ${gallery ? `<button type="button" data-do="market" title="Read the illustrated Clock Market story">${mark('steps')} <span>Storybook</span></button>` : ''}
     </div>
     ${gallery ? `<div class="arc-track">
       <div class="arc-board"><small></small><strong></strong></div>
@@ -50,13 +55,11 @@ export class LanternArcade {
   readonly scene=this.hall.scene;
   readonly camera=new T.PerspectiveCamera(57,1,.04,180);
   private walker=new Walker(()=>this.sound.fx('step',.94+.065*Math.sin(this.walker.stride)));
-  private actor=new Pip(this.scene);
   private sky=this.hall.sky;
   private bays=this.hall.bays;
   private route!:ArcadeLine;
   private trail=new Stroll();
   private label='';
-  private clock=0;
   private pan=0;
   private pitch=0;
   private player?:MusicPass;
@@ -69,18 +72,22 @@ export class LanternArcade {
 
   private start?:WalkPose;
   private headingBack=false;
+  private rest?:Rest;
+  get seated(){return !!this.rest?.seated}
+  private goal?:WalkPose['goal'];
   private elapsed=0;
   private resumeAt?:number;
   private readonly view=new T.Matrix4();
   private readonly frustum=new T.Frustum();
   private readonly coach=new T.Box3(new T.Vector3(-1.23,0,entranceZ-.01),new T.Vector3(1.23,2.32,entranceZ+.01));
-  get shift(){return this.trail.bay*span}
+  get shift(){return origin(this.trail.bay)}
+  get depthWeight(){return depthWeight(this.trail.metres+entranceZ)}
   get nearBus(){
     const t=this.trail;
-    if(t.bay<0||t.bay>4)return false;
+    if(t.bay<0||t.bay>3)return false;
     // The nearest face must remain eligible inside the lens near distance.
     if(-t.metres>=entranceZ-.125)return true;
-    const z=entranceZ+t.bay*span;
+    const z=entranceZ+this.shift;
     this.coach.min.z=z-.025;this.coach.max.z=z+.12;
     this.view.multiplyMatrices(this.camera.projectionMatrix,this.camera.matrixWorldInverse);
     return this.frustum.setFromProjectionMatrix(this.view).intersectsBox(this.coach);
@@ -91,7 +98,10 @@ export class LanternArcade {
       this.resumeAt=undefined;
     }
     this.player=ride;
+    this.hall.drawers.putAway();
+    this.rest=undefined;
     this.headingBack=false;
+    this.goal=undefined;
     this.elapsed=0;
     this.start=from;
     this.trail=new Stroll();
@@ -114,9 +124,6 @@ export class LanternArcade {
     this.lyric=this.get('.arc-lyric');
     this.board=this.get('.arc-board');
     this.stroll=this.get('[data-do=stroll]') as HTMLButtonElement;
-    this.actor.root.visible=this.actor.shadow.visible=true;
-    this.actor.dress(false,true);
-    this.actor.root.rotation.y=0;
     this.update(0,reduced);
   }
   restoreGaze(){
@@ -125,15 +132,19 @@ export class LanternArcade {
   }
   leave(){
     if(this.trail.bay>0)this.resumeAt=this.trail.bay;
-    this.actor.root.visible=this.actor.shadow.visible=false;
     this.lyric=this.board=this.stroll=undefined;
     this.input.clear();
   }
   action(key:string){
     const t=this.trail;
     const wasReturning=this.headingBack;
+    if(this.rest)this.rest.leaving=true;
     this.headingBack=false;
+    this.goal=undefined;
     switch(key){
+      case 'arc-seat':this.walkHome('seat');break;
+      case 'arc-wheel':this.walkHome('wheel');break;
+      case 'arc-stop':this.walkHome('stop');break;
       case 'stroll':
         if(wasReturning||t.auto||t.target!==undefined)t.stop();
         else {t.auto=true;this.input.resetLook()}
@@ -147,29 +158,79 @@ export class LanternArcade {
       case 'centre':this.input.resetLook();break;
     }
   }
-  private walkHome(){
+  private walkHome(goal?:WalkPose['goal']){
+    if(this.rest)this.rest.leaving=true;
+    if(this.trail.bay>0)this.resumeAt=this.trail.bay;
+    this.goal=goal;
     this.trail.stop();
     this.headingBack=true;
     this.input.lookX=this.pan<0?-Math.PI:Math.PI;
     this.input.lookY=.075;
   }
+  private handle(u:number,v:number,tryOnly=false){
+    if(this.trail.metres>=-5.84)return false;
+    const desk=this.hall.drawers;
+    const unit=desk.find(this.camera,u,v);
+    if(!unit)return false;
+    if(!tryOnly){
+      this.trail.stop();
+      this.headingBack=false;
+      this.goal=undefined;
+      desk.pull(unit);
+      this.sound.fx('wood',.86+unit.y*.41);
+    }
+    return true;
+  }
   // Only the cabinet at the threshold has a record selector. The walk
   // recentres for rendering, so measure reach in unwrapped metres.
   useCabinet() {
+    if(this.rest){this.rest.leaving=true;return}
+    if(this.handle(0,0))return;
     const t = this.trail;
-    const dx=cabinetX-t.side,dz=cabinetZ+t.metres;
-    if (Math.hypot(dx,dz)<=4.25 && -dx*Math.sin(this.pan)-dz*Math.cos(this.pan)>0) {
+    if(t.metres>-5.87){
+      const item=this.bays.tap(this.camera,innerWidth/2,innerHeight/2);
+      if(item?.side)this.sit(item.bay,item.side);
+      return;
+    }
+    const dx=cabinetX-pathX(-t.metres,t.side),dz=cabinetZ+t.metres;
+    const angle=this.pan+tangent(-t.metres);
+    if (Math.hypot(dx,dz)<=4.25 && -dx*Math.sin(angle)-dz*Math.cos(angle)>0) {
       this.player?.tune();
     }
   }
+  private sit(bay:number,side:number) {
+    this.headingBack=false;
+    this.goal=undefined;
+    this.trail.stop();
+    this.rest=new Rest(bay,side);
+  }
+  interactive(x:number,y:number){
+    if(this.rest&&!this.rest.leaving)return true;
+    if(this.trail.metres>-5.87 && this.bays.tap(this.camera,x,y))return true;
+    const u=x/innerWidth*2-1,v=1-2*y/innerHeight;
+    return this.handle(u,v,true)||this.hall.hit(this.camera,u,v);
+  }
   tap(x:number,y:number){
-    if (this.hall.hit(this.camera, x/innerWidth*2-1, 1-2*y/innerHeight)) return this.player?.tune();
+    if(this.rest) {this.rest.leaving=true;return}
+    const u=x/innerWidth*2-1,v=1-2*y/innerHeight;
+    if(this.handle(u,v))return;
+    if (this.hall.hit(this.camera,u,v)) {
+      const key=this.hall.panel?.contact(this.camera,u,v);
+      if(key){
+        this.hall.panel?.push(key);
+        this.trail.stop();
+        this.headingBack=false;
+        this.goal=undefined;
+      }
+      return this.player?.tune(key);
+    }
+    const item=this.bays.tap(this.camera,x,y);
+    if(item?.side&&this.trail.metres>-5.87){this.sit(item.bay,item.side);return}
     if(Math.cos(this.pan)<-.36){this.walkHome();return}
-    const bay=this.bays.tap(this.camera,x,y);
-    if(bay!==undefined&&bay>=0) {
+    if(item&&!item.side&&item.bay>=0) {
       this.headingBack=false;
       // Look at the print. A zero is the entrance exhibit, not a miss.
-      this.trail.to(bay);
+      this.trail.to(item.bay);
       this.input.resetLook();
       this.input.lookX=.78;
     } else if(y>innerHeight*.33)this.action('stroll');
@@ -192,7 +253,7 @@ export class LanternArcade {
       previous.setAttribute('aria-label',previous.title);
       this.stroll!.setAttribute('aria-pressed',String(moving));
     }
-    const words=f?.cue?.text??'';
+    const words=this.player?.captions() ? f?.cue?.text??'' : '';
     if(this.next!==words){
       this.lyric!.textContent=this.next=words;
       this.lyric!.hidden=!words;
@@ -203,12 +264,26 @@ export class LanternArcade {
     const p=this.walker,t=this.trail;
     const {throttle,reverse,steer}=this.input.controls();
     const travel=throttle-reverse;
-    if(travel||steer)this.headingBack=false;
+    if(travel||steer){
+      this.headingBack=false;
+      this.goal=undefined;
+      if(this.rest)this.rest.leaving=true;
+    }
+    const sit=this.rest;
+    const approach=sit?.step(t,dt,reduced);
+    if(sit?.clear)this.rest=undefined;
+    if(sit&&!sit.seated&&!sit.leaving&&sit.handover&&!this.input.dragging){
+      this.input.lookX+=wrapAngle(sit.bearing-this.input.lookX)*(reduced?1:1-Math.exp(-dt*5.7*sit.handover));
+      this.input.lookY=damp(this.input.lookY,-.065,4,dt);
+    }
     this.elapsed+=dt;
     const start=this.start;
     const blend=start?smooth(0,1.5,this.elapsed):1;
-    const a=wrapAngle(this.input.lookX-this.pan), tilt=clamp(-this.input.lookY,-.84,.81);
-    this.pan+=a*(reduced?1:1-Math.exp(-12*dt));
+    const a=wrapAngle(this.input.lookX-this.pan), tilt=clamp(-this.input.lookY,-1.31,1.17);
+    // A guided U-turn takes a step. Do not apply a pointer-sized lag
+    // coefficient to a half-circle commanded by a button in one frame.
+    const turn=a*(reduced?1:1-Math.exp(-12*dt));
+    this.pan+=(this.headingBack||sit)&&!reduced?clamp(turn,-3.85*dt,3.85*dt):turn;
     this.pitch=reduced?tilt:damp(this.pitch,tilt,12,dt);
 
     // Walk in the direction of the gaze. The same measured stride carries
@@ -219,34 +294,25 @@ export class LanternArcade {
     const forward=travel*c-steer*s, right=-steer*c-(oriented?travel*s:0);
     const distance=t.metres+entranceZ;
     const pace=.41+.32*smooth(.4,3,distance)+(this.input.running?.21:0);
-    const guide=this.headingBack?-.48*smooth(.1,.9,-c):forward*pace;
-    if(this.headingBack || travel || steer)t.stop();
-    const {moved,crossed}=t.advance(dt,guide,right*pace,true,this.headingBack);
-    const here=t.metres+entranceZ;
-    // Marble promenade fans out from the narrow runner. Taper back into
-    // its centreline on the return walk so both shoulders clear the rails.
-    const open=smooth(-.52,1.46,here);
-    const axis=-(.065+.104*smooth(.72,1.53,-here)*(1-smooth(2.12,2.64,-here)));
-    const center=axis+(start?(start.x-axis)*(1-blend):0);
-    t.side=clamp(t.side,center-.11-1.57*open,center+.11+1.57*open);
-    if(crossed)this.actor.root.position.z+=crossed*span;
-    p.x=t.side; p.z=-t.offset;
-    p.vz=-t.speed;p.vx=t.lateral;
-    if(p.speed>.06)p.angle=Math.atan2(-p.vx,-p.vz);
-    if(p.speed>.01)p.pace(Math.hypot(moved,p.vx*dt));
-    this.clock+=dt;
-    // Pip guides from a few paces ahead, never occupying the rider's eye.
-    const guideIn=smooth(.18,2.52,here);
-    this.actor.root.visible=this.actor.shadow.visible=guideIn>0;
-    if(guideIn>0){
-      p.x=T.MathUtils.lerp(2.96,t.side*.49+.28,guideIn);
-      p.z-=3.75;
-      this.actor.update(p,this.clock,dt,undefined,reduced);
-      p.z+=3.75;p.x=t.side;
+    if(this.headingBack && this.input.dragging && Math.cos(this.input.lookX)>.1){
+      this.headingBack=false;this.goal=undefined;
     }
+    const hurry=.48+.39*smooth(7,12,distance);
+    const guide=this.headingBack?-hurry*smooth(.1,.9,-c):forward*pace;
+    if(this.headingBack || travel || steer)t.stop();
+    const {moved}=t.advance(dt,approach??guide,sit?0:right*pace,true,this.headingBack||!!sit);
+    const here=t.metres+entranceZ;
+    const lateral=sit ? T.MathUtils.lerp(t.side,sit.seatX,sit.across) : t.side;
+    const promenade = t.metres > 0 ? gallery(t.metres,lateral) : undefined;
+    const centre = gallery(t.metres);
+    p.x=promenade ? arcadeX+promenade.x : pathX(-t.metres,lateral);
+    p.z=(promenade?.z ?? centre.z)+this.shift;
+    p.vz=-t.speed;p.vx=t.lateral;
+    if(p.speed>.01)p.pace(Math.hypot(t.speed*dt,p.vx*dt));
     this.hall.locate(t.bay);
+    this.hall.drawers.step(dt,p.x,-t.metres,reduced);
     this.bays.arrange(this.route,t.bay);
-    this.sky.move(dt,t.metres,p.z,reduced);
+    this.sky.move(dt,t.metres,centre.z+this.shift,reduced);
     this.controls(this.player?.frame()??null);
 
     const cam=this.camera,ratio=innerWidth/Math.max(1,innerHeight);
@@ -255,11 +321,18 @@ export class LanternArcade {
     cam.aspect=ratio;cam.fov=T.MathUtils.lerp(start?.fov??fov,fov,blend);
     cam.updateProjectionMatrix();
     const bob=reduced?0:Math.sin(p.stride*5.1)*.012*Math.min(1,p.speed*.6);
-    cam.position.set(t.side,T.MathUtils.lerp(start?.y??1.615,1.615,blend)+bob,p.z);
-    cam.rotation.set(this.pitch,this.pan,(start?.roll??0)*(1-blend),'YXZ');
+    const height=T.MathUtils.lerp(start?.y??1.615,1.615,blend)+bob;
+    cam.position.set(
+      p.x,
+      sit ? T.MathUtils.lerp(height,1.349,sit.settle) : height,
+      p.z
+    );
+    // The yaw is relative to the physical tangent. A rider walks out
+    // and back with the same eye, stride and continuous look controls.
+    cam.rotation.set(this.pitch,this.pan+(promenade?.yaw ?? tangent(-t.metres)),(start?.roll??0)*(1-blend),'YXZ');
     cam.updateMatrixWorld(true);
     if(dt>0&&here<-.44&&moved<0&&t.bay===0) {
-      return {x:t.side,y:cam.position.y,z:-t.metres,yaw:this.pan,pitch:this.pitch,roll:0,fov:cam.fov};
+      return {x:t.side,y:cam.position.y,z:-t.metres,yaw:this.pan,pitch:this.pitch,roll:0,fov:cam.fov,goal:this.headingBack?this.goal:undefined};
     }
   }
 }

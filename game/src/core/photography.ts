@@ -142,7 +142,7 @@ void main(){
   // Keep the windshield, hands, fare text and glass-free skies clear.
   float aerial=smoothstep(13.,168.,z)*(1.-smoothstep(590.,1280.,z));
   vec3 air=vec3(.14,.155,.204)*smoothstep(.016,.74,light);
-  c=mix(c,air,.08*aerial);
+  c=mix(c,air,.08*aerial*contactAmount);
   vec2 d=vUv-.5;
   c*=1.-dot(d,d)*lens.z;
   // Fine fixed grain leaves UI and the reduced motion setting still.
@@ -212,7 +212,8 @@ export class Photography extends Pass {
     this.target.setSize(w, h);
     this.uniforms.texel.value.set(1 / w, 1 / h);
   }
-  frame(camera: T.PerspectiveCamera, focus = 1, aperture = 0, vignette = 0.385) {
+  frame(camera: T.PerspectiveCamera, focus = 1, aperture = 0, vignette = 0.385, depthWeight = 1) {
+    this.uniforms.contactAmount.value = depthWeight;
     const p = camera.projectionMatrix.elements;
     this.uniforms.slope.value.set(1 / p[0], 1 / p[5]);
     this.uniforms.shift.value.set(p[8], p[9]);

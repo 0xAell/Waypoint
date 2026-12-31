@@ -17,103 +17,94 @@ export class LinePass extends RenderPass {
   }
 }
 
-const plane=new T.Plane(), clip=new T.Vector4(), corner=new T.Vector4();
-const projection=new T.Matrix4();
-
-// Tilt just the distant half's near clip to the floor seam. This removes
-// the closed exterior of the coach when looking back, whilst keeping its
-// live passengers, moving streets, screens and driver exactly in place.
-function beyond(renderer:T.WebGLRenderer, scene:T.Scene, eye:T.PerspectiveCamera, boundary:T.Plane) {
-  plane.copy(boundary).applyMatrix4(eye.matrixWorldInverse);
-  const p=eye.projectionMatrix, e=p.elements;
-  projection.copy(p);
-  clip.set(plane.normal.x,plane.normal.y,plane.normal.z,Math.min(-.001,plane.constant));
-  corner.set(Math.sign(clip.x)/e[0], Math.sign(clip.y)/e[5], -1, 1/eye.far);
-  clip.multiplyScalar(2/Math.max(.0001,clip.dot(corner)));
-  e[2]=clip.x; e[6]=clip.y; e[10]=clip.z+1; e[14]=clip.w;
-  eye.projectionMatrixInverse.copy(p).invert();
-  try { renderer.render(scene,eye); }
-  finally {
-    p.copy(projection);
-    eye.projectionMatrixInverse.copy(p).invert();
-  }
-}
-
+/**
+ * The bus and its continuation share an eye, a scale and a floor. Put a
+ * depth sample only where a ray actually passes the end of the coach.
+ * Clamping a rectangular mesh's four vertices to the camera near plane
+ * breaks when two are behind the eye. At a grazing angle that replaced
+ * half the view. Here neither lens ever changes, even at exactly z = 0.
+ */
 export class FloorJoin {
-  private readonly section=new T.Scene();
-  // Within the last centimetre the camera's normal near clip would chop
-  // this cross-section diagonally. Clamp only the written depth; keep the
-  // exact x/y projection so the exterior bulkhead cannot flash through.
-  private readonly depth=new T.ShaderMaterial({
-    colorWrite:false,side:T.DoubleSide,
-    vertexShader:`void main(){
-      vec4 v=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      v.z=max(-.999*v.w,v.z);
-      gl_Position=v;
-    }`,
-    fragmentShader:'void main(){gl_FragColor=vec4(0.);}'
+  private readonly section = new T.Scene();
+  private readonly space = new T.Matrix4();
+  private readonly boundary = new T.Plane();
+  private readonly planes = [this.boundary];
+  private readonly depth = new T.ShaderMaterial({
+    colorWrite: false,
+    uniforms: {
+      eye: {value: this.space},
+      size: {value: new T.Vector2()},
+      direction: {value: 1},
+    },
+    vertexShader: `
+      uniform mat4 eye;
+      varying vec3 ray;
+      void main() {
+        vec2 slope = position.xy / vec2(projectionMatrix[0][0], projectionMatrix[1][1]);
+        ray = mat3(eye) * vec3(slope, -1.);
+        gl_Position = vec4(position.xy, 0., 1.);
+      }`,
+    fragmentShader: `
+      uniform mat4 eye;
+      uniform mat4 projectionMatrix;
+      uniform vec2 size;
+      uniform float direction;
+      varying vec3 ray;
+      void main() {
+        float crossed = -ray.z * direction;
+        if(crossed <= .0000001) discard;
+        float d = max(.000001, eye[3].z * direction) / crossed;
+        if(any(greaterThan(abs(eye[3].xy + d * ray.xy), size))) discard;
+        gl_FragDepth = clamp(.5 + .5 * (projectionMatrix[3][2] / d - projectionMatrix[2][2]), 0., 1.);
+        gl_FragColor = vec4(0.);
+      }`,
   });
-  private readonly mask:T.Mesh<T.PlaneGeometry,T.ShaderMaterial>;
-  private readonly cut=new T.Plane();
-  private readonly inverse=new T.Matrix4();
-  private readonly offset=new T.Vector3();
-  private readonly cornerRay=new T.Vector3();
-  private readonly rays=new T.Matrix4();
-
-  // Once the entire view lies beyond the last trim, the near side no
-  // longer contributes even one pixel. Check all four frustum corners.
-  private clearSight(camera:T.PerspectiveCamera,aboard:boolean) {
-    const eye=this.offset;
-    if(Math.abs(eye.z)>.25)return false;
-    this.rays.multiplyMatrices(this.inverse,camera.matrixWorld);
-    const p=camera.projectionMatrix.elements;
-    for(const x of [-1,1])for(const y of [-1,1]){
-      const d=this.cornerRay.set(x/p[0],y/p[5],-1).transformDirection(this.rays);
-      if((aboard?d.z:-d.z)>=-.001)return false;
-      const t=-eye.z/d.z;
-      if(Math.abs(eye.x+t*d.x)>.98||Math.abs(eye.y+t*d.y)>.89)return false;
-    }
-    return true;
+  private readonly geometry = new T.PlaneGeometry(2, 2);
+  constructor(width: number, height: number) {
+    this.depth.uniforms.size.value.set(width / 2, height / 2);
+    const section = new T.Mesh(this.geometry, this.depth);
+    section.frustumCulled = false;
+    this.section.add(section);
   }
 
-  constructor(width:number,height:number) {
-    this.mask=new T.Mesh(new T.PlaneGeometry(width,height),this.depth);
-    this.mask.matrixAutoUpdate=false;
-    this.mask.frustumCulled=false;
-    this.section.add(this.mask);
-  }
-  draw(renderer:T.WebGLRenderer, street:T.Scene, bus:T.PerspectiveCamera, hall:T.Scene, walk:T.PerspectiveCamera,
-       sill:T.Matrix4, edge:number, height:number, aboard:boolean) {
-    const near=aboard?street:hall, camera=aboard?bus:walk;
-    const auto=renderer.autoClear, background=near.background;
-    const shadow=renderer.shadowMap.needsUpdate;
-    const update=renderer.shadowMap.autoUpdate;
+  draw(renderer: T.WebGLRenderer, street: T.Scene, bus: T.PerspectiveCamera, hall: T.Scene, walk: T.PerspectiveCamera,
+       sill: T.Matrix4, edge: number, height: number, aboard: boolean) {
+    const near = aboard ? street : hall, camera = aboard ? bus : walk;
+    const auto = renderer.autoClear, background = near.background;
+    const shadow = renderer.shadowMap.needsUpdate, update = renderer.shadowMap.autoUpdate;
+    const clips = renderer.clippingPlanes;
     try {
-      renderer.autoClear=false;
+      renderer.autoClear = false;
       renderer.clear();
-      renderer.shadowMap.autoUpdate=false;
-      renderer.shadowMap.needsUpdate=!aboard&&shadow;
-      this.cut.normal.set(0,0,-1);
-      this.cut.constant=edge;
-      if(!aboard){this.cut.constant=0;this.cut.applyMatrix4(sill).negate();}
-      beyond(renderer,aboard?hall:street,aboard?walk:bus,this.cut);
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = !aboard && shadow;
+      if (aboard) {
+        renderer.render(hall, walk);
+        this.space.copy(sill);
+      } else {
+        // From the counter we see the *inside* of the coach, including
+        // its real passengers and passing street. Cull the outer boot.
+        this.boundary.normal.set(0, 0, 1);
+        this.boundary.constant = 0;
+        this.boundary.applyMatrix4(sill);
+        renderer.clippingPlanes = this.planes;
+        renderer.render(street, bus);
+        renderer.clippingPlanes = clips;
+        this.space.makeTranslation(0, height * .5, edge);
+      }
+      this.space.invert().multiply(camera.matrixWorld);
+      this.depth.uniforms.direction.value = aboard ? 1 : -1;
       renderer.clearDepth();
-      // Write the depth of the open cross-section, never a colour surface.
-      if(aboard)this.mask.matrix.copy(sill);
-      else this.mask.matrix.makeTranslation(0,height*.5,edge);
-      const local=this.offset.copy(camera.position).applyMatrix4(this.inverse.copy(this.mask.matrix).invert());
-      if(this.clearSight(camera,aboard))return;
-      if(Math.abs(local.z)<.001)this.mask.matrix.multiply(this.inverse.makeTranslation(0,0,(aboard?-1:1)*.001));
-      this.mask.matrixWorldNeedsUpdate=true;
-      renderer.render(this.section,camera);
-      renderer.shadowMap.needsUpdate=aboard&&shadow;
-      if(background instanceof T.Color)near.background=null;
-      renderer.render(near,camera);
+      renderer.render(this.section, camera);
+      renderer.shadowMap.needsUpdate = aboard && shadow;
+      if (background instanceof T.Color) near.background = null;
+      renderer.render(near, camera);
     } finally {
-      near.background=background;
-      renderer.autoClear=auto;
-      renderer.shadowMap.autoUpdate=update;
+      near.background = background;
+      renderer.clippingPlanes = clips;
+      renderer.autoClear = auto;
+      renderer.shadowMap.autoUpdate = update;
     }
   }
-  dispose(){this.mask.geometry.dispose();this.depth.dispose()}
+  dispose() { this.geometry.dispose(); this.depth.dispose(); }
 }

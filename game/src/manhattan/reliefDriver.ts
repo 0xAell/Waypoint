@@ -53,7 +53,7 @@ export class ReliefDriver {
 
   /** Returns true only at a secured, empty stepwell. */
   atDoor(d: Duty) {
-    return d.status === 'loading' && d.parked && d.model.stepwells.front >= 0.99 && d.bus.locked;
+    return (d.status === 'loading' || d.status === 'curb') && d.parked && d.model.stepwells.front >= 0.99 && d.bus.locked;
   }
   wait(d: Duty) {
     if (this.position !== 'aisle' || !this.atDoor(d) || !d.voyage.canLeave) return false;
@@ -80,6 +80,15 @@ export class ReliefDriver {
     this.seconds += dt;
     if (d.status === 'parked') {
       d.doors();
+      return stop;
+    }
+    if (d.status === 'curb') {
+      this.clearFor = this.atDoor(d) && !d.foot.crossingStep ? this.clearFor + dt : 0;
+      if (!d.model.stepwells.frontTarget && this.exitRequested) {
+        d.doors('front');
+      } else if (this.clearFor > 4 && !this.exitRequested && d.model.stepwells.frontTarget) {
+        d.doors('front');
+      }
       return stop;
     }
     if (d.status === 'loading') {

@@ -60,7 +60,7 @@ Every circuit runs south on Fifth and north on Madison. The return to the first 
 | **F** | Remind a rider who asked for help, when prompted near their destination. |
 | **B**, **Q** | Hand over to March or resume driving. Q requests a stop to get off, or cancels it. |
 | **Z**, **R** outdoors | Find a street address. Walk back to the coach. Press E at the steps to board. |
-| **Y**, **J** | Visit Pip and the Long Aisle. Read a paper in the tray while parked. |
+| **Y**, **J** | Walk to the rear. On a record tour, follow the runner past the jukebox. Read a paper in the tray while parked. |
 | **/** | Take out the pocket camera. |
 | **0** | Open the [cab controls](operator.md#switches-and-controls), including the individual door valves. |
 | **H**, **L**, **M**, **N** | Horn, saloon lights, mute, radio. |

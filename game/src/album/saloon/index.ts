@@ -129,6 +129,7 @@ export class AlbumSaloon {
     if (this.disposed) return;
     this.aisle.handover();
     this.aboard = guest;
+    this.cabinets.buttons.update(this.duty,dt,reduced);
     this.current?.visit(guest);
     this.current?.listen(frame, dt, reduced, outlook);
     if (!this.seated || this.current?.looking !== 'auto' || reduced) this.directing = false;

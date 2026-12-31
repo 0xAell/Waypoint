@@ -3,7 +3,7 @@ import { deck } from '../../bus/saloon';
 import { smooth, wrapAngle } from '../../core/math';
 import { boardwalk, type Boardwalk } from '../../arcade/hall';
 import { FloorJoin } from '../../arcade/through';
-import { entranceZ } from '../../arcade/entrance';
+import { depthWeight, entranceZ } from '../../arcade/entrance';
 import { StereoFace } from './face';
 import { Jukebox } from './cabinet';
 import { vestibule } from './vestibule';
@@ -13,6 +13,7 @@ const edge = 4.764,
   width = 2.363,
   height = 2.253;
 const floor = deck + 0.012;
+export const rearPost = {x:width/2-.104, z:edge-.155};
 const rollIn = 6.9;
 const angles = new T.Euler(0, 0, 0, 'YXZ');
 const cabin = new T.Quaternion();
@@ -33,6 +34,7 @@ export class RearAisle {
   private walk?:T.PerspectiveCamera;
   private drawing=false;
   private aboard=true;
+  private gap=Infinity;
   private shift=0;
   private autoReturn=false;
   private distance=0;
@@ -116,7 +118,8 @@ export class RearAisle {
     this.back=0;
   }
   get ready(){return this.showing&&this.back>.97}
-  advance(dt:number, aboard:boolean, freeze:boolean) {
+  advance(dt:number, aboard:boolean, freeze:boolean, clock:number) {
+    this.hall?.clock.set(clock);
     if(!aboard){this.dismiss();return}
     if(!this.showing||freeze)return;
     if(this.direction>0 && this.back<1) {
@@ -166,15 +169,17 @@ export class RearAisle {
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld(true);
   }
-  update(frame: AlbumFrame | null, reduced: boolean) {
+  update(frame: AlbumFrame | null, reduced: boolean, dt=0) {
     this.frame = frame;
     this.still = reduced;
-    if (this.dial.paint(frame, reduced)) this.texture.needsUpdate = true;
+    const visible = (this.machine.root.visible && (this.opening.visible || !!this.walk)) || !!this.dial.canvas.closest?.('dialog[open]');
+    if (this.dial.paint(frame, reduced,visible)) this.texture.needsUpdate = true;
+    this.machine.panel.step(this.dial.selection,dt,reduced);
   }
   get promenade() {
     if (!this.hall) {
       this.hall = boardwalk();
-      this.hall.install(this.machine.root);
+      this.hall.install(this.machine.root,this.machine.panel);
     }
     return this.hall;
   }
@@ -208,6 +213,7 @@ export class RearAisle {
     const model=this.parent.matrixWorld;
     this.local.copy(cam.position).applyMatrix4(this.matrix.copy(model).invert());
     const gap=walk?walk.position.z-entranceZ-this.shift:edge-this.local.z;
+    this.gap=gap;
     this.aboard=gap>=0;
     if(walk&&this.aboard) {
       this.box.min.z=edge-.015;
@@ -219,7 +225,7 @@ export class RearAisle {
     if(!walk&&(gap<.02||Math.abs(this.local.x)>1.22||this.local.y>2.73||this.local.y<floor))return;
     this.matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(model);
     if(!this.frustum.setFromProjectionMatrix(this.matrix).intersectsBox(this.box)&&!walk)return;
-    this.opening.visible=this.aboard;
+    this.opening.visible=true;
     this.drawing=true;
     if(walk)return;
     this.basis();
@@ -234,6 +240,12 @@ export class RearAisle {
     hall.sky.move(dt,-entranceZ,entranceZ,this.still);
   }
   get joined(){return this.drawing}
+  // The final depth samples use the near camera's clip range. At the
+  // floor joint itself the far half has a flat depth value, so give
+  // screen-space contact shadows less weight as the eye approaches it.
+  // Lighting, geometry and parallax are always drawn at full intensity.
+  get depthEye(){return this.aboard ? undefined : this.walk}
+  get depthWeight(){return depthWeight(this.gap)}
   draw(renderer:T.WebGLRenderer,street:T.Scene,cam:T.PerspectiveCamera) {
     this.join.draw(renderer,street,cam,this.promenade.scene,this.walk??this.eye,
       this.opening.matrixWorld,entranceZ+this.shift,height,this.aboard);

@@ -203,7 +203,11 @@ test('The TVs retain their cast marks. Only one cabinet serves the entire coach'
     const tv = body.getObjectByName('Passenger televisions'), cab = body.getObjectByName('Cab reader');
     const shell = body.getObjectByName('Saloon receivers');
     const {machine,opening}=receivers.stereo;
-    assert.equal(root.children.length,6,'One open aisle and five display batches');
+    const { pads, stand } = receivers.buttons;
+    assert.deepEqual(pads.map(p=>p.kind),['stop','stop','stop','stop','door','scenery','relief']);
+    const buttons = new Set([stand,...pads.map(p=>p.root)]);
+    for (const button of buttons) assert.equal(button.parent,root);
+    assert.equal(root.children.filter(node=>!buttons.has(node)).length,6,'One open aisle and five display batches');
     assert.equal(opening.parent,root);
     assert.equal(machine.root.getObjectsByProperty('name','Illuminated title strips').length,1);
     assert.equal(machine.root.parent,null,'No idle arcade scene needed in the driver view');

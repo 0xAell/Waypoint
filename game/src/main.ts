@@ -522,7 +522,7 @@ const boot = async () => {
         if(rear?.joined)pass.aisle=rear;
         const film=city.finder||city.check?undefined:city.night.saloon?.film.optics;
         const zone=rear?.joined||crossing ? undefined : city.finder?.frame??film;
-        if(rear?.joined||crossing)print.frame(camera,6,0,.41);
+        if(rear?.joined||crossing)print.frame(rear?.depthEye??camera,6,0,.41,crossing?.depthWeight??rear?.depthWeight);
         else print.frame(camera,zone?.focus,zone?.iris,film?.vignette);
         shadows(scene,Math.abs(city.duty.bus.v)>1);
         if(eco&&pass.aisle)pass.aisle.draw(renderer,scene,camera);
@@ -546,7 +546,7 @@ const boot = async () => {
         renderer.shadowMap.needsUpdate=false;
         shadowScene=undefined;
         if(eco)renderer.render(arcade.scene,arcade.camera);
-        else {print.frame(arcade.camera,6,0,.41);bloom.strength=.095;composer.render(dt);}
+        else {print.frame(arcade.camera,6,0,.41,arcade.depthWeight);bloom.strength=.095;composer.render(dt);}
         return;
       }
       const tray=journey.workshop?.tray;

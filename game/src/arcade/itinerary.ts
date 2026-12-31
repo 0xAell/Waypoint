@@ -1,7 +1,8 @@
 import { Rng, approach, clamp, damp } from '../core/math.ts';
-import { passJukebox } from './entrance.ts';
+import { laneWidth, tangent } from './entrance.ts';
+import { along, span } from './course.ts';
 
-export const span = 12;
+export { span };
 export const wrap = (n:number,size:number) => ((n % size) + size) % size;
 
 /** Every stretch has a full set of sleeves. Anchor the first song
@@ -60,12 +61,16 @@ export class Stroll {
     const before=this.side;
     this.speed=approach(this.speed,goal,(Math.abs(goal)<Math.abs(this.speed)?10:6.8)*dt);
     this.lateral=damp(this.lateral,across*2.6,11,dt);
-    const nextX=clamp(this.side+this.lateral*dt,-1.5,1.53);
-    const slide=passJukebox(this.side,this.metres,nextX,this.speed*dt,returning||this.auto||this.target!==undefined,dt);
-    this.side=slide.x;
-    if(dt>0)this.lateral=(this.side-before)/dt;
-    const moved=slide.step;
-    if(dt>0)this.speed=moved/dt;
+    // The side coordinate follows the runner. Convert the measured stride
+    // to a longitudinal step at its midpoint, including when backing up.
+    const step=this.speed*dt;
+    const moved = !coach ? step : this.metres >= 0 ? along(this.metres, before, step)
+      : step * Math.cos(tangent(-this.metres-step*.5));
+    const limit=coach?laneWidth(-this.metres-moved):1.53;
+    const side=this.side+this.lateral*dt;
+    const centre=coach&&(returning||this.auto||this.target!==undefined);
+    this.side=clamp(centre?damp(side,0,2.5,dt):side,Math.max(-1.5,-limit),limit);
+    if(dt>0&&Math.abs(this.side-before)<.00001)this.lateral=0;
     this.offset+=moved;
     const crossed=coach&&this.bay===0&&this.offset<0?0:Math.floor((this.offset+span*.5)/span);
     this.offset-=crossed*span;

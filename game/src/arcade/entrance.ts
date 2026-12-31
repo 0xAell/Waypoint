@@ -1,42 +1,30 @@
-// Metres increase downstreet, opposite to scene Z. The fascia is the
-// local origin of the jukebox, with its timber case extending behind it.
-export const entranceZ = 4.1;
-export const cabinetX = -1.13;
-export const cabinetZ = entranceZ - 1.25;
-export const cabinetYaw = Math.PI / 6;
+import { smooth } from '../core/math.ts';
+import { aisleX, bendStart, harbourEnd } from '../inside/layout.ts';
 
-// Project the angled plinth (0.947 × 0.491 m) onto the walking axes.
-// Its far left edge is beyond the walkable strip, beside the shelves.
-const sin = Math.sin(cabinetYaw), cos = Math.cos(cabinetYaw);
-const aisleEdge = cabinetX + 0.475 * cos;
-const frontZ = cabinetZ + 0.475 * sin;
-const backZ = cabinetZ - 0.475 * sin - 0.5 * cos;
-const shoulder = 0.23;
-const right = aisleEdge + shoulder;
-const near = -frontZ - shoulder, far = -backZ + shoulder;
+// The arcade is indexed by print number. The back of the first bay
+// coincides with the far end of the original twelve-row coach's bend.
+export const galleryZ = 6;
+export const depth = harbourEnd - galleryZ;
+export const entranceZ = bendStart - depth;
+export const arcadeX = -aisleX(bendStart);
 
-// A manual walk slides along the plinth. Only steer an automatic walk
-// whose path would clip the cabinet. A straight aisle walk stays straight.
-export function passJukebox(x: number, metres: number, nextX: number, step: number, guide: boolean, dt: number) {
-  const lane = right + 0.1;
-  if (guide && x < lane && metres > near - 3.5 && metres < far + 3.5) {
-    nextX = Math.max(nextX, Math.min(lane, x + dt * 1.74));
-  }
-  if (metres > near && metres < far) nextX = Math.max(nextX, right);
-  if (nextX < right) {
-    if (metres <= near && metres + step > near) step = near - metres;
-    if (metres >= far && metres + step < far) step = far - metres;
-  }
-  return { x: nextX, step };
+export const depthWeight = (gap: number) => smooth(.012,.68,Math.abs(gap));
+export const centreX = (z: number) => aisleX(z + depth) + arcadeX;
+export const pathX = (z: number, side: number) => centreX(z) + side;
+export const tangent = (z: number) => Math.atan2(centreX(z + .01) - centreX(z - .01), .02);
+
+// Lateral reach is measured from the carpet, not the coach's rigid axis.
+// Keep the walking line inside the toe kicks, flaring into the gallery only
+// after the last pot and both sides of the wooden door lining are clear.
+export function laneWidth(z: number) {
+  const at = entranceZ - z;
+  const coach = .105 * (1 - smooth(-.62, .09, at));
+  return coach + .155 + .047 * smooth(.15, .68, at) + .155 * smooth(1.64, 2.42, at)
+    + .33 * smooth(5.43, 6.44, at) + .843 * smooth(7.16, 9.1, at);
 }
 
-// Ease an orbiting camera clear of the cabinet before reaching its rim.
-// Keep the normal sightline fixed in both directions.
-export function clearLens(x: number, z: number) {
-  const limit = aisleEdge + 0.12;
-  if (x >= limit) return x;
-  const gap = Math.max(backZ - z, z - frontZ);
-  if (gap >= 0.95) return x;
-  const t = Math.min(1, (0.95 - gap) / 0.83);
-  return x + (limit - x) * t * t * (3 - 2 * t);
-}
+// The pin is the middle of the illuminated front, with the walnut shell
+// recessed into the left alcove. Its face looks down the aisle at row 11.
+export const cabinetX = -1.118;
+export const cabinetZ = entranceZ - 1.04;
+export const cabinetYaw = .84;

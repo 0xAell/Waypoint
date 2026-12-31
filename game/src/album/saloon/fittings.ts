@@ -1,0 +1,259 @@
+import * as T from 'three';
+import { Builder, canvasTexture, enamel } from '../../core/builder';
+import { ease, plate } from '../../core/joinery';
+import { damp } from '../../core/math';
+import type { Duty } from '../../manhattan/duty';
+import { rearPost } from '../stereo/mount';
+import { screenFor } from './screens';
+
+type Act = 'stop' | 'door' | 'scenery' | 'relief';
+type XYZ = [number, number, number];
+const black = '#191917', edge = '#7d5733', brass = '#d0a269', ivory = '#ffe6af';
+const end: XYZ = [Math.PI/2,0,0];
+const veneer = { stop:'#951e18', door:'#315749', scenery:'#112c31', relief:'#2a3534' };
+
+/** Real contacts. A stop plunger on each grab post, and three small controls
+ * on the driver's desk. All distances and travel are in bus-local metres. */
+function fitting(kind: Act, label: string) {
+  const base = new Builder('indexed'), button = new Builder('indexed');
+  const rail = kind === 'stop';
+  const lever = kind === 'scenery';
+  const w = rail ? .113 : .097, h = rail ? .171 : .137;
+  if (rail) {
+    for(const s of [-1,1]) {
+      base.cyl(.027,.027,.025,edge,[0,s*.082,-.047],undefined,18);
+      base.cyl(.028,.028,.008,brass,[0,s*.089,-.047],undefined,18);
+      ease(base,.054,.022,.043,.004,black,[0,s*.066,-.032]);
+    }
+  }
+  plate(base,w,h,.044,.023,black,[0,0,0]);
+  plate(base,w-.004,h-.004,.019,.021,brass,[0,0,.018]);
+  plate(base,w-.009,h-.009,.009,.019,edge,[0,0,.026]);
+  plate(base,w-.013,h-.013,.008,.017,rail?'#322424':black,[0,0,.03]);
+  for(const s of [-1,1]){
+    for(const j of [-1,1]){
+      const x=s*(w/2-.017), y=j*(h/2-.016);
+      base.cyl(.003,.003,.002,brass,[x,y,.034],end,9);
+      base.box(.004,.0008,.001,edge,[x,y,.035],[0,0,s*.53]);
+    }
+  }
+  const r=rail?.037:.029;
+  if(lever){
+    plate(base,.022,.059,.007,.01,'#6b5439',[0,0,.035]);
+    plate(base,.017,.057,.007,.008,'#070706',[0,0,.036]);
+    for(let i=-2;i<=2;i++)for(const s of [-1,1])
+      base.box(.008,.001,.001,brass,[s*.02,i*.012,.035]);
+    button.cyl(.004,.006,.042,brass,[0,0,.023],end,12);
+    ease(button,.056,.022,.022,.009,'#c18b53',[0,0,.04]);
+    ease(button,.053,.018,.014,.006,ivory,[0,0,.047]);
+    for(let i=-3;i<=3;i++)button.box(.001,.012,.001,'#a17245',[i*.006,0,.054]);
+  }else{
+    const y=rail?-.011:-.01;
+    base.cyl(r+.006,r+.009,.009,edge,[0,y,.036],end,24);
+    base.torus(r+.003,.003,brass,[0,y,.04]);
+    base.cyl(r+.001,r+.001,.005,'#0e0c0b',[0,y,.041],end,24);
+    button.cyl(r-.001,r,.016,veneer[kind],[0,0,0],end,24);
+    button.torus(r-.0032,.0025,veneer[kind],[0,0,.008]);
+    button.cyl(r-.004,r-.003,.004,veneer[kind],[0,0,.008],end,24);
+    button.torus(r-.007,.0008,ivory,[0,0,.011]);
+    // The leaf of each folding door on the push cap.
+    if(kind==='door'){
+      for(const s of [-1,1]) {
+        button.box(.011,.023,.001,ivory,[s*.007,0,.011]);
+        button.box(.005,.011,.001,'#1c443b',[s*.007,.003,.0117]);
+      }
+    }else if(kind==='relief'){
+      button.torus(.014,.0015,ivory,[0,0,.011]);
+      button.box(.027,.003,.001,ivory,[0,0,.011]);
+      button.box(.003,.014,.001,ivory,[0,-.007,.011]);
+    }else{
+      button.box(.036,.007,.001,ivory,[0,0,.011]);
+    }
+  }
+  const geometry = base.geometry(), keyGeometry = button.geometry();
+  const face = canvasTexture(384,128,(g,w,h)=>{
+    g.fillStyle=lever?'#192429':rail?'#57180f':'#18312b';
+    g.fillRect(0,0,w,h);
+    g.strokeStyle='#e7be81';g.lineWidth=6;g.strokeRect(3,3,w-6,h-6);
+    g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='#fff2c6';g.font='bold 99px Arial, sans-serif';g.fillText(label,w/2,h*.54,w-26);
+  });
+  const legend = new T.MeshBasicMaterial({map:face, toneMapped:false});
+  const signs=new T.PlaneGeometry(w-.025,(w-.025)/3);
+  const bulb = new T.SphereGeometry(.005,10,6);
+  const glow = new T.MeshBasicMaterial({color:'#5e4837',toneMapped:false});
+  const lamp = new T.Color(rail?'#ffb84c':'#a6f1bd');
+  const off = new T.Color('#563421');
+  const alt = lever ? canvasTexture(384,128,(g,w,h)=>{
+    g.fillStyle='#122025';g.fillRect(0,0,w,h);
+    g.fillStyle='#fff1c9';g.font='bold 97px Arial, sans-serif';g.textAlign='center';g.fillText('CITY',w/2,h*.78,w-28);
+  }):undefined;
+  const other = alt ? new T.MeshBasicMaterial({map:alt,toneMapped:false}) : undefined;
+  const create = () => {
+    const root=new T.Group();
+    const head = new T.Mesh(keyGeometry,enamel);
+    const sign = new T.Mesh(signs,legend);
+    sign.position.set(0,rail?.046:.04,.035);
+    if(other){
+      const lower=new T.Mesh(signs,other);
+      lower.position.set(0,-.041,.0355);
+      root.add(lower);
+    }else{
+      const indicator=new T.Mesh(bulb,glow);
+      indicator.position.set(0,rail?-.066:-.052,.035);
+      root.add(indicator);
+    }
+    head.position.set(0,lever?0:rail?-.011:-.01,lever?.038:.051);
+    root.add(new T.Mesh(geometry,enamel),sign,head);
+    return {root,head,kind};
+  };
+  return {
+    create,
+    tell(on:boolean){glow.color.copy(on?lamp:off)},
+    dispose(){
+      geometry.dispose();keyGeometry.dispose();face.dispose();legend.dispose();
+      signs.dispose();bulb.dispose();glow.dispose();other?.dispose();alt?.dispose();
+    },
+  };
+}
+
+type Pad = ReturnType<ReturnType<typeof fitting>['create']>;
+export type Contact = Act | 'front' | 'wheel' | 'board' | 'approach' | number;
+
+export class RideButtons {
+  readonly pads: Pad[] = [];
+  private readonly parts = {
+    stop:fitting('stop','STOP'), door:fitting('door','DOORS'),
+    scenery:fitting('scenery','TOUR'), relief:fitting('relief','RELIEF'),
+  };
+  private readonly stand:T.Mesh;
+  private readonly ray=new T.Raycaster();
+  private readonly screen=new T.Vector2();
+  private readonly inverse=new T.Matrix4();
+  private readonly contact=new T.Ray();
+  private readonly local=new T.Ray();
+  private readonly point=new T.Vector3();
+  private readonly box=new T.Box3();
+  private down?:Act;
+  private hold=0;
+
+  constructor(private readonly parent:T.Group){
+    const pad=(kind:Act, name:string, anchor:XYZ, yaw:number, pitch=0)=>{
+      const p=this.parts[kind].create();
+      p.root.name=name;
+      p.root.position.set(...anchor);
+      p.root.rotation.set(pitch,yaw,0,'YXZ');
+      if(kind==='stop')p.root.translateZ(.047);
+      else p.root.scale.setScalar(.9);
+      this.parent.add(p.root);
+      this.pads.push(p);
+    };
+    pad('stop','Rear stop',[-rearPost.x,1.62,rearPost.z],2.68);
+    pad('stop','Aisle stop',[.574,1.655,2.722],-1.78);
+    pad('stop','Centre stop',[.814,1.63,-.793],-.98);
+    pad('stop','Front stop',[1.114,1.615,-2.723],-1.74);
+    // One bank of three switches, bolted through the desktop. The pitch
+    // follows the instrument binnacle, clear of the lyric glass on its right.
+    const anchor:XYZ=[-.276,1.394,-5.044], yaw=-.48, pitch=-.36;
+    const block = new Builder('indexed');
+    plate(block,.291,.142,.051,.022,black,[0,0,-.025]);
+    plate(block,.288,.138,.012,.019,edge,[0,0,-.003]);
+    plate(block,.285,.135,.006,.018,'#382625',[0,0,.004]);
+    for (const side of [-1,1]) {
+      ease(block,.031,.116,.058,.004,black,[side*.098,-.071,-.031],[.36,0,0]);
+      ease(block,.043,.009,.084,.003,edge,[side*.098,-.124,-.052],[.36,0,0]);
+    }
+    const stand = this.stand = new T.Mesh(block.geometry(),enamel);
+    stand.position.set(...anchor);
+    stand.rotation.set(pitch,yaw,0,'YXZ');
+    this.parent.add(stand);
+    const at=(i:number):XYZ=>[anchor[0]+i*.091*Math.cos(yaw),anchor[1],anchor[2]-i*.091*Math.sin(yaw)];
+    pad('door','Door control',at(-1),yaw,pitch);
+    pad('scenery','Scenery',at(0),yaw,pitch);
+    pad('relief','Relief',at(1),yaw,pitch);
+  }
+
+  press(k:Act){
+    this.down=k;
+    this.hold=.175;
+  }
+
+  update(d:Duty,dt:number,reduced:boolean){
+    this.hold=Math.max(0,this.hold-dt);
+    const city=d.voyage.sceneryChoice.cityOnly;
+    this.parts.door.tell(d.model.stepwells.frontTarget>0||d.model.stepwells.rearTarget>0);
+    this.parts.stop.tell(d.relief.exitRequested);
+    this.parts.relief.tell(d.relief.operating);
+    for(const {head,kind} of this.pads){
+      const active=kind===this.down&&this.hold>0;
+      if(kind==='scenery'){
+        const to=city ? .36 : -.32;
+        head.rotation.x=reduced?to:damp(head.rotation.x,to,26,dt);
+      }else{
+        const to=active?.039:.051;
+        head.position.z=reduced?to:damp(head.position.z,to,active?41:24,dt);
+      }
+    }
+  }
+
+  hit(d:Duty,cam:T.PerspectiveCamera,x:number,y:number):Contact|undefined {
+    this.screen.set(2*x/innerWidth-1,1-2*y/innerHeight);
+    this.ray.setFromCamera(this.screen,cam);
+    const ray=this.local.copy(this.ray.ray).applyMatrix4(this.inverse.copy(this.parent.matrixWorld).invert());
+    const {foot,relief}=d;
+    const {walk}=foot;
+    const box=(x:number,y:number,z:number,a:number,b:number,c:number,reach:number)=>{
+      this.box.min.set(x-a,y-b,z-c);
+      this.box.max.set(x+a,y+b,z+c);
+      const at=ray.intersectBox(this.box,this.point);
+      return !!at && at.distanceTo(ray.origin)<reach;
+    };
+    if(walk.active){
+      // Do not board through the offside, the roof or a shop window.
+      if(walk.inside||walk.seated||ray.origin.x<1.15||walk.distance>12)return;
+      if(box(1.226,1.42,-4.38,.12,1.08,.58,12))return walk.canBoard?'board':'approach';
+      return;
+    }
+    if(foot.crossingStep)return;
+    let hit:Act|undefined;
+    let closest=3.65;
+    for(const pad of this.pads){
+      if((pad.kind==='stop')!==relief.operating)continue;
+      const r=this.contact.copy(this.ray.ray).applyMatrix4(this.inverse.copy(pad.root.matrixWorld).invert());
+      if(r.origin.z<=0||r.direction.z>=-.16)continue;
+      const distance=(.044-r.origin.z)/r.direction.z;
+      if(distance<0||distance>=closest)continue;
+      const at=r.at(distance,this.point);
+      // Additional finger room on distant hand posts, never enough
+      // for neighbouring desk keys to overlap.
+      const margin=pad.kind==='stop'?Math.min(.098,distance*.042):.002;
+      if(Math.abs(at.x)<.048+margin&&Math.abs(at.y)<.078+margin){
+        closest=distance;hit=pad.kind;
+      }
+    }
+    if(hit)return hit;
+    if(!relief.operating)return;
+    if(box(1.22,1.4,-4.38,.12,1.05,.57,3.2))return 'front';
+    if(!relief.exitRequested && box(-.712,1.47,-4.2,.264,.52,.33,4.7))return 'wheel';
+    if(foot.sitting||relief.exitRequested)return;
+    // Only an empty, nearby window pair with a real television sightline.
+    let nearest=1.72;
+    let chair:number|undefined;
+    for(const [i,seat] of d.model.seats.entries()){
+      if(Math.abs(seat.x)<.7||seat.z<=screenFor(seat).z||seat.taken||seat.visitor)continue;
+      if(box(seat.x*.82,1.045,seat.z,.328,.236,.259,nearest)){
+        nearest=ray.origin.distanceTo(this.point);
+        chair=i;
+      }
+    }
+    return chair;
+  }
+
+  dispose(){
+    for(const {root} of this.pads)root.removeFromParent();
+    this.stand.removeFromParent();
+    this.stand.geometry.dispose();
+    for(const kit of Object.values(this.parts))kit.dispose();
+    this.pads.length=0;
+  }
+}

@@ -1,8 +1,8 @@
 import * as T from 'three';
 import { Builder } from '../../core/builder';
 
-// A flush sill, grab rails and a painted destination board. No door or
-// button blocks the centre of the aisle; the carpet meets the tile here.
+// Flush brass tread and the same winged disc as the record cabinet.
+// The destination sign is visible around the curve at the lending desk.
 export function vestibule(width: number, height: number) {
   const b = new Builder('indexed');
   const dark = '#26191a',
@@ -37,50 +37,34 @@ export function vestibule(width: number, height: number) {
   for (let j = 0; j < 4; j++)
     b.box(width, 0.013, 0.014, j === 0 ? trim : gold, [0, -top + 0.012, 0.012 + j * 0.04]);
   for (const d of [-1, 1]) b.box(0.007, 0.013, 0.51, gold, [0.237 * d, -top + 0.004, 0.382]);
-  b.box(1.08, 0.189, 0.112, dark, [0, top - 0.11, 0.068]);
-  b.box(1.054, 0.175, 0.018, gold, [0, top - 0.11, 0.131]);
-  b.box(1.042, 0.16, 0.019, '#151d21', [0, top - 0.11, 0.135]);
-  for (const d of [-1, 1]) b.ball(0.012, trim, [0.49 * d, top - 0.11, 0.149]);
-  const panel = document.createElement('canvas');
-  panel.width = 1280;
-  panel.height = 160;
-  const g = panel.getContext('2d')!;
-  g.fillStyle = '#182320';
-  g.fillRect(0, 0, 1280, 160);
-  g.fillStyle = '#fae5b0';
-  g.font = 'bold 88px Georgia, serif';
-  g.textBaseline = 'middle';
-  g.textAlign = 'center';
-  g.fillText('LANTERN  ARCADE', 639, 84, 986);
-  for (const x of [72, 1208]) {
-    g.beginPath();
-    g.moveTo(x, 38);
-    g.lineTo(x + 14, 70);
-    g.lineTo(x + 37, 80);
-    g.lineTo(x + 14, 90);
-    g.lineTo(x, 122);
-    g.lineTo(x - 14, 90);
-    g.lineTo(x - 37, 80);
-    g.lineTo(x - 14, 70);
-    g.closePath();
-    g.fill();
+  // Inlaid grooves and stepped brass wings instead of another line of text.
+  const y=top-.083;
+  for(const side of [-1,1]){
+    for(let i=0;i<3;i++){
+      const w=.334-.063*i, x=side*(.077+w*.5), h=y+.033-.024*i;
+      b.box(w+.026,.027,.022,dark,[x,h,.108]);
+      b.box(w+.015,.018,.018,gold,[x,h,.121]);
+      b.box(w,.006,.019,trim,[x,h+.003,.122]);
+      b.box(.014,.014,.019,trim,[side*(.112+w),h,.125],[0,0,Math.PI*.25]);
+    }
   }
-  const tex = new T.CanvasTexture(panel);
-  tex.colorSpace = T.SRGBColorSpace;
-  tex.anisotropy = 4;
-  const sign = new T.Mesh(
-    new T.PlaneGeometry(0.933, 0.117),
-    new T.MeshBasicMaterial({ map: tex, fog: false, toneMapped: false }),
-  );
-  sign.position.set(0, top - 0.11, 0.147);
+  const disc=(r:number,z:number,ink:string)=>b.cyl(r,r,.01,ink,[0,y,z],[Math.PI/2,0,0],36);
+  disc(.095,.128,dark);
+  disc(.088,.135,gold);
+  disc(.083,.142,trim);
+  disc(.079,.149,'#16252b');
+  disc(.071,.155,'#606265');
+  disc(.069,.161,'#1b252a');
+  disc(.053,.167,gold);
+  disc(.049,.173,'#6e241d');
+  for(const side of [-1,1]){
+    b.box(.009,.048,.009,trim,[side*.023,y+.002,.181],[0,0,side*-.34]);
+    b.box(.008,.034,.009,trim,[side*.008,y-.004,.181],[0,0,side*.46]);
+  }
   const woodwork = new T.Mesh(b.geometry(), new T.MeshBasicMaterial({ vertexColors: true, fog: false }));
-  woodwork.add(sign);
   return {
     woodwork,
     dispose() {
-      tex.dispose();
-      sign.geometry.dispose();
-      sign.material.dispose();
       woodwork.geometry.dispose();
       woodwork.material.dispose();
     },

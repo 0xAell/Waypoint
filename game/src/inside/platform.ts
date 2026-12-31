@@ -47,30 +47,47 @@ export class Platform {
 
   private place(bus: BusPhysics, screen: HTMLElement) {
     if (this.button?.isConnected && this.sw === innerWidth && this.sh === innerHeight) return;
-    const target = screen.querySelector<HTMLElement>('.say-hello, .wp-pip');
+    const target = screen.querySelector<HTMLElement>('.say-hello, .wp-arrival');
     if (!target) return;
     this.button = target;
     this.sw = innerWidth;
     this.sh = innerHeight;
-    const firstPlay = target.classList.contains('wp-pip');
-    const offer = screen.querySelector<HTMLElement>(firstPlay ? '.wp-arrival' : '.wpt-boardings')!.getBoundingClientRect();
-    const portrait = this.sw / this.sh <= 1.1;
+    const arrival = target.classList.contains('wp-arrival');
     const aspect = this.sw / this.sh;
+    const portrait = aspect <= 1.1;
+    this.pip.root.visible = this.pip.shadow.visible = this.trunk.visible = !arrival;
+    if (arrival) {
+      // Match the three photographic plates in index.html. Leave the
+      // light from the waiting room reflected in the street. The trunk
+      // and its courier still have their own place on the story card.
+      if (portrait) {
+        const tablet = aspect > 2/3;
+        this.x = tablet ? .597 : .641;
+        this.y = tablet ? .767 : .689;
+        this.span = tablet ? Math.max(13, aspect * 17.04) : Math.max(12.86, aspect * 23.4);
+      } else {
+        this.x = .748;
+        this.y = .693;
+        this.span = Math.max(18.65, aspect * 11.25);
+      }
+      return;
+    }
+    const offer = screen.querySelector<HTMLElement>('.wpt-boardings')!.getBoundingClientRect();
     this.side = portrait ? 1 : -1;
     let px = 0;
     let unit = 0;
     if (portrait) {
       // Fit both actors between the actual copy and fare stub. Some phones
       // have an extra night selector here. The HUD defines the safe area.
-      const first = (firstPlay ? offer.bottom : screen.querySelector<HTMLElement>('.t-tag')!.getBoundingClientRect().bottom) / this.sh;
-      const space = clamp((firstPlay ? .94 : offer.top / this.sh) - first, 0.24, 0.68);
+      const first = screen.querySelector<HTMLElement>('.t-tag')!.getBoundingClientRect().bottom / this.sh;
+      const space = clamp(offer.top / this.sh - first, 0.24, 0.68);
       this.y = first + 0.56 * space;
       this.x = 0.583;
       this.span = Math.max(11.69, aspect * Math.max(14.66, 5.25 / space));
       unit = Math.max(4.5 / aspect, 2.95 / space);
       px = 0.793;
     } else {
-      const left = firstPlay ? .33 : offer.right / this.sw;
+      const left = offer.right / this.sw;
       unit = clamp(8.13 / aspect, 4.26, 6.91);
       px = Math.max(0.402, left + 0.558 / (unit * aspect));
       this.x = 0.771 + Math.max(0, px - 0.415) * 0.65;

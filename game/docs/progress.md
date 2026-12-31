@@ -1,6 +1,19 @@
 # Waypoint · Production log
 
-[Drive 13M](https://0xaell.github.io/Waypoint/#13M) · [Current release](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1231) · [Implementation and checks](through-service.md) · [Roadmap](roadmap.md)
+[Play](https://0xaell.github.io/Waypoint/) · [Current release](https://github.com/0xAell/Waypoint/releases/latest) · [Walkthrough](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Roadmap](roadmap.md)
+
+## 0.1.1237 · The bend in the aisle
+
+The last row opens onto a winding lending desk. Look back mid-turn and you can see the passengers through the opening. The same first-person view follows the runner out under the lanterns, back to the driver’s desk and down the steps to the pavement.
+
+- Try the record machine’s keys or turn the paper titles. Open the tea drawers, take a seat or follow the clock back to the bus.
+- The dashboard carries the door control, the relief call and the choice of city or tour. Red buttons on the posts request a stop. Press **Q** to step off at the next safe opportunity.
+- The music continues on the pavement. If the song ends, the street and the waiting bus stay where you left them.
+- The [design note](bend.md) covers the rebuilt join, movement tests and 49-second one-take film. The [passenger guide](waypoint.md) covers touch, mouse and keys.
+
+## 0.1.1232–1236 · Songs between stops
+
+One Play gesture starts the ride. All 89 recordings travel with the offline edition. The listening view covers devices without WebGL 2. A single record machine at the rear replaced separate song pickers, and the last row opened into Lantern Arcade. [Drive the route](https://0xaell.github.io/Waypoint/#13M) or [read about the shift](through-service.md).
 
 ## 0.1.1231 · Travel papers
 

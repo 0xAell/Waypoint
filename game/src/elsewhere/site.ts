@@ -199,12 +199,12 @@ export class Site {
     }
   }
 
-  update(bus:BusPhysics,seconds:number,small:boolean,reduced:boolean){
+  update(bus:BusPhysics,seconds:number,small:boolean,reduced:boolean,eye:{x:number;z:number}=bus){
     this.reduced=reduced
     this.small=small
     this.time=this.u.seconds.value=reduced?0:seconds
     this.u.lightBudget.value=small?0:1
-    this.focus.set(bus.x,elevation(bus.z),bus.z)
+    this.focus.set(eye.x,elevation(eye.z),eye.z)
     this.u.cabin.value.set(bus.x,bus.z,Math.cos(bus.yaw),Math.sin(bus.yaw))
     for(const f of this.move)f()
   }

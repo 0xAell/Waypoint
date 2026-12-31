@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { Panel } from './panel';
 import { faceHeight, faceWidth } from './face';
 
 const w = 0.935,
@@ -54,6 +55,7 @@ function shadow() {
 export class Jukebox {
   readonly root = new T.Group();
   readonly front: T.Mesh;
+  readonly panel: Panel;
   private readonly sole = shadow();
   private readonly timber = new T.MeshStandardMaterial({ color: '#632715', metalness: 0.14, roughness: 0.51 });
   private readonly bronze = new T.MeshStandardMaterial({ color: '#daa669', metalness: 0.43, roughness: 0.28 });
@@ -107,7 +109,8 @@ export class Jukebox {
     // space. The rounded solid case directly behind it supplies the hit.
     this.front.raycast = () => {};
     this.front.position.set(0, h / 2, 0.001);
-    root.add(this.front);
+    this.panel=new Panel(map,w);
+    root.add(this.front,this.panel.mesh);
     const pad = new T.Mesh(
       new T.PlaneGeometry(2.23, 1.61),
       new T.MeshBasicMaterial({ map: this.sole, transparent: true, depthWrite: false }),

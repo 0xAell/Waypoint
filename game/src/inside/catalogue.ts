@@ -315,7 +315,9 @@ export class Catalogue {
   readonly rng = new Rng(2807);
   constructor(readonly p: Paint) {}
   finish() {
-    this.labels.hang(this.p.group, ledger()).name = 'Titles · infusions · lending drawers';
+    const mesh=this.labels.hang(this.p.group, ledger());
+    mesh.name = 'Titles · infusions · lending drawers';
+    return mesh;
   }
   card(i: number, k: number, at: ReturnType<typeof localFrame>, y: number, z: number) {
     const u = 0.078,

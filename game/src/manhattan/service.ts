@@ -141,6 +141,9 @@ export class Manhattan {
     this.input.onFoot=true
     this.view=3
     this.resume()
+    if(p.goal==='seat')this.night.resumeWindow()
+    if(p.goal==='wheel')this.night.walkBack()
+    if(p.goal==='stop'&&!this.duty.relief.exitRequested)this.act('exit')
  }
  private turn=0
  private read=0
@@ -202,6 +205,14 @@ export class Manhattan {
    this.input.clear()
    if(this.page==='inside')this.journey.arcade?.restoreGaze()
  }
+ finishHandover(){
+    if(!this.duty||!this.live||!this.duty.foot.take())return
+    this.input.handOff()
+    this.input.resetLook()
+    this.glance=0
+    this.input.onFoot=false
+    this.view=0
+ }
  standInAisle(){
     const rear=this.night.saloon?.cabinets.stereo
     if(!rear?.ready||!this.duty||!this.street)return
@@ -217,20 +228,29 @@ export class Manhattan {
    const onGlass=(e:PointerEvent) => {
       const s=this.street, d=this.duty
       if(!this.live||!s||!d||this.minimal||this.finder||this.check||this.night.stereo?.open||this.night.rail?.expanded||
-          d.foot.walk.active||s.console.busy||(!d.relief.operating&&this.view!==0)||
+          s.console.busy||(!d.relief.operating&&this.view!==0)||
           (this.night.saloon?.film.cutaway&&!this.night.saloon.cabinets.stereo.showing))return false
-      return this.night.saloon?.cabinets.hit(s.camera,e.clientX,e.clientY)
+      const cabin=this.night.saloon?.cabinets
+      const item=cabin?.buttons.hit(d,s.camera,e.clientX,e.clientY)
+      if(item!==undefined)return item
+      if(!d.foot.walk.active)return cabin?.hit(s.camera,e.clientX,e.clientY)
    }
    let finger:PointerEvent|undefined
+   this.input.foregroundTap=e=>finger===e
    let pressed:ReturnType<typeof onGlass>
    canvas.addEventListener('pointerdown',e=>{
       if(e.button!==0||!e.isPrimary)return
       pressed=onGlass(e)
-      finger=pressed?e:undefined
+      finger=pressed!==false&&pressed!==undefined?e:undefined
    },true)
    canvas.addEventListener('pointercancel',()=>{finger=undefined})
    canvas.addEventListener('pointermove',e=>{
-      if(e.pointerType==='mouse'&&!e.buttons&&onGlass(e))canvas.style.cursor='pointer'
+      if(e.pointerType==='mouse'&&!e.buttons){
+        const hit=this.page==='inside'&&this.journey.arcade
+          ? this.journey.arcade.interactive(e.clientX,e.clientY) : onGlass(e)
+        if(hit!==false&&hit!==undefined)canvas.style.cursor='pointer'
+        else if(canvas.style.cursor==='pointer')canvas.style.cursor=''
+      }
       if(finger?.pointerId===e.pointerId&&Math.hypot(finger.clientX-e.clientX,finger.clientY-e.clientY)>9) finger=undefined
    })
    canvas.addEventListener('pointerup',e=>{
@@ -239,11 +259,33 @@ export class Manhattan {
       if(start?.pointerId===e.pointerId&&Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)<=9){
         // A moving camera must not turn a jukebox tap into a walk.
         const hit=onGlass(e)
-        if(!hit||hit!==pressed)return
+        if(hit===undefined||hit===false||hit!==pressed)return
         commit(()=>{
           if(!this.live||this.night.stereo?.open)return
           if(hit==='radio')this.night.useCabinet()
           else if(hit==='arcade')this.onBoard('arcade')
+          else {
+            const d=this.duty, cabin=this.night.saloon
+            if(!d||!cabin)return
+            if(hit==='board'||hit==='approach')return this.act('board-step')
+            if(hit==='wheel')return this.night.walkBack()
+            if(typeof hit==='number'){
+              const place=d.model.seats[hit]
+              if(!place||place.taken||place.visitor)return
+              if(cabin.seat(place.x<0?-1:1,place))this.windowRide()
+              return
+            }
+            if(hit==='front'){
+              if(!d.relief.exitRequested)this.act('exit')
+              return
+            }
+            cabin.cabinets.buttons.press(hit)
+            this.sound.play('relay')
+            if(hit==='stop')this.act('exit')
+            else if(hit==='door')this.act(d.status==='closing'?'frontDoor':'doors')
+            else if(hit==='scenery')this.act('scenery')
+            else if(hit==='relief')this.act('bags')
+          }
         })
       }
    })
@@ -534,18 +576,68 @@ export class Manhattan {
     if(this.finder)return this.finder.act(key)
     if(this.night.shelf.open)return
     if(key==='walk-cab'){
-       if(this.night.active&&this.live&&!this.check&&this.duty?.relief.position==='aisle')return this.night.walkBack()
+       if(this.night.active&&this.live&&!this.check&&this.duty?.relief.position==='aisle'){
+         this.standInAisle()
+         return this.night.walkBack()
+       }
        key='bags'
     }
     if(key==='songs'||(key==='radio'&&this.night.active))return
     if(this.live&&this.night.rail?.expanded&&key==='pause')return this.night.rail.stow()
     const rear=this.night.saloon?.cabinets.stereo
     const foot=this.duty?.foot
+    if(this.live&&this.duty&&this.night.active){
+       const d=this.duty
+       if(key==='board-step')return d.foot.use(key,this.input)
+       if(key==='scenery'){
+         if(!d.foot.walk.active){
+           const view=d.voyage.sceneryChoice
+           view.cityOnly=!view.cityOnly
+           d.notice(view.cityOnly?'City route':'Record landscapes',1.7)
+         }
+         return
+       }
+       if((key==='exit'||key==='bags')&&d.foot.walk.active)return d.foot.use('bags',this.input)
+       if((key==='rear'||key==='cabinet')&&!this.crossing){
+         // Y follows the physical runner. The illustrated market remains
+         // an explicit storybook activity, never an alternate way in.
+         if(d.foot.walk.active||d.foot.crossingStep||d.relief.exitRequested)return
+         if(rear?.showing)return this.onBoard('arcade')
+         this.input.handOff()
+         if(!d.relief.operating){
+           if(!d.foot.stand())return
+           this.windowRide()
+           this.night.returnWalk?.begin(key,this.street!.camera)
+         }else this.night.returnWalk?.begin(key)
+         return
+       }
+       if(key==='exit'||key==='bags'){
+         if(rear?.ready)this.standInAisle()
+         else rear?.dismiss()
+         if(d.foot.crossingStep)return
+         if(key==='bags'&&d.relief.operating){
+           this.input.handOff()
+           d.relief.exitRequested=false
+           return this.night.walkBack()
+         }
+         if(!d.relief.operating&&this.street){
+           if(!d.foot.stand())return
+           this.windowRide()
+           if(this.night.returnWalk?.begin(key==='exit'?'step':'aisle',this.street.camera)){
+             if(key==='exit'){
+               d.askForStop()
+               d.relief.exitRequested=true
+               d.queued=false
+             }
+           }else if(key==='exit')d.foot.use('exit',this.input)
+           return
+         }
+       }
+    }
     if(this.live&&rear&&foot&&(key==='doors'||key==='enter')&&!this.night.rail?.expanded&&
        !this.hasSheet()&&!this.minimal&&this.street&&!foot.walk.active&&this.duty?.relief.operating){
        if((rear.showing||(!foot.sitting&&foot.z>2.35))&&rear.inSight(this.street.camera))return this.night.useCabinet()
-       // The long story aisle is still in Views. Interacting at the last
-       // row should keep you here, on the same bus, facing into the walk.
+       // Interacting at the last row keeps the same walk and lens.
        if(!foot.sitting&&foot.rear&&Math.cos(foot.yaw)<-.32)return this.onBoard('arcade')
     }
     if(key==='shutter'&&(this.live||this.page==='overview'))return this.camera()
@@ -849,7 +941,7 @@ export class Manhattan {
     }else{
       if(key==='finish-ride'){
         if(d.index===d.stages&&d.relief.atDoor(d)&&d.relief.operating&&!d.relief.exitRequested){
-           this.act('bags')
+           this.finishHandover()
            d.doors()
         }
         return
@@ -867,7 +959,7 @@ export class Manhattan {
            this.journey.enter(false,true,this.night.passage,this.crossing)
            this.refresh()
         }else if(d.relief.operating){
-           d.foot.take();this.input.onFoot=false;this.view=0
+           if(d.foot.take()){this.input.onFoot=false;this.view=0}
         }else if(d.foot.stand()){
            this.view=3;this.input.onFoot=true
            if(key==='exit')d.foot.use(key,this.input)
@@ -961,6 +1053,7 @@ export class Manhattan {
     const human=this.controls(d)
     if(!human)return
     const foyer=this.night.saloon?.cabinets.stereo
+    if(!behind&&human.throttle>.3&&this.night.active&&this.night.returnWalk?.continuePastCabinet())this.input.handOff()
     if(foyer?.showing&&this.night.active&&!behind&&!this.finder&&!this.hasSheet()&&
        !this.night.stereo?.open&&!this.night.rail?.expanded){
        if(foyer.ready&&(human.throttle>.3||foyer.walkWhenReady))return this.onBoard('arcade')

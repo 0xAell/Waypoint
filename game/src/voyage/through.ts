@@ -9,6 +9,7 @@ import { Keel } from './keel';
 import { Landscape } from '../elsewhere/landscape';
 import type { AlbumFrame } from '../album/types';
 import type { AlbumWorlds } from '../album/worlds';
+import { StopView } from '../album/worlds/platform';
 import type { Duty } from '../manhattan/duty';
 import { skies } from '../manhattan/district';
 import type { Box } from '../world/colliders';
@@ -20,7 +21,8 @@ export class Voyage extends Passage {
   private readonly scenery: Landscape;
   performance?:{worlds:AlbumWorlds;frame:AlbumFrame|null};
   get landscape() { return this.active ? this.scenery : this.performance?.worlds ?? this.scenery; }
-  override get canLeave() { return super.canLeave && !this.performance?.frame; }
+  readonly sceneryChoice = new StopView();
+  override get canLeave() { return super.canLeave; }
   get away() { return this.performance?.frame?.blend ?? (this.place?this.blend:0); }
   visitors?: Visitors;
   private waterline?: Backwash;
@@ -162,7 +164,12 @@ export class Voyage extends Passage {
   }
   view(dt: number, small: boolean, reduced: boolean) {
     const d = this.d;
-    if(this.performance) this.performance.worlds.update(this.performance.frame,d.bus,d.roadTime,small,reduced);
+    if (this.performance) {
+      const { worlds, frame } = this.performance;
+      const walk = d.foot.walk;
+      const view = this.sceneryChoice.update(frame, walk.active, worlds.substituted, dt);
+      worlds.update(view, d.bus, d.roadTime, small, reduced, walk.active ? walk : d.bus);
+    }
     // A site turns invisible several ticks before it is disposed. Give it
     // the final null update so its sky, meshes and saved lights can retire.
     if (!this.performance || this.active || this.scenery.place)

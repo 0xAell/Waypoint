@@ -94,6 +94,7 @@ export class AlbumWorlds {
 
   constructor(private readonly district:District){}
   get substituted(){return !!this.world?.site.root.visible}
+  get name(){return this.world?.place.name}
   get visibility(){return this.clear}
   get ready(){return !!this.world&&!this.steps}
 
@@ -109,7 +110,7 @@ export class AlbumWorlds {
     this.steps=arrive(w,d)
   }
 
-  update(frame:AlbumFrame|null,bus:BusPhysics,_roadTime:number,small:boolean,reduced:boolean):void{
+  update(frame:AlbumFrame|null,bus:BusPhysics,_roadTime:number,small:boolean,reduced:boolean,eye?:{x:number;z:number}):void{
     const d=this.district
     const place=frame&&byId.get(frame.id)
     // Sample after District.update. Also support a scrub/close before
@@ -133,7 +134,7 @@ export class AlbumWorlds {
     for(const {node,visible} of this.hidden)node.visible=!site.root.visible&&visible
     site.u.cloud.value=1-this.clear
     w.read(frame,reduced)
-    site.update(bus,frame.time,small,reduced)
+    site.update(bus,frame.time,small,reduced,eye)
     // Site freezes its weather clock during reduced motion. The cache
     // used by film() still needs to see a change of light or a seek
     // even when the bus and the viewer are completely stationary.

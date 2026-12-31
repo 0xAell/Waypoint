@@ -168,6 +168,9 @@ try {
       await expectTime(r, 13);
       await shot('reading');
       await angle('window');
+      assert.equal(await page.locator('.nr-copy:visible').count(),0, 'Physical screens by default');
+      await operate('lines','scope');
+      await control('menu').click();
       await expectTime(r, 17);
       await page.waitForFunction(
         (rows) => rows.some((s) => s === document.querySelector('.nr-copy')?.textContent),

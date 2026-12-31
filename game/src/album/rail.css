@@ -37,7 +37,13 @@
 @media (prefers-reduced-motion:no-preference) {
   .night-rail .nr-menu {transition: background .2s, opacity .7s}
 }
-.nr-dim .nr-menu:not(:focus-visible,:hover) {opacity:.36}
+.night-rail .nr-menu:not(:focus-visible,:hover,[aria-expanded=true]) {opacity:.57}
+@media (hover:hover) and (pointer:fine) {
+  .night-rail.nr-dim .nr-menu:not(:focus-visible,:hover,[aria-expanded=true]) {opacity:0}
+}
+@media (hover:none) {
+  .night-rail.nr-dim .nr-menu:not(:focus-visible,:hover,[aria-expanded=true]) {opacity:.29}
+}
 .nr-drawer {
   top: calc(var(--nr-y) + 48px);
   overflow: auto;
@@ -77,8 +83,10 @@
   color:#cbbfac;
   font-variant-numeric:tabular-nums;
 }
-.nr-view {padding:5px 0; border-block:1px solid #fff2d916}
+.nr-view {padding:5px 0; border-block:1px solid #fff2d916;flex-wrap:wrap}
 .nr-view button,.nr-tabs button {flex:1; gap:.42em}
+.nr-drawer .nr-view button {flex-basis:calc(50% - 2px);white-space:normal;text-wrap:balance;line-height:1.18}
+.nr-drawer .nr-view button svg {flex-shrink:0}
 .nr-view button svg,.nr-tabs button svg {width:1.1em}
 .nr-tabs {padding-top:4px;color:#d5c8b6;font-size:.92em}
 .nr-angles,.nr-tools,.nr-listen {
@@ -135,7 +143,13 @@
 .nr-copy,.story .arc-lyric {
   white-space:pre-line;
   font:550 clamp(17px,1.45vw,28px)/1.32 var(--reading);
-  bottom:calc(var(--bottom) + clamp(118px,10vw,210px));
+  bottom:max(calc(var(--bottom) + 12px),5vh);
+  box-sizing:border-box;
+  width:fit-content;
+  max-width:min(calc(100vw - 36px - env(safe-area-inset-left) - env(safe-area-inset-right)),860px);
+  word-break:normal;
+  overflow-wrap:anywhere;
+  pointer-events:none;
 }
 .nr-copy .nr-warm {color:#f0c57e}
 [data-text-size=large] :is(.nr-copy,.story .arc-lyric) {font-size:clamp(22px,1.86vw,34px)}
@@ -149,7 +163,7 @@
 .gamepad .night-shelf select:focus,
 .night-rail :is(button,input):focus-visible {outline:2px solid #f2d28f;outline-offset:-2px}
 @media (max-width:600px) {
-  .night-rail:not([data-role=seat]) .nr-copy {bottom:auto;top:calc(var(--top) + 80px);font-size:15px}
+  .night-rail .nr-copy {font-size:15px}
   .nr-return > span {display:none}
   .night-rail:has(.nr-drawer:not([hidden])) .nr-copy {visibility:hidden}
 }
@@ -182,3 +196,35 @@
 #manhattan.night-service .ms-road:not(.street) .ms-utility:not(:has([data-city=desk]:not([hidden]))) {display:none}
 #manhattan.night-service .ms-walk .ms-compass {pointer-events:none}
 #manhattan.night-seated .window .ms-conversation {bottom:4vh;max-width:90%;overflow-wrap:anywhere}
+
+/* The dashboard and the windows are the display. Full directions remain
+   available from the drawer, including the map and the controller guide. */
+#manhattan.night-service .ms-road:not(.open-desk,.leaning) .ms-utility,
+#manhattan.night-service:not(.night-guide) .ms-road:not(.open-desk,.leaning)
+  :is(.ms-stop,.ms-face,.ms-clock,.ms-routine,.ms-foothelp,.ms-sight,.ms-compass,.ms-glass),
+#manhattan.night-service:not(.night-guide) .ms-road:not(.open-desk,.leaning,.touch-road)
+  :is(.ms-instruments,.ms-doors,.ms-footbuttons,.ms-letter) {display:none!important}
+#manhattan.night-service:not(.night-guide) .ms-road.touch-road:not(.open-desk,.leaning) .ms-nav p {display:none}
+#manhattan.night-service:not(.night-guide) .ms-road.touch-road:not(.open-desk,.leaning)
+  .ms-footbuttons :is([data-city=reset],[data-city=bags],[data-city=exit]) {display:none!important}
+#manhattan.night-service:not(.night-guide) .ms-road.touch-road .ms-footbuttons:not(:has(button:not([hidden]):is([data-city=doors],[data-city=finish-ride],[data-city=remind]))) {display:none}
+#manhattan.night-service:not(.night-guide) :is(.ms-note,.ms-flash) {
+  color:#fff5df;
+  border:0;
+  max-width:min(36em,90vw);
+  padding:.4em .78em;
+  font:500 clamp(13px,1vw,18px)/1.28 var(--reading);
+  text-shadow:0 1px 4px #171110;
+  border-radius:5px;
+  background:rgba(20,16,14,.68);
+  pointer-events:none;
+}
+#manhattan.night-service:not(.night-guide) .ms-road.touch-road :is(.ms-pad,.ms-touch,.ms-doors,.ms-nav,.ms-footbuttons) {
+  opacity:.64;
+  transition:opacity .25s;
+}
+#manhattan.night-service:not(.night-guide) .ms-road.touch-road :is(.ms-pad,.ms-touch,.ms-doors,.ms-nav,.ms-footbuttons):active {opacity:1}
+.night-rail:has(.nr-drawer:not([hidden])) .nr-copy {visibility:hidden}
+@media (pointer:coarse) {
+  .night-rail:not([data-role=seat]) .nr-copy {bottom:max(calc(var(--bottom) + 120px),24vh)}
+}

@@ -4,6 +4,10 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const groups = {
+  walk: `
+    waypoint-passage waypoint-wallbox waypoint-keycaps waypoint-join waypoint-stop
+    waypoint-steps waypoint-pull-in waypoint-fittings waypoint-bench waypoint-counter waypoint-ride
+  `.trim().split(/\s+/),
   waypoint: `
     waypoint-arcade waypoint-network waypoint-media waypoint-programme waypoint-courier waypoint-sightlines waypoint-faces waypoint-archive waypoint-requests waypoint-passport rider-copy waypoint-letters waypoint-cabin-map
     waypoint-cabin album-worlds album-world-wolf album-world-visibility
@@ -79,7 +83,7 @@ const groups = {
 const [group, ...args] = process.argv.slice(2);
 const from = args.find((arg) => arg.startsWith('--from='))?.slice(7);
 if (!Object.hasOwn(groups, group) || args.some((v) => v !== '--list' && v !== '--from=' + from)) {
-  console.error('Usage: node scripts/check-shift.mjs simulation|streets|waypoint [--list] [--from=test-name]');
+  console.error('Usage: node scripts/check-shift.mjs simulation|streets|waypoint|walk [--list] [--from=test-name]');
   process.exit(2);
 }
 const names = groups[group];

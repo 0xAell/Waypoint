@@ -1,14 +1,17 @@
 import * as T from 'three';
 import { Rng, smooth, lerp } from '../core/math';
 import { Paint, PI, beam, curve, gold, type XYZ, halo, blur } from '../inside/art';
+import { rooftops } from './skyline';
 import { Whale } from '../inside/pod';
 import { wrap, span } from './itinerary';
+import { arcadeX, centreX } from './entrance';
+import { gallery, swingWidth } from './course';
 
 const colours = [
-  {zenith:'#07163b', haze:'#7d66a1', band:'#54c2bd', sun:'#ffedbd', fog:'#614e66'},
-  {zenith:'#20265b', haze:'#ff9577', band:'#f5c487', sun:'#ffeabc', fog:'#ad726e'},
-  {zenith:'#091d27', haze:'#479996', band:'#98f1b1', sun:'#e2ffe9', fog:'#416170'},
-  {zenith:'#1d1741', haze:'#e77392', band:'#9da2ed', sun:'#ffd4a8', fog:'#775575'},
+  {zenith:'#070f25', haze:'#374966', band:'#517887', sun:'#f9deb0', fog:'#303f56'},
+  {zenith:'#171f38', haze:'#c27861', band:'#c29263', sun:'#ffeabc', fog:'#875d57'},
+  {zenith:'#091a22', haze:'#3a6465', band:'#739b87', sun:'#f0edda', fog:'#354e58'},
+  {zenith:'#16162d', haze:'#855562', band:'#7b759c', sun:'#ffd4a8', fog:'#52404b'},
 ];
 function sky() {
   // Direction only. The moon and the three ribbons remain far behind
@@ -68,6 +71,7 @@ function sky() {
 
 function island(seed:number) {
   const p=new Paint(),b=p.b,l=p.l,r=new Rng(seed);
+  rooftops(p, seed);
   const stone=['#353345','#2d2d42','#242035','#403548','#53445e'];
   const glow=['#fbc680','#ffa772','#ffedb1','#ffb78f','#95ded6'];
   for(const d of [-1,1]) {
@@ -134,7 +138,7 @@ export class Heights {
   private roots=[island(1),island(2),island(3),island(4),island(5)];
   private pod=[new Whale(1,true),new Whale(2,true)];
   private craft=[balloon('#973944'),balloon('#286467'),balloon('#aa633d')];
-  private dust:T.Points;
+  private dust:T.Points<T.BufferGeometry,T.PointsMaterial>;
   private seeds=new Float32Array(570);
   private time=0;
   private tint=new T.Color();
@@ -158,7 +162,7 @@ export class Heights {
     const t=(this.time+=low?0:dt);
     const sky=this.dome.material.uniforms;
     sky.time.value=t;
-    const quarter=metres/(span*5);
+    const quarter=Math.max(0,metres)/(span*5);
     const i=Math.floor(quarter);
     const dawn=smooth(.42,.97,quarter-i);
     const a=colours[wrap(i,colours.length)],b=colours[wrap(i+1,colours.length)];
@@ -166,32 +170,40 @@ export class Heights {
       value.set(a[key]).lerp(this.tint.set(b[key]),dawn);
     this.rim.color.copy(sky.band.value).lerp(this.tint.set('#90a4ed'),.48);
     this.sun.intensity=lerp(2.39,1.98,(1+Math.sin(t*.29))/2);
-    this.inside.position.set(.334,3.48,here+1.33);
-    this.dome.position.z=here;
+    const outdoor=smooth(-8,-3,metres);
+    const track=gallery(metres);
+    const run=-track.z;
+    const block=arcadeX+swingWidth*.5;
+    const aisle=metres>0?arcadeX+track.x:centreX(-metres);
+    this.inside.position.set(aisle+.16,2.199+outdoor*1.28,here-.92+outdoor*2.25);
+    this.inside.intensity=1.87+outdoor*8.93;
+    this.horizon.density=.025+outdoor*.02;
+    this.dust.material.opacity=.78*outdoor;
+    this.dome.position.set(aisle,0,here);
     // Wrap particles independently in the fog so the field never blinks
     // out as one unit at the end of its repeat.
-    this.dust.position.set(.62*Math.cos(t*.3),Math.sin(t*.5),here);
+    this.dust.position.set(block+.62*Math.cos(t*.3),Math.sin(t*.5),here);
     const field=this.dust.geometry.getAttribute('position');
-    for(let j=0;j<this.seeds.length;j++)field.setZ(j,wrap(this.seeds[j]+metres+t*.1+30,42)-30);
+    for(let j=0;j<this.seeds.length;j++)field.setZ(j,wrap(this.seeds[j]+run+t*.1+30,42)-30);
     field.needsUpdate=true;
     for(let j=0;j<this.roots.length;j++){
-      const u=wrap(j*24+metres+60,120)-60;
-      this.roots[j].position.z=here+u;
+      const u=wrap(j*24+run+60,120)-60;
+      this.roots[j].position.set(block,0,here+u);
     }
     for(let j=0;j<this.pod.length;j++){
       const w=this.pod[j];
       const a=t*.119+j*3.86;
-      const x=(j? -1:1)*(7.98+2.62*Math.sin(a));
+      const x=(j? -1:1)*(9.71+2.62*Math.sin(a));
       const z=13*Math.cos(a+1.6)-6.637;
-      w.root.position.set(x,3.518+1.791*Math.sin(a+.69)+j*2.738,here+z);
+      w.root.position.set(x+block,3.518+1.791*Math.sin(a+.69)+j*2.738,here+z);
       w.root.rotation.y=Math.atan2(13*Math.sin(a+1.6),2.62*(j?-1:1)*Math.cos(a));
       w.root.rotation.z=.082*Math.cos(a*.64);
       w.swim(t,.123*Math.sin(a+j));
     }
     for(let j=0;j<this.craft.length;j++){
       const a=t*.158+j*2;
-      const k=wrap(j*20+metres*.41+41,60)-41;
-      this.craft[j].position.set((j%2?-1:1)*(14.48+Math.sin(a)*2.419),3.012+1.588*Math.cos(a+j)+j*2.427,here+k);
+      const k=wrap(j*20+run*.41+41,60)-41;
+      this.craft[j].position.set(block+(j%2?-1:1)*(14.48+Math.sin(a)*2.419),3.012+1.588*Math.cos(a+j)+j*2.427,here+k);
       this.craft[j].rotation.z=.089*Math.cos(a*.88);
     }
   }

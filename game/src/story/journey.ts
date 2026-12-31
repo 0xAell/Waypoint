@@ -1928,7 +1928,8 @@ export class Journey {
   // clock would drift from the outside world. Keep ticking the actual Trip
   // on guided controls while keyboard/touch steer Pip along the quay.
   luggage() {
-    if (this.parked && (this.phase === 'walk' || this.phase === 'arcade') && !this.paused) {
+    if (this.arcade && !this.paused) return this.act('arc-wheel');
+    if (this.parked && this.phase === 'walk' && !this.paused) {
       this.unpark();
       return;
     }
@@ -2353,6 +2354,10 @@ export class Journey {
       return;
     }
     if (doIt === 'arc-menu' && this.rideDrawer && !this.paused) return this.setRideMenu(!!this.rideDrawer.hidden);
+    if (this.arcade && !this.paused && ['arc-seat','arc-wheel','arc-stop','back-cab'].includes(doIt)) {
+      this.setRideMenu(false);
+      return this.arcade.action(doIt === 'back-cab' ? 'arc-wheel' : doIt);
+    }
     if (doIt === 'arc-seat' && this.rideDrawer && this.stereo && this.parked && !this.paused) {
       const ride = this.stereo;
       this.unpark(true);
@@ -2907,6 +2912,7 @@ export class Journey {
       return this.act('arc-seat');
     }
     if (this.arcade) {
+      if (code === 'KeyB' || code === 'KeyQ') return this.act(code === 'KeyB' ? 'arc-wheel' : 'arc-stop');
       if (code === 'Space') return this.arcade.action('stroll');
       if (code === 'KeyC') return this.arcade.action('centre');
       if (code === 'KeyE') return this.arcade.useCabinet();

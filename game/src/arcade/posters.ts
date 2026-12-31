@@ -1,13 +1,16 @@
 import * as T from 'three';
+import { benchX, benchZ, hasSeat } from './rest';
+import { labelFor } from '../album/stereo/codes';
+import { arcadeX } from './entrance';
+import { gallery, origin, onCurve, sweep } from './course';
 import { halo, pool, gold } from '../inside/art';
 import { byNumber } from '../waypoint/radio';
 import { printAt } from '../waypoint/plates';
-import { fittings, frame, tilt, vitrines } from './architecture';
+import { fittings, frame, paving, tilt, vitrines } from './architecture';
 import { ArcadeLine, span, wrap } from './itinerary';
 import { Rng } from '../core/math';
 
 const paper=new T.PlaneGeometry(2.153,1.555);
-const front=new T.Vector3(...vitrines);
 const w=768,h=554;
 
 /** One reusable canvas per nearby case. A late photo should never replace
@@ -25,8 +28,11 @@ class Print {
     this.surface.height=h;
     this.texture.anisotropy=4;
     this.texture.colorSpace=T.SRGBColorSpace;
-    this.board.position.copy(front);
-    this.board.rotation.y=tilt;
+  }
+  mount(k:number) {
+    const centre=onCurve(k,vitrines[0],vitrines[2]);
+    this.board.position.set(centre.x,vitrines[1],centre.z);
+    this.board.rotation.y=tilt+centre.yaw;
     this.board.translateZ(.024);
   }
   set(n:number){
@@ -35,7 +41,9 @@ class Print {
     const g=this.ink;
     this.number=n;
     this.finished=0;
-    this.board.name='Lantern Arcade · '+t.place;
+    const letter=labelFor(n);
+    this.board.userData.letter=letter;
+    this.board.name='Lantern Arcade · '+letter+' · '+t.place;
     g.fillStyle='#ffedc8';g.fillRect(0,0,w,h);
     g.strokeStyle='#87432c';g.lineWidth=2;
     g.strokeRect(8,8,w-16,h-16);
@@ -58,7 +66,9 @@ class Print {
     g.fillText(t.place,w/2,h-78,w-58);
     g.fillStyle='#754137';
     g.font='600 26px "Overpass Mono",monospace';
-    g.fillText(String(n).padStart(3,'0')+'  ·  '+t.artist.toUpperCase(),w/2,h-33,w-64);
+    // The same rack code as the physical selector. Prints describe the
+    // song without ever changing the record playing back on the bus.
+    g.fillText(letter+'  ·  '+t.artist.toUpperCase(),w/2,h-33,w-64);
     this.texture.needsUpdate=true;
     if(this.pending)this.pending.onload=null;
     this.pending=undefined;
@@ -86,27 +96,41 @@ class Print {
 /** Both directions live in one continuous, rebased row. A single copy of
  * the metalwork supplies every arch and each group uses one of six shops. */
 export class Bays {
-  private readonly shape=frame();
-  private readonly stock=Array.from({length:6},(_,i)=>fittings(i));
-  private readonly slots=Array.from({length:9},()=>{
-    const root=new T.Group(),print=new Print();
-    const arch=this.shape.clone();
-    const glow=halo(root,[0,4.46,0],1.857,gold,.211);
-    glow.material.fog=true;
-    halo(root,[0,4.46,-6],1.857,gold,.211);
+  private readonly tile=paving();
+  private readonly vaults=new Map<number,T.Group>();
+  private readonly stock=new Map<number,T.Group>();
+  private vault(k: number) {
+    const ready=this.vaults.get(k);
+    if(ready)return ready;
+    const root=frame(k,this.tile);
+    const lamp=(x:number,y:number,z:number,r:number,ink:string,light:number)=>{
+      const at=onCurve(k,x,z);
+      halo(root,[at.x,y,at.z],r,ink,light).material.fog=true;
+    };
+    lamp(0,4.46,0,1.857,gold,.211);
+    lamp(0,4.46,-6,1.857,gold,.211);
     for(const x of [-2.3,2.3]){
-      halo(root,[x,2.904,.22],1.273,'#ffb854',.29);
-      halo(root,[x,2.904,-5.78],1.273,'#ffb854',.29);
+      lamp(x,2.904,.22,1.273,'#ffb854',.29);
+      lamp(x,2.904,-5.78,1.273,'#ffb854',.29);
       pool(root,x,-.02,2.26,3.64,'#ffb15e',.203,.014,true);
     }
-    root.add(print.board,arch);
-    return {root,print,bay:NaN,stock:new T.Group()};
+    this.vaults.set(k,root);
+    return root;
+  }
+  private readonly slots=Array.from({length:9},()=>{
+    const root=new T.Group(),print=new Print();
+    root.add(print.board);
+    return {root,print,bay:NaN,variant:-1,stock:new T.Group(),arch:new T.Group(),bench:new T.Matrix4()};
   });
   private centre=NaN;
   private view?:ArcadeLine;
   private readonly ray=new T.Raycaster();
   private readonly cursor=new T.Vector2();
   private readonly cases=this.slots.map(q=>q.print.board);
+  private readonly bounds=new T.Box3();
+  private readonly hit=new T.Vector3();
+  private readonly local=new T.Ray();
+  private readonly bench=new T.Matrix4();
   constructor(scene:T.Scene){
     scene.add(...this.slots.map(q=>q.root));
     this.ray.far=16;
@@ -115,27 +139,64 @@ export class Bays {
     if(centre===this.centre && this.view===line)return;
     this.centre=centre;
     this.view=line;
+    const shift=origin(centre);
     for(let i=-4;i<=4;++i){
       const id=centre+i;
       const slot=this.slots[wrap(id,this.slots.length)];
+      // The carriage occupies the run-up to the first print. A recycled
+      // west bay under that floor would show through on the return walk.
+      slot.root.visible=id>=0;
+      if(id<0) continue;
       const n=line.at(id);
+      const point=gallery(id*span);
+      slot.root.rotation.y=point.yaw;
+      slot.root.position.set(arcadeX+point.x,0,shift+point.z);
       if(slot.bay!==id||slot.print.board.userData.song!==n){
-        const variation=wrap(id+n*7,this.stock.length);
+        const variation=wrap(id+n*7,6);
+        const k=sweep(id);
+        // At most three sections of metalwork, six different outfits
+        // per sweep and nine live frames, regardless of distance.
+        const key=variation*3+Math.sign(k);
+        if(!this.stock.has(key))this.stock.set(key,fittings(variation,k));
+        const bench=onCurve(k,0,benchZ);
+        slot.bench.makeRotationY(bench.yaw).setPosition(bench.x,0,bench.z);
+        slot.arch.removeFromParent();
+        slot.arch=this.vault(k).clone();
+        slot.root.add(slot.arch);
+        slot.print.mount(k);
         slot.bay=id;
+        slot.variant=variation;
         slot.stock.removeFromParent();
-        slot.stock=this.stock[variation].clone();
+        slot.stock=this.stock.get(key)!.clone();
         slot.root.add(slot.stock);
         slot.print.board.userData.song=n;
         slot.print.set(n);
       }
       if(i>=-1&&i<=2)slot.print.load(n);
-      slot.root.position.z=-i*span;
     }
   }
   tap(cam:T.PerspectiveCamera,x:number,y:number){
     this.cursor.set(x/innerWidth*2-1,1-y/innerHeight*2);
     this.ray.setFromCamera(this.cursor,cam);
-    const hit=this.ray.intersectObjects(this.cases,false)[0];
-    if(hit)return this.slots.find(slot=>slot.print.board===hit.object)?.bay;
+    const hit=this.ray.intersectObjects(this.cases,false).find(h=>h.object.parent?.visible);
+    const item=hit && this.slots.find(slot=>slot.print.board===hit.object);
+    let target=item ? {bay:item.bay,side:0} : undefined;
+    let range=Math.min(hit?.distance ?? Infinity,6.2);
+    for(const slot of this.slots) {
+      if(!slot.root.visible)continue;
+      if(Math.abs(slot.root.position.z-cam.position.z)>range+5)continue;
+      this.bench.multiplyMatrices(slot.root.matrixWorld,slot.bench).invert();
+      this.local.copy(this.ray.ray).applyMatrix4(this.bench);
+      for(const side of [-1,1]){
+        if(!hasSeat(slot.variant,side))continue;
+        const x=side*benchX;
+        this.bounds.min.set(x-.339,.278,-1.03);
+        this.bounds.max.set(x+.339,1.128,1.03);
+        if(!this.local.intersectBox(this.bounds,this.hit))continue;
+        const distance=this.hit.distanceTo(this.local.origin);
+        if(distance<range){target={bay:slot.bay,side};range=distance}
+      }
+    }
+    return target;
   }
 }

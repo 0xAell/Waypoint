@@ -11,6 +11,7 @@ import type { Duty } from '../../manhattan/duty';
 import type { AlbumFrame } from '../types';
 import { screens } from './screens';
 import { Programme } from './programme';
+import { RideButtons } from './fittings';
 import { RearAisle } from '../stereo/mount';
 import type { IntervalBoard, Farewell } from '../types';
 
@@ -169,6 +170,7 @@ function hangers() {
 export class Cabinets {
   readonly root = new T.Group();
   readonly stereo = new RearAisle(this.root);
+  readonly buttons = new RideButtons(this.root);
   private readonly panes: T.Object3D[] = [];
   private readonly tv = new Programme();
   private readonly reader = new Programme(true);
@@ -210,7 +212,7 @@ export class Cabinets {
   }
 
   update(frame: AlbumFrame, dt: number, reduced: boolean, follow = true) {
-    this.stereo.update(frame,reduced);
+    this.stereo.update(frame,reduced,dt);
     this.tv.show(frame, follow && !reduced);
     this.reader.show(frame, follow && !reduced);
     // The opal strip echoes the destination's colour at a low, steady level.
@@ -234,6 +236,7 @@ export class Cabinets {
   dispose() {
     this.model.rearLounge(false);
     this.stereo.dispose();
+    this.buttons.dispose();
     this.root.removeFromParent();
     this.displays.dispose();
     this.cases.dispose();

@@ -426,12 +426,12 @@ function clementine(group: T.Group) {
     fruit.rotation.set(z / 0.071, 0, -progress * 1.13);
   };
 }
-export function sundries(p: Paint, rng: Rng) {
+export function sundries(p: Paint, rng: Rng, booth = false) {
   const cat = new Catalogue(p),
     ivy = new Panels();
-  cabinetry(p, cat);
+  cabinetry(p, cat, booth);
   for (const d of [-1, 1]) {
-    for (let i = 0; i < 6; i++) {
+    for (let i = booth && d < 0 ? 2 : 0; i < 6; i++) {
       const z = serviceAt(i),
         x = aisleX(z) + d * 1.037;
       if ((d === -1 && i === 2) || (d === 1 && i === 4)) continue;
@@ -463,5 +463,5 @@ export function sundries(p: Paint, rng: Rng) {
   }
   ivy.hang(p.group).name = 'Leaf by leaf';
   cat.finish();
-  return clementine(p.group);
+  return booth ? () => {} : clementine(p.group);
 }

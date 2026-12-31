@@ -1,6 +1,8 @@
 import { clockText, discover, albumNumber } from '../directory';
 import { mark } from '../symbols';
 import { banks, labelFor, pressingFor } from './codes';
+import { Mechanism, keybed } from './mechanism';
+import { clamp } from '../../core/math';
 import type { StereoFace } from './face';
 import type { Conductor } from '../director';
 import type { Library } from '../library';
@@ -31,6 +33,7 @@ const selector = `<div class="st-case">
     <h2 id="st-name">Jukebox</h2>
     <button class="st-face" data-st="play" aria-label="Play or pause"><span></span></button>
     <button data-st="close" data-leave aria-label="Close jukebox">${mark('close')}</button>
+    <output class="st-stylus" aria-live="off" hidden></output>
     <div class="st-id"><small></small><b></b></div>
   </header>
   <div class="st-row">
@@ -55,6 +58,7 @@ const selector = `<div class="st-case">
   </div>
   <div class="st-songs" aria-label="Song list" role="group"></div>
   <div class="st-empty" hidden><p></p><button data-st="all">All songs</button></div>
+  ${keybed}
 </div>`;
 const place = (n: number) => byNumber.get(n)?.place ?? '';
 
@@ -67,6 +71,10 @@ export class Stereo {
   private readonly level: HTMLInputElement;
   private readonly seek: HTMLInputElement;
   private readonly list: HTMLElement;
+  private readonly mechanism: Mechanism;
+  private mark?: { n:number; from:number; at:number; resume:boolean };
+  private flick?: Animation;
+  private edge = '';
   private readonly order: number[];
   private liner?: LinerNotes;
   private filtering = false;
@@ -95,6 +103,10 @@ export class Stereo {
     this.order = runningOrder.filter((n) => this.lib.has(n));
     this.search = this.get('input[type=search]');
     this.list = this.get('.st-songs');
+    this.mechanism = new Mechanism(d,(bank,step)=>this.page(bank,step),
+      n=>{this.act.click?.(.91);this.choose(n)},
+      (stage,offset)=>this.platter(stage,offset));
+    this.list.onscroll = () => this.followPage();
     this.seek = this.get('.st-scrub input');
     this.level = this.get('.st-level');
     this.level.oninput = () => {
@@ -156,6 +168,23 @@ export class Stereo {
       const n = Number(b.dataset.track);
       if (b.dataset.st === 'tune' || b.dataset.st === 'more') this.act.click?.(b.dataset.st === 'tune' ? 0.9 : 1.07);
       switch (b.dataset.st) {
+        case 'letter':
+          this.mechanism.letter(b.dataset.bank!);
+          break;
+        case 'digit':
+          this.mechanism.digit(b.dataset.slot!);
+          break;
+        case 'page-next':
+        case 'page-prev':
+          this.mechanism.flip(b.dataset.st==='page-next'?1:-1);
+          break;
+        case 'clear':
+          this.act.click?.(.86);
+          this.filtering=false;
+          this.search.value='';
+          this.options(false);
+          this.filter();
+          break;
         case 'close':
           this.close();
           break;
@@ -242,6 +271,61 @@ export class Stereo {
     this.p.seek(this.seek.valueAsNumber);
     if (!this.held) this.p.play();
   }
+  private page(bank:string, step:number){
+    this.act.wake();
+    this.act.click?.(step>0?.78:.72);
+    this.search.value = bank;
+    this.filtering = false;
+    this.options(false);
+    this.filter();
+    this.flick?.cancel();
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&!this.dial.still){
+      this.flick = this.list.animate([
+        {transform:`perspective(720px) rotateX(${step*14}deg)`,filter:'brightness(.67)'},
+        {transform:`perspective(720px) rotateX(${-step*1.1}deg)`,filter:'brightness(1.03)',offset:.8},
+        {transform:'none',filter:'brightness(1)'},
+      ],{duration:230,easing:'cubic-bezier(.16,.63,.32,1)'});
+    }
+  }
+  private followPage(){
+    if(!this.open || this.search.value.trim() || this.filtering || this.list.hidden)return;
+    // The first unobscured strip sets the index when the rider scrolls all
+    // 89 titles by hand. The rack's code must not change with the playlist.
+    const rect=this.list.getBoundingClientRect();
+    const el=document.elementFromPoint(rect.left+rect.width/2,rect.top+Math.min(41,rect.height*.21));
+    const id=el?.closest<HTMLButtonElement>('[data-st=tune]')?.dataset.track;
+    if(!id)return;
+    const letter=labelFor(+id)[0];
+    if(letter===this.edge)return;
+    this.edge=letter;
+    this.mechanism.light(letter,this.visible);
+    this.dial.browse(letter);
+  }
+  private platter(stage:'take'|'drag'|'drop'|'cancel', offset:number){
+    const f=this.p.frame;
+    if(stage==='take'){
+      if(!f||f.preview||this.drag||this.mark)return;
+      this.mark={n:f.number,from:f.time,at:f.time,resume:!this.p.paused};
+      this.p.pause();
+    }
+    const mark=this.mark;
+    if(!mark)return;
+    const read=this.get('.st-stylus');
+    const same=f&&f.number===mark.n;
+    if((stage==='take'||stage==='drag')&&same){
+      mark.at=clamp(mark.from+offset*f.duration,0,Math.max(0,f.duration-.15));
+      this.dial.cue(mark.at);
+      read.hidden=false;
+      read.textContent=clockText(mark.at)+' / '+clockText(f.duration);
+      return;
+    }
+    this.mark=undefined;
+    this.dial.cue();
+    read.hidden=true;
+    if(!same)return;
+    if(stage==='drop')this.p.seek(mark.at);
+    if(mark.resume)this.p.play();
+  }
   private build() {
     this.fresh = false;
     for (const n of this.order) {
@@ -283,6 +367,8 @@ export class Stereo {
     }
     const count = this.visible.length;
     this.get('.st-count').textContent = count + (this.filtering ? ' saved' : count === 1 ? ' song' : ' songs');
+    this.edge=rack?query:labelFor(code??this.visible[0]??this.order[0])[0];
+    this.mechanism.light(this.edge,this.visible);
     this.list.hidden = !count;
     this.list.scrollTop = 0;
     this.get('.st-empty').hidden = !!count;
@@ -290,6 +376,25 @@ export class Stereo {
     this.get('.st-empty p').textContent = pool.length
       ? 'Try a song name or a code like A2.'
       : 'Tap a heart to keep a song here.';
+  }
+  // Physical keys and the full-size strip reader share the same page
+  // and always select through the existing queue and playback rules.
+  key(key:string){
+    if(this.open)return;
+    this.act.wake();
+    const here=this.dial.selection[0];
+    const index=Math.max(0,banks.indexOf(here));
+    const bank=key==='<'||key==='>' ? banks[(index+(key==='>'?1:-1)+banks.length)%banks.length] : key;
+    if(banks.includes(bank)){
+      this.act.click?.(.77);
+      this.dial.browse(bank);
+      return;
+    }
+    const next=pressingFor(here+key);
+    if(!next || !this.order.includes(next))return;
+    this.act.click?.(.91);
+    this.dial.browse('');
+    this.choose(next);
   }
   show(hint?: number) {
     if (this.open) return;
@@ -304,7 +409,9 @@ export class Stereo {
       hint ??= track?.number ?? rideFrom(link)?.songs[0];
       this.build();
     }
-    this.search.value = hint && this.order.includes(hint) ? labelFor(hint) : '';
+    const bank = this.dial.selection;
+    this.search.value = hint && this.order.includes(hint) ? labelFor(hint)
+      : bank.length === 1 && banks.includes(bank) ? bank : '';
     this.options(false);
     this.filtering = false;
     this.last = '';
@@ -320,7 +427,12 @@ export class Stereo {
       this.search.focus({ preventScroll: true });
       if (this.search.value) this.search.select();
     } else this.button('close').focus({ preventScroll: true });
-    if (!this.search.value) this.rows.get(this.p.departure)?.scrollIntoView({ block: 'center' });
+    if (!this.search.value) {
+      const currentBank = labelFor(this.p.departure || this.order[0])[0];
+      const first=pressingFor(currentBank+'1');
+      if(first)this.rows.get(first)?.scrollIntoView({ block: 'start' });
+      this.mechanism.light(currentBank,this.visible);
+    }
   }
   choose(n: number) {
     if (!this.order.includes(n)) return;
@@ -339,6 +451,8 @@ export class Stereo {
   }
   close() {
     if (!this.open) return;
+    this.mechanism.release();
+    this.flick?.cancel();
     this.commitSeek();
     this.liner?.hide();
     this.dial.browse('');
@@ -371,8 +485,9 @@ export class Stereo {
         mute = this.button('mute');
       const waiting = p.paused || p.canReplay || !n || f?.preview;
       this.get('.st-face span').innerHTML = mark(waiting ? 'go' : 'hold');
-      play.title = f?.preview ? 'Retry song' : waiting ? 'Play' : 'Pause';
-      play.setAttribute('aria-label', play.title);
+      const control=f?.preview ? 'Retry song' : waiting ? 'Play' : 'Pause';
+      play.title = control + ' · drag the record to cue';
+      play.setAttribute('aria-label', control);
       play.classList.toggle('st-ready', !!waiting);
       mute.setAttribute('aria-label', this.act.muted() ? 'Unmute' : 'Mute');
       mute.innerHTML = mark(this.act.muted() ? 'quiet' : 'sound');

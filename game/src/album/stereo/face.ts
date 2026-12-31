@@ -8,7 +8,11 @@ const pi = Math.PI,
   turn = 2 * pi,
   cx = 336,
   shoulder = 335;
-const keys = banks + '123456789';
+export const keys = banks + '123456789';
+// The artwork and the three hinged rows use the same registration marks.
+export const titleSlots = Array.from({length:9},(_,i)=>({
+  x: 110 + 152 * (i % 3), y: 464 + 50 * Math.floor(i / 3),
+}));
 export const faceWidth = 672,
   faceHeight = 1060;
 const brass = ['#36211b', '#b57336', '#fae7a9', '#fff7d2', '#8e511e', '#492718', '#e0aa65', '#572715'];
@@ -211,6 +215,11 @@ function cabinet() {
   }
   for (const x of [88, 584]) for (const y of [452, 675]) bolt(g, x, y, 6);
   block(g, 100, 632, 472, 48, 10, '#110f0d');
+  for (const x of [86,586]){
+    block(g,x-15,629,30,44,4,metal(g,x-15,0,30,0,nickel));
+    block(g,x-11,634,22,34,3,'#5a241a');
+    text(g,x,651,x<cx?'‹':'›','bold 28px Georgia,serif','#ffedbd');
+  }
   for (let i = 0; i < keys.length; i++) {
     const x = 114 + i * 23.5;
     block(g, x, 638, 20, 35, 3, metal(g, x, 635, 0, 42, ['#ac875e', '#fff7ce', '#ffdf9e', '#835028']));
@@ -232,8 +241,7 @@ function titles(g: Ink, n: number, bank: string) {
   const row = bankFor(pressingFor(bank + '1') ?? n);
   for (let i = 0; i < 9; i++) {
     const song = row[i],
-      x = 110 + 152 * (i % 3),
-      y = 464 + 50 * Math.floor(i / 3);
+      {x, y} = titleSlots[i];
     const active = song === n,
       record = byNumber.get(song);
     if (active) {
@@ -267,7 +275,7 @@ function titles(g: Ink, n: number, bank: string) {
     text(g, x + 10, 657, key, 'bold 15px monospace', '#411d15');
   }
 }
-function vinyl(g: Ink, n: number, angle: number, progress: number) {
+function vinyl(g: Ink, n: number, angle: number, progress: number, lift: number) {
   g.save();
   g.translate(cx - 6, 290);
   disk(g, 0, 0, 117, metal(g, -23, -117, 10, 234, nickel));
@@ -307,18 +315,23 @@ function vinyl(g: Ink, n: number, angle: number, progress: number) {
   block(g, -152, -26, 50, 43, 6, metal(g, -152, 0, 50, 0, brass));
   block(g, -148, -22, 42, 35, 2, '#132522');
   text(g, -127, -4, labelFor(n), 'bold 26px monospace', '#ffe295');
+  // A fixed pivot and two rigid lengths. The stylus settles at the
+  // run-in, follows a circular arc and lifts at the run-out.
+  g.save();
+  g.translate(125,-34);
+  g.rotate(.54*progress - lift*(.54*progress+.51));
   const arm = new Path2D();
-  const x = 87 - 50 * progress;
-  arm.moveTo(125, -34);
-  arm.lineTo(x + 16, 28);
-  arm.lineTo(x, 42);
-  stroke(g, arm, 15, '#140d0a');
-  stroke(g, arm, 10, '#d49850');
-  stroke(g, arm, 3, '#ffefc1');
-  disk(g, 125, -34, 16, metal(g, 109, -48, 25, 31, nickel));
-  bolt(g, 125, -34, 6);
-  block(g, x - 11, 34, 25, 22, 4, metal(g, x, 34, 0, 24, brass));
-  block(g, x - 9, 49, 17, 7, 2, '#ce3328');
+  arm.moveTo(0,0);
+  arm.lineTo(-22,62);
+  arm.lineTo(-38,76);
+  stroke(g,arm,15,'#140d0a');
+  stroke(g,arm,10,'#d49850');
+  stroke(g,arm,3,'#ffefc1');
+  block(g,-49,68,25,22,4,metal(g,-38,68,0,24,brass));
+  block(g,-47,83,17,7,2,'#ce3328');
+  g.restore();
+  disk(g,125,-34,16,metal(g,109,-48,25,31,nickel));
+  bolt(g,125,-34,6);
   // Reflection in the curved glass in front of the record, clear of the label.
   const reflection = new Path2D(
     'M-147 -4 Q-122 -130 -16 -125 Q-108 -97 -147 -4 M-97 -74 Q-31 -135 59 -103 Q-39 -111 -97 -74',
@@ -335,8 +348,13 @@ export class StereoFace {
   private readonly g = this.canvas.getContext('2d')!;
   private readonly base = cabinet();
   private number = -1;
+  private cueTime?:number;
+  private quiet=false;
+  get still(){return this.quiet}
+  cue(time?:number) { this.cueTime=time; this.tick=-1; }
   private tick = -1;
   private bank = '';
+  get selection(){return this.bank || labelFor(this.number)}
   private changed = false;
   // Changing letters turns the paper strips without restarting the record.
   browse(bank: string) {
@@ -347,9 +365,13 @@ export class StereoFace {
     this.g.drawImage(this.base, 90, 450, 492, 226, 90, 450, 492, 226);
     titles(this.g, this.number, this.bank);
   }
-  paint(frame: AlbumFrame | null, reduced: boolean) {
+  paint(frame: AlbumFrame | null, reduced: boolean, visible = true) {
     const n = frame?.number ?? 0;
-    const tick = reduced ? 0 : Math.floor((frame?.time ?? 0) * 12);
+    this.quiet=reduced;
+    const cue=this.cueTime;
+    const time = cue ?? frame?.time ?? 0;
+    const rate=cue!==undefined || this.canvas.closest?.('dialog[open]') ? 24 : 12;
+    const tick = (reduced || !visible) && cue===undefined ? 0 : Math.floor(time*rate)*(24/rate);
     const paperChanged = this.changed;
     this.changed = false;
     if (n === this.number && tick === this.tick) return paperChanged;
@@ -368,7 +390,10 @@ export class StereoFace {
     g.beginPath();
     g.rect(165, 167, 340, 225);
     g.clip();
-    vinyl(g, n, (tick / 12) * turn * 0.75, reduced ? 0 : (frame?.progress ?? 0));
+    const drop=Math.max(0,1 - Math.min(time, (frame?.duration??0)-time)/.78);
+    const lift=reduced?0:drop*drop*(3-2*drop);
+    vinyl(g, n, (tick / 24) * turn * .75,
+      cue!==undefined && frame?.duration ? cue/frame.duration : reduced ? 0 : (frame?.progress ?? 0), lift);
     g.restore();
     return true;
   }

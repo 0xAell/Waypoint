@@ -38,7 +38,7 @@ export const groups = [
       ['Comma', 'Wipers', 'Cycle the windscreen wipers on city routes'],
       ['Period', 'Demist', 'Switch between demisting and auto ventilation'],
       ['B', 'Inside', 'Hand over, take the wheel or chase luggage'],
-      ['Y', 'Long Aisle', 'Step into the back of the city coach'],
+      ['Y', 'Rear aisle', 'Walk to the back of the bus while March drives'],
       ['L', 'Lights', 'Cabin lamps or camera exposure'],
       ['X', 'Course', 'Pedal coach in Manhattan or switch Free drive courses'],
       ['T', 'Slow motion', 'Parking brake in Manhattan, Free drive or change film stock'],

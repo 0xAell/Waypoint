@@ -8,6 +8,7 @@ import {discContact,type Box} from '../world/colliders'
 import type {Impact} from '../world/impact'
 import type {Duty} from '../manhattan/duty'
 import {elevation} from '../manhattan/line'
+import {platformBounds,platformLevel} from '../album/worlds/platform'
 import {at,crossStreet,halls,local,type Point} from './addresses'
 import {bank,gates} from '../park/chart'
 import {bounds,buildings,streetLevel} from './streets'
@@ -123,6 +124,7 @@ export class Stroll {
     return reachable(this.duty.bus,this.here,this.stepBlocks())
   }
   get place(){
+    if(this.suspended)return this.duty.voyage.performance?.worlds.name??'Platform'
     if(this.room)return this.room.entry.name
     const n=crossStreet(this.z)
     if(this.x<-11&&n>59){
@@ -256,6 +258,7 @@ export class Stroll {
     }
   }
   private outdoor(x:number,z:number,range:number){
+    if(this.suspended)return []
     const blocks:Box[]=[...this.pavement.near(x,z,range)].filter(p=>!(this.log.damage(p.entry.id)&p.bit))
     for(const p of this.customers.near(x,z,range)){
       if(distance(p,{x,z})<range+.58&&this.customers.present(p,this.duty.bus))blocks.push(p)
@@ -275,13 +278,21 @@ export class Stroll {
     if(cars)for(const c of cars)if(distance(c,this.busDoor)<2.16+vehicleReach)blocks.push(vehicle(c))
     return blocks
   }
-  start(){
-    if(this.active||this.suspended)return this.active
+  // Both the door interlock and the first footstep check the landing.
+  // A passing vehicle can occupy a clear spot as the leaves are opening.
+  landing(){
     const b=this.duty.bus
     const threshold=b.toWorld(b.hx,0,stepWell)
     this.busDoor.x=threshold.x;this.busDoor.z=threshold.z
     this.streetCount=-1
-    const step=landing(b,this.stepBlocks())
+    return landing(b,this.stepBlocks())
+  }
+  start(){
+    // Only the album route has the regular walkable pavement under a
+    // replacement landscape. The flood and other diversions still wait.
+    if(this.active || (this.suspended && !this.duty.voyage?.performance?.worlds.substituted))return this.active
+    const b=this.duty.bus
+    const step=this.landing()
     if(!step){
       this.duty.notice('Front steps blocked · move the bus to a clear curb')
       return false
@@ -322,6 +333,7 @@ export class Stroll {
     this.display.sync(this.rooms,this.here,this.log,this.duty.district.sky?.night??0,this.compact,this.room,true)
   }
   private stream(){
+    if(this.suspended)return
     if(distance(this.here,this.last)<.62)return
     this.last.x=this.x;this.last.z=this.z
     const radius=this.compact?9:14
@@ -357,6 +369,7 @@ export class Stroll {
     return best
   }
   private level(){
+    if(this.suspended)return platformLevel(this.x,this.z)
     if(this.room)return this.room.entry.y
     const floor=streetLevel(this.x,this.z)
     const r=this.nearDoor()
@@ -441,6 +454,7 @@ export class Stroll {
       }
       if(depth<.001){resolved=true;break}
     }
+    if(this.suspended)platformBounds(this.here)
     this.here.x=clamp(this.x,bounds.west,bounds.east)
     this.here.z=clamp(this.z,bounds.north,bounds.south)
     return resolved
@@ -553,7 +567,7 @@ export class Stroll {
     return [dx*k,dz*k]
   }
   step(dt:number,controls:Stride={},reduced=false,small=false){
-    if(!this.active||this.suspended||!(dt>0))return
+    if(!this.active||!(dt>0))return
     dt=Math.min(.05,dt)
     this.reduced=reduced
     if(reduced||this.hideHands?.())this.hands.clear()
@@ -593,8 +607,10 @@ export class Stroll {
       back.chess.gaze(back.eye,this.y+back.height,this.heading,this.tilt,!!this.hideHands?.())
       if(back.chess.tick(dt,reduced))this.cue?.('wood',.41)
     }
-    this.display.advance(dt,reduced)
-    this.display.update(dt,this.here,reduced,this.duty.district.sky?.night,this.y+1.636+this.lean.y)
+    if(!this.suspended){
+      this.display.advance(dt,reduced)
+      this.display.update(dt,this.here,reduced,this.duty.district.sky?.night,this.y+1.636+this.lean.y)
+    }
     if(!this.auto)this.trail.remember(this.here)
     this.rise+=clamp(damp(this.rise,this.level(),21,dt)-this.rise,-dt*4.76,dt*4.76)
     this.strength=reduced?0:damp(this.strength,Math.min(1,span/(1.7*dt)),10,dt)
@@ -610,7 +626,7 @@ export class Stroll {
         const curb=streetLevel(this.x,this.z)-elevation(this.z)
         surface=curb>.106||curb<-.063?'snow':'water'
       }
-      this.display.footfall(this.here,this.heading,surface,this.room)
+      if(!this.suspended)this.display.footfall(this.here,this.heading,surface,this.room)
       this.cue?.(surface,(controls.run?.73:.49)*(surface==='cloth'?.634:surface==='snow'?.82:1))
     }
   }
@@ -887,6 +903,7 @@ export class Stroll {
     cam.rotation.set(this.tilt,this.heading,.006*bob*Math.sin(this.walkCycle*.5),'YXZ')
     cam.updateProjectionMatrix()
     cam.updateMatrixWorld(true)
+    if(this.suspended)return
     this.hands.restore()
     this.display.frame(cam,this.room)
     if(this.hideHands?.()){this.hands.clear();this.rest?.chess?.hide()}

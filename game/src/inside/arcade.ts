@@ -4,14 +4,13 @@ import { Rng, smooth } from '../core/math';
 import { sweep, moulding } from '../core/sweep';
 import { carpet } from '../bus/runner';
 import { Paint, type XYZ, PI, half, ink, curve, brass } from './art';
-import { aisleX, boardingEdge } from './layout';
+import { aisleX, bendStart, harbourEnd, boardingEdge } from './layout';
 
 // Flat maroon aisle on a transit coach. As the passage bends, the seam
 // lines in the luggage racks become shop cornices, the cross-beams curve
 // up into ribs and the ribbed floor turns to oiled planks.
-export const bendStart = 15.14;
-const harbourEnd = 8.04,
-  pine = '#154954',
+export { bendStart };
+const pine = '#154954',
   peach = '#d38c51',
   frame = '#683a2a',
   dark = '#3b2422',
@@ -78,12 +77,16 @@ function wood() {
       c.fillRect(rng.next() * w, rng.next() * h, rng.range(0.41, 1.666), rng.range(0.85, 4.2));
     }
   });
-  map.wrapT = T.RepeatWrapping;
+  map.wrapS = map.wrapT = T.RepeatWrapping;
   return new T.MeshStandardMaterial({ map, roughness: 0.608, vertexColors: true });
 }
 
-function oak(p: Paint, coach: Paint) {
+function oak(p: Paint, coach?: Paint) {
+  const radius = coach ? width : (z: number) => width(z) - .143 * smooth(bendStart - 1.14, bendStart, z);
   const base = harbourEnd - 0.018;
+  // Extend the existing planks beneath the selector. Keep the UVs in
+  // metres so the side well does not stretch the grain across the bend.
+  const apron = coach ? 0 : .59;
   const floor = sweep(
     base,
     bendStart + 0.019,
@@ -91,7 +94,7 @@ function oak(p: Paint, coach: Paint) {
     (z) => {
       const x = aisleX(z);
       return [
-        [x - 1.55, 0.003, 0, 0.58],
+        [x - 1.55 - apron, 0.003, -apron / 3.11, 0.58],
         [x - 0.89, 0.003, 0.213, 0.79],
         [x - 0.63, 0.003, 0.297],
         [x + 0.63, 0.003, 0.703],
@@ -106,25 +109,25 @@ function oak(p: Paint, coach: Paint) {
   m.name = 'Quarter sawn workshop floor';
   p.group.add(m);
   moulding(p.b, base, bendStart, 46, (z) => [aisleX(z), -0.053, 3.11, 0.101], dark);
-  carpet(coach.group, base, boardingEdge + 0.022, aisleX, width, 0.013);
+  carpet((coach ?? p).group, base, coach ? boardingEdge + .022 : bendStart + .012, aisleX, radius, .013);
   for (const d of [-1, 1]) {
-    moulding(p.b, base, bendStart, 64, (z) => [aisleX(z) + d * (width(z) + 0.021), 0.009, 0.016, 0.013], peach);
+    moulding(p.b, base, bendStart, 64, (z) => [aisleX(z) + d * (radius(z) + 0.021), 0.009, 0.016, 0.013], peach);
     for (const u of [0, 1]) {
       moulding(
         p.b,
         base,
         bendStart,
         64,
-        (z) => [aisleX(z) + d * (width(z) + 0.036 + u * 0.016), 0.006, 0.005, 0.004],
+        (z) => [aisleX(z) + d * (radius(z) + 0.036 + u * 0.016), 0.006, 0.005, 0.004],
         u ? brass : dark,
       );
     }
   }
-  for (const z of [base, bendStart, boardingEdge]) {
-    const threshold = z === boardingEdge ? coach.b : p.b;
-    threshold.box(width(z) * 2 + 0.035, 0.013, 0.043, '#c38b4c', [aisleX(z), 0.017, z]);
+  for (const z of coach ? [base, bendStart, boardingEdge] : [base, bendStart]) {
+    const threshold = z === boardingEdge && coach ? coach.b : p.b;
+    threshold.box(radius(z) * 2 + 0.035, 0.013, 0.043, '#c38b4c', [aisleX(z), 0.017, z]);
     for (let j = -1; j <= 1; j++)
-      threshold.cyl(0.008, 0.007, 0.006, '#514336', [aisleX(z) + j * width(z) * 0.908, 0.024, z], undefined, 7);
+      threshold.cyl(0.008, 0.007, 0.006, '#514336', [aisleX(z) + j * radius(z) * 0.908, 0.024, z], undefined, 7);
   }
 }
 function pendant(p: Paint, z: number) {
@@ -173,7 +176,7 @@ function pendant(p: Paint, z: number) {
   l.cyl(0.025, 0.019, 0.014, '#fff3d3', [x, y - 0.166, z], undefined, 10, 2.2);
 }
 
-function vault(p: Paint) {
+function vault(p: Paint, booth: boolean) {
   const { b, l } = p;
   const start = harbourEnd - 0.04,
     end = bendStart + 0.017;
@@ -190,7 +193,35 @@ function vault(p: Paint) {
   for (const d of [-1, 1]) {
     // The curved returns have a single, unbroken top, with panels at
     // intervals below. The handrail never crosses a service counter.
-    moulding(b, start, end, 48, (z) => [aisleX(z) + d * 1.396, 1.235, 0.118, 2.47], d < 0 ? '#274747' : '#563328');
+    // Recess the selector into the first two bays of the tea counter.
+    // The ledge wraps behind the cabinet. No shelf or rail cuts its glass.
+    const cut = (z: number) => booth && d < 0 ? .65 * smooth(12.92, 13.44, z) * smooth(15.07, 14.74, z) : 0;
+    moulding(b, start, end, 96, (z) => [aisleX(z) + d * (1.396 + cut(z)), 1.235, .118, 2.47], d < 0 ? '#274747' : '#563328');
+    if (booth && d < 0) {
+      // Ebonised casework with a continuous brass string, matching
+      // the lending desk. The vertical stiles turn with the recess.
+      const wall = (z: number) => aisleX(z) - 1.337 - cut(z);
+      for (const h of [-.045, 2.174]) {
+        moulding(b, 12.92, 15.07, 36, z => [aisleX(z)-1.56, h, 1.03, .074], frame);
+      }
+      for (const [y, h, w, colour] of [
+        [.081,.162,.115,dark], [.162,.021,.128,walnut], [.179,.013,.119,brass],
+        [.515,.658,.062,'#542e27'], [.832,.046,.115,dark], [.86,.024,.136,peach],
+        [.888,.043,.129,frame], [.913,.01,.141,brass], [1.977,.022,.077,brass],
+        [2.045,.129,.114,dark], [2.109,.023,.15,peach],
+      ] as const) {
+        moulding(b, 12.9, 15.108, 42, z => [wall(z),y,w,h], colour);
+      }
+      for (const z of [13.035,13.275,13.702,14.149,14.595,14.845,14.981]) {
+        const yaw = Math.atan2(wall(z+.01)-wall(z-.01), .02);
+        const x = wall(z)+.044;
+        b.box(.089,1.076,.054,dark,[x,1.438,z],[0,yaw,0]);
+        b.box(.084,.65,.068,walnut,[x,.499,z],[0,yaw,0]);
+        for (const y of [.227,.768,.95,1.927]) {
+          b.ball(.009,brass,[x+.044*Math.cos(yaw),y,z-.044*Math.sin(yaw)],undefined,6);
+        }
+      }
+    }
     for (const [h, w, q, c] of [
       [0.023, 0.257, 0.306, dark],
       [0.14, 0.174, 0.192, walnut],
@@ -231,6 +262,7 @@ function vault(p: Paint) {
       const z = start + ((end - start) * k) / 8,
         x = aisleX(z) + d * 1.297,
         h = arch(z, 1.294);
+      if (cut(z) > .15) continue;
       b.box(0.097, h, 0.077, frame, [x, h * 0.5, z]);
       b.box(0.106, 0.043, 0.096, peach, [x, h - 0.363, z]);
       if (k < 1 || k > 7) continue;
@@ -282,7 +314,7 @@ function vault(p: Paint) {
     }
   }
 }
-export function gallery(p: Paint, coach: Paint) {
+export function gallery(p: Paint, coach?: Paint) {
   oak(p, coach);
-  vault(p);
+  vault(p, !coach);
 }

@@ -36,6 +36,7 @@ const cinema = new Set([
   'after-dark/index.html',
   'after-dark/study.js',
   'after-dark/lamps.mp4',
+  'one-walk.mp4',
 ]);
 const delivery =
   /^(?:Records|recordings|captions|night-library|Waypoint Private|Play\.html|Guide\.html|Home(?:\.review)?\.html|Cinema\.html|Programme\.pdf)$/i;

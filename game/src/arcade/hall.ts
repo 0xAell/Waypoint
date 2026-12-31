@@ -1,21 +1,28 @@
 import * as T from 'three';
+import type { Panel } from '../album/stereo/panel';
 import { runningOrder } from '../album/sequence';
 import { openingTrack } from '../waypoint/welcome';
-import { ArcadeLine, span } from './itinerary';
-import { entranceZ, cabinetX, cabinetYaw, cabinetZ } from './entrance';
-import { landing } from './landing';
+import { ArcadeLine } from './itinerary';
+import { origin } from './course';
+import { cabinetX, cabinetYaw, cabinetZ } from './entrance';
+import { buildBend } from './bend';
+import { terminus } from './station';
+import { Drawers } from './drawers';
 import { Heights } from './sky';
 import { Bays } from './posters';
 
-// The arcade starts four metres before its first print. Both the aisle
+// The original coach bend leads to the first print. Both the aisle
 // camera and the walker use this coordinate system, including the lamps,
 // turntable and the moving sky. There is no second set of exhibits.
 export class Boardwalk {
   readonly scene = new T.Scene();
   readonly sky = new Heights(this.scene);
   readonly bays = new Bays(this.scene);
-  private readonly coach=landing();
+  private readonly coach=buildBend();
+  readonly clock=terminus();
+  readonly drawers=new Drawers();
   constructor(){
+    this.coach.add(this.clock.root,this.drawers.root);
     this.scene.add(this.coach);
   }
   private route?: ArcadeLine;
@@ -25,7 +32,9 @@ export class Boardwalk {
   private readonly point = new T.Vector2();
   private readonly origin = new T.Vector3();
 
-  install(machine: T.Group) {
+  panel?:Panel;
+  install(machine: T.Group,panel?:Panel) {
+    this.panel=panel;
     this.pin?.removeFromParent();
     this.pin = machine;
     this.scene.add(machine);
@@ -37,6 +46,7 @@ export class Boardwalk {
     if (this.pin !== machine) return;
     machine.removeFromParent();
     this.pin = undefined;
+    this.panel=undefined;
   }
   // The first print follows the jukebox until a player sets foot on
   // the walk. Thereafter every destination keeps its address on return.
@@ -57,10 +67,11 @@ export class Boardwalk {
     // The walk recentres every twelve metres, but the jukebox has exactly
     // one address, at the bus. It never loops with the sets of prints.
     this.coach.visible = Math.abs(centre) <= 4;
-    this.coach.position.z=entranceZ+centre*span;
+    const shift = origin(centre);
+    this.coach.position.z=shift;
     unit.visible = Math.abs(centre) <= 2;
     if (unit.visible) {
-      this.origin.set(cabinetX, 0.012, cabinetZ + centre * span);
+      this.origin.set(cabinetX, 0.012, cabinetZ + shift);
       unit.position.copy(this.origin);
       unit.rotation.y = cabinetYaw;
       unit.updateMatrixWorld(true);

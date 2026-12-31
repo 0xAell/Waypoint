@@ -207,3 +207,11 @@
   box-shadow: none;
 }
 .story[data-phase=walk] .arc-ride ~ .near .btn kbd { color: inherit; }
+
+.story .arc-ride [data-do=arc-menu]:not(:focus-visible,:hover,[aria-expanded=true]) {opacity:.47}
+@media (hover:hover) and (pointer:fine) {
+  .story .arc-ride [data-do=arc-menu]:not(:focus-visible,:hover,[aria-expanded=true]) {
+    animation:walk-quietly .6s 2.6s both;
+  }
+  @keyframes walk-quietly {from {opacity:.57} to {opacity:0}}
+}
