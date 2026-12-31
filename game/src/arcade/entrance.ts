@@ -18,7 +18,7 @@ export const tangent = (z: number) => Math.atan2(centreX(z + .01) - centreX(z - 
 // after the last pot and both sides of the wooden door lining are clear.
 export function laneWidth(z: number) {
   const at = entranceZ - z;
-  const coach = .105 * (1 - smooth(-.62, .09, at));
+  const coach = .105 * (1 - smooth(-.26, .14, at));
   return coach + .155 + .047 * smooth(.15, .68, at) + .155 * smooth(1.64, 2.42, at)
     + .33 * smooth(5.43, 6.44, at) + .843 * smooth(7.16, 9.1, at);
 }

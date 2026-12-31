@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { Walker } from '../inside/quays';
 import { clamp, damp, smooth, wrapAngle } from '../core/math';
-import { aisleLens, bob, type Stride } from '../core/stride.ts';
+import { aisleLens, aislePace, bob, type Stride } from '../core/stride.ts';
 import type { Input } from '../core/input';
 import type { Sound } from '../core/audio';
 import type { AlbumFrame } from '../album/types';
@@ -291,7 +291,7 @@ export class LanternArcade {
     this.elapsed+=dt;
     const start=this.start;
     const blend=start?smooth(0,1.5,this.elapsed):1;
-    const a=wrapAngle(this.input.lookX-this.pan), tilt=clamp(-this.input.lookY,-1.31,1.17);
+    const a=wrapAngle(this.input.lookX-this.pan), tilt=clamp(-this.input.lookY,-1.21,1.26);
     // A guided U-turn takes a step. Do not apply a pointer-sized lag
     // coefficient to a half-circle commanded by a button in one frame.
     const turn=a*(reduced?1:1-Math.exp(-12*dt));
@@ -305,21 +305,25 @@ export class LanternArcade {
     const oriented=!!start?.stride||this.input.dragging||Math.abs(this.input.lookX-(start?wrapAngle(start.yaw):0))>.012;
     const forward=travel*c-steer*s, right=-steer*c-(oriented?travel*s:0);
     const distance=t.metres+entranceZ;
-    const pace=.41+.32*smooth(.4,3,distance)+(this.input.running?.21:0);
+    const pace=aislePace(this.input.running,travel,steer,smooth(.4,3,distance));
     if(this.headingBack && this.input.dragging && Math.cos(this.input.lookX)>.1){
       this.headingBack=false;this.goal=undefined;
     }
     const hurry=.48+.39*smooth(7,12,distance);
-    const guide=this.headingBack?-hurry*smooth(.1,.9,-c):forward*pace;
+    const guide=this.headingBack?-hurry*smooth(.1,.9,-c):forward*pace/3.95;
     if(this.headingBack || travel || steer)t.stop();
-    const {moved}=t.advance(dt,approach??guide,sit?0:right*pace,true,this.headingBack||!!sit);
+    const lastSide=t.side;
+    const {moved}=t.advance(dt,approach??guide,sit?0:right*pace/2.6,true,this.headingBack||!!sit);
     const here=t.metres+entranceZ;
     const lateral=sit ? T.MathUtils.lerp(t.side,sit.seatX,sit.across) : t.side;
     const promenade = t.metres > 0 ? gallery(t.metres,lateral) : undefined;
     const centre = gallery(t.metres);
     p.x=promenade ? arcadeX+promenade.x : pathX(-t.metres,lateral);
     p.z=(promenade?.z ?? centre.z)+this.shift;
-    p.vz=-t.speed;p.vx=t.lateral;
+    p.vz=-t.speed;
+    // The bookcase is solid. Pushing against it contributes no stride,
+    // sound, bob or carry-over when backing up onto the coach.
+    p.vx=dt?(t.side-lastSide)/dt:t.lateral;
     if(p.speed>.01)p.pace(Math.hypot(t.speed*dt,p.vx*dt));
     this.hall.locate(t.bay);
     this.hall.drawers.step(dt,p.x,-t.metres,reduced);
@@ -347,7 +351,7 @@ export class LanternArcade {
     cam.updateMatrixWorld(true);
     if(dt>0&&here<-.44&&moved<0&&t.bay===0) {
       return {x:t.side,y:cam.position.y,z:-t.metres,yaw:this.pan,pitch:this.pitch,roll:0,fov:cam.fov,
-        stride:{along:t.speed,across:t.lateral,metres:p.stride,heel:p.phase%1},
+        stride:{along:t.speed,across:p.vx,metres:p.stride,heel:p.phase%1},
         goal:this.headingBack?this.goal:undefined};
     }
   }

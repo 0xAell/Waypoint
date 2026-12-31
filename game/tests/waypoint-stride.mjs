@@ -60,6 +60,29 @@ await shift(async page=>{
   assert(upper.pitch>out.pitch+.26,'A held look must follow the pointer onto the landing');
   await page.mouse.up();
   assert.equal(upper.role,aboard.role);
+  // Cross at speed and hard against both edges, including backing up.
+  // Using the ordinary walk alone masks a hard endpoint on the spring.
+  const crossAt = async (keys,want,rear) => {
+    for(const key of keys)await page.keyboard.down(key);
+    const tr=await frames(Math.ceil(75/want)+44);
+    for(const key of keys)await page.keyboard.up(key);
+    const j=tr.findIndex(e=>e.rear===rear);
+    assert(j>=6&&j<tr.length-5,'No handover for '+keys.join('+')+' at frame '+j);
+    const steps=tr.slice(j-4,j+6).map((p,i)=>{
+      const a=tr[j-5+i];
+      return {v:(p.z-a.z)*60*(rear?-1:1), x:Math.abs(p.x-a.x)*60};
+    });
+    console.log(keys.join('+'),steps.map(s=>+s.v.toFixed(2)),Math.max(...steps.map(s=>s.x)));
+    assert(steps.every(s=>s.v>want*.87&&s.v<want*1.13),'Velocity step at '+keys.join('+'));
+    assert(steps.every(s=>s.x<1.25),'Sideways kick at '+keys.join('+'));
+    await frames(19);
+  };
+  await crossAt(['s'],1.61,false);
+  await crossAt(['Shift','w'],2.52,true);
+  await crossAt(['Shift','s'],2.52,false);
+  await crossAt(['w','a'],1.14,true);
+  await crossAt(['s','d'],1.14,false);
+  await crossAt(['w','d'],1.14,true);
   await page.keyboard.down('w');
   const bend=await frames(227);
   await page.keyboard.up('w');

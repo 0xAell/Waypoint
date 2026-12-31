@@ -1,6 +1,6 @@
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from 'three';
 import type { Duty } from './duty';
-import { aisleLens, bob, type Stride } from '../core/stride.ts';
+import { aisleLens, aislePace, bob, type Stride } from '../core/stride.ts';
 import type { Input } from '../core/input';
 import type { Sound } from '../core/audio';
 import type { Seat } from '../bus/model';
@@ -544,12 +544,15 @@ export class Foot {
     }
     const prior = this.standing;
     if (!this.seated && !this.path) {
-      const stride = (dt * (run ? 2.52 : 1.61)) / Math.max(1, Math.hypot(f, right));
+      const stride = dt * aislePace(run, f, right);
       if (r.exitRequested) {
         this.standing = approach(this.standing, bay, dt * 2.3);
         this.lane = approach(this.lane, 0.131, dt * 0.73);
       } else {
-        this.standing = clamp(this.standing + stride * (-f * cos - right * sin), -3.88, 4.53);
+        // Leave room for the follow spring beyond the 4.416 m handover.
+        // A running eye trails its target by up to 17 cm here.
+        const stop = this.d.voyage.performance ? 4.67 : 4.53;
+        this.standing = clamp(this.standing + stride * (-f * cos - right * sin), -3.88, stop);
         const entry = 1 - smooth(-3.83, -3.365, this.standing);
         const centre = 0.065 + 0.105 * (smooth(2.12, 2.59, this.standing) - smooth(3.45, 3.96, this.standing));
         const rear = this.d.voyage.performance ? smooth(3.68, 4.23, this.standing) : 0;
@@ -585,7 +588,7 @@ export class Foot {
     if (this.aisleView && !reduced && !target) {
       // Taking over the walk can happen while still halfway across a row.
       const gap = Math.hypot(x - this.x, z - this.z, deck - .39 * lift - this.height);
-      if (gap > 0) k = Math.min(k, dt * 2.42 / gap);
+      if (gap > 0) k = Math.min(k, dt * (run ? 2.65 : 2.42) / gap);
     }
     this.lift += (lift - this.lift) * k;
     const lastX = this.x, lastZ = this.z;

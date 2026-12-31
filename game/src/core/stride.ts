@@ -10,6 +10,11 @@ export interface Stride {
   heel: number;
 }
 
+// The same requested foot speed applies whatever the input device. Two
+// held arrow keys should not buy a longer stride than a full stick tilt.
+export const aislePace = (run: boolean, ahead: number, sideways: number, space = 0) =>
+  lerp(run ? 2.52 : 1.61, run ? 3.71 : 2.88, space) / Math.max(1, Math.hypot(ahead, sideways));
+
 export const bob = (distance: number, speed: number) =>
   Math.sin(distance * 5.1) * .012 * Math.min(1, speed * .64);
 
