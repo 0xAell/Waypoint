@@ -380,7 +380,7 @@ export class Foot {
   private startStep() {
     const body = this.d.model.body;
     body.updateWorldMatrix(true, false);
-    this.steps.begin(this, this.walk, body.matrixWorld);
+    this.steps.begin(this, this.walk, body.matrixWorld, this.path > 0);
   }
   private board(input: Input) {
     if (this.path || !this.walk.canBoard || !this.d.relief.board()) return;
@@ -418,8 +418,7 @@ export class Foot {
           w.home();
         }
       } else if (key === 'reset' || key === 'bags') {
-        if (w.canBoard) d.notice('The front door is open', 1.5);
-        else w.home();
+        if (!this.path) w.home();
       } else if (key === 'remind') {
         if (!w.strike()) d.notice('Look closer at a window or object', 1.5);
       } else if (key === 'doors' || key === 'enter') {

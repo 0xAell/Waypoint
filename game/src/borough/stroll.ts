@@ -549,10 +549,11 @@ export class Stroll {
     }
     if(this.auto&&this.canBoard){
       const turn=wrapAngle(Math.atan2(this.x-this.busDoor.x,this.z-this.busDoor.z)-this.heading)
-      this.heading=wrapAngle(this.heading+clamp(turn,-dt*4.75,dt*4.75))
+      const delta=this.reduced?turn:clamp(turn*(1-Math.exp(-dt*9)),-dt*3.5,dt*3.5)
+      this.heading=wrapAngle(this.heading+delta)
       this.tilt=damp(this.tilt,-.079,7,dt)
-      if(Math.abs(turn)<.153){
-        this.cancel();this.duty.notice('The coach is waiting')
+      if(Math.abs(turn-delta)<.037){
+        this.cancel();this.duty.notice('The coach is waiting',1.6,'courtesy')
       }
       return [0,0]
     }

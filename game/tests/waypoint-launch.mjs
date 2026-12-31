@@ -335,7 +335,7 @@ try {
     if(street){
       // No developer clock or state changes. Walk a few paces away, then
       // return to the step and take the wheel using only public controls.
-      const role=(name,timeout=15000)=>page.waitForSelector('.night-rail[data-role='+name+']',{state:'attached',timeout});
+      const role=(name,timeout=15000)=>page.waitForSelector('.night-rail[data-role='+name+']:not([data-on-steps])',{state:'attached',timeout});
       const hold=async(key,ms)=>{
         await page.keyboard.down(key);
         try{await page.waitForTimeout(ms)}finally{await page.keyboard.up(key)}
@@ -356,7 +356,6 @@ try {
       await page.waitForTimeout(5900);
       await page.keyboard.press('e');
       await role('foot');
-      await page.waitForTimeout(1550);
       await shot('back-on');
       await page.keyboard.press('b');
       await role('drive');

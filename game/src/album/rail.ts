@@ -366,6 +366,7 @@ export class AlbumRail {
       this.dim = dim;
     }
     const role = outside ? 'street' : seated ? 'seat' : d.relief.operating ? 'foot' : 'drive';
+    n.toggleAttribute('data-on-steps', d.foot.crossingStep);
     if (this.mode !== role) {
       this.mode = role;
       this.stow();

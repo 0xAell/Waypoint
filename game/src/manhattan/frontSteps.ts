@@ -15,6 +15,8 @@ export class FrontSteps {
   );
   private readonly bearing = new Vector3();
   private arc = 0;
+  private pivot = 0;
+  private travel = 1;
   private incline = 0;
   private beat = 0;
   private count = 0;
@@ -33,7 +35,7 @@ export class FrontSteps {
     this.route.points[3].set(walk.x, walk.y + 1.636, walk.z);
   }
 
-  begin(inside: Pose, walk: Pose, body: Matrix4) {
+  begin(inside: Pose, walk: Pose, body: Matrix4, leaving: boolean) {
     const { x, y, z, yaw, pitch } = inside;
     this.locate(this.bearing.set(x, y, z), body, y);
     this.land(walk);
@@ -46,21 +48,45 @@ export class FrontSteps {
       .transformDirection(body);
     // Choose the half-circle only once. Re-evaluating the shortest arc
     // as the player pans could reverse the turn midway through the door.
-    this.arc = wrapAngle(walk.yaw - Math.atan2(-aim.x, -aim.z));
+    const inCab = Math.atan2(-aim.x, -aim.z);
+    this.arc = wrapAngle(walk.yaw - inCab);
+    this.pivot = 0;
+    if (!leaving) {
+      // Look at the opening before taking the first step. Choose the
+      // actual free landing, including a door offset round a lamppost.
+      const [, , frame, spot] = this.route.points;
+      const door = Math.atan2(spot.x - frame.x, spot.z - frame.z);
+      this.arc = wrapAngle(door - inCab);
+      this.pivot = wrapAngle(walk.yaw - door);
+      // With the bus exactly behind you, turn past its long side.
+      if (this.pivot < -Math.PI + 0.055) this.pivot += 2 * Math.PI;
+    }
     this.incline = walk.pitch - Math.asin(clamp(aim.y, -1, 1));
     this.beat = 0;
     this.count = Math.max(3, Math.round(length / 0.616));
-    this.duration = Math.max(1.04, length / 2.02, Math.abs(this.arc) / 1.89);
+    this.travel = Math.max(1.04, length / 2.02, Math.abs(this.arc) / 1.89);
+    this.duration = this.travel + Math.max(0, Math.abs(this.pivot) * 0.424 - this.travel * 0.27);
   }
 
   // Positive path is alighting. At zero the destination owns the eye.
+  private distanceTime(path: number) {
+    return path > 0 ? 1 - path : Math.min(1, (-path * this.duration) / this.travel);
+  }
+
   private weight(path: number) {
-    return path > 0 ? smooth(0.02, 0.88, 1 - path) - 1 : smooth(0.04, 0.96, -path);
+    return path > 0 ? smooth(0.02, 0.88, 1 - path) - 1 : smooth(0.04, 0.96, this.distanceTime(path));
+  }
+
+  private bearingToDoor(path: number) {
+    if (path > 0) return this.arc * this.weight(path);
+    const remaining = -path * this.duration;
+    const entry = this.pivot * smooth(0.73 * this.travel, this.duration, remaining);
+    return entry + this.arc * smooth(0.043, 0.862, this.distanceTime(path));
   }
 
   turn(path: number) {
-    const offset = this.weight(path) * this.arc;
-    this.arc = 0;
+    const offset = this.bearingToDoor(path);
+    this.arc = this.pivot = 0;
     return offset;
   }
 
@@ -75,7 +101,8 @@ export class FrontSteps {
   }
 
   tread(path: number) {
-    const next = Math.floor(this.count * this.progress(1 - Math.abs(path)) + 0.23);
+    const t = this.distanceTime(path);
+    const next = Math.floor(this.count * this.progress(path > 0 ? t : 1 - t) + 0.23);
     if (next === this.beat) return;
     this.beat = next;
     const index = path > 0 ? next : this.count + 1 - next;
@@ -84,7 +111,7 @@ export class FrontSteps {
 
   view(path: number, body: Matrix4, walk: Pose, inside: Pose, eye: Vector3, target: Vector3) {
     const leaving = path > 0;
-    const t = leaving ? 1 - path : -path;
+    const t = this.distanceTime(path);
     const u = this.progress(t);
     // Update the four control points, retaining the distance table sampled
     // on the first tick. A bus at rest moves by millimetres on its springs.
@@ -93,7 +120,7 @@ export class FrontSteps {
     target.sub(eye).normalize();
     const heading = leaving ? walk.yaw : Math.atan2(-target.x, -target.z);
     const pitch = leaving ? walk.pitch : Math.asin(clamp(target.y, -1, 1));
-    const yaw = heading + this.arc * this.weight(path);
+    const yaw = heading + this.bearingToDoor(path);
     const tilt = pitch + this.incline * this.weight(path) - 0.102 * Math.sin(t * Math.PI);
     const c = Math.cos(tilt);
     this.route.getPointAt(u, eye);
