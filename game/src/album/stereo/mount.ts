@@ -123,7 +123,7 @@ export class RearAisle {
   }
   get ready(){return this.showing&&this.back>.97}
   advance(dt:number, aboard:boolean, freeze:boolean, clock:number) {
-    this.hall?.clock.set(clock);
+    this.hall?.setTime(clock);
     if(!aboard){this.dismiss();return}
     if(!this.showing||freeze)return;
     if(this.direction>0 && this.back<1) {

@@ -4,7 +4,7 @@ import { Paint, PI, gold, blur } from '../inside/art';
 import { balloon } from './air';
 import { nightPlate } from './moon';
 import { NightMail } from './mail';
-import { rooftops } from './skyline';
+import { rooftops, DistrictTime, type Spindle } from './skyline';
 import { Whale } from '../inside/pod';
 import { wrap, span } from './itinerary';
 import { arcadeX, centreX, entranceZ } from './entrance';
@@ -102,9 +102,9 @@ function sky() {
   return dome;
 }
 
-function island(seed:number) {
+function island(seed:number,stations:Spindle[]) {
   const p=new Paint(),b=p.b,l=p.l,r=new Rng(seed);
-  rooftops(p, seed);
+  rooftops(p,seed,stations);
   const stone=['#353345','#2d2d42','#242035','#403548','#53445e'];
   const glow=['#fbc680','#ffa772','#ffedb1','#ffb78f','#95ded6'];
   for(const d of [-1,1]) {
@@ -152,7 +152,9 @@ export class Heights {
   private inside=new T.PointLight('#ffd291',10.8,9,1.46);
   private horizon=new T.FogExp2('#614e66',.045);
   private mail=new NightMail();
-  private roots=[island(1),island(2),island(3),island(4),island(5)];
+  private stations:Spindle[]=[];
+  private roots=[1,2,3,4,5].map(i=>island(i,this.stations));
+  readonly dials=new DistrictTime(this.stations);
   private pod=[new Whale(1,true),new Whale(2,true)];
   private craft=[balloon(0),balloon(1),balloon(2)];
   private dust:T.Points<T.BufferGeometry,T.PointsMaterial>;
@@ -165,7 +167,7 @@ export class Heights {
     this.rim.position.set(-6.7,3.18,-5.65);
     scene.fog=this.horizon;
     for(const root of this.roots)root.add(this.mail.bridge.clone());
-    scene.add(this.mail.root);
+    scene.add(this.mail.root,this.dials.hours,this.dials.minutes);
     scene.add(this.dome,this.sun,this.shade,this.rim,this.inside,...this.roots,...this.craft,...this.pod.map(w=>w.root));
     const cloud=new T.BufferGeometry();
     const pos=new Float32Array(570*3);
@@ -220,6 +222,7 @@ export class Heights {
       const u=wrap(j*24+run+60,120)-60;
       this.roots[j].position.set(block,0,here+u);
     }
+    this.dials.place();
     // The air lanes are fixed to the masonry. Walking (or moving the
     // floating origin) can't propel anything through the night sky.
     for(let j=0;j<this.pod.length;j++){

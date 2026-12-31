@@ -29,6 +29,10 @@ export class Boardwalk {
     this.coach.add(this.clock.root,this.drawers.root,this.service.root);
     this.scene.add(this.coach);
   }
+  setTime(time:number){
+    this.clock.set(time);
+    this.sky.dials.time=time;
+  }
   private route?: ArcadeLine;
   private visited = false;
   private pin?: T.Group;
