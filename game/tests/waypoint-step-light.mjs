@@ -1,7 +1,7 @@
 // At the open step, the brass call post itself shows the state. A
 // second push withdraws the request without sending a passenger ashore.
 import assert from 'node:assert/strict';
-import { shift } from './through-harness.mjs';
+import { clearStep, shift } from './through-harness.mjs';
 
 await shift(async page=>{
   const step=t=>page.evaluate(t=>{waypoint.run(t);waypoint.draw()},t);
@@ -34,7 +34,7 @@ await shift(async page=>{
   await tap(cancel);
   assert((await state()).pending);
   await page.evaluate(()=>{const g=waypoint;g.run(95,()=>g.city.duty.foot.walk.active);g.draw()});
-  await step(1.24);
+  await clearStep(page, 'street');
   const off=await state();
   console.log(off);
   assert(off.role==='street'&&off.front>.99&&off.display==='open');
@@ -44,7 +44,8 @@ await shift(async page=>{
     g.input.lookX+=Math.PI;
     g.run(.41);g.draw();
   });
-  await tap({x:195,y:415});await step(1.7);
+  await tap({x:195,y:415});
+  await clearStep(page, 'aisle');
   const back=await state();
   assert(back.role==='aisle' && !back.moving && !back.flash.length);
   console.log('Find · cancel · call · walk off · tap the open door to board');

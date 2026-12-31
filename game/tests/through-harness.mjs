@@ -41,3 +41,23 @@ export async function shift(check, options = {}, fixedBuild = false, depot = tru
     await server?.close();
   }
 }
+
+/** The front steps take longer when the available landing is further
+ * from the door. Await the actual crossing before sending another input. */
+export async function clearStep(page, side) {
+  const state = await page.evaluate(() => {
+    const g = waypoint, d = g.city.duty, f = d.foot;
+    let ticks = 0, safe = true;
+    g.run(1 / 60);
+    while (f.crossingStep && ticks < 154) {
+      if (!d.bus.locked || !d.model.stepwells.frontTarget || d.model.stepwells.front < .99) safe = false;
+      ticks++;
+      g.run(1 / 60);
+    }
+    g.draw();
+    return { ticks, safe, done: !f.crossingStep, role: d.relief.position, outside: f.walk.active };
+  });
+  assert(state.ticks && state.safe && state.done, 'Stay parked and clear the sill ' + JSON.stringify(state));
+  assert.equal(state.role, side);
+  assert.equal(state.outside, side === 'street');
+}

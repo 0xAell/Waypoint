@@ -25,7 +25,8 @@ await shift(async (p) => {
     const seated = ctx().y ?? null;
     key('exit');
     run(60, () => f.walk.active);
-    run(1);
+    run(2.6, () => !f.crossingStep);
+    if (f.crossingStep) throw Error('Still on the step');
     draw();
     const eye = d.model.body.worldToLocal(c.street.camera.position.clone());
     const { x, y, z, quiet, position } = ctx();

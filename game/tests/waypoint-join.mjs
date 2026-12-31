@@ -2,7 +2,7 @@
 // particularly while looking sideways. Measure the rendered image as well
 // as the lens. A stable lens alone cannot detect a swapped half of a room.
 import assert from 'node:assert/strict';
-import { shift } from './through-harness.mjs';
+import { clearStep, shift } from './through-harness.mjs';
 import { entranceZ } from '../src/arcade/entrance.ts';
 
 await shift(async page=>{
@@ -109,7 +109,8 @@ await shift(async page=>{
     return g.city.night.frame.number;
   },entranceZ);
   await page.keyboard.press('q');
-  await page.evaluate(()=>{const g=waypoint;g.run(130,()=>g.city.duty.foot.walk.active);g.run(1);g.draw()});
+  await page.evaluate(()=>{const g=waypoint;g.run(130,()=>g.city.duty.foot.walk.active);g.draw()});
+  await clearStep(page, 'street');
   const stop=await page.evaluate(()=>{
     const {city:c}=waypoint,d=c.duty;
     return {street:d.foot.walk.active,door:d.model.stepwells.front,parked:d.bus.locked,track:c.night.frame?.number};

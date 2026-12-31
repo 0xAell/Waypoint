@@ -1,7 +1,7 @@
 // Touch actual projected fittings. Moving the camera during a gesture must
 // never trigger a switch on release. No shortcuts through the duty model.
 import assert from 'node:assert/strict';
-import { shift } from './through-harness.mjs';
+import { clearStep, shift } from './through-harness.mjs';
 
 await shift(async page => {
   const advance = seconds => page.evaluate(seconds => {
@@ -37,11 +37,11 @@ await shift(async page => {
   const start=await state();
   assert(start.requested || start.walk,JSON.stringify(start));
   await page.evaluate(()=>{waypoint.run(105,()=>waypoint.city.duty.foot.walk.active);waypoint.draw()});
-  await advance(.95);
+  await clearStep(page, 'street');
   const stop=await state();
   assert(stop.walk && stop.parked && stop.locked && stop.doors>.99, JSON.stringify(stop));
   await page.keyboard.press('e');
-  await advance(1);
+  await clearStep(page, 'aisle');
   await page.keyboard.press('b');
   await advance(.75);
   assert.equal((await state()).role,'aisle','Walk behind the register');

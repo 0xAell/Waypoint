@@ -134,9 +134,9 @@ await shift(async page => {
     const pending = !foot.sitting && !seat.visitor && !album.seat();
     wait(() => foot.walk.active);
     // Both feet must clear the step before a second boarding input.
-    // Wait for the actual sill crossing, with a one-second upper bound.
+    // Wait for the actual sill crossing, including the strides around the farebox.
     const clearStep=()=>{
-      for(let ticks=0;foot.crossingStep && ticks<60;ticks++)advance(1/60);
+      for(let ticks=0;foot.crossingStep && ticks<154;ticks++)advance(1/60);
       return !foot.crossingStep;
     };
     const curb=foot.crossingStep&&clearStep();

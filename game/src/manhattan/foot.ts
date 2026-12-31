@@ -1,11 +1,11 @@
-import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from 'three';
+import { PerspectiveCamera, Vector3 } from 'three';
 import type { Duty } from './duty';
 import { aisleLens, aislePace, bob, type Stride } from '../core/stride.ts';
 import type { Input } from '../core/input';
 import type { Sound } from '../core/audio';
 import type { Seat } from '../bus/model';
 import { approach, clamp, damp, lerp, smooth, wrapAngle } from '../core/math';
-import { stepWell } from '../borough/landing';
+import { FrontSteps } from './frontSteps';
 import { Stroll } from '../borough/stroll';
 
 export const frontBay = -3.14;
@@ -91,15 +91,7 @@ export class Foot {
   }
   private readonly target = new Vector3();
   private readonly eye = new Vector3();
-  private readonly outside = new Vector3();
-  // Follow the foot of the aisle around the farebox, over the sill
-  // and down onto the actual clear spot chosen on this particular curb.
-  private readonly steps = new CatmullRomCurve3(
-    [this.eye, new Vector3(), new Vector3(), this.outside], false, 'catmullrom', .44,
-  );
-  private readonly landingEye = new Vector3();
-  private pavementYaw = 0;
-  private pavementPitch = 0;
+  private readonly steps = new FrontSteps();
   x = 0.131;
   z = bay;
   private lane = 0.131;
@@ -378,22 +370,25 @@ export class Foot {
       input.clear();
       return;
     }
-    this.outside.set(this.walk.x, this.walk.y + 1.636, this.walk.z);
     this.path = 1;
     this.height = deck;
     this.lift = 0;
+    this.startStep();
     input.clear();
     d.notice('Mr. March will wait here', 2.87,'courtesy');
   }
+  private startStep() {
+    const body = this.d.model.body;
+    body.updateWorldMatrix(true, false);
+    this.steps.begin(this, this.walk, body.matrixWorld);
+  }
   private board(input: Input) {
     if (this.path || !this.walk.canBoard || !this.d.relief.board()) return;
-    this.pavementYaw = this.walk.yaw;
-    this.pavementPitch = this.walk.pitch;
-    this.outside.set(this.walk.x, this.walk.y + 1.636, this.walk.z);
     this.returnToStep = false;
     this.walk.stop();
     this.reset();
     this.path = -1;
+    this.startStep();
     input.clear();
     this.d.notice('Back on board', 1.23,'courtesy');
   }
@@ -493,10 +488,21 @@ export class Foot {
     const f = c.throttle - c.reverse,
       right = -c.steer,
       run = input.running;
-    const turn = -input.lookX,
+    let turn = -input.lookX,
       look = -input.lookY;
     input.lookX = input.lookY = 0;
-    this.path = reduced ? 0 : approach(this.path, 0, dt / .92);
+    if (this.path) {
+      const before = this.path;
+      this.path = reduced ? 0 : approach(this.path, 0, dt / this.steps.duration);
+      if (this.path) {
+        // Hand control of each axis back to the player on its first
+        // input. Carry the unfinished arc into the destination gaze.
+        if (turn) turn -= this.steps.turn(before);
+        if (look) look += this.steps.tilt(before);
+        const beat = this.steps.tread(this.path);
+        if (beat) this.audio.fx('step', beat);
+      }
+    }
     if (this.walk.active) {
       const w = this.walk;
       w.step(dt, { forward: this.path ? 0 : f, right: this.path ? 0 : right, turn, look, run }, reduced, small);
@@ -640,31 +646,8 @@ export class Foot {
       .applyMatrix4(matrix);
     let fov = this.passengerFov(aisleLens(cam.aspect));
     if (this.path) {
-      const leaving = this.path > 0;
-      const t = leaving ? 1 - this.path : -this.path;
-      const door = this.steps.points;
-      // Ease into one continuous stride, without halting at each tread.
-      const u = (t < .13 ? t*t/.26 : t > .87 ? .87 - (1-t)*(1-t)/.26 : t - .065) / .87;
-      door[1].set(Math.max(.32,this.x), deck - .016, stepWell + .12).applyMatrix4(matrix);
-      door[2].set(1.23, deck - .13, stepWell).applyMatrix4(matrix);
-      if (leaving) {
-        this.outside.set(this.walk.x, this.walk.y + 1.636, this.walk.z);
-        this.pavementYaw = this.walk.yaw;
-        this.pavementPitch = this.walk.pitch;
-      }
-      this.steps.getPoint(u, this.landingEye);
-      this.landingEye.y += .012 * Math.sin(u * 5 * Math.PI);
-      // Start in the rider's real gaze. Turn along the shortest arc so
-      // looking behind when touching the step never flips the horizon.
-      target.sub(eye).normalize();
-      const heading = Math.atan2(-target.x, -target.z);
-      const k = leaving ? smooth(.02,.88,t) : smooth(.04,.96,t);
-      const yaw = heading + wrapAngle(this.pavementYaw - heading) * k;
-      const pitch = lerp(Math.asin(clamp(target.y,-1,1)),this.pavementPitch,k) - .102*Math.sin(t*Math.PI);
-      const c = Math.cos(pitch);
-      eye.copy(this.landingEye);
-      target.set(-Math.sin(yaw)*c, Math.sin(pitch), -Math.cos(yaw)*c).add(eye);
-      fov = lerp(fov, cam.aspect < .89 ? 86 : 73, smooth(0,1,t));
+      const wide = this.steps.view(this.path, matrix, this.walk, this, eye, target);
+      fov = lerp(fov, cam.aspect < .89 ? 86 : 73, wide);
     }
     cam.position.copy(eye);
     // Ease the last row into the frame of the curved coach. The arcade's

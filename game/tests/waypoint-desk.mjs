@@ -1,6 +1,6 @@
 // Physical travel, detents and releases in the driver's actual view.
 import assert from 'node:assert/strict';
-import { shift } from './through-harness.mjs';
+import { clearStep, shift } from './through-harness.mjs';
 
 await shift(async page => {
   const step = t => page.evaluate(t => { waypoint.run(t);waypoint.draw() },t);
@@ -87,7 +87,7 @@ await shift(async page => {
   const exit=await release();
   assert(exit.request&&!exit.door,'Give March time to stop before opening');
   await page.evaluate(()=>{waypoint.run(100,()=>waypoint.city.duty.foot.walk.active);waypoint.draw()});
-  await step(1.1);
+  await clearStep(page, 'street');
   const curb=await read();
   assert.equal(curb.role,'street');
   assert.equal(curb.number,start.number);

@@ -1,0 +1,104 @@
+import { CatmullRomCurve3, Vector3, type Matrix4 } from 'three';
+import { stepWell } from '../borough/landing';
+import { clamp, smooth, wrapAngle } from '../core/math';
+
+type Pose = { x: number; y: number; z: number; yaw: number; pitch: number };
+
+/** One eye travelling through the open front door. Work in world space
+ * so the sill can rock with the chassis while the landing stays still. */
+export class FrontSteps {
+  private readonly route = new CatmullRomCurve3(
+    [new Vector3(), new Vector3(), new Vector3(), new Vector3()],
+    false,
+    'catmullrom',
+    0.44,
+  );
+  private readonly bearing = new Vector3();
+  private arc = 0;
+  private incline = 0;
+  private beat = 0;
+  private count = 0;
+  duration = 1;
+
+  private locate(eye: Vector3, body: Matrix4, height: number) {
+    const p = this.route.points;
+    p[0].copy(eye).applyMatrix4(body);
+    // Round the farebox without turning backwards when the player is
+    // already near the edge of the driver's partition.
+    p[1].set(Math.max(0.32, eye.x + 0.16), height - 0.016, stepWell + 0.12).applyMatrix4(body);
+    p[2].set(1.23, height - 0.13, stepWell).applyMatrix4(body);
+  }
+
+  private land(walk: Pose) {
+    this.route.points[3].set(walk.x, walk.y + 1.636, walk.z);
+  }
+
+  begin(inside: Pose, walk: Pose, body: Matrix4) {
+    const { x, y, z, yaw, pitch } = inside;
+    this.locate(this.bearing.set(x, y, z), body, y);
+    this.land(walk);
+    this.route.arcLengthDivisions = 48;
+    this.route.updateArcLengths();
+    const length = this.route.getLength();
+    const c = Math.cos(pitch);
+    const aim = this.bearing
+      .set(-Math.sin(yaw) * c, Math.sin(pitch), -Math.cos(yaw) * c)
+      .transformDirection(body);
+    // Choose the half-circle only once. Re-evaluating the shortest arc
+    // as the player pans could reverse the turn midway through the door.
+    this.arc = wrapAngle(walk.yaw - Math.atan2(-aim.x, -aim.z));
+    this.incline = walk.pitch - Math.asin(clamp(aim.y, -1, 1));
+    this.beat = 0;
+    this.count = Math.max(3, Math.round(length / 0.616));
+    this.duration = Math.max(1.04, length / 2.02, Math.abs(this.arc) / 1.89);
+  }
+
+  // Positive path is alighting. At zero the destination owns the eye.
+  private weight(path: number) {
+    return path > 0 ? smooth(0.02, 0.88, 1 - path) - 1 : smooth(0.04, 0.96, -path);
+  }
+
+  turn(path: number) {
+    const offset = this.weight(path) * this.arc;
+    this.arc = 0;
+    return offset;
+  }
+
+  tilt(path: number) {
+    const offset = this.weight(path) * this.incline;
+    this.incline = 0;
+    return offset;
+  }
+
+  private progress(t: number) {
+    return (t < 0.13 ? (t * t) / 0.26 : t > 0.87 ? 0.87 - ((1 - t) * (1 - t)) / 0.26 : t - 0.065) / 0.87;
+  }
+
+  tread(path: number) {
+    const next = Math.floor(this.count * this.progress(1 - Math.abs(path)) + 0.23);
+    if (next === this.beat) return;
+    this.beat = next;
+    const index = path > 0 ? next : this.count + 1 - next;
+    return index < this.count * 0.55 ? 0.91 : index === this.count ? 1.06 : 0.76;
+  }
+
+  view(path: number, body: Matrix4, walk: Pose, inside: Pose, eye: Vector3, target: Vector3) {
+    const leaving = path > 0;
+    const t = leaving ? 1 - path : -path;
+    const u = this.progress(t);
+    // Update the four control points, retaining the distance table sampled
+    // on the first tick. A bus at rest moves by millimetres on its springs.
+    this.locate(this.bearing.set(inside.x, inside.y, inside.z), body, inside.y);
+    if (leaving) this.land(walk);
+    target.sub(eye).normalize();
+    const heading = leaving ? walk.yaw : Math.atan2(-target.x, -target.z);
+    const pitch = leaving ? walk.pitch : Math.asin(clamp(target.y, -1, 1));
+    const yaw = heading + this.arc * this.weight(path);
+    const tilt = pitch + this.incline * this.weight(path) - 0.102 * Math.sin(t * Math.PI);
+    const c = Math.cos(tilt);
+    this.route.getPointAt(u, eye);
+    eye.y += 0.01 * Math.sin(this.count * u * 2 * Math.PI) * Math.sin(u * Math.PI);
+    target.set(-Math.sin(yaw) * c, Math.sin(tilt), -Math.cos(yaw) * c).add(eye);
+    return smooth(0, 1, t);
+  }
+}

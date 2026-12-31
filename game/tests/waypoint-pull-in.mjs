@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { shift } from './through-harness.mjs';
+import { clearStep, shift } from './through-harness.mjs';
 
 // Probe actual Fifth Avenue curbs with the regular passenger manifest. A
 // walk between stops must never serve, skip or duplicate a timetable call.
@@ -59,7 +59,7 @@ await shift(async page=>{
   await step(26);
   assert.equal((await read()).s,layover.s);
   await page.keyboard.press('e');
-  await step(1);
+  await clearStep(page, 'aisle');
   await page.keyboard.press('b');
   await step(.45);
   assert.equal((await read()).role,'aisle','Leave the relief driver at the wheel during the walk');

@@ -138,7 +138,11 @@ export class ReliefDriver {
   }
 
   step(d: Duty, dt: number): Controls {
-    if (this.position === 'street') {
+    // The rider changes role at the beginning of the crossing. Keep the
+    // front leaves open until the last stride is inside, even at a stop
+    // with a shorter scheduled dwell than the walk from the pavement.
+    if (this.position === 'street' || d.foot.crossingStep) {
+      this.clearFor = 0;
       d.queued = false;
       return stop;
     }
@@ -149,7 +153,7 @@ export class ReliefDriver {
       return stop;
     }
     if (d.status === 'curb') {
-      this.clearFor = this.atDoor(d) && !d.foot.crossingStep ? this.clearFor + dt : 0;
+      this.clearFor = this.atDoor(d) ? this.clearFor + dt : 0;
       if (!d.model.stepwells.frontTarget && this.needsStop) {
         d.doors('front');
       } else if (this.clearFor > 4 && !this.needsStop && d.model.stepwells.frontTarget) {

@@ -1,7 +1,7 @@
 // Exercise the public entrance, not a driving school checkpoint. Route time
 // is advanced deterministically, audio is decoded with no output device.
 import assert from 'node:assert/strict';
-import { shift } from './through-harness.mjs';
+import { clearStep, shift } from './through-harness.mjs';
 
 await shift(async page => {
   const advance = seconds => page.evaluate(seconds => {
@@ -27,7 +27,7 @@ await shift(async page => {
   const call=await read();
   assert(call.requested && !call.walking && !call.parked,'A request in motion should wait for a clear step');
   await page.evaluate(()=>{waypoint.run(120,()=>waypoint.city.duty.foot.walk.active);waypoint.draw()});
-  await advance(.93);
+  await clearStep(page, 'street');
   const curb=await read();
   assert(curb.walking && curb.locked && curb.parked && curb.role==='street',JSON.stringify(curb));
   assert(curb.front>=.99 && curb.canBoard && curb.track===moving.track && curb.world && curb.time>moving.time);
@@ -44,7 +44,7 @@ await shift(async page => {
   await advance(6);
   assert((await read()).canBoard,'The return walk reaches the actual front step');
   await page.keyboard.press('e');
-  await advance(.95);
+  await clearStep(page, 'aisle');
   const back=await read();
   assert(!back.walking && back.role==='aisle' && back.track===curb.track && back.time>curb.time,JSON.stringify(back));
   await page.keyboard.press('b');

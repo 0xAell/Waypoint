@@ -376,10 +376,10 @@ export class Duty {
     return true
  }
  doors(which:DoorLever='both'){
-    if(!this.active||this.relief.position==='street')return
+    if(!this.active||this.relief.position==='street'||this.foot.crossingStep)return
     const w=this.model.stepwells
     if(this.status==='curb'){
-      if(which==='rear'||this.foot.crossingStep||(w.frontTarget&&this.relief.needsStop))return
+      if(which==='rear'||(w.frontTarget&&this.relief.needsStop))return
       this.valve('front',!w.frontTarget)
       this.pneumatic=.47
       return
@@ -709,7 +709,7 @@ export class Duty {
        m.exit=this.coach.exits-this.left
        m.load=this.coach.boardings-this.coach.exits
      }
-     if(this.queued&&this.model.stepwells.settled&&this.operation.canClose)this.close()
+     if(this.queued&&!this.foot.crossingStep&&this.model.stepwells.settled&&this.operation.canClose)this.close()
    }else if(this.status==='curb'&&this.model.stepwells.sealed){
      this.pneumatic-=dt
      if(this.pneumatic<=0){
