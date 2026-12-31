@@ -14,6 +14,7 @@
     "test:launch": "node tests/waypoint-launch.mjs",
     "test:ride": "node tests/waypoint-ride.mjs",
     "test:records": "node tests/waypoint-records.mjs",
+    "test:service": "node tests/waypoint-last-service.mjs",
     "test:boarding": "npm run build && node tests/waypoint-boarding.mjs",
     "test:platform": "npm run build && node tests/waypoint-panels.mjs && node tests/waypoint-platform.mjs && node tests/waypoint-cycle.mjs",
     "test:simulation": "node scripts/check-shift.mjs simulation",
