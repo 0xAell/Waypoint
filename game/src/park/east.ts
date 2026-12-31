@@ -10,11 +10,13 @@ import { groves } from './groves';
 import { skyline } from './west';
 import { flotilla } from './flotilla';
 
-export function east(root: T.Group, sky: Sky, col: Colliders) {
-  const subsurface = parkGround(root, col);
+export function* east(root: T.Group, sky: Sky, col: Colliders) {
+  const subsurface = yield* parkGround(root, col);
+  yield 'shore';
   const rail = railings(root, col);
   const yachts = flotilla(root);
   const horizon = skyline(root, sky);
+  yield 'groves';
   const woods = groves(root, sky);
   const people = parkPeople(root);
   reflect(root);

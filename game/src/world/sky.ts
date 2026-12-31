@@ -46,6 +46,10 @@ function cloudField() {
   return field;
 }
 
+// Every district samples the same immutable noise. Each sky still owns
+// its own light, weather and clock uniforms.
+let clouds: ReturnType<typeof cloudField> | undefined;
+
 export class Sky {
   readonly group = new THREE.Group();
   readonly sun = new THREE.DirectionalLight('#9cc0ff', 1.2);
@@ -65,7 +69,7 @@ export class Sky {
     sunDir: { value: new THREE.Vector3(0.82, 0.1, 0.3).normalize() },
     dawn: { value: 0 },
     time: { value: 0 },
-    field: { value: cloudField() },
+    field: { value: clouds ??= cloudField() },
     mist: { value: this.fog.color },
   };
   private direction = new THREE.Vector3();

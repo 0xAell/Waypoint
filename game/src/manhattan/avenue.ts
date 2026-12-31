@@ -48,7 +48,7 @@ function light(b:Builder,glints:Builder,x:number,y:number,z:number,d:number,pass
  glints.box(.86,.11,.366,cream,bulb,undefined,2.7)
  passing?.add(...bulb)
 }
-export function streetscape(scene:T.Scene,col:Colliders,lightUniforms:Record<string,T.IUniform>,register?:(batch:T.InstancedMesh)=>void,passing?:PassingLamps){
+export function* streetscape(scene:T.Scene,col:Colliders,lightUniforms:Record<string,T.IUniform>,register?:(batch:T.InstancedMesh)=>void,passing?:PassingLamps){
  const rng=new Rng(71190)
  const trees=streetTrees(lightUniforms)
  const grove=hedge(scene)
@@ -76,6 +76,7 @@ export function streetscape(scene:T.Scene,col:Colliders,lightUniforms:Record<str
  pools.count=0
  scene.add(pools)
  for(let i=57;i<97;i++){
+    if((i-57)%4===0)yield 'street trees and lamps'
     const from=latitude(i+1)+width(i+1),to=latitude(i)-width(i)
     const z=(from+to)/2,group=new T.Group()
     const b=new Builder('indexed'),lamps=new Builder('indexed')
@@ -165,6 +166,7 @@ export function streetscape(scene:T.Scene,col:Colliders,lightUniforms:Record<str
     group.add(b.mesh(),lamps.mesh(glow,false))
     scene.add(group);chunks.push(group)
  }
+ yield 'garden walls'
  interiorTrees(trees,col)
  const courts=gardens(scene,col,{tree:(x,z,r)=>trees.tree(x,z,r,true)},grove)
  plantCourts(trees,grove)

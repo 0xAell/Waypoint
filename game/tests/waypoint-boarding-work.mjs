@@ -20,6 +20,15 @@ await shift(async page => {
     return waitForPaint(16);
   });
   const atStop = await page.evaluate(() => window.pieces.length);
+  // The route is assembled while the live station idles, but it cannot
+  // start a duty, choose a record, or mount controls on the station.
+  const partial = await page.evaluate(() => {
+    const {city:c,game} = waypoint;
+    return {idle:game.mode==='title' && !c.duty && !c.street && !c.night.active,
+      begun:!!c.construction || c.prepared,ready:c.prepared};
+  });
+  assert.equal(partial.idle,true,JSON.stringify(partial));
+  assert.equal(partial.begun,true,'Prepare the actual first route between station frames');
   await page.locator('.wp-play').click();
   await page.waitForFunction(() => !!waypoint.city.night.conductor);
   await page.evaluate(async () => {
@@ -28,6 +37,12 @@ await shift(async page => {
     waypoint.manual(true);
   });
   const onRoad = await page.evaluate(() => window.pieces.length);
+  assert.equal(await page.evaluate(() => {
+    const c=waypoint.city;
+    return c.prepared && !!c.street && c.street.district.blocks.length===35 &&
+      c.street.district.sky.uniforms.field.value===waypoint.game.sky.uniforms.field.value &&
+      c.street.district.scene.children.filter(n => n===c.street.model.root).length===1;
+  }),true,'Play must finish one complete city and one bus, even midway through construction');
   assert.deepEqual([atStop,onRoad],[0,0], 'Only the chosen route should build on the platform and the first drive');
   await page.keyboard.press('y');
   await page.evaluate(() => { waypoint.run(26, () => !!waypoint.journey.arcade); waypoint.draw(); });

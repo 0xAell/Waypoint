@@ -57,18 +57,17 @@ import {Platforms} from './platforms'
 import {button,dispatch,review,board,riderPass,clock} from './sheet'
 
 class Street {
- readonly district=new District()
- readonly fleet=new Fleet(this.district.col)
- readonly model=new BusModel(true)
- readonly neighbors=new Neighbors()
- readonly platforms=new Platforms(this.district.col)
- readonly clip=new Clip(this.model.body)
- readonly flashers=new Flashers(this.model.body)
+ readonly clip:Clip
+ readonly flashers:Flashers
  readonly camera=new T.PerspectiveCamera(76,1,.069,1900)
- readonly validator=new Validator(this.model.body)
+ readonly validator:Validator
  readonly console:Console
  readonly mirror=new T.PerspectiveCamera(40,3.3,.11,43)
- constructor(road:HTMLElement){
+ constructor(road:HTMLElement,readonly district:District,readonly fleet:Fleet,readonly model:BusModel,
+     readonly neighbors:Neighbors,readonly platforms:Platforms){
+   this.clip=new Clip(model.body)
+   this.flashers=new Flashers(model.body)
+   this.validator=new Validator(model.body)
    this.console=new Console(this.model,this.camera,road)
    this.district.scene.add(this.model.root,this.fleet.group,this.neighbors.group,this.platforms.group)
    this.district.packing.transit(this.model.root)
@@ -78,12 +77,45 @@ class Street {
  }
 }
 
+// Build the city in short stretches. Until Play, nothing reads a route,
+// touches the cab controls, advances traffic, or starts an audio clock.
+function* layOut(){
+  const district=yield* District.assemble()
+  yield 'traffic'
+  const fleet=new Fleet(district.col)
+  yield 'riders'
+  const neighbors=new Neighbors()
+  yield 'stops'
+  const platforms=new Platforms(district.col)
+  // The full articulated coach is one indivisible job. Leave it under
+  // the punched ticket so it cannot stall the moving station backdrop.
+  return (road:HTMLElement)=>new Street(road,district,fleet,new BusModel(true),neighbors,platforms)
+}
+
 import {GuidePage,guidePage} from '../guide/page'
 type Page='viewfinder'|'roster'|'stance'|'trace'|'guide'|'rig'|'history'|'archive'|'packet'|'dispatch'|'driving'|'overview'|'timetable'|'controls'|'home'|'leave'|'inside'
 const directions=['Driver’s seat','Follow','Curbside','Passenger view']
 export class Manhattan {
  check?:Check|Yard
  street?:Street
+ private construction?:ReturnType<typeof layOut>
+ private staged?:(road:HTMLElement)=>Street
+ get prepared(){return !!(this.street||this.staged)}
+ prepareStreet(){
+   if(this.prepared)return true
+   const piece=(this.construction??=layOut()).next()
+   if(!piece.done)return false
+   this.staged=piece.value
+   this.construction=undefined
+   return true
+ }
+ private openRoad(){
+   if(this.street)return this.street
+   while(!this.staged)this.prepareStreet()
+   const street=this.staged(this.cab.road)
+   this.staged=undefined
+   return street
+ }
  duty?:Duty
  page:Page='home'
  view=0
@@ -430,7 +462,7 @@ export class Manhattan {
     this.pa.reset()
     this.planned=0
     this.duty?.dispose()
-    const {model,district,fleet}=this.street??=new Street(this.cab.road)
+    const {model,district,fleet}=this.street??=this.openRoad()
     this.input.onFoot=false
     this.duty=new Duty(patterned(services[line],pattern),sky,seed,model,district,fleet,this.sound,checkpoint?.rest??repeatRest??!!(this.log[0]?.visit||this.log[0]?.note),choice,connection)
     const d=this.duty,neighbors=this.street.neighbors

@@ -701,18 +701,20 @@ const boot = async () => {
   // only where Storybook is actually offered. Keep the alternate street
   // preparation on quiet journal pages for riders who boarded early.
   let queued = false;
+  const waitingForPlay = () => game.mode === 'title' && hud.boarding && !city.prepared;
   const offeringStory = () => !scenery.ready && (
     (game.mode === 'title' && !hud.boarding && !options.touch && !performanceMode()) ||
     (journey.active && journey.offeringStory)
   );
   const available = () => !stamping && !hud.duties.active && !manual && !recovery.interrupted && !document.hidden && document.hasFocus() && (
-    offeringStory() ||
+    waitingForPlay() || offeringStory() ||
     (journey.active && !game.streetReady && (journey.paused || journey.phase === 'book' || journey.phase === 'page'))
   );
   const warm = () => {
     queued = false;
     if (!available()) return;
-    if (offeringStory()) scenery.build();
+    if (waitingForPlay()) city.prepareStreet();
+    else if (offeringStory()) scenery.build();
     else game.prepareStreet();
   };
   let lastMode = game.mode;

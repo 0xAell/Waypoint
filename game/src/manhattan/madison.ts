@@ -60,9 +60,8 @@ function alphabet(g:Brush,id:number){
 
 export class Shopfronts{
   readonly mat:T.MeshBasicMaterial
-  constructor(){
+  constructor(views=districtViews()){
      const map=canvasTexture(2048,2048,g=>{
-       const views=districtViews()
        names.forEach((_,i)=>{
          g.save();g.translate(512*(i%4),256*Math.floor(i/4));pane(g,i,views(trades[i]));g.restore();alphabet(g,i)
        })
@@ -156,3 +155,15 @@ export class Shopfronts{
 
 let windows:Shopfronts|undefined
 export const shopfronts=()=>windows??=new Shopfronts()
+
+// Paint one distinct shop window at a time. The atlas still owns a
+// single texture and the temporary sketches are released at the end.
+export function* dressWindows(){
+  if(windows)return
+  const views=districtViews()
+  for(const kind of new Set(trades)){
+    views(kind)
+    yield 'shop window'
+  }
+  windows=new Shopfronts(views)
+}

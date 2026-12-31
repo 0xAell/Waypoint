@@ -228,14 +228,16 @@ function transverse(col: Colliders) {
   col.add({ x: x - 0.97, z, hx: 1.53, hz: w + 5.5, yaw: 0, surface: 'masonry' });
   return b.mesh();
 }
-export function parkGround(root: T.Group, col: Colliders) {
+export function* parkGround(root: T.Group, col: Colliders) {
   const detail = grit();
   const roots = col.all.filter((b) =>
     b.surface === 'timber' && b.x <= east && b.x >= west && b.hx === b.hz && !b.breakable);
   const groups: { chunk: T.Mesh; mid: number }[] = [];
   for (let i = 0; i < 5; i++) {
+    yield 'park bed';
     const mat = turf(i, detail, roots);
     for (let n = 0; n < 6; n++) {
+      if (n % 3 === 0) yield 'park grade';
       const chunk = new T.Mesh(grade(i, n), mat);
       chunk.name = `Parkland ${1 + i * 6 + n}`;
       chunk.receiveShadow = true;
