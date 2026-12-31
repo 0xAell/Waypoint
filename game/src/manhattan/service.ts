@@ -289,6 +289,8 @@ export class Manhattan {
       const item=cabin?.buttons.hit(d,s.camera,e.clientX,e.clientY)
       if(focus&&!(typeof item==='object'&&'cord' in item))return focus
       if(item!==undefined)return item
+      if (!d.relief.operating && s.console.box.invites(d,s.camera,e.clientX,e.clientY))
+        return cabin?.buttons.pads.find(p=>p.kind==='door')
       if(!d.foot.walk.active)return cabin?.hit(s.camera,e.clientX,e.clientY)
    }
    let finger:PointerEvent|undefined

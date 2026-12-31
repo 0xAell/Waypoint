@@ -4,6 +4,7 @@ import { Builder, canvasTexture, enamel } from '../core/builder';
 import { plate } from '../core/joinery';
 import { pack } from '../bus/packing';
 import { FT } from './line';
+import { doorKey, doorLine } from './boarding';
 import type { Duty } from './duty';
 
 // A three-field service terminal under the right pane. The next turn
@@ -45,6 +46,9 @@ function clock(n: number) {
 export class RunBox {
   private glass = canvasTexture(512, 184, () => {});
   private image = this.glass.image as HTMLCanvasElement;
+  private readonly window: T.Mesh;
+  private readonly touch = new T.Raycaster();
+  private readonly xy = new T.Vector2();
   private first = '';
   private second = '';
   private third = '';
@@ -80,11 +84,21 @@ export class RunBox {
     casing.applyMatrix4(g.matrix);
     cab.add(new T.Mesh(pack(mergeGeometries([base.geometry(), casing])), enamel));
     const glass = new T.Mesh(new T.PlaneGeometry(0.24, 0.089), new T.MeshBasicMaterial({ map: this.glass }));
+    this.window = glass;
     glass.name = 'Run box · display';
     glass.position.z = 0.032;
     g.add(glass);
     cab.add(g);
     this.glass.anisotropy = 2;
+  }
+  // Let a finger on the destination glass find the smaller physical
+  // plunger directly below it. An out-of-date instruction is inert.
+  invites(d: Duty, camera: T.PerspectiveCamera, x: number, y: number) {
+    if (!doorKey(this.second) || this.second !== doorLine(d)) return false;
+    this.xy.set(2 * x / innerWidth - 1, 1 - 2 * y / innerHeight);
+    this.touch.setFromCamera(this.xy, camera);
+    const hit = this.touch.intersectObject(this.window, false)[0];
+    return !!hit && hit.uv!.y <= 0.57;
   }
   step(d: Duty, dt: number) {
     this.painted += dt;
@@ -100,14 +114,15 @@ export class RunBox {
       sign = turn?.signal;
     const message=d.deskText;
     const parked=d.status==='curb';
+    const line = doorLine(d);
     const first = message ? message[0] : parked ? 'AT CURB' : sign
       ? 'LEFT  ' + (sign.axis ? 'E ' + sign.street + ' ST' : sign.x < 60 ? '5 AV' : 'MADISON')
       : (t.uptown ? 'MAD' : '5 AV') + ' / E ' + t.cross;
-    const second = message ? message[1] : parked
+    const second = message ? message[1] : line ? line : parked
       ? (d.model.stepwells.frontTarget?'OPEN':'SHUT') : turn
       ? Math.max(0, Math.round((turn.ahead * FT) / 5) * 5) + ' FT'
       : lower(d, d.route.delta(d.s, d.stop.s) * FT);
-    const third = message ? '' : clock(d.start + d.stop.due);
+    const third = message || line ? '' : clock(d.start + d.stop.due);
     if (first === this.first && second === this.second && third === this.third) return;
     this.first = first;
     this.second = second;
@@ -124,7 +139,15 @@ export class RunBox {
     pen.fillText(first, 256, 48, 486);
     pen.font = 'bold 77px "Barlow Condensed", sans-serif';
     pen.fillStyle = '#ffde90';
-    if(message) {
+    if (line) {
+      if (doorKey(line)) {
+        pen.fillStyle = line === 'OPEN DOORS' ? '#ffcd72' : '#afeac7';
+        pen.fillRect(10, 99, 492, 83);
+        pen.fillStyle = '#172223';
+      }
+      pen.font = 'bold 78px "Barlow Condensed", sans-serif';
+      pen.fillText(second, 256, 143, 464);
+    } else if(message) {
       pen.fillStyle='#fff1cf';
       pen.fillText(second,256,141,480);
     }else{

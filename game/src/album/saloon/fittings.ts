@@ -6,6 +6,7 @@ import { deck } from '../../bus/aisle-fit';
 import { Grip } from '../../core/grip';
 import { damp } from '../../core/math';
 import type { Fare } from '../../manhattan/schedule';
+import { doorKey, doorLine } from '../../manhattan/boarding';
 import { GripZone } from '../../manhattan/palm';
 import type { Duty } from '../../manhattan/duty';
 import { rearPost } from '../stereo/mount';
@@ -116,6 +117,8 @@ function fitting(kind: Act, label: string) {
   const glow = new T.MeshBasicMaterial({color:'#5e4837',toneMapped:false});
   const lamp = new T.Color(rail||exit?'#ffb84c':'#a6f1bd');
   const off = new T.Color('#563421');
+  const light = kind==='door' ? new T.Mesh(new T.TorusGeometry(.032,.0034,6,32),glow) : undefined;
+  const amber = new T.Color('#ffbb54');
   const alt = lever ? canvasTexture(384,128,(g,w,h)=>{
     g.fillStyle='#122025';g.fillRect(0,0,w,h);
     g.fillStyle='#fff1c9';g.font='bold 97px Arial, sans-serif';g.textAlign='center';g.fillText('CITY',w/2,h*.78,w-28);
@@ -124,6 +127,12 @@ function fitting(kind: Act, label: string) {
   const create = () => {
     const root=new T.Group();
     const head = new T.Mesh(keyGeometry,enamel);
+    if (light) {
+      light.name='Door key surround';
+      light.position.z=.006;
+      light.visible=false;
+      head.add(light);
+    }
     const sign = new T.Mesh(signs,legend);
     sign.position.set(0,rail?.046:.04,.035);
     if(other){
@@ -141,12 +150,14 @@ function fitting(kind: Act, label: string) {
   };
   return {
     create,
-    tell(on:boolean){
-      glow.color.copy(on?lamp:off);
+    tell(on:boolean, cue?:string){
+      if(light)light.visible=doorKey(cue);
+      glow.color.copy(light?.visible&&!on?amber:on?lamp:off);
       if(cancel)legend.map=on?cancel:face;
     },
     dispose(){
       geometry.dispose();keyGeometry.dispose();face.dispose();cancel?.dispose();legend.dispose();
+      light?.geometry.dispose();
       signs.dispose();bulb.dispose();glow.dispose();other?.dispose();alt?.dispose();
     },
   };
@@ -272,7 +283,7 @@ export class RideButtons {
   update(d:Duty,dt:number,reduced:boolean){
     this.hold=Math.max(0,this.hold-dt);
     const city=d.voyage.sceneryChoice.cityOnly;
-    this.parts.door.tell(d.model.stepwells.frontTarget>0||d.model.stepwells.rearTarget>0);
+    this.parts.door.tell(d.model.stepwells.frontTarget>0||d.model.stepwells.rearTarget>0,doorLine(d));
     this.parts.stop.tell(d.relief.exitRequested);
     this.post.update(d);
     this.blind.update(d,dt,reduced);
