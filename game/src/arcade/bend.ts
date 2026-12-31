@@ -6,6 +6,7 @@ import { gallery } from '../inside/arcade';
 import { aisleX, bendStart, harbourEnd } from '../inside/layout';
 import { sundries } from '../inside/pantry';
 import { panelling, stand } from './joinery';
+import { carriageWorks } from './works';
 import { landing } from './landing';
 import { arcadeX, depth } from './entrance';
 
@@ -50,6 +51,7 @@ export function buildBend() {
   sundries(p, new Rng(43837), true);
   stand(p);
   panelling(p);
+  carriageWorks(p);
   const b = p.b;
   const x = aisleX(bendStart);
   const gold = '#c49655', dark = '#352224', wood = '#663627';

@@ -43,6 +43,34 @@ await shift(async page=>{
   await tick(4.8);
   await page.keyboard.up('d');
   await tick(.24);
+  const wall=await page.evaluate(centre=>{
+    const g=waypoint,a=g.journey.arcade,T=g.THREE;
+    const samples=[];
+    // Read the first opaque colour on the outward face. Covers both the
+    // new sight line from the east lookout and the reverse face.
+    a.hall.coach.traverse(m=>{if(m.isMesh&&!m.material.transparent&&m.geometry.attributes.color)samples.push(m)});
+    const ray=new T.Raycaster(),point=new T.Vector3(),direction=new T.Vector3(),c=new T.Color();
+    const out=[];
+    for(const s of [1,-1]){
+      const shades=new Set(),bodies=new Set();
+      let lit=0;
+      for(const z of [6.52,7.56,8.62,9.63,10.61,11.58]){
+        for(let i=0;i<41;i++){
+          ray.set(point.set(centre+s*6,.052+i*.056,z),direction.set(-s,0,0));
+          const nearest=ray.intersectObjects(samples,false)[0];
+          if(!nearest)continue;
+          if(nearest.object.material.isMeshBasicMaterial)lit++;
+          const colours=nearest.object.geometry.attributes.color;
+          shades.add(c.fromBufferAttribute(colours,nearest.face.a).getHexString());
+          bodies.add(z);
+        }
+      }
+      out.push([shades.size,lit,bodies.size]);
+    }
+    return out;
+  },arcadeX);
+  console.log('Outer casing',wall);
+  assert(wall.every(([colours,lit,total])=>colours>=6&&lit>=16&&total===6),'Exposed service wall behind the clock');
   const pose=()=>page.evaluate(()=>{
     const g=waypoint, a=g.journey.arcade;
     return {m:a.trail.metres,x:a.trail.side,y:a.camera.position.y,eye:a.camera.position.x,now:g.city.night.frame.number};
