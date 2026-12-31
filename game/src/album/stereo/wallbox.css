@@ -1,0 +1,245 @@
+/* A wide screen sees the full case. Keep the title strip and thumb controls
+   clear even when a horizontal phone has very little vertical space. */
+@media (min-width:880px) and (min-aspect-ratio:1/1),
+       (min-width:540px) and (min-aspect-ratio:13/10) and (max-height:695px) {
+  .bus-stereo {
+    --rim:clamp(10px,2dvh,18px);
+    --rise:0px;
+    --rail:clamp(39px,6dvh,55px);
+    --dial:min(32vw,40dvh,338px);
+    width:min(95vw,1080px);
+    height:min(93dvh,775px);
+  }
+  .st-case {
+    display:grid;
+    grid-template-columns:minmax(0,.77fr) minmax(0,1fr);
+    grid-template-rows:var(--rail) auto minmax(0,1fr) auto;
+    grid-template-areas:'crown find' 'crown rack' 'print rack' 'keys keys';
+    padding-top:var(--rim);
+    gap:0 var(--rim);
+    border-radius:22px;
+    background:
+      linear-gradient(90deg,#0c08066e,transparent 7% 93%,#0c08066e),
+      repeating-linear-gradient(94deg,#d6a37606 0px 1px,transparent 2px 5px),
+      linear-gradient(124deg,#602d1f,#371b14 9%,#673521 50%,#28130e 85%,#491d0e);
+  }
+  .st-case header {
+    grid-area:crown;
+    min-width:0;
+    padding:clamp(7px,1.3dvh,12px) 5px 0;
+    border-radius:12px 12px 0 0;
+    background:
+      linear-gradient(129deg,#ffe5b413,transparent 56%),
+      radial-gradient(ellipse at 50% 15%,#40625b,#192e2b 62%,#142222 93%);
+    border:1px solid #a98351;
+    border-bottom:none;
+    box-shadow:inset 0 2px 5px #0c0806a8;
+  }
+  .st-case header::before {
+    top:44%;
+    inset-inline:3%;
+    height:10px;
+    border-block-color:#d6af6d96;
+    background:linear-gradient(transparent 4px,#ffe8a8a6 4px 5px,transparent 5px);
+  }
+  .st-case header .st-face {
+    max-width:100%;
+    filter:drop-shadow(0 2px 6px #08040688);
+  }
+  .st-face canvas {filter:saturate(.87) brightness(.97)}
+  .st-case .st-id {
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    padding:clamp(8px,1.6dvh,16px) 5px;
+  }
+  .st-case .st-id b {
+    font-size:clamp(16px,1.8vw,22px);
+    white-space:normal;
+    text-wrap:balance;
+  }
+  .st-id small {letter-spacing:.15em}
+  .st-row {
+    grid-area:find;
+    margin:0 0 5px;
+    padding:0 4px 0 13px;
+    border:1px solid #b6955c;
+    background:linear-gradient(#293b36,#162927);
+    border-radius:12px 12px 4px 4px;
+    box-shadow:inset 0 2px 5px #0b0804aa;
+  }
+  .st-case .st-row [data-st=close] {
+    position:static;
+    margin-left:5px;
+    border-left:1px solid #99733096;
+  }
+  .st-case .st-row button {min-height:0;height:90%}
+  .st-row input {height:89%}
+  .st-rack {grid-area:rack}
+  .st-window,#st-options {
+    grid-area:print;
+    border:1px solid #a98351;
+    background:linear-gradient(#142222,#203631);
+    border-radius:0 0 10px 10px;
+    margin:0;
+    min-height:0;
+  }
+  .st-window {
+    display:flex;
+    flex-direction:column;
+    border-top:none;
+    padding:0 var(--rim) calc(var(--rim) * .36);
+    isolation:isolate;
+  }
+  .st-case:has(#st-options:not([hidden])) .st-window {display:none}
+  .st-window > div {
+    position:relative;
+    min-height:0;
+    flex:1;
+    isolation:isolate;
+    border-radius:6px;
+    outline:1px solid #d2ac6f;
+    background:#151b16;
+    box-shadow:0 2px 1px #080807;
+    overflow:hidden;
+  }
+  .st-window img {
+    display:block;
+    width:100%;
+    height:100%;
+    position:absolute;
+    object-fit:cover;
+  }
+  .st-window > div::after {
+    content:'';
+    inset:0;
+    position:absolute;
+    pointer-events:none;
+    background:linear-gradient(128deg,#ffeabe1a 0 13%,#ffeebe0a 15% 27%,transparent 28% 76%,#e4ca9609 87%);
+    box-shadow:inset 0 0 0 4px #170e0991,inset 0 3px 11px 2px #0d09048c;
+  }
+  .st-window figcaption {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:.82em;
+    padding:.66em 0 .42em;
+    color:#f3e5c9;
+    font:560 clamp(15px,1.52vw,19px)/1.16 var(--display);
+    text-align:center;
+    text-wrap:balance;
+  }
+  .st-window span {
+    color:var(--brass);
+    font:700 .79em/1 var(--mono);
+    letter-spacing:.08em;
+    padding:.28em .45em .18em;
+    border:1px solid #96713d;
+    border-radius:3px;
+  }
+  #st-options {
+    display:flex;
+    flex-direction:column;
+    justify-content:safe center;
+    gap:clamp(2px,1.5dvh,16px);
+    max-height:none;
+    padding:0 var(--rim);
+  }
+  #st-options button {min-height:44px}
+  #st-options .st-switches {gap:4px}
+  #st-options input {margin:0}
+  #st-options .st-level {max-width:36%;flex:1}
+  .st-songs {border-color:#c4995f}
+  .st-songs > div:has(:focus-visible),
+  .st-songs > div:hover {
+    background:linear-gradient(#deb876,#ffedbf 16%,#ffefcf 84%,#e1be82);
+  }
+  .st-songs > div:has([aria-current=true]):hover {background:linear-gradient(#d59a63,#fbd393,#ffefbf)}
+  .st-case .st-mechanism,.st-case:has(#st-options:not([hidden])) .st-mechanism {
+    grid-area:keys;
+    display:grid;
+    margin-top:calc(var(--rim) * .8);
+    column-gap:clamp(4px,.86vw,9px);
+    grid-template-columns:clamp(32px,5.2vw,62px) 1fr clamp(32px,5.2vw,62px);
+    padding:clamp(4px,.72dvh,7px);
+  }
+  .st-keys {
+    grid-template-columns:repeat(20,minmax(0,1fr));
+    column-gap:clamp(2px,.36vw,5px);
+  }
+  .st-case .st-keys button {
+    height:clamp(38px,7dvh,68px);
+    font-size:clamp(16px,2.15vw,23px);
+  }
+  .st-case .st-keys [data-st=clear] {font-size:clamp(10px,1.45vw,14px)}
+  .st-lever i {height:53%;width:85%;background:linear-gradient(#732218,#f59366 11%,#ae4026 28%,#4b130e 78%,#932b13)}
+  .st-lever b {height:38%;font-size:25px;width:67%}
+  @media (min-height:800px) and (min-width:1000px) {
+    .st-songs b {font-size:18px}
+    .st-songs small {font-size:15px}
+  }
+  @media (max-height:695px), (max-width:879px) {
+    .bus-stereo {
+      width:min(98vw,984px);
+      height:97dvh;
+      --dial:min(27vw,35dvh);
+      --rail:43px;
+    }
+    .st-case {grid-template-columns:minmax(0,.65fr) minmax(0,1fr);border-radius:16px}
+    .st-case .st-id {padding:7px 6px}
+    .st-case .st-id b {font-size:16px}
+    .st-row {padding-left:7px}
+    .st-songs button[data-st=tune] {gap:7px;padding-block:3px}
+    .st-songs button[data-st=tune] > div {padding:0;align-self:center}
+    .st-songs b {font-size:16px;padding-bottom:1px;line-height:1.12}
+    .st-songs small {font-size:13px;line-height:1.09;padding-top:1px}
+    .st-case .st-keys button {height:clamp(34px,6.2dvh,43px)}
+    .st-case .st-keys [data-st=clear] {font-size:10px}
+    .st-window figcaption {padding:.46em 0 .3em}
+    #st-options {padding:0 7px;gap:0}
+    #st-options .st-scrub {gap:6px;padding:0 2px}
+    #st-options .st-switches {gap:0}
+    #st-options .st-tools {gap:6px;font-size:14px}
+    #st-options button {min-height:36px}
+    .st-lever b {height:41%;font-size:21px}
+    .st-lever i {height:61%}
+  }
+  @media (max-width:840px) {
+    .st-count {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    .st-songs time {display:none}
+    .st-case .st-keys button {font-size:16px}
+    .st-keys {padding:3px 3px 6px;column-gap:2px}
+  }
+  @media (max-height:485px) {
+    .st-case header {padding-top:4px}
+    .st-id small {font-size:10px}
+    .st-case .st-id {gap:3px}
+    .st-case .st-id b {font-size:15px}
+    .st-case .st-mechanism,.st-case:has(#st-options:not([hidden])) .st-mechanism {margin-top:4px;padding:3px}
+    .st-case:has(#st-options:not([hidden])) .st-face {--dial:min(22vw,27dvh)}
+    .st-case .st-row {margin-top:0}
+    .st-window figcaption {font-size:14px;gap:6px}
+    .bus-stereo {--rail:41px}
+  }
+  @media (max-width:655px), (max-height:350px) {
+    .st-case {grid-template-columns:minmax(0,.59fr) minmax(0,1fr)}
+    .st-case .st-row [data-st=close] {margin-left:0}
+    .st-case .st-id {padding:5px 1px}
+    .st-case .st-id b {font-size:14px}
+    .st-row label {gap:4px}
+    .st-row input {font-size:16px}
+    .st-row button {min-width:34px}
+    .st-songs button[data-st=tune] > span {min-width:35px;font-size:15px}
+    #st-options button {min-width:33px;min-height:34px}
+    #st-options .st-tools svg {display:none}
+    #st-options .st-tools {gap:12px;font-size:13px}
+    .st-case .st-keys [data-st=clear] {font-size:9px}
+    .st-case .st-keys button {height:31px;font-size:15px}
+    .st-lever i {height:68%}
+    .st-lever b {height:49%}
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .st-window img {animation:printAdvance .23s ease-out}
+    @keyframes printAdvance {from {transform:translateY(-5%);filter:brightness(.68)}}
+  }
+}

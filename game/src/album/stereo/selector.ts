@@ -12,7 +12,9 @@ import { byNumber } from '../../waypoint/radio';
 import { LinerNotes } from '../../waypoint/liner';
 import { cast } from '../travelers/cast';
 import { prefs } from '../../core/preferences';
+import { PictureWindow } from './print';
 import './selector.css';
+import './wallbox.css';
 
 interface Actions {
   clear(): void;
@@ -32,7 +34,6 @@ const selector = `<div class="st-case">
   <header>
     <h2 id="st-name">Jukebox</h2>
     <button class="st-face" data-st="play" aria-label="Play or pause"><span></span></button>
-    <button data-st="close" data-leave aria-label="Close jukebox">${mark('close')}</button>
     <output class="st-stylus" aria-live="off" hidden></output>
     <div class="st-id"><small></small><b></b></div>
   </header>
@@ -41,7 +42,11 @@ const selector = `<div class="st-case">
     <span class="st-count" role="status"></span>
     <button data-st="saved" aria-label="Show favourites" title="Favourites" aria-pressed="false">${mark('heart')}</button>
     <button data-st="more" aria-label="Playback and trip options" title="Playback and trip options" aria-controls="st-options" aria-expanded="false">${mark('glow')}</button>
+    <button data-st="close" data-leave aria-label="Close jukebox">${mark('close')}</button>
   </div>
+  <figure class="st-window">
+    <div></div><figcaption><span></span><b></b></figcaption>
+  </figure>
   <div id="st-options" hidden>
     <div class="st-scrub"><time></time><input type="range" min="0" max="1" step=".05" aria-label="Seek in this song"><time></time></div>
     <div class="st-switches">
@@ -56,8 +61,10 @@ const selector = `<div class="st-case">
       <button data-st="shelf" aria-haspopup="dialog">${mark('route')}Trip planner</button>
     </div>
   </div>
-  <div class="st-songs" aria-label="Song list" role="group"></div>
-  <div class="st-empty" hidden><p></p><button data-st="all">All songs</button></div>
+  <div class="st-rack">
+    <div class="st-songs" aria-label="Song list" role="group"></div>
+    <div class="st-empty" hidden><p></p><button data-st="all">All songs</button></div>
+  </div>
   ${keybed}
 </div>`;
 const place = (n: number) => byNumber.get(n)?.place ?? '';
@@ -71,6 +78,7 @@ export class Stereo {
   private readonly level: HTMLInputElement;
   private readonly seek: HTMLInputElement;
   private readonly list: HTMLElement;
+  private readonly picture: PictureWindow;
   private readonly mechanism: Mechanism;
   private mark?: { n:number; from:number; at:number; resume:boolean };
   private flick?: Animation;
@@ -103,6 +111,7 @@ export class Stereo {
     this.order = runningOrder.filter((n) => this.lib.has(n));
     this.search = this.get('input[type=search]');
     this.list = this.get('.st-songs');
+    this.picture = new PictureWindow(this.get('.st-window'), this.list);
     this.mechanism = new Mechanism(d,(bank,step)=>this.page(bank,step),
       n=>{this.act.click?.(.91);this.choose(n)},
       (stage,offset)=>this.platter(stage,offset));
@@ -298,6 +307,7 @@ export class Stereo {
     this.edge=letter;
     this.mechanism.light(letter,this.visible);
     this.dial.browse(letter);
+    this.picture.leaf(+id);
   }
   platter(stage:'take'|'drag'|'drop'|'cancel', offset:number){
     const f=this.p.frame;
@@ -364,6 +374,8 @@ export class Stereo {
       r.querySelector('[data-st=like]')!.setAttribute('aria-pressed', String(this.lib.log.hearts.includes(n)));
     }
     const count = this.visible.length;
+    const current = this.p.frame?.number || this.p.departure;
+    this.picture.leaf(this.visible.includes(current) ? current : this.visible[0] || current);
     this.get('.st-count').textContent = count + (this.filtering ? ' saved' : count === 1 ? ' song' : ' songs');
     this.edge=rack?query:labelFor(code??this.visible[0]??this.order[0])[0];
     this.mechanism.light(this.edge,this.visible);
@@ -430,6 +442,7 @@ export class Stereo {
     this.level.setAttribute('aria-valuetext', this.level.value + '%');
     this.button('shelf').hidden = this.act.inside();
     this.paper.showModal();
+    this.picture.show();
     this.update();
     if (matchMedia('(pointer:fine)').matches) {
       this.search.focus({ preventScroll: true });
@@ -460,6 +473,7 @@ export class Stereo {
   close() {
     if (!this.open) return;
     this.mechanism.release();
+    this.picture.hide();
     this.flick?.cancel();
     this.commitSeek();
     this.liner?.hide();

@@ -74,14 +74,14 @@
 #st-name {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .st-case [data-st=close] {
   position:absolute;
-  inset:11px -3px auto auto;
+  inset:11px 9px auto auto;
   color:#e2d4b9;
 }
 .st-case .st-face {
   display:block;
   position:relative;
   width:var(--dial);
-  height:calc(var(--dial) * .66);
+  height:calc(var(--dial) * .681);
   margin:calc(0px - var(--rise)) auto 0;
   border-radius:50% 50% 4px 4px / 76% 76% 4px 4px;
   overflow:hidden;
@@ -95,6 +95,7 @@
   height:3px;
   background:linear-gradient(#f1d59e,#967044,#352017);
 }
+.st-window {display:none}
 .st-face canvas {
   display:block;
   position:absolute;
@@ -194,6 +195,13 @@
   cursor:pointer;
 }
 #st-options .st-level {width:34%}
+.st-rack {
+  display:flex;
+  flex:1;
+  min-height:0;
+  overflow:hidden;
+  border-radius:4px;
+}
 .st-songs {
   container-type:size;
   min-height:0;
