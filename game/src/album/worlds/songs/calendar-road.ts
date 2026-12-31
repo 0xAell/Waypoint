@@ -6,6 +6,7 @@ import {apartments,cottages,fence} from '../buildings'
 import {banks,belt,conifers,forestEdge} from '../flora'
 import {bars,boulder,rod,wire} from '../forms'
 import {clearForOffice,station} from '../post/index'
+import {kitchen} from '../post/kitchen'
 import {NightOffice} from '../post/grounds'
 import {mist} from '../mist'
 import {pigment} from '../pigment'
@@ -315,8 +316,10 @@ export const calendarRoad:Place={
     fence(w,fenceLine,0x65362b,true,14.21)
     yield
     const houses=w.row((p,r)=>p.at(r.range(28.91,35),r.range(-12.3,-4.69),r.range(.84,1.24),0,r.range(-.31,.27)))
-    cottages(w,houses.filter(clearForOffice),{face:0x90382b,roof:0x342f39,trim:0xe3cab6,snow:true,smoke:true,
-      power:w=>.69+.58*w.cue(38,42)-.71*w.cue(128,137)})
+    const cottagesHere=houses.filter(clearForOffice)
+    const winterLights=(clock:World)=>.69+.58*clock.cue(38,42)-.71*clock.cue(128,137)
+    cottages(w,cottagesHere,{face:0x90382b,roof:0x342f39,trim:0xe3cab6,snow:true,smoke:true,power:winterLights})
+    kitchen(w,cottagesHere,winterLights)
     const tall=w.row((p,r)=>p.group%2===1&&p.at(p.outer?65:46,r.range(4,11),r.range(.79,1.56)))
     apartments(w,tall,{wall:0x69717f,band:0x4f525d,pane:0xffb776,floors:4,bays:4,snow:true,balconies:true})
     yield
