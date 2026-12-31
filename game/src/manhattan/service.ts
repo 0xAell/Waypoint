@@ -1260,6 +1260,10 @@ export class Manhattan {
     D.scene.updateMatrixWorld()
     this.night.saloon?.cabinets.stereo.prepare(cam,dt,
        !this.check&&!d.foot.walk.active&&(d.relief.operating||view===0||view===3),walkCam)
+    // From the record alcove the oblique near plane can amplify the
+    // road decal's slope bias enough to draw a shadow through the deck.
+    // The tyre imprint is entirely underfoot in that view.
+    m.roadShadow.visible=!walkCam
     D.skylight.prepare(!eco&&renderer.shadowMap.enabled)
     D.passing.follow(m.body.matrixWorld,eco||d.voyage.landscape.substituted?0:D.sky.night,this.settings.reduced)
     D.packing.away(d.voyage.away,d.voyage.place==='alpine')

@@ -28,7 +28,10 @@ export class FloorJoin {
   private readonly section = new T.Scene();
   private readonly space = new T.Matrix4();
   private readonly boundary = new T.Plane();
-  private readonly planes = [this.boundary];
+  private readonly cut = new T.Vector4();
+  private readonly far = new T.Vector4();
+  private readonly original = new T.Matrix4();
+  private readonly inverse = new T.Matrix4();
   private readonly depth = new T.ShaderMaterial({
     colorWrite: false,
     uniforms: {
@@ -67,12 +70,46 @@ export class FloorJoin {
     this.section.add(section);
   }
 
+  /** See the coach from its open end. The first crossing used to request
+   * a second clipped shader for every street material and stall right as
+   * the last row passed the eye. Instead use the same oblique projection
+   * as the river reflections. Only change the depth row for the far pass.
+   * The other two rows stay identical, down to the shared edge pixel. */
+  private coach(renderer:T.WebGLRenderer, street:T.Scene, bus:T.PerspectiveCamera, sill:T.Matrix4) {
+    const plane=this.boundary;
+    plane.normal.set(0,0,1);
+    plane.constant=0;
+    plane.applyMatrix4(sill).applyMatrix4(bus.matrixWorldInverse);
+    // Right at the shoulder a pure oblique cut goes through the eye.
+    // Combine it with the ordinary near plane for the last few cm. Both
+    // half spaces retain the floor and rails beyond the joint. Keeping
+    // the depth scale prevents fine seat trim from fighting for pixels.
+    const distance=Math.max(0,-plane.constant);
+    const support=Math.max(0,1-distance/bus.near);
+    const n=plane.normal;
+    const cut=this.cut.set(n.x,n.y,n.z-support,-Math.max(bus.near,distance));
+    this.far.set(Math.sign(cut.x),Math.sign(cut.y),1,1).applyMatrix4(bus.projectionMatrixInverse);
+    const reach=cut.dot(this.far);
+    if(reach<=.000001)return;
+    cut.multiplyScalar(2/reach);
+    this.original.copy(bus.projectionMatrix);
+    this.inverse.copy(bus.projectionMatrixInverse);
+    const a=bus.projectionMatrix.elements;
+    try {
+      a[2]=cut.x;a[6]=cut.y;a[10]=cut.z+1;a[14]=cut.w;
+      bus.projectionMatrixInverse.copy(bus.projectionMatrix).invert();
+      renderer.render(street,bus);
+    } finally {
+      bus.projectionMatrix.copy(this.original);
+      bus.projectionMatrixInverse.copy(this.inverse);
+    }
+  }
+
   draw(renderer: T.WebGLRenderer, street: T.Scene, bus: T.PerspectiveCamera, hall: T.Scene, walk: T.PerspectiveCamera,
        sill: T.Matrix4, edge: number, height: number, aboard: boolean) {
     const near = aboard ? street : hall, camera = aboard ? bus : walk;
     const auto = renderer.autoClear, background = near.background;
     const shadow = renderer.shadowMap.needsUpdate, update = renderer.shadowMap.autoUpdate;
-    const clips = renderer.clippingPlanes;
     try {
       renderer.autoClear = false;
       renderer.clear();
@@ -82,14 +119,7 @@ export class FloorJoin {
         renderer.render(hall, walk);
         this.space.copy(sill);
       } else {
-        // From the counter we see the *inside* of the coach, including
-        // its real passengers and passing street. Cull the outer boot.
-        this.boundary.normal.set(0, 0, 1);
-        this.boundary.constant = 0;
-        this.boundary.applyMatrix4(sill);
-        renderer.clippingPlanes = this.planes;
-        renderer.render(street, bus);
-        renderer.clippingPlanes = clips;
+        this.coach(renderer,street,bus,sill);
         this.space.makeTranslation(0, height * .5, edge);
       }
       this.space.invert().multiply(camera.matrixWorld);
@@ -101,7 +131,6 @@ export class FloorJoin {
       renderer.render(near, camera);
     } finally {
       near.background = background;
-      renderer.clippingPlanes = clips;
       renderer.autoClear = auto;
       renderer.shadowMap.autoUpdate = update;
     }

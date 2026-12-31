@@ -271,7 +271,7 @@ export function underbody(root: T.Group, body: T.Group, paint: Builder) {
     if (i % 5 === 1 || i % 5 === 3) pos.setX(i, i % 5 === 1 ? -BUS.track / 2 : BUS.track / 2);
     uv.setXY(i, .5 + pos.getX(i) / 4.5, .5 + pos.getY(i) / 13.7);
   }
-  return (travel: Float64Array) => {
+  const adjust = (travel: Float64Array) => {
     follow(travel);
     for (let i = 0; i < pos.count; i++) {
       const lateral = clamp(.5 + pos.getX(i) / BUS.track, 0, 1);
@@ -280,6 +280,7 @@ export function underbody(root: T.Group, body: T.Group, paint: Builder) {
     }
     pos.needsUpdate = true;
   };
+  return {adjust, shadow};
 }
 
 type Station = { spin: T.Object3D; steer: T.Object3D; front: boolean };

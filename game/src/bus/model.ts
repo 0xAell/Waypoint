@@ -65,7 +65,8 @@ export class BusModel {
   private leaves: DoorLeaf[] = [];
   private moveDoors: ReturnType<typeof fitDoors>;
   private wheels: { spin: THREE.Object3D; steer: THREE.Object3D; front: boolean }[] = [];
-  private followAxles: ReturnType<typeof underbody>;
+  private readonly chassis: ReturnType<typeof underbody>;
+  get roadShadow(){return this.chassis.shadow;}
   private controls;
   private partition = driverPartition(FLOOR);
   private keepsake = new VisorCard();
@@ -111,7 +112,7 @@ export class BusModel {
     coachwork(kit);
     hardware(kit);
     const fittings = dressCoach(this.body, kit, this.finish.scuffs);
-    this.followAxles = underbody(this.root, this.body, paint);
+    this.chassis = underbody(this.root, this.body, paint);
     // The panes are flat and never have a second transparent face behind
     // the first. One two-sided pass covers both views of each pane.
     this.glassMat.forceSinglePass = true;
@@ -351,7 +352,7 @@ export class BusModel {
     this.root.rotation.set(p.pitch, p.yaw, p.roll, 'YXZ');
     ride(this.body, this.wheels, p, this.doors, dt);
     this.fittings.swing(p, dt, this.windshield.reduced);
-    this.followAxles(p.travel);
+    this.chassis.adjust(p.travel);
     this.cutting.step(dt, this.windshield.reduced, p.gLat, p.gLong);
     this.finish.lighting(night, dt);
     this.windshield.speed = p.kmh;

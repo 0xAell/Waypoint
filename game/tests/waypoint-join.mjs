@@ -12,7 +12,7 @@ await shift(async page=>{
   await page.evaluate(()=>waypoint.city.night.conductor.ready);
   await step(.6);
   await page.keyboard.down('w');
-  await step(1.33);
+  await step(1.74);
   await page.keyboard.up('w');
   await step(.2);
   for(const [width,height] of [[1024,640],[474,711]]){
@@ -38,6 +38,20 @@ await shift(async page=>{
            Math.abs(a.camera.position.z+a.trail.offset)>.001)throw new Error('Eye left the walking line');
         return ctx.getImageData(0,0,128,96).data;
       };
+      // One eye looking down the carpet from both sides of the final row
+      // must not force every material in the district to recompile.
+      const paints=()=>g.renderer.info.programs.length;
+      const cam=g.city.street.camera;
+      image(-.157,0,0,0);
+      image(-.01,Math.PI,0,0);
+      image(-.02,0,0,0);
+      const before=paints();
+      const projection=cam.projectionMatrix.clone();
+      image(.001,0,0,0);
+      const copies=paints()-before;
+      if(copies>5)throw Error(copies+' extra shader variants while facing away from the bus');
+      image(.008,Math.PI,0,0);
+      if(!cam.projectionMatrix.equals(projection))throw Error('Street lens was left clipped');
       const probes=[];
       for(const deg of [0,45,90,135,180,-135,-90,-45]){
         for(const pitch of Math.abs(deg)===90?[-.67,0,.65]:[0]){
