@@ -99,6 +99,28 @@ await shift(async page=>{
   const air=await page.evaluate(()=>window.turnGap());
   assert(air<.004,'Keep the card in at least one glove throughout the turn, gap '+air);
   await inspect(true);
+  // The guide is usable with the same keys as the rest of the coach.
+  // E turns the sheet. While the punch is falling, a stray second
+  // shortcut cannot choose another destination. Escape cancels the ride.
+  await page.keyboard.press('e');await advance(.93);
+  await inspect(false);
+  await page.keyboard.press('e');await advance(.93);
+  await inspect(true);
+  for(const [key,route] of [['q','exit'],['b','walk-cab'],['y','rear']]){
+    if(key!=='q'){
+      await lift();
+      await page.keyboard.press('e');await advance(.99);
+    }
+    await page.keyboard.press(key);
+    await page.keyboard.press(key==='q'?'b':'q');
+    await advance(.1);
+    const issued=await page.evaluate(()=>waypoint.city.night.saloon.cabinets.pocket.issued?.to);
+    assert.equal(issued,route,'Follow the letter on the ticket and keep a single punch');
+    await page.keyboard.press('Escape');await advance(1.15);
+    const state=await paper();
+    assert(state.seat&&!state.card&&!state.stop,'Cancelled transfer leaked into street controls');
+  }
+  await lift();
   await page.keyboard.press('Escape');await advance(1.15);
   const back=await paper();
   assert(back.live&&!back.card&&!back.missing,'Keep the bus moving and put all the cards back');

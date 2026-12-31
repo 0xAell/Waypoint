@@ -3,9 +3,9 @@ import { paintWaypoint, waypoint } from '../../bus/waypoint';
 const { gold, ivory, navy, bottle }=waypoint;
 const paper='#f7e5bf',red='#9e342a',teal='#34716e',haze='#93baa2';
 export const transfers=[
-  {id:'ride-front',to:'walk-cab',print:'Drive',ink:bottle,small:'THE WHEEL'},
-  {id:'ride-step',to:'exit',print:'Step out',ink:red,small:'NEXT STOP'},
-  {id:'ride-rear',to:'rear',print:'Explore',ink:'#23445a',small:'LONG AISLE'},
+  {id:'ride-front',to:'walk-cab',action:'bags',letter:'B',print:'Drive',ink:bottle,small:'THE WHEEL'},
+  {id:'ride-step',to:'exit',action:'exit',letter:'Q',print:'Step out',ink:red,small:'NEXT STOP'},
+  {id:'ride-rear',to:'rear',action:'rear',letter:'Y',print:'Explore',ink:'#23445a',small:'LONG AISLE'},
 ] as const;
 
 /** The back of the route card, printed at twice the resolution of the
@@ -98,13 +98,15 @@ export function transferSide(g:CanvasRenderingContext2D){
     tile(x+6,top,w,bottom-top,t.ink,8);
     tile(x+14,top+8,w-16,bottom-top-16,paper,4);
     tile(x+18,top+12,w-24,50,t.ink,2);
-    word(t.small,m,top+49,38,ivory,w-44);
+    tile(x+23,top+17,42,40,paper,5);
+    word(t.letter,x+44,top+51,37,t.ink,34);
+    word(t.small,m+24,top+49,36,ivory,w-94);
     for(let z=0;z<17;z++)dot(x+18+z*15,top+75,2.4,t.ink);
     for(const n of [x+6,x+w+6])dot(n,top+75,10,paper);
     word(t.print,m,top+151,65,t.ink,w-42);
     tile(m-37,top+171,74,4,t.ink);
   }
-  word('Tap a transfer or turn the card over',448,632,36,bottle,626);
+  word('Tap a ticket or press its letter',448,632,36,bottle,626);
   const fold=g.createLinearGradient(427,0,469,0);
   fold.addColorStop(0,'#fff6d800');fold.addColorStop(.45,'#fff6d845');
   fold.addColorStop(.52,'#27151135');fold.addColorStop(1,'#421f1200');

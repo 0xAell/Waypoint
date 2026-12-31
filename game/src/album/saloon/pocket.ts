@@ -97,6 +97,17 @@ export class PocketGuide {
   private age=0;
   private punched=false;
   get chosen(){return !!this.issued}
+  key(action:string){
+    if(this.grasp||this.chosen)return;
+    if(this.reverse){
+      const ticket=transfers.find(t=>t.action===action);
+      if(ticket&&this.punch(ticket.id))return 'stamp';
+    }
+    if(action==='doors'||action==='enter'){
+      this.reverse=!this.reverse;
+      return 'paper';
+    }
+  }
   punch(ticket:Transfer){
     if(this.issued||!this.active||!this.copy||!this.reverse)return;
     const i=transfers.findIndex(t=>t.id===ticket);

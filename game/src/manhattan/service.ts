@@ -725,11 +725,15 @@ export class Manhattan {
     const rear=this.night.saloon?.cabinets.stereo
     const foot=this.duty?.foot
     const pocket=this.night.saloon?.cabinets.pocket
-    if(this.live&&pocket&&(pocket.active||pocket.chosen)&&
-        (key==='pause'||key==='enter'||key==='doors')){
-      pocket.drop()
-      this.sound.fx('paper',.85)
-      return
+    if(this.live&&pocket&&(pocket.active||pocket.chosen)){
+      if(key==='pause'){
+        pocket.drop()
+        this.sound.fx('paper',.85)
+        return
+      }
+      const mark=pocket.key(key)
+      if(mark)this.sound.fx(mark,mark==='stamp'?1:.93)
+      if(mark||pocket.chosen&&key!=='mute')return
     }
     if(this.live&&this.duty&&this.night.active){
        const d=this.duty
