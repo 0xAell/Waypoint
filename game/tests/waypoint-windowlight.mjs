@@ -18,6 +18,8 @@ const { World } = await fetchSource('album/worlds/world');
 const { calendarRoad } = await fetchSource('album/worlds/songs/calendar-road');
 const { drop } = await fetchSource('album/worlds/ground');
 const { blocks } = await fetchSource('elsewhere/surface');
+const { contact, discContact } = await fetchSource('world/colliders');
+const { point } = await fetchSource('album/worlds/post/grounds');
 const { elevation } = await fetchSource('manhattan/line');
 const grid = [...blocks()];
 
@@ -129,4 +131,54 @@ test('Cottages have furnished rooms, matched light strings and a door lamp on ev
     }
     assert(bulbs > 90 && below > 24 && back > 0, 'There should be porch, eave and return lights');
     assert.ok(p.count < 2100, 'One small instanced circuit');
+  }));
+
+test('Winter facades, porches and printed slats keep full clearance from spruce crowns and the park', () =>
+  district((w, parts) => {
+    // Enclose the actual timber and trims, including the ladder behind
+    // each calendar. A tree must clear even with the boughs facing home.
+    const survey = (name, p) => {
+      const g = w.site.root.getObjectByName(name).geometry;
+      if (!g.boundingBox) g.computeBoundingBox();
+      const { min, max } = g.boundingBox;
+      const e = p.matrix.elements;
+      const size = Math.hypot(e[0], e[2]);
+      return {
+        name,
+        x: e[12],
+        z: e[14],
+        yaw: Math.atan2(e[8], e[10]),
+        hx: Math.max(-min.x, max.x) * size,
+        hz: Math.max(-min.z, max.z) * size,
+      };
+    };
+    const buildings = ['Billboard gantry', 'Eaves and shutters', 'Lived-in terraces'].flatMap(k =>
+      parts.get(k).map(p => survey(k, p)),
+    );
+    assert.equal(buildings.length, 59 + 160 + 80, 'Leave every original landmark in service');
+    const green = { name: 'Lawn', ...point(-16, 13.45), yaw: 0, hx: 10.14, hz: 11.45 };
+    buildings.push(green, { name: 'Night Office', ...point(7.3, 18), yaw: 0, hx: 13, hz: 7.37 });
+    const trouble = [];
+    for (let i = 0; i < buildings.length; i++)
+      for (const b of buildings.slice(i + 1)) {
+        const a = buildings[i];
+        if (Math.abs(b.z - a.z) > 36) continue;
+        if (contact(a, b)) trouble.push([a.name, b.name, Math.round(a.z)]);
+      }
+    for (const name of ['Fir line', 'Far needles']) {
+      const g = w.site.root.getObjectByName(name).geometry.attributes.position;
+      let reach = 0;
+      for (let i = 0; i < g.count; ++i) reach = Math.max(reach, Math.hypot(g.getX(i), g.getZ(i)));
+      for (const pin of parts.get(name)) {
+        const e = pin.matrix.elements,
+          r = Math.hypot(e[0], e[2]) * reach;
+        for (const b of buildings) {
+          if (Math.abs(e[14] - b.z) > 37) continue;
+          if (discContact(e[12], e[14], r, b)) trouble.push([name, b.name, Math.round(e[14])]);
+        }
+      }
+    }
+    assert.equal(trouble.length, 0, JSON.stringify(trouble.slice(0, 8)));
+    assert.equal(parts.get('Fir line').length, 480, 'Replant displaced trees');
+    assert.equal(parts.get('Far needles').length, 840);
   }));

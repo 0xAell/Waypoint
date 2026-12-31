@@ -223,11 +223,11 @@ export function belt(w:World,count:number,distance:number,jitter:number,low=.71,
 }
 
 /** A closed background belt continues past the termini. */
-export function forestEdge(w:World,tones:readonly number[],h=17,frost?:number){
+export function forestEdge(w:World,tones:readonly number[],h=17,frost?:number,westEdge=67){
   const lots:Pin[]=[]
   const r=w.rng
   for(const east of [-1,1])for(let i=0;i<364;i++){
-    const x=east<0?-r.range(67,171):r.range(269,398)
+    const x=east<0?-r.range(westEdge,171):r.range(269,398)
     const z=-3360+i*10.21+r.range(-4.8,4.8)
     const y=elevation(z)-.23
     const scale=r.range(.74,1.39)

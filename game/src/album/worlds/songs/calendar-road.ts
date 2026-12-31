@@ -6,6 +6,7 @@ import {apartments,cottages,fence} from '../buildings'
 import {banks,belt,conifers,forestEdge} from '../flora'
 import {bars,boulder,rod,wire} from '../forms'
 import {clearForOffice,station} from '../post/index'
+import {WinterPlots} from '../post/lawns'
 import {decemberEaves} from '../post/eaves'
 import {kitchen} from '../post/kitchen'
 import {NightOffice} from '../post/grounds'
@@ -301,11 +302,12 @@ export const calendarRoad:Place={
       w.brush.sparks.value=.76+.46*gale+.59*storm
       w.site.light.density+=.00094*gale+.00167*storm
     })
+    const estate=new WinterPlots()
     const boards=w.row((p,r)=>{
       if(p.i!==95&&p.i!==78&&p.group%3!==1)return
       const yaw=(p.outer?1:-1)*r.range(.42,.81)
       const offset=p.i===95||p.i===78?19.67:r.range(-12,14)
-      return p.at(r.range(16.27,21.18),offset*p.sign,r.range(.81,1.09),-.08,yaw)
+      return estate.board(p,p.at(r.range(16.27,21.18),offset*p.sign,r.range(.81,1.09),-.08,yaw))
     })
     print(w,boards)
     steel(w,boards)
@@ -316,18 +318,17 @@ export const calendarRoad:Place={
     const fenceLine=w.row(p=>p.at(7.21,-14.41,1,-.021))
     fence(w,fenceLine,0x65362b,true,14.21)
     yield
-    const houses=w.row((p,r)=>p.at(r.range(28.91,35),r.range(-12.3,-4.69),r.range(.84,1.24),0,r.range(-.31,.27)))
-    const cottagesHere=houses.filter(clearForOffice)
+    const cottagesHere=w.row((p,r)=>estate.home(p,p.at(r.range(28.91,35),r.range(-12.3,-4.69),r.range(.84,1.24),0,r.range(-.31,.27))))
     const winterLights=(clock:World)=>.69+.58*clock.cue(38,42)-.71*clock.cue(128,137)
     cottages(w,cottagesHere,{face:0x90382b,roof:0x342f39,trim:0xe3cab6,snow:true,smoke:true,power:winterLights})
     kitchen(w,cottagesHere,winterLights)
     decemberEaves(w,cottagesHere,winterLights)
-    const tall=w.row((p,r)=>p.group%2===1&&p.at(p.outer?65:46,r.range(4,11),r.range(.79,1.56)))
+    const tall=w.row((p,r)=>p.group%2===1&&estate.home(p,p.at(p.outer?65:46,r.range(4,11),r.range(.79,1.56)),true))
     apartments(w,tall,{wall:0x69717f,band:0x4f525d,pane:0xffb776,floors:4,bays:4,snow:true,balconies:true})
     yield
     const pine=[0x314842,0x375960,0x22394b]
-    conifers(w,belt(w,3,26,5.31,.51,1.17).filter(clearForOffice),pine,snow,11.71)
-    forestEdge(w,pine,19.52,snow)
+    conifers(w,estate.plant(belt(w,3,26,5.31,.51,1.17),3),pine,snow,11.71)
+    forestEdge(w,pine,19.52,snow,93)
     yield
     yield* station(w,office)
     mist(w,0xb1c4e9,.39,w=>.41+w.cue(62,74))
