@@ -360,7 +360,7 @@ export class Manhattan {
               const place=d.model.seats[hit]
               if(!place||place.taken||place.visitor)return
               this.standInAisle()
-              if(cabin.seat(place.x<0?-1:1,place))this.windowRide()
+              if(cabin.sit(place))this.windowRide()
               return
             }
             if(hit==='front'){

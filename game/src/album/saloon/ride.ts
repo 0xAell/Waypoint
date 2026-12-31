@@ -281,6 +281,16 @@ export class SeatRide implements SeatGuide {
       target.fov=Math.atan(Math.max(.131,.158/ratio)/.307)*360/Math.PI;
       return;
     }
+    // A single place at the wheel arch looks ahead over the driver's
+    // shoulder. Keep the aisle clear in the inner seats. Only focus a
+    // hanging screen on request from here, never turn to its back.
+    if((this.mode!=='window' && seat.z<=screen.z) ||
+       (this.mode==='auto' && Math.abs(seat.x)<.7)){
+      target.yaw=sign*(seat.narrow?.14:.144);
+      target.tilt=seat.narrow?-.084:.034;
+      target.fov=wideLens();
+      return;
+    }
     const dx = this.end.x - screen.x;
     const dz = this.end.z - screen.z;
     const dy = screen.y - this.end.y;

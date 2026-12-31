@@ -1,5 +1,7 @@
 import type { Object3D, PerspectiveCamera } from 'three';
 import type { Seat } from '../../bus/model';
+import { settle } from '../../bus/cloth';
+import { approach, smooth } from '../../core/math';
 import type { Duty } from '../../manhattan/duty';
 import type { Guest } from '../travelers';
 import type { AlbumFrame, IntervalBoard, Farewell } from '../types';
@@ -23,6 +25,8 @@ export class AlbumSaloon {
   private ride?: SeatRide;
   private aboard?: Guest;
   private reserved = false;
+  private loaded?: Seat;
+  private pressure = 0;
   private disposed = false;
   constructor(
     private readonly duty: Duty,
@@ -100,7 +104,14 @@ export class AlbumSaloon {
     if (this.disposed) return false;
     const { foot, model } = this.duty;
     const place = windowSeat(model.seats, foot.passengerSeat, side, near);
-    if (!place) return false;
+    return place ? this.sit(place,joining) : false;
+  }
+
+  // A direct choice holds the actual seat, even at the front wheel
+  // arches. A request for a window still uses the television sightlines.
+  sit(place:Seat,joining?:Guest) {
+    const { foot, model } = this.duty;
+    if(this.disposed||place.taken||place.visitor&&place!==foot.passengerSeat)return false;
     if (place === this.current?.seat) return this.look('auto');
     const view = new SeatRide(this.duty, place, this.aisle, this.camera, this.current);
     if (joining && !this.directing) view.join(joining, this.current?.looking);
@@ -112,6 +123,27 @@ export class AlbumSaloon {
     this.ride = view;
     this.reserved = !borrowed;
     return true;
+  }
+
+  private load(dt:number,reduced:boolean){
+    const foot=this.duty.foot;
+    const s=foot.passengerSeat;
+    if(this.loaded&&(this.loaded.taken||s&&s!==this.loaded)){
+      if(!this.loaded.taken)settle(this.loaded);
+      this.loaded=undefined;
+      this.pressure=0;
+    }
+    if(s&&!s.taken)this.loaded=s;
+    const place=this.loaded;
+    if(!place)return;
+    // A reader can lean up to 13 cm to see the screen without leaving
+    // the pan. Let the load follow their hips and the shift follow the lean.
+    const weight=s?smooth(.26,.14,Math.abs(foot.x-s.x))*smooth(1.86,1.75,foot.y):0;
+    this.pressure=approach(this.pressure,weight,reduced?1:dt*(s?8:5));
+    const brace=smooth(.07,.163,place.z-foot.z);
+    const left=(foot.x-place.x)/.203;
+    settle(place,this.pressure,this.pressure*(.96-.32*brace),this.pressure*Math.max(-.68,Math.min(.68,left)));
+    if(!s&&!this.pressure)this.loaded=undefined;
   }
 
   look(where: Look | 'film') {
@@ -151,6 +183,7 @@ export class AlbumSaloon {
     if (this.disposed) return;
     this.aisle.handover();
     this.aboard = guest;
+    this.load(dt,reduced);
     this.cabinets.buttons.update(this.duty,dt,reduced);
     this.current?.visit(guest);
     this.cabinets.reading(this.current,dt,reduced);
@@ -166,6 +199,8 @@ export class AlbumSaloon {
   dispose() {
     if (this.disposed) return;
     if (this.ride) this.duty.foot.releaseWindow(this.ride, this.reserved);
+    if(this.loaded&&!this.loaded.taken)settle(this.loaded);
+    this.loaded=undefined;
     this.film.update(null, undefined);
     this.aisle.restore();
     if (this.duty.foot.aisleView === this.aisle) this.duty.foot.aisleView = undefined;

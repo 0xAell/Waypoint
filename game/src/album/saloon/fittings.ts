@@ -9,7 +9,6 @@ import type { Fare } from '../../manhattan/schedule';
 import type { Duty } from '../../manhattan/duty';
 import { rearPost } from '../stereo/mount';
 import { StepPost } from './stepPost';
-import { screenFor } from './screens';
 
 type Act = 'stop' | 'door' | 'scenery' | 'relief' | 'alight';
 type XYZ = [number, number, number];
@@ -346,15 +345,22 @@ export class RideButtons {
     if(box(1.22,1.4,-4.38,.12,1.05,.57,3.2))return 'front';
     if(!relief.exitRequested && box(-.712,1.47,-4.2,.264,.52,.33,4.7))return 'wheel';
     if(foot.sitting||relief.exitRequested)return;
-    // Only an empty, nearby window pair with a real television sightline.
-    let nearest=1.72;
+    // The pack of folding seats under the rear lounge is not in use.
+    // Probe each pan and upright separately. An occupied place stops
+    // the ray before a free cushion beyond it, just like its timber back.
+    let nearest=1.85;
     let chair:number|undefined;
-    for(const [i,seat] of d.model.seats.entries()){
-      if(Math.abs(seat.x)<.7||seat.z<=screenFor(seat).z||seat.taken||seat.visitor)continue;
-      if(box(seat.x*.82,1.045,seat.z,.328,.236,.259,nearest)){
-        nearest=ray.origin.distanceTo(this.point);
-        chair=i;
-      }
+    for(let i=0;i<d.model.seats.length;i++){
+      const seat=d.model.seats[i];
+      const {x,y,z}=seat;
+      if(seat.visitor||Math.abs(z-ray.origin.z)>nearest+.29)continue;
+      const half=seat.narrow?.19:.205;
+      // Prefer the first visible surface, including when looking down
+      // between two rows or leaning over the handle on an empty chair.
+      if(!box(x,y+.441,z+.01,half,.049,.188,nearest)&&
+         !box(x,y+.786,z+.216,half,.337,.062,nearest))continue;
+      nearest=ray.origin.distanceTo(this.point);
+      chair=seat.taken?undefined:i;
     }
     return chair;
   }
