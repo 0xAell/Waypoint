@@ -9,6 +9,7 @@ import type { Fare } from '../../manhattan/schedule';
 import type { Duty } from '../../manhattan/duty';
 import { rearPost } from '../stereo/mount';
 import { StepPost } from './stepPost';
+import { StopBlind } from './blind';
 
 type Act = 'stop' | 'door' | 'scenery' | 'relief' | 'alight';
 type XYZ = [number, number, number];
@@ -159,6 +160,7 @@ export class RideButtons {
     scenery:fitting('scenery','TOUR'), relief:fitting('relief','RELIEF'),
   };
   readonly post:StepPost;
+  readonly blind:StopBlind;
   private readonly stand:T.Mesh;
   private readonly ray=new T.Raycaster();
   private readonly screen=new T.Vector2();
@@ -190,6 +192,7 @@ export class RideButtons {
     pad('stop','Front stop',[1.114,1.615,-2.723],-1.74);
     const post=pad('stop','Step request',[1.138,1.677,-3.774],-1.24);
     this.post=new StepPost(post.root);
+    this.blind=new StopBlind(this.parent);
     // One bank of three switches, bolted through the desktop. The pitch
     // follows the instrument binnacle, clear of the lyric glass on its right.
     const anchor:XYZ=[-.276,1.394,-5.044], yaw=-.48, pitch=-.36;
@@ -267,6 +270,7 @@ export class RideButtons {
     this.parts.door.tell(d.model.stepwells.frontTarget>0||d.model.stepwells.rearTarget>0);
     this.parts.stop.tell(d.relief.exitRequested);
     this.post.update(d);
+    this.blind.update(d,dt,reduced);
     this.parts.alight.tell(d.relief.exitRequested || d.status==='curb');
     this.parts.relief.tell(d.relief.operating);
     for(const pad of this.pads){
@@ -369,7 +373,7 @@ export class RideButtons {
     for(const {root} of this.pads)root.removeFromParent();
     this.stand.removeFromParent();
     this.stand.geometry.dispose();
-    this.post.dispose();
+    this.post.dispose();this.blind.dispose();
     for(const kit of Object.values(this.parts))kit.dispose();
     this.pads.length=0;
   }
