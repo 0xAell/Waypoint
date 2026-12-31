@@ -196,7 +196,7 @@ test('The TVs retain their cast marks. Only one cabinet serves the entire coach'
   t.after(()=>{if(oldPath)globalThis.Path2D=oldPath;else delete globalThis.Path2D;});
   const folded=[];
   const body = new Group(), receivers = new Cabinets({ body, rearLounge(value){folded.push(value)} });
-  const disposed = new Set();
+  const disposed = new Set(), deckMaps=new Set();
   try {
     receivers.update(reading, 1, true);
     const root = body.getObjectByName('Songs Between Stops');
@@ -207,7 +207,15 @@ test('The TVs retain their cast marks. Only one cabinet serves the entire coach'
     assert.deepEqual(pads.map(p=>p.kind),['stop','stop','stop','stop','door','scenery','relief']);
     const buttons = new Set([stand,...pads.map(p=>p.root)]);
     for (const button of buttons) assert.equal(button.parent,root);
-    assert.equal(root.children.filter(node=>!buttons.has(node)).length,6,'One open aisle and five display batches');
+    const warm=root.getObjectByName('Last reading light');
+    assert(warm?.isPointLight && warm.parent===root,'One practical light at the last row');
+    assert.equal(root.children.filter(node=>!buttons.has(node)&&node!==warm).length,6,'One open aisle and five display batches');
+    machine.deck.root.traverse(o=>{
+      const map=o.material?.map;
+      if(map)deckMaps.add(map);
+    });
+    assert.equal(deckMaps.size,4,'One set of label, grooves, magazine and code maps');
+    for(const map of deckMaps)map.addEventListener('dispose',e=>deckMaps.delete(e.target));
     assert.equal(opening.parent,root);
     assert.equal(machine.root.getObjectsByProperty('name','Illuminated title strips').length,1);
     assert.equal(machine.root.parent,null,'No idle arcade scene needed in the driver view');
@@ -267,6 +275,7 @@ test('The TVs retain their cast marks. Only one cabinet serves the entire coach'
   }
   assert.deepEqual(folded,[true,false]);
   assert.equal(disposed.size, 3);
+  assert.equal(deckMaps.size,0,'The magazine releases its maps between duties');
   assert.equal(body.children.length, 0);
 });
 

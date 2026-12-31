@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { maker, walnut } from './veneer';
 import { Panel } from './panel';
+import { Deck, aperture, facePlate } from './deck';
 import { faceHeight, faceWidth } from './face';
 
 const w = 0.935,
@@ -9,14 +10,19 @@ const lip = 0.031,
   radius = w * 0.479;
 const spring = h - w * 0.5;
 const half = Math.PI * 0.5;
-function shell() {
+function outline() {
   const outline = new T.Shape();
   outline.moveTo(-radius, 0.042);
   outline.lineTo(-radius, spring);
   outline.absarc(0, spring, radius, Math.PI, 0, true);
   outline.lineTo(radius, 0.042);
   outline.closePath();
-  return new T.ExtrudeGeometry(outline, {
+  return outline;
+}
+function shell() {
+  const casework=outline();
+  casework.holes.push(aperture());
+  return new T.ExtrudeGeometry(casework, {
     depth: 0.446,
     steps: 1,
     bevelThickness: 0.018,
@@ -57,6 +63,7 @@ export class Jukebox {
   readonly root = new T.Group();
   readonly front: T.Mesh;
   readonly panel: Panel;
+  readonly deck=new Deck();
   private readonly sole = shadow();
   private readonly grain = walnut();
   private readonly founding = maker();
@@ -74,7 +81,10 @@ export class Jukebox {
     root.name = 'Waypoint · the rear jukebox';
     const body = new T.Mesh(shell(), this.timber);
     body.position.z = -0.446 - lip;
-    root.add(body);
+    const back=new T.Mesh(new T.ShapeGeometry(outline(),28),this.timber);
+    back.position.z=-.4955;
+    back.rotation.y=Math.PI;
+    root.add(body,back,this.deck.root);
     // Batch the vents, rails and feet by finish. The projection through
     // the bus and the walk both use the same small set of draw calls.
     const bars = new Map<T.Material, T.Matrix4[]>();
@@ -140,7 +150,7 @@ export class Jukebox {
       root.add(batch);
     }
     this.front = new T.Mesh(
-      new T.PlaneGeometry(w, h),
+      facePlate(w,h),
       new T.MeshBasicMaterial({ map, alphaTest: 0.5, toneMapped: false, fog: false }),
     );
     this.front.name = 'Illuminated title strips';
@@ -169,6 +179,7 @@ export class Jukebox {
       }
     });
     for (const r of resources) r.dispose();
+    this.deck.dispose();
     this.sole.dispose();
     this.founding.dispose();
     this.grain.dispose();

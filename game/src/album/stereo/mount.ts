@@ -96,7 +96,8 @@ export class RearAisle {
     this.back=0;
   }
   get ready(){return this.showing&&this.back>.97}
-  advance(dt:number, aboard:boolean, freeze:boolean, clock:number) {
+  advance(dt:number, aboard:boolean, freeze:boolean, clock:number, requested=0, reduced=this.still) {
+    this.machine.deck.step(dt,this.frame,requested,reduced,this.dial.cueAt);
     this.hall?.setTime(clock);
     if(!aboard){this.dismiss();return}
     if(!this.showing||freeze)return;
@@ -141,7 +142,9 @@ export class RearAisle {
   update(frame: AlbumFrame | null, reduced: boolean, dt=0) {
     this.frame = frame;
     this.still = reduced;
-    const visible = (this.machine.root.visible && (this.opening.visible || !!this.walk)) || !!this.dial.canvas.closest?.('dialog[open]');
+    // The platter has its own geometry in the aisle. Repaint its flat
+    // counterpart only in the magnified reader.
+    const visible = !!this.dial.canvas.closest?.('dialog[open]');
     if (this.dial.paint(frame, reduced,visible)) this.texture.needsUpdate = true;
     this.machine.panel.step(this.dial.selection,dt,reduced);
   }

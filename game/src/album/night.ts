@@ -377,7 +377,8 @@ export class NightService {
     c.cab.root.classList.toggle('night-guide', this.rail!.instruments);
     c.cab.root.classList.toggle('night-seated', this.saloon!.seated);
     const aisle=this.saloon!.cabinets.stereo;
-    aisle.advance(dt,c.live&&this.saloon!.seated,clean||this.stereo?.open===true||!!this.rail?.expanded,c.duty!.clock);
+    aisle.advance(dt,c.live&&this.saloon!.seated,clean||this.stereo?.open===true||!!this.rail?.expanded,c.duty!.clock,
+      this.conductor.waiting?this.conductor.departure:0,reduced);
     this.stereo?.update();
     const cabPanel = !laidOut && c.duty!.operation.panel;
     this.rail!.step(dt, c.live, clean || cabPanel || !!this.stereo?.open || c.hasSheet(), reduced, this.sound.muted);

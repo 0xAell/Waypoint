@@ -349,6 +349,7 @@ export class StereoFace {
   private readonly base = cabinet();
   private number = -1;
   private cueTime?:number;
+  get cueAt(){return this.cueTime}
   private quiet=false;
   get still(){return this.quiet}
   cue(time?:number) { this.cueTime=time; this.tick=-1; }
@@ -371,7 +372,7 @@ export class StereoFace {
     const cue=this.cueTime;
     const time = cue ?? frame?.time ?? 0;
     const rate=cue!==undefined || this.canvas.closest?.('dialog[open]') ? 24 : 12;
-    const tick = (reduced || !visible) && cue===undefined ? 0 : Math.floor(time*rate)*(24/rate);
+    const tick = !visible || (reduced && cue===undefined) ? 0 : Math.floor(time*rate)*(24/rate);
     const paperChanged = this.changed;
     this.changed = false;
     if (n === this.number && tick === this.tick) return paperChanged;
