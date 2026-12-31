@@ -244,6 +244,12 @@ export class Windshield {
   private phase = 0;
   private stroke = 1.52;
   private dwell = .775;
+  // Derivative of the crank angle used by both meshes, in rad/s. The
+  // return stroke reverses the rubber edge. A parked motor is silent.
+  get sweep(){
+    if(this.reduced || this.phase<=0 || this.phase>=1)return 0;
+    return (reach-park)*Math.PI*Math.sin(2*Math.PI*this.phase)/this.stroke;
+  }
   private wind = 0;
   private film = 0;
   private crystals = 0;

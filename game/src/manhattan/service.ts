@@ -1277,7 +1277,8 @@ export class Manhattan {
       const a=d.voyage,side=Math.sin(yaw)
       road.update({
         rpm:d.gear.rpm,active:d.gear.engine||!!d.operation.cranking,throttle:b.throttle,speed:b.v,
-        voice:this.sound.speaking||this.pa.busy,open:d.model.stepwells.airGap,wet:a.rain,
+        voice:this.sound.speaking||this.pa.busy,open:d.model.stepwells.airGap,
+        wet:a.falling==='rain',sweep:d.model.windshield.sweep,
         seat:eye.z,distance:this.sound.streetDistance,inside:walk.inside,view:d.relief.operating?0:this.view,
         side,kind:a.kind,ticket:a.plan.kind,age:a.age,lift:a.lift,blend:a.blend
       })

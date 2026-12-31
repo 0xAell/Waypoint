@@ -36,11 +36,15 @@ await shift(
             run(9);
             draw();
           }
+          let travel = 0,
+            back = 0;
           let far = 0,
             low = 2,
             leak = 0;
           for (let i = 0; i < 121; i++) {
             run(0.05);
+            travel = Math.max(travel, a.sweep ?? 0);
+            back = Math.min(back, a.sweep ?? 0);
             far = Math.max(far, a.left.rotation.z);
             low = Math.min(low, a.left.rotation.z);
             leak = Math.max(leak, Math.abs(a.left.rotation.z + a.right.rotation.z));
@@ -52,6 +56,8 @@ await shift(
             number: n.frame.number,
             air: d.voyage.performance.worlds.world.setting.air,
             off: a.left.rotation.z,
+            travel,
+            back,
             far,
             low,
             leak,
@@ -78,6 +84,7 @@ await shift(
       snow.auto && snow.side && snow.far > 1.46 && snow.low < 0.09,
       'Automatic wipers missed the snow outside our window',
     );
+    assert(snow.travel > 2.9 && snow.back < -2.9, 'Both strokes must drive the rubber sound');
     assert.equal(snow.frost, 1);
     assert.equal(snow.sideFrost, 1);
     const rain = await ride(85);
@@ -95,6 +102,9 @@ await shift(
     assert(!fast.auto && fast.far > 1.46 && fast.off !== sunny.off, 'Dry manual test');
     const quiet = await ride(83, 1, true);
     assert(quiet.auto && quiet.frost === 1 && quiet.far < 0.08 && quiet.time === 0);
+    assert.equal(quiet.travel - quiet.back, 0);
+    assert.equal(sunny.travel - sunny.back, 0);
+    assert(fast.travel > 4.49 && fast.back < -4.49);
     const again = await ride(83);
     assert(again.auto && again.far > 1.46, 'Auto should resume after reduced motion');
     for (const frame of [snow, rain, off, sunny, fast, quiet, again]) {
@@ -105,6 +115,53 @@ await shift(
       assert.equal(frame.brake, snow.brake);
       assert.equal(frame.place, 1);
     }
+    // Render just the rubber. Nothing connects to the machine's speakers.
+    const sweep = await page.evaluate(async () => {
+      const { BladeSound } = await import('/src/voyage/blades.ts');
+      const rate = 48000,
+        ctx = new OfflineAudioContext(2, rate * 5, rate);
+      const rubber = new BladeSound(ctx, ctx.destination);
+      const at = (t, velocity, gain = 1, wet = true) =>
+        ctx.suspend(t).then(() => {
+          if (velocity == null) rubber.stop();
+          else rubber.update(velocity, gain, wet, 0.1);
+          return ctx.resume();
+        });
+      const actions = [
+        at(0.2, 3),
+        at(0.6, 0),
+        at(1, -3),
+        at(1.4, 0),
+        at(1.8, 3, 0.2),
+        at(2.2, 0),
+        at(2.6, 4, 1, false),
+        at(3, null),
+        at(3.6, 3),
+        at(4, 0),
+        at(4.8, 0),
+      ];
+      const data = (await ctx.startRendering()).getChannelData(0);
+      await Promise.all(actions);
+      let pk = 0;
+      for (const v of data) pk = Math.max(pk, Math.abs(v));
+      return {
+        pk,
+        live: rubber.live,
+        rms: [0.38, 0.8, 1.14, 1.64, 1.98, 2.76, 3.3, 3.77, 4.42].map(t => {
+          let sum = 0;
+          for (const v of data.subarray(t * rate, (t + 0.149) * rate)) sum += v * v;
+          return Math.sqrt(sum / (0.149 * rate));
+        }),
+      };
+    });
+    console.log('Dry and wet contact, rear and front seats', sweep);
+    const [out, top, back, rest, seat, dry, reset, againOut, quietEnd] = sweep.rms;
+    assert(
+      sweep.pk < 0.074 && out > 0.0015 && dry > 0.0015 && back > 0.0015 && againOut > 0.0015,
+      'Quiet friction beneath the record',
+    );
+    assert(seat < out * 0.3 && seat > out * 0.11, 'Level tapers to the back row');
+    assert(!sweep.live && Math.max(top, rest, reset, quietEnd) < 0.000085, 'No free-running noise');
     console.log('Two snowfalls, a downpour, dry air, reduced motion and both wiper overrides passed.');
   },
   {},
