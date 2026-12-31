@@ -3,6 +3,7 @@ import { Rng, smooth, lerp } from '../core/math';
 import { Paint, PI, gold, blur } from '../inside/art';
 import { balloon } from './air';
 import { nightPlate } from './moon';
+import { NightMail } from './mail';
 import { rooftops } from './skyline';
 import { Whale } from '../inside/pod';
 import { wrap, span } from './itinerary';
@@ -150,6 +151,7 @@ export class Heights {
   private shade=new T.HemisphereLight('#f5ecd7','#ca8178',1.07);
   private inside=new T.PointLight('#ffd291',10.8,9,1.46);
   private horizon=new T.FogExp2('#614e66',.045);
+  private mail=new NightMail();
   private roots=[island(1),island(2),island(3),island(4),island(5)];
   private pod=[new Whale(1,true),new Whale(2,true)];
   private craft=[balloon(0),balloon(1),balloon(2)];
@@ -162,6 +164,8 @@ export class Heights {
     this.sun.position.set(4.9,7.62,3.8);
     this.rim.position.set(-6.7,3.18,-5.65);
     scene.fog=this.horizon;
+    for(const root of this.roots)root.add(this.mail.bridge.clone());
+    scene.add(this.mail.root);
     scene.add(this.dome,this.sun,this.shade,this.rim,this.inside,...this.roots,...this.craft,...this.pod.map(w=>w.root));
     const cloud=new T.BufferGeometry();
     const pos=new Float32Array(570*3);
@@ -192,6 +196,7 @@ export class Heights {
     const track=gallery(metres);
     const run=-track.z;
     const block=arcadeX+swingWidth*.5;
+    this.mail.move(t,block,here,run);
     const aisle=metres>0?arcadeX+track.x:centreX(-metres);
     // The nearest lamp hangs over the record rack. A light following
     // the eye here used to sweep across the wood when the player stood.

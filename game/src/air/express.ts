@@ -105,7 +105,25 @@ function carriage(p: Landscape, r: Rng, mail: boolean) {
   b.block([0, 3.638, 0], [10.552, 0.141, 3.025], coat);
   b.block([0, 3.801, 0], [10.874, 0.264, 3.206], steel);
   b.block([0, 3.974, 0], [10.646, 0.186, 2.72], '#8f7570');
-  for (let q = -1; q <= 1; q++) b.block([q * 3.628, 4.104, 0], [0.774, 0.217, 0.863], '#383946');
+  for (let q = -1; q <= 1; q++) {
+    const x=q * 3.628;
+    b.block([x, 4.104, 0], [.833,.198,.882], '#383946');
+    for(let j=-2;j<=2;j++)b.block([x+j*.16,4.206,0],[.104,.051,.839],'#756260');
+  }
+  for(let i=-5;i<=5;i++)b.block([i*.96,4.066,0],[.045,.045,2.741],'#7b6360');
+  for(const k of sides){
+    const z=k*1.471;
+    b.block([0,3.937,z],[10.721,.118,.396],'#664d50',[k*.463,0,0]);
+    b.block([0,3.707,1.55*k],[10.782,.053,.159],brass);
+    b.block([0,1.521,1.478*k],[10.434,.052,.035],gold);
+    for(const d of sides) {
+      const x=d*5.208;
+      b.block([x,2.586,1.451*k],[.069,2.14,.097],brass);
+      b.block([x*.95,2.836,1.483*k],[.128,1.157,.099],coat);
+      b.block([x*.961,2.836,1.553*k],[.03,.744,.041],gold);
+      l.round([x*.946,3.37,1.522*k],[.064,.083,.064],'#ffd585',undefined,1,2);
+    }
+  }
   for (const side of sides) {
     for (const x of [-4.103, -2.813, 2.813, 4.103]) {
       b.column([x, rail + 0.462, gauge * side], 0.462, 0.248, ink, [half, 0, 0], 9);
@@ -125,10 +143,16 @@ function carriage(p: Landscape, r: Rng, mail: boolean) {
       }
       b.block([x, 2.891, 1.431 * side], [1.186, 1.333, 0.169], steel);
       l.block([x, 2.851, 1.529 * side], [1.023, 1.126, 0.043], '#ffbf5d', undefined, 0.724, 2.338);
+      const shade=(mail ? .241 : .076+.249*Math.pow(Math.cos(j*4+side),2));
+      b.block([x,3.433-.5*shade,1.56*side],[1.034,shade,.03],mail?'#815548':'#9f674b');
+      b.block([x,3.436-shade,1.577*side],[1.067,.037,.054],brass);
+      b.block([x,2.265,1.546*side],[1.076,.069,.117],brass);
       if (mail || r.chance(0.154)) continue;
       const h = r.range(2.525, 2.934);
       b.clump([x, h, 1.586 * side], [0.223, 0.248, 0.161], ink);
-      b.block([x, h - 0.311, 1.571 * side], [0.459, 0.371, 0.136], r.pick([emerald, claret, ink]));
+      b.round([x,h-.428,1.568*side],[.293,.331,.107],r.pick([emerald, claret, ink]));
+      b.round([x+.156,h-.032,1.603*side],[.089,.099,.053],ink);
+      b.block([x,h-.223,1.608*side],[.311,.086,.046],j%2?'#4a292a':'#183e42');
       if (r.chance(0.438)) b.block([x, h + 0.126, 1.596 * side], [0.56, 0.112, 0.164], ink);
     }
     b.block([side * 5.356, 2.168, 0], [0.46, 2.118, 1.572], ink);
@@ -151,18 +175,46 @@ function engine(p: Landscape) {
   b.column([stack[0], 4.692, 0], 0.541, 0.82, claret);
   b.column([stack[0], 5.188, 0], 0.636, 0.196, gold);
   b.column([stack[0], 5.288, 0], 0.536, 0.03, ink);
-  b.round([1.223, 3.894, 0], [0.716, 0.636, 0.716], brass);
+  b.column([1.223,3.987,0],.695,.334,'#9c5c35',undefined,18);
+  b.column([1.223,4.146,0],.732,.08,brass,undefined,18);
+  b.round([1.223,4.092,0],[.687,.424,.687],brass);
+  b.column([1.223,4.529,0],.133,.109,ink,undefined,12);
+  b.column([3.446,4.203,0],.57,.096,brass,undefined,16);
+  b.column([3.446,4.555,0],.548,.062,'#802125',undefined,12);
+  b.column([-.914,4.205,0],.234,.566,brass,undefined,12);
+  b.column([-.914,4.426,0],.291,.113,gold,undefined,12);
+  b.column([-.914,4.511,0],.184,.105,ink,undefined,12);
   b.block([-3.326, 3.101, 0], [3.488, 2.641, 2.924], red, undefined, 0.658);
   b.block([-3.312, 4.531, 0], [4.173, 0.217, 3.37], gold);
   b.block([-3.312, 4.712, 0], [4.393, 0.219, 3.443], emerald);
   b.block([-3.312, 4.839, 0], [4.282, 0.121, 2.914], emerald);
+  for(let j=0;j<27;j++){
+    const a=j*2*Math.PI/27;
+    b.column([5.118,2.864+.957*cos(a),.957*sin(a)],.038,.034,brass,[0,0,half],6);
+  }
   for (const d of sides) {
+    b.block([-3.326,2.696,d*1.443],[3.431,.048,.083],gold);
+    b.block([-3.326,4.228,d*1.472],[3.52,.108,.103],claret);
+    b.block([-3.326,4.613,d*1.743],[4.135,.066,.031],brass);
+    b.block([-3.326,4.832,d*1.542],[4.249,.112,.413],'#185059',[.383*d,0,0]);
+    b.block([-4.953,3.497,d*1.472],[.109,1.964,.066],gold);
+    b.block([-1.682,3.497,d*1.472],[.109,1.964,.066],gold);
+    b.rail([-1.595,3.23,d*1.279],[4.788,3.23,d*1.279],.067,brass,8);
+    for(let j=0;j<5;j++)b.rail([j*1.438-1.047,3.23,d*.998],[j*1.438-1.047,3.23,d*1.327],.052,gold,6);
+    for(let j=0;j<3;j++) {
+      const z=d*(.777+j*.148);
+      b.rail([-1.56,2.395,z],[.517,2.395,z],.074,'#693835',7);
+      b.rail([.517,2.395,z],[.76,2.092,z],.072,'#693835',7);
+    }
     b.block([5.27, 1.159, d * 0.92], [0.784, 0.416, 0.613], red);
     b.column([4.143, rail + 0.454, d * gauge], 0.454, 0.223, ink, [half, 0, 0], 9);
     b.block([-3.328, 3.497, d * 1.469], [2.893, 1.243, 0.116], ink);
     l.block([-3.328, 3.497, d * 1.555], [2.708, 1.108, 0.047], '#ffd463', undefined, 0.744, 2.34);
     b.block([-3.328, 3.497, d * 1.606], [0.151, 1.234, 0.094], claret);
-    b.clump([-2.662, 3.474, d * 1.601], [0.203, 0.216, 0.113], ink);
+    b.round([-2.662,3.474,d*1.601],[.203,.216,.113],ink);
+    b.round([-2.486,3.474,d*1.62],[.083,.081,.052],ink);
+    b.block([-2.58,3.568,d*1.62],[.574,.057,.15],ink);
+    b.block([-2.66,3.66,d*1.617],[.386,.136,.14],emerald);
     b.block([-2.662, 3.147, d * 1.61], [0.561, 0.436, 0.104], emerald);
     b.rail([-1.769, 2.431, d * 1.142], [4.644, 2.431, d * 1.142], 0.102, gold);
   }
@@ -224,16 +276,25 @@ function steam() {
   };
 }
 
-export function appleExpress() {
-  const p = new Landscape(), cars = new Landscape(), r = new Rng(774);
-  viaduct(p);
+/** The mail train seen in the air route also runs below the arcade.
+ * Keep one wheel gauge, drive mechanism and carriage set for both. */
+export function mailStock(){
+  const cars = new Landscape(), r = new Rng(774);
   engine(cars);
   for (let i = 0; i < 4; i++) {
     cars.place([-11.193 * (i + 1), 0, 0], 0, () => carriage(cars, r, i === 0));
     cars.b.block([-11.193 * (i + 0.5), 1.262, 0], [1.36, 0.269, 1.007], ink);
   }
-  const stroke = motion(cars), plume = steam();
-  const root = p.finish(), train = cars.finish();
+  const stroke = motion(cars), train = cars.finish();
+  train.name = 'Rolling stock';
+  return {train, stroke, stack, rail, gauge};
+}
+
+export function appleExpress() {
+  const p = new Landscape();
+  viaduct(p);
+  const { train, stroke } = mailStock(), plume = steam();
+  const root = p.finish();
   root.position.set(0, fruitLine.height, -fruitLine.crossing);
   root.name = 'The apple express';
   train.add(plume.puffs);

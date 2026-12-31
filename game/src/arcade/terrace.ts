@@ -149,8 +149,11 @@ function balcony(p:Paint){
       [.653,.094,.771,pine],[.89,.153,.035,brass],[1.031,.158,.094,ink],[1.092,.169,.059,brass]] as const)
       p.b.cyl(r,r,l,c,[x,h,-m],undefined,8);
     if(x>knee){
-      p.b.ball(.111,edge,[x,1.189,-m],[1,1.24,1],10);
-      p.b.cyl(.064,.093,.057,pine,[x,1.298,-m],undefined,8);
+      p.b.cyl(.065,.093,.058,pine,[x,1.147,-m],undefined,12);
+      p.b.ball(.103,edge,[x,1.239,-m],[1,.925,1],16);
+      p.b.cyl(.107,.108,.019,brass,[x,1.226,-m],undefined,20);
+      p.b.cyl(.028,.072,.038,bronze,[x,1.331,-m],undefined,12);
+      p.b.ball(.027,edge,[x,1.352,-m],[1,1.07,1],12);
       continue;
     }
     p.b.cyl(.042,.069,1.58,pine,[x,1.861,-m],undefined,10);
