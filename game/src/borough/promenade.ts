@@ -1,5 +1,6 @@
 import {clamp,lerp,smooth} from '../core/math'
-import {FIFTH,half,latitude,width} from '../manhattan/line'
+import type {Site} from '../world/footfall'
+import {FIFTH,half,latitude,width,elevation} from '../manhattan/line'
 import type {Box} from '../world/colliders'
 import type {Route,Sample} from '../world/route'
 import type {Point} from './addresses'
@@ -54,6 +55,11 @@ class Line {
       if(open)return curve
     }
   }
+  footing(distance:number,out:Site,eye?:Point,dir?:number){
+    this.read(distance/this.length,out,eye,dir??0)
+    out.y=elevation(out.z)+.17
+    out.slope=Math.atan((elevation(out.z-.5)-elevation(out.z+.5))*Math.cos(out.yaw))
+  }
   read(progress:number,place:Position,eye?:Point,dir=1){
     const xs=this.x,d=this.distances,end=d.length-1
     if(!this.length){
@@ -74,10 +80,11 @@ class Line {
     const v=(xs[b]-xs[before])/(b-before)
     const w=(xs[after]-xs[a])/(after-a)
     place.yaw=Math.atan2(lerp(v,w,f),pitch)
-    if(this.pass&&(dir!==this.pass.dir||Math.abs(place.z-this.pass.z)>3.32))this.pass=undefined
+    if(dir&&this.pass&&(dir!==this.pass.dir||Math.abs(place.z-this.pass.z)>3.83))this.pass=undefined
     if(eye&&!this.pass&&Math.abs(eye.x-place.x)<1.73){
       const lead=dir*(place.z-eye.z)
-      if(lead>1.71&&lead<=3.27)this.pass=this.plan(eye,lead,dir)
+      // Start the bend beyond the foot currently taking the weight.
+      if(lead>2.16&&lead<=3.27)this.pass=this.plan(eye,lead-.46,dir)
     }
     if(this.pass){
       const p=this.pass

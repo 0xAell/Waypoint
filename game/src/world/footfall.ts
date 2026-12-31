@@ -12,6 +12,13 @@ const aim = new T.Vector3(), bend = new T.Vector3(), axis = new T.Vector3();
 
 export interface Site { x: number; y: number; z: number; yaw: number; slope: number }
 
+type Observer = { x: number; z: number };
+interface Course {
+  // Follow the same curve for the body and both planted boots. Only
+  // the centre sample (with direction) may start a passing manoeuvre.
+  footing(distance: number, out: Site, observer?: Observer, direction?: number): void;
+}
+
 /** Walk on top of the paving slabs. The signed distance from the kerb
  * stays constant even where the lay-by flares. */
 export function pavement(route: Route, s: number, edge: number): Site {
@@ -208,7 +215,7 @@ export class Local {
   }
 
   get traverseTime(){return this.interval*(this.steps+1)}
-  private move(t: number) {
+  private move(t: number, course?: Course, eye?: Observer) {
     const { beat, interval, steps, period } = this;
     if (!beat.length) {
       beat.read(0, this.place);
@@ -223,7 +230,8 @@ export class Local {
     const d = along * beat.length / steps;
     this.travel = this.direction > 0 ? d : beat.length - d;
     this.stride = min(1, u, stop);
-    beat.read(this.travel, this.place);
+    if (course) course.footing(this.travel, this.place, eye, this.direction);
+    else beat.read(this.travel, this.place);
 
     // Pause, look, turn in four short steps, pause again. Take the inside
     // foot first so the legs never scissor across one another.
@@ -236,7 +244,7 @@ export class Local {
     this.place.slope *= this.direction * cos(this.turn);
   }
 
-  private feet() {
+  private feet(course?: Course) {
     const { place, beat, steps, direction: dir, step, stride, pivot, turn } = this;
     const scale = this.look.scale;
     const stepSize = beat.length / steps;
@@ -254,7 +262,9 @@ export class Local {
           rise = (.062 + .017 * cos(PI*w)) * sin(PI*w) ** 1.25;
           pitch = -.31 * sin(2*PI*w) * sin(PI*w);
         }
-        beat.read(dir > 0 ? d : beat.length - d, point);
+        const station = dir > 0 ? d : beat.length - d;
+        if (course) course.footing(station, point);
+        else beat.read(station, point);
         angle = point.yaw + (dir < 0 ? PI : 0);
         if (pivot) {
           const sense = this.dog ? 1 : -dir * Math.sign(beat.edge);
@@ -404,9 +414,9 @@ export class Local {
     this.body.rotation.y += turn * clamp(yaw,-.142,.142);
   }
 
-  pose(time: number, wet: boolean, reduced: boolean, bus?: Box, strideTime=time) {
+  pose(time: number, wet: boolean, reduced: boolean, bus?: Box, strideTime=time, course?: Course, eye?: Observer) {
     const t = this.seed + (reduced ? 0 : time);
-    this.move(strideTime);
+    this.move(strideTime, course, eye);
     const { step, stride, place, body } = this;
     this.root.position.set(place.x, place.y, place.z);
     this.root.rotation.y = place.yaw;
@@ -419,7 +429,7 @@ export class Local {
     const nod = talk ? smooth(.43,1,cos(1.07*t)) * sin(6.2*t) : 0;
     const sip = this.task === 'tea' ? smooth(.42,.88,sin(t*.74)) : 0;
     body.position.set(.029*(idle*weight + stride*sin(step*PI)), .901 + .003*breath*idle - .013*stride*(1+cos(2*PI*step)), .005*weight);
-    this.feet();
+    this.feet(course);
     body.rotation.set(-.042-.026*stride+.007*breath, .089*swing+.121*weight*idle, -.015*weight, 'YXZ');
     this.head.rotation.set(-.028 + .046*nod + .074*sip + .025*breath, this.glance + .097*weight + .118*idle*sin(t*.69), .033*sin(.74*t));
     this.pupils.rotation.set(.004*sin(.563*t),.007*clamp(8*sin(.803*t),-1,1),0);

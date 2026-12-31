@@ -146,13 +146,12 @@ export class Neighbors {
       const course=visitors?undefined:this.pavement?.track(index,near,i,actor)
       if(course===null)continue
       const paused=course&&!course.length&&actor.walking
-      local.pose(time,wet,reduced,undefined,paused?local.traverseTime-local.seed:time)
+      local.pose(time,wet,reduced,undefined,paused?local.traverseTime-local.seed:time,
+        course?.length?course:undefined,eye.active&&!eye.inside?eye:undefined)
       let along=z+path*.5+((actor.offset+index*.6131)%1-.5)*(47-path)+local.place.z
       if(course){
-        course.read(path?local.travel/path:0,local.place,eye.active&&!eye.inside?eye:undefined,
-          Math.cos(local.root.rotation.y)>=0?1:-1)
+        if(!course.length)course.read(0,local.place)
         x=local.place.x;along=local.place.z
-        local.root.rotation.y+=local.place.yaw
       }
       const dx=x-bus.x,dz=along-bus.z
       const d2=(x-eye.x)**2+(along-eye.z)**2
