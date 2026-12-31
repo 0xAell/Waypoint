@@ -326,8 +326,11 @@ export class LanternArcade {
     if(this.trail.metres>-5.87 && this.bays.tap(this.camera,x,y))return true;
     const u=x/innerWidth*2-1,v=1-2*y/innerHeight;
     if(this.handle(u,v,true))return true;
-    if(!this.hall.hit(this.camera,u,v))return false;
-    const key=this.hall.panel?.contact(this.camera,u,v);
+    if(!this.hall.hit(this.camera,u,v)){
+      this.hall.panel?.clearAim();
+      return false;
+    }
+    const key=this.hall.panel?.hover(this.camera,u,v);
     if(key==='inspect')return this.rack?'zoom-out':'zoom-in';
     if(key==='<'||key==='>'||key==='play')return 'grab';
     return true;

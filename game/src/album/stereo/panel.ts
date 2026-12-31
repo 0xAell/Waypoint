@@ -25,6 +25,11 @@ export class Panel {
   private readonly local=new T.Vector3();
   private readonly edge:number[]=[];
   private readonly positions:T.BufferAttribute;
+  private finger='';
+  private glow='';
+  private aim=-1;
+  private decay=0;
+  private readonly focus=new Map<number,number>();
   private pressTime=0;
   private pressed='';
 
@@ -117,7 +122,30 @@ export class Panel {
   }
   grip(camera:T.PerspectiveCamera,event:PointerEvent,stop:()=>void,turn:(key:string)=>void,change?:Change){
     if(!this.inReach(camera))return;
-    return this.levers.grip(camera,event,stop,turn)??(change&&this.wheel.grip(camera,event,stop,change));
+    const handle=this.levers.grip(camera,event,stop,turn);
+    if(handle)return handle;
+    const u=event.clientX/innerWidth*2-1,v=1-event.clientY/innerHeight*2;
+    const key=this.contact(camera,u,v);
+    if(!key||this.aim!==-1||!keys.includes(key))return change&&this.wheel.grip(camera,event,stop,change);
+    // Lock the key under the fingertip before it sinks. A second ray on
+    // release could otherwise catch its neighbour at a grazing angle.
+    stop();
+    this.finger=key;
+    const radius=event.pointerType==='touch'?16:10;
+    return {
+      held:true,
+      move:(dx:number,dy:number)=>{
+        if(Math.hypot(dx,dy)>radius)this.finger='';
+        return true;
+      },
+      release:(cancel:boolean)=>{
+        const engage=this.finger===key && !cancel;
+        this.finger='';
+        if(!engage)return;
+        this.push(key);
+        turn(key);
+      },
+    };
   }
   nameplate(camera:T.PerspectiveCamera,x:number,y:number) {
     this.hits.setFromCamera(this.pointer.set(x,y),camera);
@@ -129,6 +157,7 @@ export class Panel {
   private readonly view=new T.Matrix4();
   private readonly plate=new T.Plane(new T.Vector3(0,0,1),-.001);
   contact(camera:T.PerspectiveCamera,x:number,y:number) {
+    this.aim=-1;
     if(!this.inReach(camera))return;
     this.hits.setFromCamera(this.pointer.set(x,y),camera);
     this.hits.far=2.49;
@@ -144,7 +173,41 @@ export class Panel {
     // Only the face of a readable strip takes a selection. Farther away,
     // a tap still opens the accessible, large-print version of the rack.
     const card=this.sleeves.findIndex(s=>face>=s.face&&face<s.face+8);
-    if(card>=0)return String(card+1);
+    if(card>=0){
+      this.aim=card;
+      return String(card+1);
+    }
+  }
+  hover(camera:T.PerspectiveCamera,x:number,y:number){
+    const key=this.contact(camera,x,y);
+    this.glow=key??'';
+    this.decay=.92;
+    return key;
+  }
+  clearAim(){
+    this.decay=0;
+    this.aim=-1;
+    this.glow='';
+  }
+  private illuminate(dt:number,still:boolean){
+    this.decay=Math.max(0,this.decay-dt);
+    const key=this.finger||(this.decay?this.glow:'');
+    const cap=key?this.caps.find(c=>c.key===key):undefined;
+    const paper=key&&this.aim>=0&&!this.finger?this.sleeves[this.aim].index-8:-1;
+    const enamel=cap?cap.index+4:-1;
+    if(paper>=0&&!this.focus.has(paper))this.focus.set(paper,0);
+    if(enamel>=0&&!this.focus.has(enamel))this.focus.set(enamel,0);
+    for(const [offset,previous] of this.focus){
+      const to=offset===paper||offset===enamel?1:0;
+      if(previous===to)continue;
+      const t=still?to:damp(previous,to,to?21:18,dt);
+      const lit=Math.abs(t-to)<.002?to:t;
+      if(!lit)this.focus.delete(offset);
+      else this.focus.set(offset,lit);
+      const length=offset<this.sleeves[0].index-8?4:8;
+      for(let i=0;i<length;i++)this.light.setXYZ(offset+i,1+.38*lit,1+.025*lit,1-.39*lit);
+      this.light.needsUpdate=true;
+    }
   }
   push(key:string){
     if(key==='play')this.wheel.push();
@@ -188,9 +251,10 @@ export class Panel {
     this.levers.step(dt,still);
     if(this.press.print(display,number))this.turn=0;
     this.changePage(dt,still);
+    this.illuminate(dt,still);
     this.pressTime=Math.max(0,this.pressTime-dt);
     for(const c of this.caps) {
-      const down=c.key===this.pressed&&this.pressTime>0;
+      const down=c.key===this.finger||c.key===this.pressed&&this.pressTime>0;
       const to=c.top-(down?.021:display.includes(c.key)?.009:0);
       if(c.z===to)continue;
       const z=still?to:damp(c.z,to,down?40:18,dt);
