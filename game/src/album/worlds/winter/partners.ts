@@ -50,6 +50,15 @@ class Edge {
   ) {
     this.arm = f.sleeves[side < 0 ? 1 : 0];
   }
+  get pressure() {
+    const { feet, bank } = this.glide;
+    return (
+      (Math.abs(feet[0].yaw) * (1 - smooth(0, 0.06, feet[0].lift)) +
+        Math.abs(feet[1].yaw) * (1 - smooth(0, 0.06, feet[1].lift))) *
+        2.89 +
+      bank * 0.65
+    );
+  }
   place(t: number, elapsed: number, feet: T.Vector3[], quiet: boolean) {
     const { f, side } = this;
     const g = motion(t, side, this.glide);
@@ -137,6 +146,9 @@ export class Partners {
   ) {
     this.a = new Edge(inner, -1);
     this.b = new Edge(outer, 1);
+  }
+  get pressure() {
+    return clamp(0.55 * this.a.pressure + 0.63 * this.b.pressure, 0, 1);
   }
   pose(t: number, reduced: boolean) {
     if (reduced) t = 0;

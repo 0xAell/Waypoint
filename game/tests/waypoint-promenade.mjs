@@ -75,5 +75,38 @@ await winter(async (page, go) => {
   await go(21);
   const end = await at();
   assert(!end.seated && end.door, 'The same path brings us back to the waiting coach');
-  console.log({ trip, seatHeight: sat.eye, door: end.door });
+  const edges = await page.evaluate(async () => {
+    const { BladeSound } = await import('/src/voyage/blades.ts');
+    const sample = 48000,
+      context = new OfflineAudioContext(2, 3 * sample, sample);
+    const f = new BladeSound(context, context.destination);
+    const cue = (time, pan, weight = 1) =>
+      context.suspend(time).then(() => {
+        if (pan == null) f.skim(undefined);
+        else f.skim({ pan, amount: 0.91, pressure: 0.82 }, weight);
+        return context.resume();
+      });
+    const steps = [cue(0.25, -0.85), cue(0.81, 0.85), cue(1.39, 0.85, 0.23), cue(1.93, null), cue(2.61, null)];
+    const wave = await context.startRendering();
+    await Promise.all(steps);
+    const energy = (channel, time) => {
+      const q = wave.getChannelData(channel);
+      let v = 0;
+      const n = sample * 0.22;
+      for (let i = 0; i < n; i++) v += q[Math.round(sample * time) + i] ** 2;
+      return Math.sqrt(v / n);
+    };
+    return {
+      left: energy(0, 0.48),
+      off: energy(1, 0.48),
+      right: energy(1, 1.04),
+      speech: energy(1, 1.6),
+      zero: energy(1, 2.72),
+      live: f.live,
+    };
+  });
+  assert(edges.left > 0.001 && edges.left < 0.01 && edges.off < edges.left * 0.25, JSON.stringify(edges));
+  assert(edges.right > edges.off * 3 && edges.speech < edges.right * 0.29);
+  assert(!edges.live && edges.zero < 1e-6);
+  console.log({ edges, trip, seatHeight: sat.eye, door: end.door });
 });

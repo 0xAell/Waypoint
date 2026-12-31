@@ -20,6 +20,7 @@ export interface Keepsake {
   use?(): 'use'|'relay'|undefined;
 }
 export interface Outing {
+  skates?(listener: Point & { yaw: number }): import('../../voyage/blades').SkatePass | undefined;
   pick?(ray:Ray):Keepsake|undefined;
   obscures?(ray:Ray,reach:number):boolean;
   readonly stop?: Point;

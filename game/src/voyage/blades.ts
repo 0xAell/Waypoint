@@ -1,5 +1,10 @@
 import { clamp, Rng } from '../core/math';
 
+export interface SkatePass {
+  pan: number;
+  pressure: number;
+  amount: number;
+}
 interface Contact {
   grain: AudioBufferSourceNode;
   band: BiquadFilterNode;
@@ -8,6 +13,7 @@ interface Contact {
   sample: number;
   last: number;
   amplitude: number;
+  pan: number;
 }
 
 /** Rubber on the front panes. A long grain of shaped noise follows
@@ -22,12 +28,13 @@ export class BladeSound {
   constructor(
     private ctx: BaseAudioContext,
     private out: AudioNode,
+    private seed = 43849,
   ) {}
 
   private start(t: number): Contact {
     const c = this.ctx;
     if (!this.noise) {
-      const rand = new Rng(43849);
+      const rand = new Rng(this.seed);
       this.noise = c.createBuffer(1, Math.round(c.sampleRate * 1.71), c.sampleRate);
       const data = this.noise.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = rand.range(-1, 1);
@@ -52,24 +59,44 @@ export class BladeSound {
       image?.disconnect();
     };
     grain.start(t);
-    return { grain, band, level, image, sample: -1, last: t, amplitude: 0 };
+    return { grain, band, level, image, sample: -1, last: t, amplitude: 0, pan: 0 };
   }
   update(angular: number, scale: number, wet: boolean, side: number) {
     const v = clamp(Math.abs(angular) / 3.04, 0, 1.35);
+    this.rub(
+      v * scale < 0.004 ? 0 : scale * Math.sqrt(v) * (angular > 0 ? 0.037 : 0.032),
+      (wet ? 388 : 574) + 470 * v + (angular < 0 ? 107 : 0),
+      clamp(0.19 - 0.74 * side, -1, 1),
+    );
+  }
+  // Sharper, lighter friction. Silence on leaving the garden. The
+  // direction can change with the listener even at constant speed.
+  skim(edge?: SkatePass, voice = 1) {
+    if (!edge && !this.arm) return;
+    const force = edge?.pressure ?? 0;
+    this.rub((edge?.amount ?? 0) * voice * (0.009 + 0.017 * force), 1120 + 1320 * force, edge?.pan ?? 0);
+  }
+  private rub(gain: number, frequency: number, pan: number) {
+    const amplitude = gain < 0.00006 ? 0 : gain;
+    if (!amplitude && !this.arm) return;
     const t = this.ctx.currentTime;
-    if (v * scale < 0.004 && !this.arm) return;
     const a = (this.arm ??= this.start(t));
     if (t - a.sample < 1 / 120) return;
     a.sample = t;
-    if (v * scale >= 0.004) a.last = t;
+    if (amplitude) a.last = t;
     else if (t - a.last >= 0.53) return this.stop();
-    const amplitude = scale * Math.sqrt(v) * (angular > 0 ? 0.037 : 0.032);
-    if (Math.abs(amplitude - a.amplitude) < 0.0001 && (amplitude || !a.amplitude)) return;
+    if (
+      Math.abs(amplitude - a.amplitude) < 0.0001 &&
+      (amplitude || !a.amplitude) &&
+      Math.abs(a.pan - pan) < 0.009
+    )
+      return;
     a.amplitude = amplitude;
+    a.pan = pan;
     a.level.gain.setTargetAtTime(amplitude, t, amplitude ? 0.038 : 0.022);
     if (amplitude) {
-      a.band.frequency.setTargetAtTime((wet ? 388 : 574) + 470 * v + (angular < 0 ? 107 : 0), t, 0.036);
-      a.image?.pan.setTargetAtTime(clamp(0.19 - 0.74 * side, -1, 1), t, 0.06);
+      a.band.frequency.setTargetAtTime(frequency, t, 0.036);
+      a.image?.pan.setTargetAtTime(clamp(pan, -1, 1), t, 0.06);
     }
   }
   stop() {

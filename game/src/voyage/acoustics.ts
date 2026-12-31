@@ -1,7 +1,7 @@
 import { clamp, clamp01, smooth } from '../core/math';
 import type { Detour } from './events';
 import { orchestra } from './sounds';
-import { BladeSound } from './blades';
+import { BladeSound, type SkatePass } from './blades';
 
 export { orchestra };
 type Reel = keyof typeof orchestra;
@@ -35,6 +35,7 @@ export interface InteriorSound {
   open: number;
   wet: boolean;
   sweep?: number;
+  skates?: SkatePass;
   voice: boolean;
   seat: number;
   distance: number;
@@ -99,6 +100,7 @@ export class TravellingSound {
   private cut: BiquadFilterNode;
   private cutAt = -1;
   private blades: BladeSound;
+  private skates: BladeSound;
 
   constructor(
     private ctx: BaseAudioContext,
@@ -111,6 +113,7 @@ export class TravellingSound {
     this.cut.Q.value = -1;
     this.cut.connect(ambient);
     this.blades = new BladeSound(ctx, this.cut);
+    this.skates = new BladeSound(ctx, this.cut, 81673);
   }
   get firing() {
     return this.voices.size;
@@ -247,6 +250,7 @@ export class TravellingSound {
     const cab = voice * far * (outside ? 1.22 : 1 + 0.31 * smooth(-3.5, 3.8, f.seat));
     const pane = voice * far * (outside ? 0.51 : 1 - 0.85 * smooth(-4.12, 1.26, f.seat));
     this.blades.update(f.sweep ?? 0, pane, f.wet, side);
+    this.skates.skim(f.skates, air);
     const speed = Math.abs(f.speed);
     const rpm = clamp(f.rpm, 435, 2620);
     const load = clamp01(f.throttle);
@@ -323,6 +327,7 @@ export class TravellingSound {
   }
   stop() {
     this.blades.stop();
+    this.skates.stop();
     for (const q of this.voices) this.release(q);
     this.played.clear();
     this.busy = false;

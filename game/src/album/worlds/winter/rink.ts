@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { smooth } from '../../../core/math';
 import { reflect } from '../../../elsewhere/film';
 import type { World } from '../world';
 import { Pencil } from './cuts';
@@ -32,6 +33,22 @@ export function* rink(w: World, feet: T.Vector3[]) {
   pencil.ink.rotation.copy(floor.rotation);
   w.site.root.add(pencil.ink);
   pair.pose(0, true);
+  if (w.outing)
+    w.outing.skates = listener => {
+      if (!floor.visible || w.reduced) return;
+      const a = inner.root.position,
+        b = outer.root.position;
+      const x = origin.x + (a.z + b.z) * 0.5 - listener.x;
+      const z = origin.z - (a.x + b.x) * 0.5 - listener.z;
+      const range = Math.hypot(x, z, 1.15);
+      if (range >= 13.5) return;
+      const c = Math.cos(listener.yaw),
+        s = Math.sin(listener.yaw);
+      const pan = (x * c - z * s) / range;
+      const ahead = (-x * s - z * c) / range;
+      const amount = ((0.79 + 0.21 * ahead) * smooth(13.5, 6.1, range)) / (1 + 0.033 * range * range);
+      return { pan, amount, pressure: pair.pressure };
+    };
   w.site.move.push(() => {
     const square = w.site.focus.distanceToSquared(floor.position);
     floor.visible = square < 82 * 82;

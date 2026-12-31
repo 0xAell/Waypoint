@@ -154,8 +154,18 @@ test('There is one pair by the Night Office, with a reduced-motion pose, distanc
     w.site.focus.set(origin.x, surfaceY, origin.z);
     const a = position(0);
     assert(floor.visible && Math.abs(a.y - surfaceY) < 1e-5);
+    const listener = { x: origin.x + 6.74, z: origin.z, yaw: Math.PI / 2 };
+    const left = w.outing.skates(listener);
+    assert(left && left.pan < -0.04);
     assert(a.distanceTo(position(1)) > 2);
+    const right = w.outing.skates(listener);
+    assert(right.pan > 0.37 && right.amount > 0 && right.amount < 1);
+    const reverse = w.outing.skates({ ...listener, yaw: -Math.PI / 2 });
+    assert(reverse.pan < -0.37);
+    assert(reverse.amount < right.amount);
+    assert(!w.outing.skates({ ...listener, x: origin.x + 24 }));
     assert(a.distanceTo(position(17, true)) < 1e-6);
+    assert(!w.outing.skates(listener), 'A still scene is silent');
     w.site.focus.z += 146;
     position(2);
     assert(!floor.visible);
