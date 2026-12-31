@@ -1,3 +1,4 @@
+import { WalkingThumb } from './thumb';
 import { bindings } from './bindings';
 import type { Pad } from './pad';
 /** Optional direct manipulation of a physical cab control. A captured
@@ -94,6 +95,9 @@ export class Input {
   surface?: SurfaceControl;
   // A raised switch can cover the otherwise clickable instrument panel.
   foregroundTap?: (e: PointerEvent) => boolean;
+  canWalk?:()=>boolean;
+  private readonly thumb=new WalkingThumb(()=>!!this.canWalk?.());
+  private crossing=false;
   onDeck?: (pad: Pad) => boolean;
   private turning = false;
   private held = new Set<string>();
@@ -156,6 +160,7 @@ export class Input {
     });
 
     canvas.addEventListener('pointerdown', (e) => {
+      if (this.thumb.down(e,canvas))return;
       if (this.drag || this.surface?.active || e.button !== 0) return;
       if (!this.foregroundTap?.(e) && this.surface?.down(e, canvas)) {
         canvas.style.cursor = 'grabbing';
@@ -167,6 +172,12 @@ export class Input {
     });
     for (const ev of ['pointerup','pointercancel','lostpointercapture'] as const) {
       canvas.addEventListener(ev,(e)=>{
+        // Even a thumb that comes all the way back to its starting
+        // pixel has finished a walk. Don't commit a tap beneath it.
+        if(this.thumb.release(e)&&ev==='pointerup') {
+          e.stopImmediatePropagation();
+          return;
+        }
         if (!this.surface?.active) return;
         this.surface.up(e);
         if (!this.surface.active) canvas.style.cursor = '';
@@ -176,6 +187,7 @@ export class Input {
       if (this.drag?.id === e.pointerId) this.drag = null;
     });
     canvas.addEventListener('pointermove', (e) => {
+      if (this.thumb.move(e))return;
       if (!this.drag && this.surface) {
         if (this.surface.active) this.surface.move(e);
         else if (e.pointerType === 'mouse') {
@@ -192,6 +204,7 @@ export class Input {
     });
   }
   clear(keepForward = false) {
+    if(!this.crossing)this.thumb.clear();
     for (const key of this.held) {
       if (!keepForward || (key !== 'KeyW' && key !== 'ArrowUp')) this.held.delete(key);
     }
@@ -240,7 +253,8 @@ export class Input {
     const drag=this.drag;
     // The same canvas still has capture. Leave the physical camera
     // gesture intact, even if either scene clears its own focus state.
-    change();
+    this.crossing=true;
+    try {change();} finally {this.crossing=false;}
     this.drag=drag;
     for(const key of keys)this.held.add(key);
     Object.assign(this.stick,{forward,back,steer,x,y});
@@ -265,13 +279,15 @@ export class Input {
   }
   controls() {
     if (!this.stick.forward && !this.stick.back && Math.abs(this.stick.steer) < 0.15) this.triggerHold = false;
-    const reverse = Math.max(this.any('KeyS', 'ArrowDown'), this.triggerHold ? 0 : this.stick.back);
+    const walk=this.thumb;
+    if((walk.forward||walk.steer)&&!walk.allowed())walk.clear();
+    const reverse = Math.max(this.any('KeyS', 'ArrowDown'), this.triggerHold ? 0 : this.stick.back,-walk.forward);
     const steer = this.any('KeyA', 'ArrowLeft') - this.any('KeyD', 'ArrowRight');
     return {
-      throttle: Math.max(this.any('KeyW', 'ArrowUp'), this.triggerHold ? 0 : this.stick.forward),
+      throttle: Math.max(this.any('KeyW', 'ArrowUp'), this.triggerHold ? 0 : this.stick.forward, walk.forward),
       brake: Math.max(reverse, this.space ? 1 : 0),
       reverse,
-      steer: steer || (this.triggerHold ? 0 : this.stick.steer),
+      steer: steer || walk.steer || (this.triggerHold ? 0 : this.stick.steer),
     };
   }
 }

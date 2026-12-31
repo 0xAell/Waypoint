@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const groups = {
   walk: `
-    waypoint-passage waypoint-stride album-return album-saloon-ride album-neighbor waypoint-wallbox waypoint-keycaps waypoint-join waypoint-runner waypoint-stop
+    waypoint-passage waypoint-stride waypoint-touch album-return album-saloon-ride album-neighbor waypoint-wallbox waypoint-keycaps waypoint-join waypoint-runner waypoint-stop
     waypoint-steps waypoint-pull-in waypoint-fittings waypoint-bench waypoint-counter waypoint-ride
   `.trim().split(/\s+/),
   waypoint: `
