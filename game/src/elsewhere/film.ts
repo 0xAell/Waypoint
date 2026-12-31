@@ -27,7 +27,7 @@ export const silver=/*glsl*/`
 /** A second view through the opposite side of the plane. The crop
  * is wider than the main lens so ripples still have an image to bend.
  * No scene is loaded or cloned to make the reflection. */
-export function film(site:Pick<Site,'cleanup'|'prepare'|'root'|'small'|'time'>,plane:(normal:T.Vector3,point:T.Vector3)=>boolean){
+export function film(site:Pick<Site,'cleanup'|'prepare'|'root'|'small'|'time'>,plane:(normal:T.Vector3,point:T.Vector3,camera:T.PerspectiveCamera)=>boolean){
   const view=new T.PerspectiveCamera()
   view.layers.set(layer)
   const rt=new T.WebGLRenderTarget(2,2,{type:T.HalfFloatType})
@@ -52,7 +52,7 @@ export function film(site:Pick<Site,'cleanup'|'prepare'|'root'|'small'|'time'>,p
   site.prepare.push((renderer,camera,eco)=>{
     const scene=site.root.parent
     hasImage.value=0
-    if(!scene||eco||site.small||!plane(n,center)){
+    if(!scene||eco||site.small||!plane(n,center,camera)){
       at=-Infinity
       return
     }

@@ -25,21 +25,22 @@ export interface Outing {
   step(point:Point,dt:number):'door'|'use'|undefined;
 }
 
+export const pavedReach=3.19;
+
 // All record landscapes share two avenues, their pavements and the
 // connecting carriageways. Stay on built surfaces. Past the flagstones
 // a record can have open sea, a timber shopfront, or a sheer cliff.
 export function platformBounds(p: Point) {
   const aisle = p.x < (FIFTH + MADISON) / 2 ? FIFTH : MADISON;
   const kerb = half(aisle);
-  const surround = 3.19;
   p.z = clamp(p.z, latitude(97) + .55, latitude(57) - .55);
   const block = crossStreet(p.z);
   const crossing = latitude(block), side = width(block) - .42;
-  const dx = Math.abs(p.x - aisle) - kerb - surround;
+  const dx = Math.abs(p.x - aisle) - kerb - pavedReach;
   const dz = Math.abs(p.z - crossing) - side;
   if (dx <= 0) return;
   if (p.x < FIFTH || p.x > MADISON || dx <= dz) {
-    p.x = aisle + Math.sign(p.x - aisle) * (kerb + surround);
+    p.x = aisle + Math.sign(p.x - aisle) * (kerb + pavedReach);
   } else if (dz > 0) {
     p.z = crossing + Math.sign(p.z - crossing) * side;
   }

@@ -11,6 +11,9 @@ import {bounce} from './pigment'
 export const water=(soil:Soil)=>soil==='sea'||soil==='river'||soil==='reed'
 export const drop=(soil:Soil)=>soil==='sea'?.58:soil==='river'?.37:soil==='reed'?.24:.075
 type Lens=ReturnType<typeof film>
+/** One reflection target, even when a nearby sheet of ice has its
+ * own elevation. The local rule may decline a view back at the road. */
+export type ReflectionPlane={lens:Lens;local?:Parameters<typeof film>[1]}
 
 // Sawn flags pick up the same dust as the carriageway. Address each flag
 // in its staggered course so its mineral colour holds still in reflections.
@@ -275,13 +278,15 @@ export function ground(w:World){
   const {site,setting:s}=w
   const [soil]=s.ground
   const wet=water(soil)||soil==='ice'
-  const lens=film(site,(normal,centre)=>{
+  const lens=film(site,(normal,centre,camera)=>{
+    if(w.film?.local?.(normal,centre,camera))return true
     if(site.u.cloud.value>.81||(!wet&&site.u.storm.value<.24))return false
     const {x,z}=site.focus
     centre.set(x,elevation(z)+(wet?.17-drop(soil):.02),z)
     normal.set(0,1,(elevation(z-3)-elevation(z+3))/6).normalize()
     return true
   })
+  w.film={lens}
   carriage(w,lens)
   const mesh=new T.Mesh(inlets(w),surface(w,lens))
   mesh.name='Land · '+soil

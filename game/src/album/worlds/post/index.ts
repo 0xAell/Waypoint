@@ -37,7 +37,7 @@ export function* station(w: World, office: NightOffice) {
   // the actual slats and uprights so the view between them stays open.
   const sight = new Occluders(
     w.site.root.children.filter(
-      (o): o is T.Mesh => o.name.startsWith('Post · ') && o instanceof T.Mesh,
+      (o): o is T.Mesh => (o.name.startsWith('Post · ') || o.name.startsWith('Garden · ')) && o instanceof T.Mesh,
     ),
   );
   office.obscures = (ray, reach) =>

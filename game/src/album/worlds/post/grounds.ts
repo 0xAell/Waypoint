@@ -2,7 +2,7 @@ import type { Point } from '../../../borough/addresses';
 import { clamp, lerp, smooth } from '../../../core/math';
 import { FIFTH, elevation, half } from '../../../manhattan/line';
 import type { Box } from '../../../world/colliders';
-import { type Outing } from '../platform';
+import { pavedReach, type Outing } from '../platform';
 import { plots } from '../world';
 
 // Everything at this stop uses one survey, with u measured along Fifth
@@ -72,10 +72,11 @@ function leaf(side: number, turn: number): Box {
   };
 }
 export class NightOffice implements Outing {
+  veranda?: import('../winter/veranda').Veranda;
   items?: import('./items').Fixtures;
   obscures?: (ray: import('three').Ray, reach: number) => boolean;
   pick(ray: import('three').Ray) {
-    return this.items?.pick(ray) ?? this.doorway(ray);
+    return this.veranda?.pick(ray) ?? this.items?.pick(ray) ?? this.doorway(ray);
   }
   // The two leaves have one address, including the space between them
   // after they swing open. Keep the walk inside the centre of the gate,
@@ -116,7 +117,8 @@ export class NightOffice implements Outing {
   readonly stop = point(entry, 0);
   readonly walls: Box[] = [];
   readonly leaves = [leaf(-1, 0), leaf(1, 0)];
-  readonly level = lodgeLevel;
+  // Snow tracks keep this function to sample both edges of each print.
+  readonly level = (x: number, z: number) => this.veranda?.level(x, z) ?? lodgeLevel(x, z);
   private travel = 0;
   private side = 1;
   private hold = 0;
@@ -159,20 +161,21 @@ export class NightOffice implements Outing {
   }
   contains(p: Point) {
     const { u, d } = coords(p);
-    return d >= 3 && d <= yard.end + 0.14 && u >= yard.left - 0.13 && u <= yard.right + 0.13;
+    return (d >= 3 && d <= yard.end + 0.14 && u >= yard.left - 0.13 && u <= yard.right + 0.13) || !!this.veranda?.contains(u,d);
   }
   near(x: number, z: number, range: number) {
+    const veranda=this.veranda?.near(x,z,range);
     if (
       x > kerb - 3.36 - range ||
       x < kerb - yard.end - 0.11 - range ||
       z < lot.z - yard.right - 0.11 - range ||
       z > lot.z - yard.left + 0.11 + range
     )
-      return [];
+      return veranda??[];
     const nearby = (b: Box) =>
       Math.abs(x - b.x) <= range + (b.yaw ? 0.437 : b.hx) &&
       Math.abs(z - b.z) <= range + (b.yaw ? 0.437 : b.hz);
-    return [...this.walls.filter(nearby), ...this.leaves.filter(nearby)];
+    return [...this.walls.filter(nearby), ...this.leaves.filter(nearby), ...(veranda??[])];
   }
   place(p: Point) {
     const { u, d } = coords(p);
@@ -185,7 +188,7 @@ export class NightOffice implements Outing {
       Math.abs(front - d - weave.z) < weave.length / 2
     )
       return 'cloth';
-    return wood(u, d) ? 'wood' : undefined;
+    return (wood(u, d) || (d>=pavedReach && this.veranda?.contains(u,d))) ? 'wood' : undefined;
   }
   step(p: Point, dt: number) {
     this.items?.step(dt);

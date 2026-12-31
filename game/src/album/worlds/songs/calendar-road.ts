@@ -6,6 +6,10 @@ import {apartments,cottages,fence} from '../buildings'
 import {banks,belt,conifers,forestEdge} from '../flora'
 import {bars,boulder,rod,wire} from '../forms'
 import {clearForOffice,station} from '../post/index'
+import {boardwalk,besideGarden} from '../winter/boardwalk'
+import {iron as railings} from '../winter/iron'
+import {pond} from '../winter/pond'
+import {Veranda} from '../winter/veranda'
 import {WinterPlots} from '../post/lawns'
 import {decemberEaves} from '../post/eaves'
 import {kitchen} from '../post/kitchen'
@@ -312,11 +316,11 @@ export const calendarRoad:Place={
     print(w,boards)
     steel(w,boards)
     yield
-    w.piece('Banks of ploughed snow',banks(w,4).filter(clearForOffice),b=>{
+    w.piece('Banks of ploughed snow',banks(w,4).filter(clearForOffice).filter(besideGarden),b=>{
       for(let i=0;i<4;i++)boulder(b,snow,[i*2.43-3.53,-.44,Math.cos(i*1.43)*.391],[2.41,1.08+.47*Math.sin(i),1.72],511*i+4)
     },{far:139,pigment:pigment(w,'snow'),cast:false})
     const fenceLine=w.row(p=>p.at(7.21,-14.41,1,-.021))
-    fence(w,fenceLine,0x65362b,true,14.21)
+    fence(w,fenceLine.filter(besideGarden),0x65362b,true,14.21)
     yield
     const cottagesHere=w.row((p,r)=>estate.home(p,p.at(r.range(28.91,35),r.range(-12.3,-4.69),r.range(.84,1.24),0,r.range(-.31,.27))))
     const winterLights=(clock:World)=>.69+.58*clock.cue(38,42)-.71*clock.cue(128,137)
@@ -329,6 +333,11 @@ export const calendarRoad:Place={
     const pine=[0x314842,0x375960,0x22394b]
     conifers(w,estate.plant(belt(w,3,26,5.31,.51,1.17),3),pine,snow,11.71)
     forestEdge(w,pine,19.52,snow,93)
+    yield
+    office.veranda=new Veranda()
+    boardwalk(w)
+    pond(w)
+    railings(w)
     yield
     yield* station(w,office)
     mist(w,0xb1c4e9,.39,w=>.41+w.cue(62,74))
