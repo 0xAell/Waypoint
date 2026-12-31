@@ -5,6 +5,7 @@ import {street} from '../../elsewhere/road'
 import {blocks,channels,shore,slip} from '../../elsewhere/surface'
 import {footsteps} from '../../elsewhere/footsteps'
 import type {Soil,World} from './world'
+import {snowLane} from './post/verge'
 import {bounce} from './pigment'
 
 export const water=(soil:Soil)=>soil==='sea'||soil==='river'||soil==='reed'
@@ -27,6 +28,7 @@ const weathering=/*glsl*/`
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.821,.91,.994),.46*rime);
     diffuseColor.rgb*=1.+.114*pleat+.167*(flake.b-.5)*drift;
     diffuseColor.rgb*=1.-vec3(.22,.196,.147)*(1.-smoothstep(.0,.62,curb+.12*smear.g));
+    diffuseColor.rgb=rakePath(diffuseColor.rgb,asphalt.xz,aggregate.rg);
   #elif defined(PATHWAY) && defined(ALBUM)
     {
       vec2 size=vec2(.98,1.36);
@@ -65,12 +67,12 @@ function carriage(w:World,lens:Lens){
     m.onBeforeCompile=(s,r)=>{
       compile.call(m,s,r)
       Object.assign(s.uniforms,lens)
-      if(path)Object.assign(s.uniforms,w.stallCast,{nearby:w.brush.nearby,radiance:w.brush.radiance})
+      if(path)Object.assign(s.uniforms,w.stallCast,{winterStop:w.brush.winterStop,nearby:w.brush.nearby,radiance:w.brush.radiance})
       // Limit the variant to this visit's own material. The earlier
       // five destinations retain their original street shader programs.
       s.fragmentShader=s.fragmentShader
         .replace('#define TIDE',winter?'#define ALPINE':'#define ALBUM')
-        .replace('void main() {',(path&&winter?footsteps:'')+silver+(path?bounce:'')+/*glsl*/`
+        .replace('void main() {',(path&&winter?footsteps+snowLane:'')+silver+(path?bounce:'')+/*glsl*/`
           #ifdef PATHWAY
             uniform vec4 castFoot[2];
             uniform float castWeight;
@@ -132,7 +134,7 @@ function surface(w:World,lens:Lens){
       }
       where=transformed;
     `)
-    s.fragmentShader=bounce+silver+vary+/*glsl*/`
+    s.fragmentShader=bounce+silver+snowLane+vary+/*glsl*/`
       uniform sampler2D field;
       uniform vec3 stain,fibre,solar,accent,glowTint,skyline,highSky;
       uniform float seconds,dark,passage,breeze,pressure,storm,shine;
@@ -193,6 +195,7 @@ function surface(w:World,lens:Lens){
         slope=(peat.gr-.5)*.17;
       }else if(nature==5){
         ink*=.91+.27*cover+.11*blade;
+        ink=rakePath(ink,p,seed.rg);
         polished=.089;
         slope=(seed.rg-.5)*.041;
       }else{

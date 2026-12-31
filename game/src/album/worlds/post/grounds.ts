@@ -9,7 +9,10 @@ import { plots } from '../world';
 // and d from its west kerb. The door, prints, porch and feet all follow it.
 export const lot = plots.find(p => p.i === 94 && p.lane === 0)!;
 const kerb = FIFTH - half(FIFTH);
-export const point = (u: number, d: number): Point => ({ x: kerb - d, z: lot.z - u });
+export const point = (u: number, d: number): Point => ({
+  x: kerb - d,
+  z: lot.z - u,
+});
 export const coords = (p: Point) => ({ u: lot.z - p.z, d: kerb - p.x });
 export const desk = 7.3,
   entry = 9.12,
@@ -22,8 +25,14 @@ export const rail = 1.53,
   slope = 12.68,
   bay = 5.93;
 export const sill = elevation(lot.z - entry) + 0.435;
-export const snowAt = (u: number, d: number) => elevation(lot.z - u) + (d <= 6.3 ? 0.17 : 0.095);
-export const planks = (u: number, d: number) => lerp(snowAt(u, slope), sill, clamp((d - slope) / (apron - slope), 0, 1));
+export const snowAt = (u: number, d: number) =>
+  elevation(lot.z - u) + (d <= 6.3 ? 0.17 : 0.095);
+export const planks = (u: number, d: number) =>
+  lerp(
+    snowAt(u, slope),
+    sill,
+    clamp((d - slope) / (apron - slope), 0, 1),
+  );
 const wood = (u: number, d: number) =>
   (d >= slope && d < apron && Math.abs(u - entry) < rail) ||
   (d >= apron && d <= front && Math.abs(u - desk) < bay) ||
@@ -33,8 +42,11 @@ export const lodgeLevel = (x: number, z: number) => {
     d = kerb - x;
   return wood(u, d) ? planks(u, d) : snowAt(u, d);
 };
+export const sentries = [entry - 2.12, entry + 2.12] as const;
+export const archway = 5.18;
 export const yard = { left: -0.26, right: 14.86, end: 30.94 };
-const underRoof = (u: number, d: number) => d >= front - 0.1 && d <= rear && Math.abs(u - desk) <= span;
+const underRoof = (u: number, d: number) =>
+  d >= front - 0.1 && d <= rear && Math.abs(u - desk) <= span;
 
 // A paired swing door opens away from an approaching shoulder. Both
 // directions share one pair of hinges. Hold the spring until the whole
@@ -43,7 +55,13 @@ function leaf(side: number, turn: number): Box {
   const a = -turn * side;
   const u = entry + side * wing * (1 - 0.5 * Math.cos(a));
   const d = front - side * wing * 0.5 * Math.sin(a);
-  return { ...point(u, d), yaw: Math.PI / 2 + a, hx: wing / 2, hz: 0.062, surface: 'timber' };
+  return {
+    ...point(u, d),
+    yaw: Math.PI / 2 + a,
+    hx: wing / 2,
+    hz: 0.062,
+    surface: 'timber',
+  };
 }
 export class NightOffice implements Outing {
   readonly walls: Box[] = [];
@@ -60,14 +78,22 @@ export class NightOffice implements Outing {
   }
   constructor() {
     const block = (l: number, r: number, n: number, f: number) => {
-      this.walls.push({ ...point((l + r) / 2, (n + f) / 2), hx: (f - n) / 2, hz: (r - l) / 2, yaw: 0, surface: 'timber' });
+      this.walls.push({
+        ...point((l + r) / 2, (n + f) / 2),
+        hx: (f - n) / 2,
+        hz: (r - l) / 2,
+        yaw: 0,
+        surface: 'timber',
+      });
     };
     // Picketed garden, with a clear apron continuing onto the pavement.
-    for (const u of [yard.left, yard.right]) block(u - 0.1, u + 0.1, 3.46, yard.end);
+    for (const u of [yard.left, yard.right])
+      block(u - 0.1, u + 0.1, 3.46, yard.end);
     block(yard.left, yard.right, yard.end - 0.1, yard.end + 0.1);
     const left = desk - span,
       right = desk + span;
-    for (const u of [left, right]) block(u - 0.106, u + 0.106, front, rear);
+    for (const u of [left, right])
+      block(u - 0.106, u + 0.106, front, rear);
     block(left, right, rear - 0.106, rear + 0.106);
     block(left, entry - wing, front - 0.106, front + 0.106);
     block(entry + wing, right, front - 0.106, front + 0.106);
@@ -76,15 +102,27 @@ export class NightOffice implements Outing {
       const u = desk + s * bay,
         r = entry + s * rail;
       block(u - 0.093, u + 0.093, apron, front);
-      block(Math.min(u, r), Math.max(u, r), apron - 0.093, apron + 0.093);
+      block(
+        Math.min(u, r),
+        Math.max(u, r),
+        apron - 0.093,
+        apron + 0.093,
+      );
       block(r - 0.088, r + 0.088, slope, apron);
     }
+    for (const x of sentries)
+      block(x - 0.126, x + 0.126, archway - 0.126, archway + 0.126);
     block(desk - bay, left, front - 0.1, front + 0.1);
     block(right, desk + bay, front - 0.1, front + 0.1);
   }
   contains(p: Point) {
     const { u, d } = coords(p);
-    return d >= 3 && d <= yard.end + 0.14 && u >= yard.left - 0.13 && u <= yard.right + 0.13;
+    return (
+      d >= 3 &&
+      d <= yard.end + 0.14 &&
+      u >= yard.left - 0.13 &&
+      u <= yard.right + 0.13
+    );
   }
   near(x: number, z: number, range: number) {
     if (
@@ -95,8 +133,12 @@ export class NightOffice implements Outing {
     )
       return [];
     const nearby = (b: Box) =>
-      Math.abs(x - b.x) <= range + (b.yaw ? 0.437 : b.hx) && Math.abs(z - b.z) <= range + (b.yaw ? 0.437 : b.hz);
-    return [...this.walls.filter(nearby), ...this.leaves.filter(nearby)];
+      Math.abs(x - b.x) <= range + (b.yaw ? 0.437 : b.hx) &&
+      Math.abs(z - b.z) <= range + (b.yaw ? 0.437 : b.hz);
+    return [
+      ...this.walls.filter(nearby),
+      ...this.leaves.filter(nearby),
+    ];
   }
   place(p: Point) {
     const { u, d } = coords(p);
@@ -113,12 +155,18 @@ export class NightOffice implements Outing {
     if (range < 1.92 && along < 1.04) {
       if (!this.travel) this.side = d < front ? 1 : -1;
       this.hold = 0.55;
-    } else if (range > 1.31 || along > 1.24) this.hold = Math.max(0, this.hold - dt);
-    const travel = clamp(this.travel + (this.hold ? 2.38 : -1.24) * dt, 0, 1);
+    } else if (range > 1.31 || along > 1.24)
+      this.hold = Math.max(0, this.hold - dt);
+    const travel = clamp(
+      this.travel + (this.hold ? 2.38 : -1.24) * dt,
+      0,
+      1,
+    );
     if (travel === this.travel) return;
     const before = this.travel;
     this.travel = travel;
-    for (let i = 0; i < 2; i++) Object.assign(this.leaves[i], leaf(i * 2 - 1, this.angle));
+    for (let i = 0; i < 2; i++)
+      Object.assign(this.leaves[i], leaf(i * 2 - 1, this.angle));
     if (before === 0) return 'door';
     if (travel === 0) return 'use';
   }

@@ -3,6 +3,7 @@ import { coords, type NightOffice } from './grounds';
 import { postPin, timber } from './paint';
 import { gableRoof } from './roof';
 import { decking } from './porch';
+import { yardLights } from './yard';
 import { shutters } from './sash';
 
 export function clearForOffice(pin: Pin) {
@@ -19,4 +20,5 @@ export function* station(w: World, office: NightOffice) {
   shutters(w, office, wood);
   yield;
   gableRoof(w, wood);
+  yardLights(w);
 }
