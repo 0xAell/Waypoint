@@ -293,6 +293,7 @@ export class Manhattan {
       const item=cabin?.buttons.hit(d,s.camera,e.clientX,e.clientY)
       if(focus&&!(typeof item==='object'&&'cord' in item))return focus
       if(item!==undefined)return item
+      if (!d.relief.operating && s.console.box.call(d,s.camera,e.clientX,e.clientY))return 'remind' as const
       if (!d.relief.operating && s.console.box.invites(d,s.camera,e.clientX,e.clientY))
         return cabin?.buttons.pads.find(p=>p.kind==='door')
       if(!d.foot.walk.active)return cabin?.hit(s.camera,e.clientX,e.clientY)
@@ -381,6 +382,7 @@ export class Manhattan {
           else {
             const d=this.duty, cabin=this.night.saloon
             if(!d||!cabin)return
+            if(hit==='remind')return this.act('remind')
             if(hit==='visor')return this.street!.visor.tap(d,this.input.lookX,this.input.lookY)
             if(hit==='screen'||hit==='window'||hit==='guest'||hit==='detail')
               return cabin.look(cabin.looking===hit?'auto':hit)
@@ -1046,7 +1048,8 @@ export class Manhattan {
     if(key==='remind'&&this.live&&!d.relief.operating&&d.status==='approach'){
        if(d.notes.alert(d.index,d.guidance.remaining)){
          this.sound.play('click')
-         d.notice('“Thank you. I nearly missed it.”',3.2)
+         this.street?.console.box.reminder.press(d)
+         d.notice('“Thank you. I nearly missed it.”',3.2,d.circulate&&!d.operation.detailed?'courtesy':undefined)
        }
        return
     }

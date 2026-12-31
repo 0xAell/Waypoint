@@ -4,6 +4,7 @@ import { Builder, canvasTexture, enamel } from '../core/builder';
 import { plate } from '../core/joinery';
 import { pack } from '../bus/packing';
 import { FT } from './line';
+import { Reminder } from './reminder';
 import { doorKey, doorLine } from './boarding';
 import type { Duty } from './duty';
 
@@ -40,10 +41,13 @@ function lower(d: Duty, ft: number) {
 }
 
 function clock(n: number) {
-  return String(Math.floor(n / 3600) % 24).padStart(2, '0') + ':' + String(Math.floor(n / 60) % 60).padStart(2, '0');
+  return (
+    String(Math.floor(n / 3600) % 24).padStart(2, '0') + ':' + String(Math.floor(n / 60) % 60).padStart(2, '0')
+  );
 }
 
 export class RunBox {
+  readonly reminder: Reminder;
   private glass = canvasTexture(512, 184, () => {});
   private image = this.glass.image as HTMLCanvasElement;
   private readonly window: T.Mesh;
@@ -71,7 +75,9 @@ export class RunBox {
       }
       b.box(0.02, 0.012, 0.014, '#b88f53', [sign * 0.14, -0.01, -0.003]);
     }
-    b.box(0.152, 0.012, 0.011, '#273936', [0, 0.061, 0.027]);
+    b.box(0.243, 0.012, 0.02, '#273936', [0, 0.061, 0.02]);
+    b.box(0.233, 0.004, 0.006, '#af8955', [0, 0.066, 0.027]);
+    this.reminder = new Reminder(g);
     const base = new Builder();
     for (const sign of [-1, 1]) {
       const x = 0.44 + sign * 0.07;
@@ -95,12 +101,20 @@ export class RunBox {
   // plunger directly below it. An out-of-date instruction is inert.
   invites(d: Duty, camera: T.PerspectiveCamera, x: number, y: number) {
     if (!doorKey(this.second) || this.second !== doorLine(d)) return false;
-    this.xy.set(2 * x / innerWidth - 1, 1 - 2 * y / innerHeight);
+    this.xy.set((2 * x) / innerWidth - 1, 1 - (2 * y) / innerHeight);
     this.touch.setFromCamera(this.xy, camera);
     const hit = this.touch.intersectObject(this.window, false)[0];
     return !!hit && hit.uv!.y <= 0.57;
   }
+  call(d: Duty, camera: T.PerspectiveCamera, x: number, y: number) {
+    if (this.third !== 'REMIND' || !this.reminder.enabled(d) || doorLine(d)) return false;
+    this.xy.set((2 * x) / innerWidth - 1, 1 - (2 * y) / innerHeight);
+    this.touch.setFromCamera(this.xy, camera);
+    if (this.reminder.paper.visible && this.touch.intersectObject(this.reminder.paper, false).length) return true;
+    return !!this.touch.intersectObject(this.window, false).length;
+  }
   step(d: Duty, dt: number) {
+    this.reminder.step(d, dt);
     this.painted += dt;
     if (this.card !== d.timetable || this.painted >= 0.099) {
       this.card = d.timetable;
@@ -112,17 +126,28 @@ export class RunBox {
     const turn = turnAhead(d, 62),
       t = d.stop.stop,
       sign = turn?.signal;
-    const message=d.deskText;
-    const parked=d.status==='curb';
+    const message = d.deskText;
+    const parked = d.status === 'curb';
     const line = doorLine(d);
-    const first = message ? message[0] : parked ? 'AT CURB' : sign
-      ? 'LEFT  ' + (sign.axis ? 'E ' + sign.street + ' ST' : sign.x < 60 ? '5 AV' : 'MADISON')
-      : (t.uptown ? 'MAD' : '5 AV') + ' / E ' + t.cross;
-    const second = message ? message[1] : line ? line : parked
-      ? (d.model.stepwells.frontTarget?'OPEN':'SHUT') : turn
-      ? Math.max(0, Math.round((turn.ahead * FT) / 5) * 5) + ' FT'
-      : lower(d, d.route.delta(d.s, d.stop.s) * FT);
-    const third = message || line ? '' : clock(d.start + d.stop.due);
+    const first = message
+      ? message[0]
+      : parked
+        ? 'AT CURB'
+        : sign
+          ? 'LEFT  ' + (sign.axis ? 'E ' + sign.street + ' ST' : sign.x < 60 ? '5 AV' : 'MADISON')
+          : (t.uptown ? 'MAD' : '5 AV') + ' / E ' + t.cross;
+    const second = message
+      ? message[1]
+      : line
+        ? line
+        : parked
+          ? d.model.stepwells.frontTarget
+            ? 'OPEN'
+            : 'SHUT'
+          : turn
+            ? Math.max(0, Math.round((turn.ahead * FT) / 5) * 5) + ' FT'
+            : lower(d, d.route.delta(d.s, d.stop.s) * FT);
+    const third = message || line ? '' : this.reminder.lit ? 'REMIND' : clock(d.start + d.stop.due);
     if (first === this.first && second === this.second && third === this.third) return;
     this.first = first;
     this.second = second;
@@ -147,13 +172,20 @@ export class RunBox {
       }
       pen.font = 'bold 78px "Barlow Condensed", sans-serif';
       pen.fillText(second, 256, 143, 464);
-    } else if(message) {
-      pen.fillStyle='#fff1cf';
-      pen.fillText(second,256,141,480);
-    }else{
+    } else if (message) {
+      pen.fillStyle = '#fff1cf';
+      pen.fillText(second, 256, 141, 480);
+    } else {
       pen.fillText(second, 132, 141, 241);
-      pen.fillStyle = '#affac8';
-      pen.fillText(third, 390, 141, 217);
+      if (third === 'REMIND') {
+        pen.fillStyle = '#ffcd72';
+        pen.fillRect(254, 99, 248, 83);
+        pen.fillStyle = '#172223';
+        pen.fillText(third, 378, 143, 226);
+      } else {
+        pen.fillStyle = '#affac8';
+        pen.fillText(third, 390, 141, 217);
+      }
     }
     this.glass.needsUpdate = true;
   }

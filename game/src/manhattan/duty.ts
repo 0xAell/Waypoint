@@ -203,7 +203,11 @@ export class Duty {
     this.foot=new Foot(this,audio)
     this.notes=new ShiftNotes(line,this.boardings,seed,rest)
     this.coach=new Saloon(model,district.scene,r,this.boardings,(paid,ticket)=>{
-      if(this.notes.met(ticket))this.notice(this.notes.question,6.2)
+      if(this.notes.met(ticket)){
+        const slip=this.circulate&&!this.operation.detailed
+        if(slip)this.notes.identify(this.coach.company.person(ticket).name)
+        this.notice(this.notes.question,6.2,slip?'courtesy':undefined)
+      }
       this.audio.play(paid?'ticket':'click')
       this.report=this.coach.report
       this.reportTime=.99

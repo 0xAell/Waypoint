@@ -203,7 +203,8 @@
 #manhattan.night-service:not(.night-guide) .ms-road:not(.open-desk,.leaning)
   :is(.ms-stop,.ms-face,.ms-clock,.ms-routine,.ms-foothelp,.ms-sight,.ms-compass,.ms-glass),
 #manhattan.night-service:not(.night-guide) .ms-road:not(.open-desk,.leaning,.touch-road)
-  :is(.ms-instruments,.ms-doors,.ms-footbuttons,.ms-letter) {display:none!important}
+  :is(.ms-instruments,.ms-doors,.ms-footbuttons,.ms-letter),
+#manhattan.night-service:not(.night-guide) .ms-road:not(.open-desk,.leaning) .ms-letter.run-slip {display:none!important}
 #manhattan.night-service:not(.night-guide) .ms-road.touch-road:not(.open-desk,.leaning) .ms-nav p {display:none}
 #manhattan.night-service:not(.night-guide) .ms-road.touch-road:not(.open-desk,.leaning)
   .ms-footbuttons :is([data-city=reset],[data-city=bags],[data-city=exit]) {display:none!important}

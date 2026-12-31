@@ -336,6 +336,7 @@ export class Cab {
     const remind=this.get('.ms-letter[data-city=remind]')
     packet.hidden=!(d.parked&&notes.discovered&&notes.pending)
     remind.hidden=!((d.status==='approach'&&notes.requested(d.index,adv.remaining))||(reader.prompt&&!d.relief.operating))
+    remind.classList.toggle('run-slip',d.circulate&&!d.operation.detailed&&!reader.prompt)
     if(!packet.hidden)this.set('envelope',(touch?'':'J · ')+(notes.kind==='case'?'Found paper '+notes.clues+' / 3':'Read note'))
     if(!remind.hidden)this.set('reminder',(touch?'':bindings.name('F')+' · ')+(reader.prompt?reader.label:'Remind rider'))
     const note=d.flashTime>0?d.flash:d.activityTime>0&&packet.hidden?d.activity:''
