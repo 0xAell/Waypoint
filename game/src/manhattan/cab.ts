@@ -337,6 +337,7 @@ export class Cab {
     const note=d.flashTime>0?d.flash:d.activityTime>0&&packet.hidden?d.activity:''
     this.set('note',note)
     this.message.hidden=!note
+    this.message.classList.toggle('on-desk',!!d.deskText)
     this.get('[data-city=assist]').setAttribute('aria-pressed',String(wheel&&!school))
     this.get('[data-city=course]').setAttribute('aria-pressed',String(training&&!school))
     this.get('[data-city=slow]').setAttribute('aria-pressed',String(d.setBrake))

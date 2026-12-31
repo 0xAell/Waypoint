@@ -98,13 +98,16 @@ export class RunBox {
     const turn = turnAhead(d, 62),
       t = d.stop.stop,
       sign = turn?.signal;
-    const first = sign
+    const message=d.deskText;
+    const parked=d.status==='curb';
+    const first = message ? message[0] : parked ? 'AT CURB' : sign
       ? 'LEFT  ' + (sign.axis ? 'E ' + sign.street + ' ST' : sign.x < 60 ? '5 AV' : 'MADISON')
       : (t.uptown ? 'MAD' : '5 AV') + ' / E ' + t.cross;
-    const second = turn
+    const second = message ? message[1] : parked
+      ? (d.model.stepwells.frontTarget?'OPEN':'SHUT') : turn
       ? Math.max(0, Math.round((turn.ahead * FT) / 5) * 5) + ' FT'
       : lower(d, d.route.delta(d.s, d.stop.s) * FT);
-    const third = clock(d.start + d.stop.due);
+    const third = message ? '' : clock(d.start + d.stop.due);
     if (first === this.first && second === this.second && third === this.third) return;
     this.first = first;
     this.second = second;
@@ -117,13 +120,18 @@ export class RunBox {
     pen.textBaseline = 'middle';
     pen.textAlign = 'center';
     pen.font = 'bold 86px "Barlow Condensed", sans-serif';
-    pen.fillStyle = turn ? '#ffbd57' : '#ffde90';
+    pen.fillStyle = message || turn ? '#ffbd57' : '#ffde90';
     pen.fillText(first, 256, 48, 486);
     pen.font = 'bold 77px "Barlow Condensed", sans-serif';
     pen.fillStyle = '#ffde90';
-    pen.fillText(second, 132, 141, 241);
-    pen.fillStyle = '#affac8';
-    pen.fillText(third, 390, 141, 217);
+    if(message) {
+      pen.fillStyle='#fff1cf';
+      pen.fillText(second,256,141,480);
+    }else{
+      pen.fillText(second, 132, 141, 241);
+      pen.fillStyle = '#affac8';
+      pen.fillText(third, 390, 141, 217);
+    }
     this.glass.needsUpdate = true;
   }
 }

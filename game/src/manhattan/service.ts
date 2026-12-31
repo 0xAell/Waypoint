@@ -661,7 +661,7 @@ export class Manhattan {
          if(!d.foot.walk.active){
            const view=d.voyage.sceneryChoice
            view.cityOnly=!view.cityOnly
-           d.notice(view.cityOnly?'City route':'Record landscapes',1.7)
+           d.notice(view.cityOnly?'City route':'Record landscapes',1.65,view.cityOnly?['CITY','MANHATTAN']:['TOUR','ON RECORD'])
          }
          return
        }

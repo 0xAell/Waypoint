@@ -140,6 +140,10 @@ export class Duty {
  activityTime=0
  flash=''
  flashTime=0
+ private displayLine?: readonly [string,string]
+ get deskText(){
+    if(this.flashTime>0 && !this.relief.operating && this.voyage.performance)return this.displayLine
+ }
  report=''
  reportTime=0
  private lastHit=-10
@@ -323,16 +327,16 @@ export class Duty {
       note:this.notes.discovered&&this.notes.kind!=='quiet'?this.notes.kind:undefined,
       leaf:invites.indexOf(this.notes.story),collected:this.notes.clues,caseSolved:this.notes.solved,favor:this.notes.asked,helped:this.notes.helped}
  }
- notice(message:string,seconds=3){
-    this.flash=message;this.flashTime=seconds
+ notice(message:string,seconds=3,displayLine?:readonly [string,string]){
+    this.flash=message;this.flashTime=seconds;this.displayLine=displayLine
  }
  hold(){
     if(this.status!=='approach')return this.notice('Door interlock engaged')
-    if(Math.abs(this.bus.v)>.16||Math.abs(this.bus.spin)>.048)return this.notice('Stop before setting the parking brake')
+    if(Math.abs(this.bus.v)>.16||Math.abs(this.bus.spin)>.048)return this.notice('Stop before setting the parking brake',2,['STOP','TO PARK'])
     if(this.setBrake&&!this.operation.release())return
     this.setBrake=!this.setBrake
     this.audio.play(this.setBrake?'airbrake':'relay')
-    this.notice(this.setBrake?'Parking brake set':'Parking brake released',1.6)
+    this.notice(this.setBrake?'Parking brake set':'Parking brake released',1.6,['PARK',this.setBrake?'SET':'RELEASED'])
  }
  // Doors may be worked singly at a stop. The master switch honors
  // a waiting passenger before it arms any automatic closing command.
@@ -415,11 +419,16 @@ export class Duty {
     if(this.gear.warning||this.gear.spring)return this.notice('Allow air pressure to build')
     const g=this.gap
     if(!g.can){
-      if(Math.abs(this.bus.v)>.115)return this.notice('Stop completely before opening')
+      if(Math.abs(this.bus.v)>.115)return this.notice('Stop completely before opening',2.2,['BRAKE','TO OPEN'])
       if(which!=='rear'&&this.pullIn())return
+      if(which!=='rear' && !this.relief.operating && this.canPullIn && Math.abs(g.longitudinal)>=4.75){
+        if(!clearCurb(this,this.s,this.bus.z))return this.notice('Keep the crossing clear · EXIT requests a safe stop',2.5,['NO STOP','TRY EXIT'])
+        if(!berth(this.route,this.bus,this.s).can)return this.notice('Draw parallel and closer to the curb',2.5,['ALIGN','TO CURB'])
+        return this.notice('No clear landing · EXIT requests a safe stop',2.5,['NO ROOM','TRY EXIT'])
+      }
       if(g.blocked)return this.notice(this.operation.access?'Plate blocked · ease ahead until clear':'Door blocked · ease ahead until clear')
       if(Math.abs(g.longitudinal)>4.75)return this.notice(g.longitudinal>0?'Pull up to the stop pole':'Ease back to the pole or call recovery')
-      return this.notice('Keep both doors parallel and within 3 ft of the curb')
+      return this.notice('Keep both doors parallel and within 3 ft of the curb',2.5,['ALIGN','TO CURB'])
     }
     this.status='loading'
     if(!this.operation.detailed)this.setBrake=false
