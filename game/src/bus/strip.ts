@@ -50,6 +50,7 @@ export function printStrip(g: CanvasRenderingContext2D) {
       }
       g.fillStyle = on ? colour : '#4f554a';
       if (label === '<' || label === '>') {
+        if(!on)g.fillStyle='#849c8f';
         if (label === '>') g.scale(-1, 1);
         g.beginPath();
         g.moveTo(-29, 0);

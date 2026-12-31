@@ -27,6 +27,21 @@ export class GripZone {
     if (radius <= 0.068) return 'horn';
     if (radius <= 0.276) return 'steer';
   }
+  /** Use the actual arrow lenses as finger targets. The wheel plane
+   * wins everywhere the two overlap, including during hard braking. */
+  arrow(scene:Cabin,x:number,y:number,touch:boolean) {
+    const cluster=scene.duty.model.cluster;
+    if(!cluster)return;
+    const p=this.cursor;
+    for(const sign of [-1,1]){
+      p.set(sign*.184,.119,.023).applyMatrix4(cluster.matrixWorld).project(scene.cam);
+      if(Math.abs(p.z)>1)continue;
+      const dx=(x-p.x)*innerWidth*.5,dy=(y-p.y)*innerHeight*.5;
+      const margin=touch?19:5;
+      const w=Math.max(margin,Math.min(innerHeight*.022,36));
+      if(Math.abs(dx)<=w && Math.abs(dy)<=Math.max(margin,w*.7))return sign<0?'one':'two';
+    }
+  }
   /** Freeze the tilted wheel plane under the pointer at the moment of
    * contact. Neither body roll nor the moving viewpoint can feed another
    * turn into the steering. A hub crossing deliberately loses the angle. */
@@ -102,7 +117,8 @@ export class Palm implements SurfaceControl {
       return key;
     }
     if (state.duty.coach.reader.prompt && state.reader.hit(state.cam, x, y)) return 'remind';
-    return this.zone.hit(state, { x, y }) || (Math.abs(state.duty.bus.v) < 0.13 ? state.console.openAt(x, y) : '');
+    return this.zone.hit(state, { x, y }) ||
+      this.zone.arrow(state,x,y,e.pointerType==='touch') || (Math.abs(state.duty.bus.v) < 0.13 ? state.console.openAt(x, y) : '');
   }
   cursor(e: PointerEvent, el: HTMLElement) {
     if (this.grip) return 'grabbing';
@@ -121,6 +137,7 @@ export class Palm implements SurfaceControl {
     const target = this.find(e, frame, scene);
     if (
       (scene.console.busy && target !== 'steer' && target !== 'horn') ||
+      target === 'one' || target === 'two' ||
       target === 'remind' ||
       target === 'switches' ||
       target === 'selector'

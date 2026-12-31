@@ -305,6 +305,7 @@ function pointer(radius: number,secondary=false) {
 }
 
 export class DialPanel {
+  readonly cluster = new T.Group();
   private needles: T.Mesh[] = [];
   private tell: ReturnType<typeof faces>;
   private select: ReturnType<typeof transmission>;
@@ -316,7 +317,7 @@ export class DialPanel {
   private power = 0;
   constructor(root: T.Group, column: Builder, private miles=false, contact?: ContactShade) {
     const fixed = new Builder();
-    const box = new T.Group();
+    const box = this.cluster;
     box.name = 'Instrument cluster';
     box.position.set(0, .978, -.949);
     box.rotation.x = -.57;

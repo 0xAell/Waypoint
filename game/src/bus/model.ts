@@ -316,6 +316,7 @@ export class BusModel {
   }
 
   get station() {return this.controls.root;}
+  get cluster() {return this.controls.panel.cluster;}
   get wheel() {return this.controls.wheel;}
   // The wheel is stationary on the inspection stand. Keep its contact
   // patch on the paving while the outer sidewall loses height.
