@@ -273,8 +273,9 @@ export class Manhattan {
           (this.night.saloon?.film.cutaway&&!this.night.saloon.cabinets.stereo.showing))return false
       const cabin=this.night.saloon?.cabinets
       const focus=this.night.saloon?.focus(s.camera,e.clientX,e.clientY)
-      if(focus)return focus
+      if(focus&&focus!=='window')return focus
       const item=cabin?.buttons.hit(d,s.camera,e.clientX,e.clientY)
+      if(focus&&!(typeof item==='object'&&'cord' in item))return focus
       if(item!==undefined)return item
       if(!d.foot.walk.active)return cabin?.hit(s.camera,e.clientX,e.clientY)
    }
@@ -302,6 +303,15 @@ export class Manhattan {
           lift()
           if(cabin===this.night.saloon)paper(hit==='take-guide'?hit:'flip-guide')
         })??true
+      }
+      if(typeof pressed==='object'&&'cord' in pressed&&buttons&&d&&this.street){
+        return buttons.cords.grip(pressed,this.street.camera,()=>{
+          lift()
+          if(this.live&&this.duty===d&&this.night.saloon?.cabinets.buttons===buttons&&!this.night.stereo?.open){
+            this.sound.play('relay')
+            d.relief.pull(d)
+          }
+        })
       }
       if(typeof pressed==='object'&&'kind' in pressed&&pressed.kind==='scenery'&&buttons&&this.street&&d){
         return buttons.lever(this.street.camera,pressed,d,()=>{
@@ -368,6 +378,11 @@ export class Manhattan {
               return
             }
             if(typeof hit==='string')return paper(hit)
+            if('cord' in hit){
+              cabin.cabinets.buttons.cords.tap(hit)
+              this.sound.play('relay')
+              return d.relief.pull(d)
+            }
             if(!('kind' in hit)){
               d.coach.company.greet(d.foot.x,d.foot.z,hit)
               return

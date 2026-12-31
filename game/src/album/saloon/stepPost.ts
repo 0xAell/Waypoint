@@ -78,7 +78,7 @@ export class StepPost {
 
   update(d:Duty){
     const open=d.bus.locked && d.model.stepwells.front>=.99 && d.model.stepwells.frontTarget;
-    this.paint(open?'open':d.relief.exitRequested?'called':'ready');
+    this.paint(open?'open':d.relief.needsStop?'called':'ready');
   }
   dispose(){
     this.type.dispose();this.lamp.dispose();this.pane.dispose();this.rail.dispose();

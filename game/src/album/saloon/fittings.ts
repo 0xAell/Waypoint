@@ -10,6 +10,7 @@ import type { Duty } from '../../manhattan/duty';
 import { rearPost } from '../stereo/mount';
 import { StepPost } from './stepPost';
 import { StopBlind } from './blind';
+import { StopCords, type Cord } from './cord';
 
 type Act = 'stop' | 'door' | 'scenery' | 'relief' | 'alight';
 type XYZ = [number, number, number];
@@ -151,7 +152,7 @@ function fitting(kind: Act, label: string) {
 }
 
 type Pad = ReturnType<ReturnType<typeof fitting>['create']>;
-export type Contact = Pad | Fare | 'front' | 'wheel' | 'board' | 'approach' | number;
+export type Contact = Pad | Cord | Fare | 'front' | 'wheel' | 'board' | 'approach' | number;
 
 export class RideButtons {
   readonly pads: Pad[] = [];
@@ -161,6 +162,7 @@ export class RideButtons {
   };
   readonly post:StepPost;
   readonly blind:StopBlind;
+  readonly cords:StopCords;
   private readonly stand:T.Mesh;
   private readonly ray=new T.Raycaster();
   private readonly screen=new T.Vector2();
@@ -193,6 +195,7 @@ export class RideButtons {
     const post=pad('stop','Step request',[1.138,1.677,-3.774],-1.24);
     this.post=new StepPost(post.root);
     this.blind=new StopBlind(this.parent);
+    this.cords=new StopCords(this.parent);
     // One bank of three switches, bolted through the desktop. The pitch
     // follows the instrument binnacle, clear of the lyric glass on its right.
     const anchor:XYZ=[-.276,1.394,-5.044], yaw=-.48, pitch=-.36;
@@ -271,6 +274,7 @@ export class RideButtons {
     this.parts.stop.tell(d.relief.exitRequested);
     this.post.update(d);
     this.blind.update(d,dt,reduced);
+    this.cords.update(dt,reduced);
     this.parts.alight.tell(d.relief.exitRequested || d.status==='curb');
     this.parts.relief.tell(d.relief.operating);
     for(const pad of this.pads){
@@ -346,6 +350,10 @@ export class RideButtons {
     }
     if(person)return person;
     if(hit)return hit;
+    if(!relief.exitRequested&&!foot.aisleGuide){
+      const cord=this.cords.hit(ray);
+      if(cord)return cord;
+    }
     if(box(1.22,1.4,-4.38,.12,1.05,.57,3.2))return 'front';
     if(!relief.exitRequested && box(-.712,1.47,-4.2,.264,.52,.33,4.7))return 'wheel';
     if(foot.sitting||relief.exitRequested)return;
@@ -373,7 +381,7 @@ export class RideButtons {
     for(const {root} of this.pads)root.removeFromParent();
     this.stand.removeFromParent();
     this.stand.geometry.dispose();
-    this.post.dispose();this.blind.dispose();
+    this.post.dispose();this.blind.dispose();this.cords.dispose();
     for(const kit of Object.values(this.parts))kit.dispose();
     this.pads.length=0;
   }

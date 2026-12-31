@@ -145,7 +145,7 @@ export class StopBlind {
     const doors=d.model.stepwells;
     const signal:Signal=d.bus.locked && doors.frontTarget && doors.front>=.99?'open':
       doors.front>0&&!doors.frontTarget?'closing':
-      d.relief.exitRequested||d.requested?'called':'ready';
+      d.relief.needsStop||d.requested?'called':'ready';
     const name=d.status==='curb'?'Curb stop':d.runningTo.stop.name;
     const service=d.line.code;
     const minute=Math.floor(d.clock/60);

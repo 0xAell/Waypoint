@@ -21,17 +21,37 @@ export class ReliefDriver {
   private stalled = 0;
   private lastService = -1;
   private asked = false;
+  // Pulling the window cord requests a pause. No automatic walk. Start
+  // counting the dwell only when the step is safe to use.
+  private dwell = 0;
+  get called(){return this.dwell>0}
+  get needsStop(){return this.asked||this.called}
+  pull(d:Duty){
+    if(this.position!=='aisle'||!d.active||this.asked||d.foot.crossingStep)return;
+    this.checkedAt=this.pullIn=undefined;
+    if(this.called){
+      this.dwell=0;
+      return;
+    }
+    if(d.status==='closing')d.doors('front');
+    d.askForStop();
+    this.dwell=10;
+    d.queued=false;
+  }
   private checkedAt?: number;
   private pullIn?: number;
   get exitRequested() { return this.asked; }
   set exitRequested(value: boolean) {
-    if (this.asked !== value) {
+    // An exit request takes over a pending pull-in, preserving a point
+    // already chosen by the driver. Retaking the wheel clears both.
+    if (this.needsStop !== value) {
       this.checkedAt = undefined;
       this.pullIn = undefined;
     }
     this.asked = value;
+    this.dwell=0;
   }
-  get landing() { return this.operating && this.asked ? this.pullIn : undefined; }
+  get landing() { return this.operating && this.needsStop ? this.pullIn : undefined; }
 
   get operating() {
     return this.position !== 'wheel';
@@ -88,7 +108,7 @@ export class ReliefDriver {
   // The final check goes through the same door valve as a manual pull-in.
   // A blocked sill or abandoned approach leaves the next service call intact.
   private roadside(d: Duty) {
-    if (!this.asked || !d.canPullIn) {
+    if (!this.needsStop || !d.canPullIn) {
       this.pullIn = undefined;
       return false;
     }
@@ -123,15 +143,16 @@ export class ReliefDriver {
       return stop;
     }
     this.seconds += dt;
+    if(this.called&&this.atDoor(d))this.dwell=Math.max(0,this.dwell-dt);
     if (d.status === 'parked') {
       d.doors();
       return stop;
     }
     if (d.status === 'curb') {
       this.clearFor = this.atDoor(d) && !d.foot.crossingStep ? this.clearFor + dt : 0;
-      if (!d.model.stepwells.frontTarget && this.exitRequested) {
+      if (!d.model.stepwells.frontTarget && this.needsStop) {
         d.doors('front');
-      } else if (this.clearFor > 4 && !this.exitRequested && d.model.stepwells.frontTarget) {
+      } else if (this.clearFor > 4 && !this.needsStop && d.model.stepwells.frontTarget) {
         d.doors('front');
       }
       return stop;
@@ -144,7 +165,7 @@ export class ReliefDriver {
       this.clearFor = this.atDoor(d) ? this.clearFor + dt : 0;
       // Let the last person sit before closing. A request to go for a
       // walk wins even on the last frame of an ordinary dwell.
-      d.queued = !this.exitRequested && (d.index !== d.stages || d.circulate || d.rollingOn) && this.clearFor >= (d.index===d.stages?3.8:1.15) && !d.holdUntil;
+      d.queued = !this.needsStop && (d.index !== d.stages || d.circulate || d.rollingOn) && this.clearFor >= (d.index===d.stages?3.8:1.15) && !d.holdUntil;
       return stop;
     }
     this.clearFor = 0;

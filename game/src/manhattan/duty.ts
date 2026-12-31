@@ -281,7 +281,7 @@ export class Duty {
  private localCall=-1
  get rolling(){
    return this.status==='approach'&&!!this.stop.clear&&!this.coach.waiting&&
-     !this.coach.gettingOff&&!this.book.due&&!(this.relief.exitRequested&&this.localCall===this.index)
+     !this.coach.gettingOff&&!this.book.due&&!(this.relief.needsStop&&this.localCall===this.index)
  }
  get tooCloseToCall(){
    return this.rolling&&this.route.delta(this.s,this.stop.s)<requestDistance(this.bus.v,this.bus.wetness>.5)&&!this.gap.can
@@ -315,7 +315,7 @@ export class Duty {
  get parked(){
    if(this.status==='curb')return this.model.stepwells.front>.99&&this.model.stepwells.settled&&this.bus.locked
    return (this.status==='loading'&&this.coach.clear&&!this.operation.edge&&this.model.doors>.97&&this.model.stepwells.settled)||this.status==='parked'||this.status==='approach'&&this.setBrake&&this.gap.can}
- get requested(){return this.stopRequest||this.status==='approach'&&this.relief.exitRequested&&!this.rolling}
+ get requested(){return this.stopRequest||this.status==='approach'&&this.relief.needsStop&&!this.rolling}
  get points(){
    const calls=this.served
    const penalty=(this.missed*54+(calls-this.timely)*12+(calls-this.exact)*11)/Math.max(1,calls)
@@ -363,7 +363,7 @@ export class Duty {
        !this.school?.live&&this.voyage.canLeave&&!this.operation.edge&&this.model.stepwells.sealed
  }
  private pullIn(){
-    if(!this.canPullIn||(this.relief.operating&&!this.relief.exitRequested))return false
+    if(!this.canPullIn||(this.relief.operating&&!this.relief.needsStop))return false
     if(!clearCurb(this,this.s,this.bus.z)||!berth(this.route,this.bus,this.s).can||!this.foot.walk.landing())return false
     this.status='curb'
     this.queued=false
@@ -379,7 +379,7 @@ export class Duty {
     if(!this.active||this.relief.position==='street')return
     const w=this.model.stepwells
     if(this.status==='curb'){
-      if(which==='rear'||this.foot.crossingStep||(w.frontTarget&&this.relief.exitRequested))return
+      if(which==='rear'||this.foot.crossingStep||(w.frontTarget&&this.relief.needsStop))return
       this.valve('front',!w.frontTarget)
       this.pneumatic=.47
       return
