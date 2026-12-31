@@ -474,12 +474,18 @@ export class Performance extends Reading {
       blink=max(blink,.19*down*hearingSong)
       smile+=.147*hearingSong
     }
-    const looking=note?.kind==='screen'||note?.kind==='window'?hearingSong:0
+    const looking=note?.kind==='screen'||note?.kind==='window'||note?.kind==='display'?hearingSong:0
     if(note&&looking){
       turn=lerp(turn,this.yaw+this.twist+note.yaw,looking)
       lift=lerp(lift,this.pitch+note.pitch,looking)
       raise+=.21*looking
-      if(note.kind==='window'){
+      if(note.kind==='display'){
+        // A pencil stops, then a smile follows the light falling down.
+        const delight=looking*smooth(.22,.88,note.time)
+        smile+=.319*delight
+        tilt-=side*.079*delight
+        raise+=.235*looking*(1-delight)
+      }else if(note.kind==='window'){
         tilt-=side*.073*looking
         smile+=.14*looking
       }

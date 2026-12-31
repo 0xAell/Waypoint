@@ -702,6 +702,7 @@ export class Duty {
    this.coach.checkTickets=op.detailed
    reader.step(dt,this.relief.operating)
    this.coach.company.context.song=this.voyage.performance?.frame
+   this.coach.company.context.display=this.voyage.performance?.worlds.outing?.display
    this.coach.step(b,dt,this.roadTime,this.status==='loading'&&op.ready)
    if(!held&&reader.active)this.audio.play('relay')
    this.model.farePause(!!reader.active,this.roadTime,reduced)

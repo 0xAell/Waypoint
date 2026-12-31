@@ -19,7 +19,13 @@ export interface Keepsake {
   walk?(from: Point): Footpath;
   use?(): 'use'|'relay'|undefined;
 }
+export interface DisplayLight extends Point {
+  at:number;
+  y:number;
+}
+
 export interface Outing {
+  display?:readonly DisplayLight[];
   celebration?(x:number,z:number,yaw:number):import('../../voyage/skyRoll').DistantRoll | undefined;
   skates?(listener: Point & { yaw: number }): import('../../voyage/blades').SkatePass | undefined;
   pick?(ray:Ray):Keepsake|undefined;

@@ -14,7 +14,7 @@ const groups = {
     album-world-pilgrim album-world-motion album-world-mantle album-world-kittens
     album-world-hare album-world-hands album-world-flyover album-world-cues
     album-world-clearance album-world-canter album-wind album-wharf
-    album-welcome album-watchpost album-verge waypoint-windowlight waypoint-lawn waypoint-glide waypoint-sparks album-trim
+    album-welcome album-watchpost album-verge waypoint-windowlight waypoint-lawn waypoint-glide waypoint-sparks waypoint-skywatch album-trim
     album-traveler-sleeves album-traveler-seat album-traveler-reach album-traveler-fitting
     album-transfer album-street-lens album-sleeve album-sight
     album-shoals album-sequence album-save-tail album-roaster

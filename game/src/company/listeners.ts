@@ -2,6 +2,7 @@ import {Quaternion,Vector3,type Object3D} from 'three'
 import {Landmark} from '../album/saloon/landmarks'
 import {screens} from '../album/saloon/screens'
 import type {AlbumFrame} from '../album/types'
+import type {DisplayLight} from '../album/worlds/platform'
 import type {Seat} from '../bus/model'
 import type {BusPhysics} from '../bus/physics'
 import {bench} from '../bus/saloon'
@@ -13,7 +14,7 @@ type Screen=typeof screens[number]
 type Cue='screen'|'window'|'swell'
 type Cast=ReadonlyMap<Fare,Passenger>
 export interface Listening {
-  kind:'screen'|'window'|'tap'|'nod'
+  kind:'screen'|'window'|'tap'|'nod'|'display'
   time:number
   duration:number
   weight:number
@@ -61,6 +62,18 @@ function look(p:Passenger,note:Listening){
   note.pitch=Math.atan2(point.y,Math.hypot(point.x,point.z))
 }
 
+// Rotate the burst into cabin space, including the height of the road.
+// Let the gaze drift down with the embers. A rider cannot track one
+// through the roof, the seat behind or a companion in the window seat.
+function glint(b:BusPhysics,light:DisplayLight,time:number){
+  const x=light.x-b.x,z=light.z-b.z,c=Math.cos(b.yaw),s=Math.sin(b.yaw)
+  const fall=13*smooth(.54,2.86,time-light.at)
+  point.set(x*c-z*s,light.y-b.y-fall,x*s+z*c)
+  const side=Math.abs(point.x)
+  return side>Math.max(26,-point.z*.43)&&point.z<.39*side&&
+    point.y>3&&point.y<.85*side&&point.lengthSq()<288*288
+}
+
 function clearWindow(seats:Seat[],q:Response){
   if(!q.x)return false
   for(const s of seats)if(s.z===q.z&&s.x*q.x>0&&Math.abs(s.x)>Math.abs(q.x)&&(s.taken||s.visitor))return false
@@ -97,6 +110,8 @@ export class Listeners {
   private current?:Passenger
   private screen?:Screen
   private landmark?:Landmark
+  private light?:DisplayLight
+  private nextLight=0
   private readonly after={screen:0,window:0,swell:0}
   private level=0
   private rising=false
@@ -118,6 +133,7 @@ export class Listeners {
     this.current=undefined
     this.screen=undefined
     this.landmark=undefined
+    this.light=undefined
   }
 
   step(stage:Cast,b:BusPhysics,dt:number,c:CompanyContext,busy:boolean){
@@ -133,6 +149,7 @@ export class Listeners {
       this.stop()
       this.record=id
       this.next=time+.25
+      this.nextLight=time+.08
       this.after.screen=this.after.swell=time
       this.after.window=time+1.05+(f.number%7)*.16
       this.level=f.energy
@@ -160,7 +177,11 @@ export class Listeners {
         n.weight=this.strength*smooth(0,.26,u)*smooth(.95,.39,u)
         return
       }
-      if(this.landmark){
+      if(this.light){
+        if(!c.display?.includes(this.light)||!glint(b,this.light,time)||
+          point.x*p.response.x<=0||!clearWindow(this.seats,p.response))return this.stop()
+        n.weight=smooth(0,.475,n.time)*smooth(n.duration,n.duration-.56,n.time)
+      }else if(this.landmark){
         if(!moving||cue||!clearWindow(this.seats,p.response))return this.stop()
         const {x,y,z}=p.response
         this.landmark.update(f.number,b,1,dt)
@@ -178,6 +199,14 @@ export class Listeners {
       look(p,n)
       return
     }
+    if(c.display&&time>=this.nextLight){
+      for(const light of c.display){
+        if(time<light.at)break
+        if(time-light.at>.96||!glint(b,light,time))continue
+        this.notice(stage,c,time,light)
+        if(this.current)return
+      }
+    }
     if(time<this.next)return
     const gap=(f.next?.start??f.duration)-time
     if(cue&&time>=this.after.screen&&time>=cue.start&&time<=cue.start+.48&&cue.end-time>=1.62&&cue.text.trim())
@@ -186,6 +215,30 @@ export class Listeners {
       this.strength=.65+.35*smooth(.13,.37,rise)
       this.offer('swell',stage,c,f)
     }else if(!cue&&moving&&time>=this.after.window&&gap>=3.38)this.offer('window',stage,c,f)
+  }
+
+  // Just one observer for a group of bursts. Leave the reader of the
+  // current line alone. Prefer the sketchbook on a genuinely clear side.
+  private notice(stage:Cast,c:CompanyContext,time:number,light:DisplayLight){
+    let chosen:Passenger|undefined,best=0
+    for(const p of stage.values()){
+      const {part,response:q}=p
+      if(q.x*point.x<=0||time<(this.rests.get(part.id)??0)||!free(p,c)||!clearWindow(this.seats,q))continue
+      const score=(part.activity==='sketch'?2.4:interest(p,'window'))+.22*Math.sin(part.look+light.at)
+      if(score>best){chosen=p;best=score}
+    }
+    if(!chosen)return
+    const n=this.note
+    this.start=time+.092+.13*chosen.part.delay
+    n.duration=light.at+2.94-this.start
+    n.time=n.weight=n.yaw=n.pitch=0
+    n.kind='display'
+    this.current=chosen
+    this.light=light
+    this.nextLight=time+8
+    this.next=this.start+n.duration+.72
+    this.rests.set(chosen.part.id,time+16)
+    chosen.response.listening=n
   }
 
   // A single passenger reacts. Give that rider a rest, and let a

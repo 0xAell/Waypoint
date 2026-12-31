@@ -27,6 +27,8 @@ export interface CompanyContext {
   yaw?:number
   /** Moving point of interest in cabin coordinates. */
   focus?:{x:number;y:number;z:number}
+  /** Short-lived lights with a fixed location in the district, in record time. */
+  display?:readonly import('../album/worlds/platform').DisplayLight[]
   /** Local water depth above the deck in metres. */
   water?:number
   reduced?:boolean

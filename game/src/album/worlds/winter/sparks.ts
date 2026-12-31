@@ -172,6 +172,7 @@ export function heard(now: number, then: number, x: number, z: number, yaw: numb
 
 export function winterSky(w: World) {
   if (w.outing) {
+    w.outing.display = volleys.flat().map(([at, x, y, z]) => ({ at, x, y, z })).sort((a, b) => a.at - b.at);
     let prior = -1,
       wasX = 0,
       wasZ = 0;
