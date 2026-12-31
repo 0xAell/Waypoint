@@ -233,3 +233,46 @@
 @media (pointer:coarse) {
   .night-rail:not([data-role=seat]) .nr-copy {bottom:max(calc(var(--bottom) + 120px),24vh)}
 }
+
+/* On glass the rim is the steering control. Leave the road and the
+   walkway clear. The optional full guide restores the old button pad. */
+#manhattan.night-service:not(.night-guide) .ms-road.touch-road:not(.open-desk,.leaning)
+ :is(.ms-pad,.ms-steer,.ms-instruments,.ms-commands) {display:none!important}
+#manhattan.night-service:not(.night-guide) .ms-road.touch-road .ms-go {
+  align-items:end;
+  gap:clamp(11px,2.1vmin,22px);
+  opacity:.79;
+}
+#manhattan.night-service:not(.night-guide) .ms-road.touch-road .ms-go button {
+  --stop:#bb6650; --pressure:0;
+  --travel:calc(100% * var(--pressure));
+  isolation:isolate;
+  position:relative;
+  width:clamp(70px,10vmin,94px); height:clamp(48px,7.2vmin,69px);
+  padding:6px;
+  border-radius:9px 9px 6px 6px;
+  background:
+    linear-gradient(to top, color-mix(in srgb,var(--stop) 50%,transparent) var(--travel),transparent var(--travel)) padding-box,
+    repeating-linear-gradient(180deg,#191c1d 0 2px,#333637 2px 4px,#2e3030 4px 6px) padding-box,
+    linear-gradient(147deg,#c9a471,#654934 43%,#946c4e 70%,#edc28c) border-box;
+  border:2px solid transparent;
+  box-shadow:0 3px #151514,0 6px 12px #0e070899,inset 0 0 0 2px #0d1111;
+  font:700 13px/1 'Barlow Condensed',sans-serif!important; letter-spacing:.045em;
+  color:#fff1d4;
+  text-transform:uppercase;text-shadow:0 1px 3px #080502,0 1px 2px #080502;
+  transform:translateY(calc(var(--pressure) * 3px));
+  transition:transform .09s;
+}
+#manhattan.night-service:not(.night-guide) .ms-road.touch-road .ms-go button:after {
+  content:"";width:28%;height:2.5px;border-radius:2px;
+  background:var(--stop);position:absolute;bottom:6px;
+}
+#manhattan.night-service:not(.night-guide) .ms-road.touch-road .ms-go button:last-child {
+  --stop:#76b69b;
+  width:clamp(49px,7vmin,65px); height:clamp(66px,10vmin,96px);
+  min-width:46px!important;
+}
+#manhattan.night-service:not(.night-guide) .ms-road.touch-road .ms-go:has(.pressed) {opacity:1}
+@media(prefers-reduced-motion: reduce) {
+  #manhattan.night-service .ms-road.touch-road .ms-go button {transform:none!important}
+}

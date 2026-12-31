@@ -107,6 +107,7 @@ export class Input {
   private turning = false;
   private held = new Set<string>();
   private pointers = new Map<number, HTMLElement>();
+  private pedals = new Map<number, {y:number;span:number;start:number;force:number}>();
   onAction: (a: Action) => void = () => {};
   lookX = 0;
   lookY = 0;
@@ -157,12 +158,30 @@ export class Input {
         if (e.button !== 0) return;
         e.preventDefault();
         this.pointers.set(e.pointerId, key);
+        // The touring coach has pressure-sensitive treadles. A thumb
+        // starts at an easy pull. Slide up to press, down to feather.
+        if(e.pointerType==='touch' && key.matches('.night-service:not(.night-guide) .ms-go [data-pedal]')){
+          const start=key.dataset.pedal==='KeyS'?.78:.6;
+          const span=Math.max(41,Math.min(68,key.getBoundingClientRect().height*.76));
+          this.pedals.set(e.pointerId,{y:e.clientY,start,span,force:start});
+          key.style.setProperty('--pressure',String(start));
+        }
         key.setPointerCapture(e.pointerId);
         key.classList.add('pressed');
       });
+      key.addEventListener('pointermove',e=>{
+        const pedal=this.pedals.get(e.pointerId);
+        if(!pedal || key!==this.pointers.get(e.pointerId))return;
+        pedal.force=Math.max(0,Math.min(1,pedal.start+(pedal.y-e.clientY)/pedal.span));
+        key.style.setProperty('--pressure',pedal.force.toFixed(3));
+      });
       const release = (e: PointerEvent) => {
         this.pointers.delete(e.pointerId);
-        if (![...this.pointers.values()].includes(key)) key.classList.remove('pressed');
+        this.pedals.delete(e.pointerId);
+        if (![...this.pointers.values()].includes(key)){
+          key.classList.remove('pressed');
+          key.style.removeProperty('--pressure');
+        }
       };
       for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const)
         key.addEventListener(event, release);
@@ -239,7 +258,8 @@ export class Input {
     for (const key of this.held) {
       if (!keepForward || (key !== 'KeyW' && key !== 'ArrowUp')) this.held.delete(key);
     }
-    this.pointers.forEach((key) => key.classList.remove('pressed'));
+    this.pointers.forEach(key=>{ key.classList.remove('pressed');key.style.removeProperty('--pressure'); });
+    this.pedals.clear();
     this.pointers.clear();
     this.stick = neutral();
     this.resetLook();
@@ -273,8 +293,12 @@ export class Input {
   }
   private any(...codes: string[]) {
     for (const code of codes) if (this.held.has(code)) return 1;
-    for (const key of this.pointers.values()) if (codes.includes(key.dataset.hold ?? key.dataset.pedal!)) return 1;
-    return 0;
+    let pressure=0;
+    for(const [pointer,key] of this.pointers){
+      if(codes.includes(key.dataset.hold??key.dataset.pedal!))
+        pressure=Math.max(pressure,this.pedals.get(pointer)?.force??1);
+    }
+    return pressure;
   }
   onFoot = false;
   // A player holding the camera has priority over an automatic turn.
