@@ -546,7 +546,8 @@ export class Duty {
      }
    }
    b.locked=this.setBrake||this.operation.edge||g.spring&&Math.abs(b.v)<.14
-   const controls=drive(b,this.route,this.s,curb??call,human,adv,steering,training)
+   const carry=this.circulate&&!this.operation.detailed&&!this.relief.operating
+   const controls=drive(b,this.route,this.s,curb??call,human,adv,steering,training,carry)
    // Last-resort intervention for a person in the street. The driver's
    // service brake remains in charge outside the emergency envelope.
    if(this.safety!==undefined&&(this.safety!==adv.signal.s||adv.color!=='red'))this.safety=undefined

@@ -29,7 +29,7 @@ export function academy(r:Route,lights:Signal[],s:number,b:BusPhysics,target:num
  return {signal,color,distance,speed,remaining,near,wait,safe}
 }
 
-export function drive(b:BusPhysics,r:Route,s:number,target:number,human:Controls,adv:ReturnType<typeof academy>,steering:boolean,training:boolean):Controls{
+export function drive(b:BusPhysics,r:Route,s:number,target:number,human:Controls,adv:ReturnType<typeof academy>,steering:boolean,training:boolean,carryBrake=false):Controls{
  // Selecting Drive is not a request to turn the wheel. Hold the last
  // angle while secured, including a deliberate pre-steer at the curb.
  // Let the driver finish with the controls before winding on lock.
@@ -43,7 +43,10 @@ export function drive(b:BusPhysics,r:Route,s:number,target:number,human:Controls
  const max=b.transit?1:.565
  let gas=human.throttle*max
  let brake=human.reverse?human.brake*.373:human.brake
- if(training&&human.throttle>0&&!human.reverse&&!human.brake&&b.v>=-.04){
+ // Releasing W during an assisted stop should not release the air brakes.
+ // The throttle is still capped by the driver's actual pedal pressure,
+ // even after the crossing clears. Reverse and manual braking take priority.
+ if(training&&(human.throttle>0||carryBrake)&&!human.reverse&&!human.brake&&b.v>=-.04){
    const e=adv.safe-b.v
    gas=Math.min(gas,clamp((b.transit?.16:.076)+e*.59,0,max))
    brake=clamp(-e*.34,0,.58)
