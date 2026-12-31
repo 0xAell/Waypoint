@@ -4,6 +4,7 @@ import {Bone,Ray, Vector3,Triangle} from 'three'
 
 const server=await createServer({configFile:false,logLevel:'error',server:{middlewareMode:true,ws:false,hmr:false,watch:null},optimizeDeps:{noDiscovery:true},appType:'custom'})
 try{
+  const {headwear}=await server.ssrLoadModule('/src/company/winter.ts')
   const {hair}=await server.ssrLoadModule('/src/company/hair.ts')
   const {face,Portrait}=await server.ssrLoadModule('/src/passengers/portrait.ts')
   const {style}=await server.ssrLoadModule('/src/company/styles.ts')
@@ -61,6 +62,25 @@ try{
     }
     assert.ok(outer<=.166,part.name+' has hair cutting through the ear at '+outer)
     if(s.cut==='workcap'&&!checked.has('peak')){
+      // The lining and the cap must share a hem. Two overlapping shells
+      // draw a jagged line across the flap on a turn of the head.
+      const lining=new Sculpt()
+      headwear(lining,s)
+      const probe=new Ray()
+      for(const d of [-1,1])for(let j=0;j<36;j++){
+        const a=(j+.413)*Math.PI/18
+        probe.origin.set(.27*d,.026+.092*Math.cos(a),.023+.071*Math.sin(a))
+        probe.direction.set(-d,0,0)
+        const surfaces=[]
+        for(let i=0;i<lining.index.length;i+=3){
+          tri.a.fromArray(lining.vertices,lining.index[i]*3)
+          tri.b.fromArray(lining.vertices,lining.index[i+1]*3)
+          tri.c.fromArray(lining.vertices,lining.index[i+2]*3)
+          if(probe.intersectTriangle(tri.a,tri.b,tri.c,true,hit)&&Math.abs(hit.x)>.181)
+            surfaces.push(hit.x)
+        }
+        assert.equal(surfaces.length,1,'One outward facing fabric layer at the piping')
+      }
       const ray=new Ray(new Vector3(),new Vector3(0,-1,0))
       for(const x of [-.07,-.03,0,.03,.07]){
         ray.origin.set(x,.17,-.247)

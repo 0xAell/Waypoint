@@ -171,10 +171,24 @@ function earmuffs(b:Sculpt,s:Style){
 
 function earFlaps(b:Sculpt,s:Style){
   const cap=s.outfit==='frank'?'#294559':s.trim
+  // One piece of wool rolls over a shearling edge. Keep the seam behind
+  // the outer stitching as the passenger turns toward the aisle.
+  const pile='#e0be8f'
+  const fold=[
+    [.146,0],[.156,.58],[.17,.91],[.182,.995],[.194,1.01],[.202,.986],[.206,.939],
+    [.207,.913],[.21,.902],[.214,.893],[.217,.868],[.223,.729],[.23,.47],[.234,.187],[.235,0],
+  ]
   for(const d of sides){
-    b.bead('#e0be8f',[d*.185,.025,.022],[.039,.115,.093],13)
-    b.bead(cap,[d*.194,.038,.032],[.037,.114,.091],13)
-    b.bead(s.leather,[d*.221,-.029,.023],[.007,.017,.018],7)
+    b.surface(.067,.85,()=>b.grid(cap,32,fold.length-1,(u,_v,i,j)=>{
+      const a=tau*u,[x,r]=fold[j]
+      const wool=j<8
+      const rim=wool?1+.013*cos(12*a)+.006*sin(7*a):1
+      const light= j===7?.54:j===8?.64:j===10?.8:j===9?.94:.88+.1*sin(a+.14*j)
+      const c=wool?pile:j===10&&i%2===0?s.wool:cap
+      return [d*x,.024+.116*r*rim*cos(a),.021+.094*r*rim*sin(a)+.01*r*cos(a),light,c]
+    },true,d>0))
+    b.bead(s.leather,[d*.229,-.028,.016],[.009,.021,.021],10)
+    b.metal(()=>b.bead(gold,[d*.237,-.028,.016],[.004,.012,.012],9))
   }
 }
 
