@@ -243,25 +243,84 @@ function ballcap(b:Sculpt,s:Style){
     for(const d of sides){
       b.stroke(s.wool,[[d*.127,.136,-.178,.002],[d*.103,.217,-.162,.004],[d*.055,.262,-.116,.004],[0,.279,-.008,.001]],8,5)
     }
-    for(const flip of [true,false])b.grid(cap,18,5,(u,v)=>{
-      const a=(u-.5)*2.55
-      const edge=.103+.022*cos(a*2)-.034*v
-      return [.197*sin(a)*(1+.059*v),edge,-.013-(.193+.106*v)*cos(a),flip?.67:.96]
-    },false,flip)
-    b.stroke(line,[[-.178,.058,-.144,.002],[-.116,.074,-.254,.003],[0,.093,-.314,.003],[.116,.074,-.254,.003],[.178,.058,-.144,.002]],19,6)
-    b.bead(s.wool,[0,.172,-.208],[.059,.041,.016],11)
-    b.stroke(line,[[-.036,.15,-.221,.004],[-.012,.174,-.232,.008],[.011,.19,-.228,.008],[.023,.197,-.225,.017],[.038,.194,-.221,.006]],8,6)
+    // A stiff felt bill with a rolled edge. Its upper cloth, shaded
+    // underside and piping all follow the very same cut.
+    const bill=(a:number,v:number,h:number,r:number):Knot=>[
+      .197*sin(a)*(1+.059*v),.103+.022*cos(2*a)-.034*v+h,-.013-(.193+.106*v)*cos(a),r,
+    ]
+    for(const top of [false,true])b.grid(cap,32,5,(u,v)=>{
+      const [x,y,z]=bill((u-.5)*2.55,v,top?.0024:-.0024,0)
+      return [x,y,z,top?.98:.502]
+    },false,top)
+    const hem=Array.from({length:17},(_,i)=>bill((i/16-.5)*2.55,1,0,.0034))
+    b.stroke(line,hem,32,5)
+    for(const d of sides){
+      b.stroke(cap,[bill(d*1.275,0,0,.003),bill(d*1.275,.5,0,.003),bill(d*1.275,1,0,.003)],4,5)
+      for(let k=0;k<12;k++){
+        const a=d*(.022+k*.094)
+        b.stroke(line,[bill(a,.916,.0024,.00098),bill(a+d*.049,.916,.0024,.00098)],1,4)
+      }
+    }
+    // A stitched sun and two leaves. Frank has the matching packet
+    // of seeds in his coat pocket.
+    b.place([0,.172,-.213],[.329,0,0],()=>{
+      b.bead(ink,[0,0,-.002],[.056,.037,.008],16)
+      b.rim(s.wool,[0,0,-.008],.054,.035,.003,28)
+      b.bead('#e0a65a',[0,.013,-.011],.0075,9)
+      for(const d of sides){
+        b.bead(line,[d*.017,-.003,-.011],[.017,.0057,.0023],9,d*.524)
+        b.stroke(line,[[0,-.019,-.011,.002],[0,-.009,-.012,.0016],[d*.018,-.005,-.011,.001]],5,5)
+      }
+    })
   })
 }
 
+/** A folded rib and knitted crown. The points of the band are worked
+ * into the same spiral of stitches, even where the wool folds under. */
 function woolCap(b:Sculpt,s:Style){
-  b.loft(s.trim,[[.106,.192,.204],[.149,.222,.222],[.211,.199,.191,.01],[.247,.166,.144,.019],
-    [.289,.085,.092,.05],[.305,.027,.041,.056],[.307,0,0,.06]],24)
-  band(b,s.cloth,.123,.23,.234,.069,0,.01)
-  for(let i=0;i<32;i++){
-    const a=i*tau/32
-    b.stroke(s.cloth,[[.224*sin(a),.097,-.231*cos(a),.004],[.23*sin(a),.13,-.234*cos(a),.006],[.226*sin(a),.16,-.229*cos(a),.002]],4,5)
-  }
+  const direction=sin(s.seed*7.1)>0?1:-1
+  const ink=new Color(s.trim),band=new Color(s.cloth)
+  const contrast=ink.clone().lerp(band,.34).lerp(new Color(parchment),.42)
+  const wool=new Color()
+  const brim=[
+    [.14,.117,.49],[.175,.093,.55],[.21,.086,.69],[.224,.091,.86],
+    [.228,.1,.92],[.228,.133,1],[.227,.147,.92],[.224,.153,1.04],
+    [.212,.155,.96],[.206,.149,.69],
+  ]
+  const bend=(a:number)=>.009*direction*sin(a+.36)+.003*cos(a*3+.48)
+  b.surface(.017,.94,()=>{
+    b.grid(s.cloth,132,brim.length-1,(u,v,_i,j)=>{
+      const a=tau*u,roll=cos(44*a+.642*v+.2*sin(6*a))
+      const [r,y,k]=brim[j]
+      const w=r+.0029*roll
+      return [w*sin(a),y+bend(a),-(w+.003)*cos(a),k*(.912+.141*roll)]
+    },true)
+    b.grid(s.trim,96,22,(u,_v,i,j)=>{
+      const v=j<2?j*.056:j<12?.112+(j-2)*.0233:.345+(j-12)*.0655
+      const t=v*PI*.5,a=u*tau
+      const rib=cos(32*a+.316*sin(t*2)+direction*v*.7)
+      const fall=cos(t)
+      const w=(.216+.0026*rib+.006*v*cos(6*a+v))*fall
+      const y=.133+.165*sin(t)+bend(a)*fall+.006*sin(5*a)*v*fall
+      const diamond=Math.abs(i%8-4)+Math.abs(j-7)
+      wool.copy(ink)
+      if(diamond===3)wool.copy(contrast)
+      else if(diamond===0)wool.lerp(contrast,.85)
+      else if(j===3||j===11)wool.lerp(band,.38)
+      else if(j>3&&j<11)wool.multiplyScalar(.772)
+      const tone=(.918+.052*rib+.071*cos(6*a+v)*v)*(j===0?.42:j===1?.76:1)
+      return [w*sin(a)+.019*direction*v*v,y,-(w+.005*fall)*cos(a)+.037*v*v,tone,wool]
+    },true)
+  })
+  // A folded leather maker's tab sewn over one side of the band.
+  const a=-.61*direction
+  b.place([.228*sin(a),.119+bend(a),-.231*cos(a)],[0,-a,.033],()=>{
+    b.bead(s.leather,[0,0,-.002],[.029,.024,.0047],11)
+    for(const d of sides){
+      b.stroke(gold,[[0,.005,-.008,.001],[d*.007,-.006,-.008,.002],[d*.013,.009,-.006,.001]],4,5)
+      for(const x of [-.008,.002,.012])b.box('#c48a53',[x-.002,d*.013,-.006],[.005,.001,.001])
+    }
+  })
 }
 
 function plait(b:Sculpt,s:Style,d:Side){

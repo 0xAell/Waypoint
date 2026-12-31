@@ -60,6 +60,42 @@ try{
       for(const r of rays)if(r.intersectTriangle(tri.a,tri.b,tri.c,false,hit))outer=Math.max(outer,r.origin.x>0?hit.x:-hit.x)
     }
     assert.ok(outer<=.166,part.name+' has hair cutting through the ear at '+outer)
+    if(s.cut==='workcap'&&!checked.has('peak')){
+      const ray=new Ray(new Vector3(),new Vector3(0,-1,0))
+      for(const x of [-.07,-.03,0,.03,.07]){
+        ray.origin.set(x,.17,-.247)
+        let bottom=.17,top=0
+        for(let i=0;i<b.index.length;i+=3){
+          tri.a.fromArray(b.vertices,b.index[i]*3)
+          tri.b.fromArray(b.vertices,b.index[i+1]*3)
+          tri.c.fromArray(b.vertices,b.index[i+2]*3)
+          if(ray.intersectTriangle(tri.a,tri.b,tri.c,false,hit)){
+            top=Math.max(top,hit.y)
+            bottom=Math.min(bottom,hit.y)
+          }
+        }
+        assert.ok(top-bottom>.002&&top-bottom<.012,part.name+' peak thickness '+(top-bottom))
+      }
+      checked.add('peak')
+    }
+    if(s.cut==='knit'&&!checked.has('welt')){
+      // Look up from a neighbouring seat. The lower edge should fold
+      // in against the head without gaps or separate projecting pins.
+      const ray=new Ray(new Vector3(),new Vector3(0,1,0))
+      for(let j=0;j<80;j++){
+        const a=(j+.135)*Math.PI/40
+        ray.origin.set(.196*Math.sin(a),.065,-.196*Math.cos(a))
+        let lined=false
+        for(let i=0;i<b.index.length;i+=3){
+          tri.a.fromArray(b.vertices,b.index[i]*3)
+          tri.b.fromArray(b.vertices,b.index[i+1]*3)
+          tri.c.fromArray(b.vertices,b.index[i+2]*3)
+          if(ray.intersectTriangle(tri.a,tri.b,tri.c,true,hit)&&hit.y<.145){lined=true;break}
+        }
+        assert.ok(lined,part.name+' open under the folded cuff at '+a)
+      }
+      checked.add('welt')
+    }
     const profile=s.cut+!!s.skin.detail
     if((s.cut==='cropped'||s.cut==='fade')&&!checked.has(profile)){
       clearance(b,s)
