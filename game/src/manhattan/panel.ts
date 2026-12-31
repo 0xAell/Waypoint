@@ -17,22 +17,22 @@ type Knob = {
   manual?: boolean;
 };
 const controls: Knob[] = [
-  { key: 'beam', legend: 'HEADLAMPS', stops: 'ALH0', read: (d) => d.operation.beam },
-  { key: 'wiper', legend: 'WIPERS', stops: '0AIF', read: (d) => d.operation.wiper },
-  { key: 'vent', legend: 'CAB AIR', stops: 'AFH0D', read: (d) => d.operation.mode },
-  { key: 'retard', legend: 'RETARDER', stops: '012', read: (d) => d.gear.retarder },
-  { key: 'lights', legend: 'SALOON', read: (d) => +d.model.cabinLight },
-  { key: 'hazards', legend: 'HAZARD', read: (d) => +d.operation.hazards },
-  { key: 'knee', legend: 'KNEEL', manual: true, read: (d) => +d.operation.down },
-  { key: 'ramp', legend: 'PLATE', manual: true, read: (d) => +d.operation.extended },
-  { key: 'panelPark', legend: 'PARK', read: (d) => +d.setBrake },
+  { key: 'beam', legend: 'HEADLAMPS', stops: 'ALH0', read: d => d.operation.beam },
+  { key: 'wiper', legend: 'WIPERS', stops: '0AIF', read: d => d.operation.wiper },
+  { key: 'vent', legend: 'CAB AIR', stops: 'AFH0D', read: d => d.operation.mode },
+  { key: 'retard', legend: 'RETARDER', stops: '012', read: d => d.gear.retarder },
+  { key: 'lights', legend: 'SALOON', read: d => +d.model.cabinLight },
+  { key: 'hazards', legend: 'HAZARD', read: d => +d.operation.hazards },
+  { key: 'knee', legend: 'KNEEL', manual: true, read: d => +d.operation.down },
+  { key: 'ramp', legend: 'PLATE', manual: true, read: d => +d.operation.extended },
+  { key: 'panelPark', legend: 'PARK', read: d => +d.setBrake },
   {
     key: 'doors',
     legend: 'BOTH',
-    read: (d) => (d.model.stepwells.frontTarget + d.model.stepwells.rearTarget) * 0.5,
+    read: d => (d.model.stepwells.frontTarget + d.model.stepwells.rearTarget) * 0.5,
   },
-  { key: 'frontDoor', legend: 'FRONT', read: (d) => d.model.stepwells.frontTarget },
-  { key: 'rearDoor', legend: 'REAR', read: (d) => d.model.stepwells.rearTarget },
+  { key: 'frontDoor', legend: 'FRONT', read: d => d.model.stepwells.frontTarget },
+  { key: 'rearDoor', legend: 'REAR', read: d => d.model.stepwells.rearTarget },
 ];
 const colour = [
   '#272d32',
@@ -55,59 +55,62 @@ const brass = '#b59662',
   silver = '#908774';
 // Scale the artwork in millimetres. The silk screen, switch pivots and
 // pointer targets share their origins so a click follows the actual part.
-function legends() {
-  const map = canvasTexture(816, 1488, (g) => {
-    g.scale(4, 4);
-    g.translate(102, 186);
-    g.fillStyle = '#173438';
-    g.fillRect(-103, -187, 206, 374);
-    for (let i = -186; i <= 186; i += 2) {
-      g.fillStyle = i % 6 ? '#bcd2bd08' : '#00181914';
-      g.fillRect(-102, i, 204, 0.4);
+function printKeys(g: CanvasRenderingContext2D, keys: Knob[]) {
+  g.save();
+  g.scale(4, 4);
+  g.translate(102, 186);
+  g.fillStyle = '#173438';
+  g.fillRect(-103, -187, 206, 374);
+  for (let i = -186; i <= 186; i += 2) {
+    g.fillStyle = i % 6 ? '#bcd2bd08' : '#00181914';
+    g.fillRect(-102, i, 204, 0.4);
+  }
+  g.strokeStyle = '#b59562';
+  g.lineWidth = 0.55;
+  g.strokeRect(-99, -183, 198, 366);
+  g.fillStyle = '#c099637b';
+  g.fillRect(-0.3, -177, 0.6, 354);
+  for (const x of [-47, 47]) g.fillRect(x - 0.25, 108, 0.5, 69);
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  const letter = (t: string, x: number, y: number, h: number, max: number, ink = '#f9e8bc') => {
+    g.fillStyle = ink;
+    g.font = '700 ' + h + 'px "Barlow Condensed",sans-serif';
+    g.fillText(t, x, y, max);
+  };
+  keys.forEach(({ stops, legend }, i) => {
+    const [x, y] = center(i);
+    g.save();
+    g.translate(x * 1000, -y * 1000);
+    if (i < 8) {
+      g.fillStyle = '#b5956288';
+      g.fillRect(-39, 34, 78, 0.52);
     }
-    g.strokeStyle = '#b59562';
-    g.lineWidth = 0.55;
-    g.strokeRect(-99, -183, 198, 366);
-    g.fillStyle = '#c099637b';
-    g.fillRect(-0.3, -177, 0.6, 354);
-    for (const x of [-47, 47]) g.fillRect(x - 0.25, 108, 0.5, 69);
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    const letter = (t: string, x: number, y: number, h: number, max: number, ink = '#f9e8bc') => {
-      g.fillStyle = ink;
-      g.font = '700 ' + h + 'px "Barlow Condensed",sans-serif';
-      g.fillText(t, x, y, max);
-    };
-    controls.forEach(({ stops, legend }, i) => {
-      const [x, y] = center(i);
-      g.save();
-      g.translate(x * 1000, -y * 1000);
-      if (i < 8) {
-        g.fillStyle = '#b5956288';
-        g.fillRect(-39, 34, 78, 0.52);
-      }
-      if (stops) {
-        [...stops].forEach((c, n) => {
-          const a = dial(n, stops.length);
-          letter(c, -Math.sin(a) * 29, -Math.cos(a) * 29, 9, 10, '#ffc774');
-          g.save();
-          g.rotate(-a);
-          g.fillRect(-0.65, -24, 1.3, 4.5);
-          g.restore();
-        });
-      } else if (i < 8) {
-        g.fillStyle = '#ffe4af';
-        g.fillRect(-25, -15, 3, 7);
-        g.strokeStyle = '#e5ccb5';
-        g.lineWidth = 1.7;
-        g.beginPath();
-        g.arc(-23.5, 9, 3.2, 0, Math.PI * 2);
-        g.stroke();
-      }
-      letter(legend, 0, i >= 8 ? 28.5 : i >= 4 ? 28 : 26, i >= 8 ? 10.5 : 11, i >= 8 ? 41 : 79);
-      g.restore();
-    });
+    if (stops) {
+      [...stops].forEach((c, n) => {
+        const a = dial(n, stops.length);
+        letter(c, -Math.sin(a) * 29, -Math.cos(a) * 29, 9, 10, '#ffc774');
+        g.save();
+        g.rotate(-a);
+        g.fillRect(-0.65, -24, 1.3, 4.5);
+        g.restore();
+      });
+    } else if (i < 8) {
+      g.fillStyle = '#ffe4af';
+      g.fillRect(-25, -15, 3, 7);
+      g.strokeStyle = '#e5ccb5';
+      g.lineWidth = 1.7;
+      g.beginPath();
+      g.arc(-23.5, 9, 3.2, 0, Math.PI * 2);
+      g.stroke();
+    }
+    letter(legend, 0, i >= 8 ? 28.5 : i >= 4 ? 28 : 26, i >= 8 ? 10.5 : 11, i >= 8 ? 41 : 79);
+    g.restore();
   });
+  g.restore();
+}
+function legends() {
+  const map = canvasTexture(816, 1488, g => printKeys(g, controls));
   return new T.Mesh(
     new T.PlaneGeometry(0.204, 0.372),
     new T.MeshStandardMaterial({
@@ -136,7 +139,14 @@ function actuator(i: number) {
     if (i === 5) {
       for (let k = 0; k < 3; k++) {
         const a = (k * Math.PI * 2) / 3;
-        b.box(0.013, 0.0014, 0.0008, '#ffe7cc', [Math.sin(a) * 0.0036, Math.cos(a) * 0.0036, 0.0124], [0, 0, -a]);
+        b.box(
+          0.013,
+          0.0014,
+          0.0008,
+          '#ffe7cc',
+          [Math.sin(a) * 0.0036, Math.cos(a) * 0.0036, 0.0124],
+          [0, 0, -a],
+        );
       }
     } else b.box(0.011, 0.002, 0.002, '#ffd489', [0, 0.011, 0.011]);
   } else if (i === 8) {
@@ -198,10 +208,10 @@ function mechanism(group: T.Group) {
     };
   });
   shape.boundingSphere = new T.Sphere(new T.Vector3(), 0.274);
-  return (d: Duty, dt: number, reduced: boolean) => {
+  return (d: Duty, dt: number, reduced: boolean, keys: Knob[]) => {
     const motion = d.model.gesture;
     for (let i = 0; i < controls.length; i++)
-      arms[i](dt, motion.indication(i, controls[i].read(d)), reduced || motion.moving(i));
+      arms[i](dt, motion.indication(i, keys[i].read(d)), reduced || motion.moving(i));
   };
 }
 function casing(group: T.Group) {
@@ -230,7 +240,11 @@ function casing(group: T.Group) {
   const lettering = legends();
   lettering.position.z = 0.00035;
   group.add(mesh, lettering);
-  const lens = new T.InstancedMesh(new T.CircleGeometry(0.0039, 10), new T.MeshBasicMaterial(), controls.length);
+  const lens = new T.InstancedMesh(
+    new T.CircleGeometry(0.0039, 10),
+    new T.MeshBasicMaterial(),
+    controls.length,
+  );
   lens.name = 'Breaker lamps';
   const m = new T.Matrix4();
   for (let i = 0; i < controls.length; i++) {
@@ -241,21 +255,39 @@ function casing(group: T.Group) {
     );
   }
   group.add(lens);
-  return lens;
+  return { lens, lettering };
 }
 
 export class SwitchRack {
   readonly group = new T.Group();
-  readonly keys = controls;
+  private route = false;
+  private wheel = false;
+  private pedal = false;
+  // On the through service the coach operates the kneeling suspension
+  // and bridge plate itself. Those two switches are free for the driver.
+  private assisted: Knob[] = controls.map((k, i) =>
+    i === 6
+      ? { key: 'assist', legend: 'STEER AID', read: () => +this.wheel }
+      : i === 7
+        ? { key: 'course', legend: 'PEDAL AID', read: () => +this.pedal }
+        : k,
+  );
+  get keys() {
+    return this.route ? this.assisted : controls;
+  }
+  get through() {
+    return this.route;
+  }
   private turn = mechanism(this.group);
-  private lenses = casing(this.group);
+  private panel = casing(this.group);
+  private lenses = this.panel.lens;
   private colours = new Array<number>(controls.length);
   private ink = new T.Color();
   constructor(cab: T.Object3D, contact?: ContactShade) {
     // The little status lamps emit their own light.
-    if (contact) for (const part of this.group.children)
-      if (part instanceof T.Mesh && part !== this.lenses)
-        part.material = contact.receive(part.material);
+    if (contact)
+      for (const part of this.group.children)
+        if (part instanceof T.Mesh && part !== this.lenses) part.material = contact.receive(part.material);
     this.group.position.set(mount.x, mount.y, mount.z);
     this.group.rotation.x = mount.tilt;
     this.group.scale.set(mount.width, mount.length, 1);
@@ -281,7 +313,19 @@ export class SwitchRack {
   private gear = 'auto';
   // Only physical changes produce a reach. This includes doors operated
   // by March or by a deferred close, and excludes refused controls.
-  follow(d: Duty, reset: boolean) {
+  follow(d: Duty, reset: boolean, aids?: { steering: boolean; training: boolean }) {
+    const through = !!aids && d.circulate && !d.operation.detailed;
+    if (through !== this.route) {
+      this.route = through;
+      const map = this.panel.lettering.material.map!;
+      printKeys((map.image as HTMLCanvasElement).getContext('2d')!, this.keys);
+      map.needsUpdate = true;
+      reset = true;
+    }
+    if (aids) {
+      this.wheel = aids.steering;
+      this.pedal = aids.training;
+    }
     const motion = d.model.gesture;
     if (reset) motion.clear();
     const range = d.gear.range;
@@ -298,7 +342,7 @@ export class SwitchRack {
       both = 0;
     for (let i = 0; i < controls.length; i++) {
       const old = this.values[i],
-        v = controls[i].read(d);
+        v = this.keys[i].read(d);
       if (old === v) continue;
       this.values[i] = v;
       if (i === 9) {
@@ -315,8 +359,9 @@ export class SwitchRack {
       // stroke there must not make the other hand repeat the motion.
       if ((front || rear) && motion.doorButton) changed = -1;
       if (front && rear && !motion.doorButton) motion.ask('doors', 9, both, this.values[9]);
-      else if (changed >= 0) motion.ask(controls[changed].key, changed, before, this.values[changed]);
-      else if (d.operation.detailed && started !== this.start) motion.ask('starter', -1, +this.start, +started, 1);
+      else if (changed >= 0) motion.ask(this.keys[changed].key, changed, before, this.values[changed]);
+      else if (d.operation.detailed && started !== this.start)
+        motion.ask('starter', -1, +this.start, +started, 1);
       else if (d.operation.detailed && this.gear !== range && range !== 'auto') {
         const at = ['R', 'N', 'D'].indexOf(range);
         if (at >= 0) motion.ask('select' + range, at, 0, 1, 1, ['R', 'N', 'D'].indexOf(this.gear));
@@ -326,9 +371,9 @@ export class SwitchRack {
     this.start = started;
   }
   update(d: Duty, dt: number, reduced: boolean) {
-    this.turn(d, dt, reduced);
+    this.turn(d, dt, reduced, this.keys);
     for (let i = 0; i < controls.length; i++) {
-      const key = controls[i],
+      const key = this.keys[i],
         v = key.read(d);
       const on = i === 5 ? d.operation.hazard : i === 0 ? v !== 3 : i === 2 ? v !== 3 : v > 0;
       const step = i === 10 ? 'front' : i === 11 ? 'rear' : undefined;

@@ -120,7 +120,11 @@ export class Manhattan {
  page:Page='home'
  view=0
  steering=true
- training=true
+ // A new driver on the through service can learn each halt before
+ // taking the brake. Respect any explicit choice in either direction.
+ private pedalChoice?:boolean
+ get training(){return this.pedalChoice??(!!this.duty?.circulate||this.settings.touch)}
+ set training(on:boolean){this.pedalChoice=on}
  choice:Choice='chance'
  pattern:Pattern='local'
  private picking=false
@@ -226,7 +230,6 @@ export class Manhattan {
      if(this.page==='rig'||(this.live&&!this.duty?.relief.operating))this.pause('rig')
    })
    this.steering=this.settings.assist
-   this.training=this.settings.touch
    try{
      const opts=JSON.parse(localStorage.getItem('waypoint-driver-v1')??'null')
      if(opts&&typeof opts.wheel==='boolean'&&typeof opts.pedal==='boolean'){
@@ -1199,7 +1202,7 @@ export class Manhattan {
     if(d.school?.live)d.school.look=this.view===0&&!this.street!.console.busy?yaw:0
     // Sample accepted control changes before drawing the hands and the
     // switch travel. AI and delayed door changes enter here on the next tick.
-    this.street!.console.rack.follow(d,this.settings.reduced)
+    this.street!.console.rack.follow(d,this.settings.reduced,this)
     d.step(dt,human,this.steering,this.training,this.small,this.settings.reduced,!!this.check)
     const beforeRear=d.foot.z
     d.foot.step(dt,this.input,this.settings.reduced,this.small,behind)

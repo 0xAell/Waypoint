@@ -24,6 +24,10 @@ const locations = [
 ] as const;
 const shiftLabel = (op: Duty['operation'], key: string) => {
   switch (key) {
+    case 'assist':
+      return 'Steering assistance';
+    case 'course':
+      return 'Pedal assistance';
     case 'starter':
       return 'Ignition · 3';
     case 'selectR':
@@ -302,6 +306,9 @@ export class Console {
       pick('timetable', height * 0.129);
       if (winner === 'timetable' && d.notes.pending) winner = 'packet';
     }
+    // A tap on the windscreen or side window lifts our gaze. Leave the
+    // gaps between the keys inert so a near miss won't shut the panel.
+    if (!winner && this.rack.through && Math.abs(x)*width>height*.48) return 'forward';
     return winner;
   }
 }
