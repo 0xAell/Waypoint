@@ -88,7 +88,11 @@ await studio(1352, 760, async (page) => {
     inspect('another');
     test(!log.finished(119) && gen === map.version, 'Seek earned an extra ticket');
     n.command('wheel');
-    run(1.6);
+    // Keep the clip on show for the length of the walk, then fold
+    // it away before testing the driver's view of the running order.
+    const trip = run(9, () => d.relief.position === 'wheel');
+    test(trip < 9 && !n.returnWalk.active, 'The driver did not reach the cab');
+    run(1);
     inspect('clear');
     test(d.relief.position === 'wheel' && !leaf.visible, 'Ticket covers active route sheet');
     n.command('switch');

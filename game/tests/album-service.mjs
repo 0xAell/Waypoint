@@ -263,7 +263,11 @@ await studio(1008, 574, async (page) => {
       d = c.duty;
     c.night.conductor.home();
     c.night.command('wheel');
-    run(2);
+    // A return is an actual walk from the chosen seat, including the
+    // turn past the last passenger and both hands settling on the wheel.
+    const trip = run(9, () => d.relief.position === 'wheel');
+    if (trip >= 9 || c.night.returnWalk.active) throw Error('Incomplete return to the driver');
+    run(.25);
     draw();
     const result = { wheel: d.relief.position, reserved: d.model.seats.filter((s) => s.visitor).length };
     c.quit();
