@@ -161,7 +161,7 @@ export class Tracks {
     this.clear()
     root.add(this.mesh)
   }
-  place(time:number,eye:Point,yaw:number,snow:boolean,inside?:Entry){
+  place(time:number,eye:Point,yaw:number,snow:boolean,inside?:Entry,platform?:(x:number,z:number)=>number){
     const boot=this.left=-this.left
     const x=eye.x+.093*boot*Math.cos(yaw),z=eye.z-.093*boot*Math.sin(yaw)
     const angle=yaw-boot*.121
@@ -176,15 +176,15 @@ export class Tracks {
       pressure=-.427*this.wet
     }else{
       this.wet=1
-      if(!snow)return
+      if(!snow&&!platform)return
       y=elevation(z)+.175
       // Never bridge a curb, stair or the raised sill with a flat decal.
       for(const dx of [-.196,.196])for(const dz of [-.196,.196]){
-        const h=streetLevel(x+dx,z+dz)-elevation(z+dz)
+        const h=(platform??streetLevel)(x+dx,z+dz)-elevation(z+dz)
         if(Math.abs(h-.17)>.018)return
       }
       slope=elevation(z+.5)-elevation(z-.5)
-      pressure=.426
+      pressure=snow?.426:-.318
     }
     const w=.089,h=.168
     this.m.set(c*w,-s*h,0,x,-s*w*slope,-c*h*slope,1,y,-s*w,-c*h,0,z,0,0,0,1)

@@ -111,7 +111,7 @@ export class Foot {
       else if (k === 'door') audio.fx('gate');
       else if (k === 'use') audio.fx('paper');
       else if (k === 'snow') audio.fx('crunch', .72 + r * .46);
-      else if (k === 'water' && d.district.winter) audio.fx('slush', .69 + r * .36);
+      else if (k === 'water' && (d.voyage?.performance?.worlds.substituted ? d.voyage.performance.worlds.winter : d.district.winter)) audio.fx('slush', .69 + r * .36);
       else if (k === 'water') audio.fx('splash', 1.18);
       else audio.fx('step', k === 'wood' ? 0.86 : k === 'cloth' ? 0.77 : 1.08);
     };

@@ -625,7 +625,9 @@ export class Stroll {
     if(this.stride>.71){
       this.stride-=.71
       let surface:Sound=this.duty.sky===1?'water':'stone'
-      if(this.room){
+      if(this.suspended){
+        surface=this.duty.voyage?.performance?.worlds.footfall(this.duty.roadTime,this.here,this.heading)??surface
+      }else if(this.room){
         const e=this.room.entry,{u,d}=local(e,this.here)
         surface=footing(e,u,d)
       }else if(this.display.winter){

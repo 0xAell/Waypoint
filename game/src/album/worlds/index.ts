@@ -4,7 +4,9 @@ import type {BusPhysics} from '../../bus/physics'
 import {clamp01,lerp,smooth} from '../../core/math'
 import {crosswind} from '../../elsewhere/crosswind'
 import {shafts} from '../../elsewhere/light'
-import type {SceneryFrame} from './platform'
+import {platformLevel,type SceneryFrame} from './platform'
+import {elevation} from '../../manhattan/line'
+import {Tracks} from '../../borough/tracks'
 import {World,type Place} from './world'
 import {air} from './air'
 import {kerbs} from './kerbs'
@@ -91,12 +93,33 @@ export class AlbumWorlds {
   private hidden:{node:T.Object3D;visible:boolean}[]=[]
   private clear=1
   private visited=false
+  private marks?:Tracks
 
   constructor(private readonly district:District){}
   get substituted(){return !!this.world?.site.root.visible}
   get name(){return this.world?.place.name}
   get visibility(){return this.clear}
   get ready(){return !!this.world&&!this.steps}
+
+  get winter(){
+    const cover=this.world?.setting.ground[0]
+    return cover==='snow'||cover==='ice'
+  }
+
+  // The street clock ages the impressions. A seek or a new record
+  // must never erase, revive or re-time prints under the passenger.
+  footfall(time:number,p:{x:number;z:number},heading:number){
+    const w=this.world
+    if(!w||!this.substituted)return
+    const frost=this.winter
+    if(!frost&&w.setting.air!=='rain'&&(w.setting.wet??0)<.73)return 'stone'
+    const raised=platformLevel(p.x,p.z)-elevation(p.z)>.148
+    if(raised){
+      this.marks??=new Tracks(w.site.root)
+      this.marks.place(time,p,heading,frost,undefined,platformLevel)
+    }
+    return raised&&frost?'snow':'water'
+  }
 
   private begin(p:Place){
     const d=this.district
@@ -110,7 +133,7 @@ export class AlbumWorlds {
     this.steps=arrive(w,d)
   }
 
-  update(frame:SceneryFrame|null,bus:BusPhysics,_roadTime:number,small:boolean,reduced:boolean,eye?:{x:number;z:number}):void{
+  update(frame:SceneryFrame|null,bus:BusPhysics,roadTime:number,small:boolean,reduced:boolean,eye?:{x:number;z:number}):void{
     const d=this.district
     const place=frame&&byId.get(frame.id)
     // Sample after District.update. Also support a scrub/close before
@@ -133,6 +156,7 @@ export class AlbumWorlds {
     if(site.root.visible)this.visited=true
     for(const {node,visible} of this.hidden)node.visible=!site.root.visible&&visible
     site.u.cloud.value=1-this.clear
+    this.marks?.update(roadTime)
     const ambient=frame.airTime??frame.time
     w.read(frame,reduced,ambient)
     site.update(bus,ambient,small,reduced,eye)
@@ -170,6 +194,8 @@ export class AlbumWorlds {
     for(const {node,visible} of this.hidden)node.visible=visible
     this.hidden=[]
     this.steps=undefined
+    this.marks?.dispose()
+    this.marks=undefined
     this.world?.site.dispose()
     this.world=undefined
     this.visited=false
