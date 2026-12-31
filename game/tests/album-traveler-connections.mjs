@@ -38,11 +38,12 @@ await shift(async page => {
     const first = d.coach.extra.rider;
     const original = first.seat;
     t.frame = { ...t.frame, number: 117, id: 'fixture-117', time: 37 };
-    let alighted, next, mixed = false, second, held = false;
+    let alighted, next, mixed = false, second, held = false, falseClear = 0;
     const meters = [];
     const time = advance(240, () => second?.state === 'seated' && !first.fig.root.parent, r => {
       if (first.state === 'seated' && d.bus.v > .6) held = !!original?.taken;
       if (first.state === 'walking') alighted ??= d.index;
+      if (alighted !== undefined && !second && d.status === 'loading' && d.operation.canClose) falseClear++;
       if (r && r !== first && r.state === 'boarding') {
         next ??= d.index;
         second = r;
@@ -54,13 +55,38 @@ await shift(async page => {
       }
     });
     if (!second) return { time, meters, status: d.status, state: d.coach.extra?.rider.state };
-    return { time, meters, mixed, alighted, next, held,
+    return { time, meters, mixed, alighted, next, held, falseClear,
       company: player.visitor && !player.taken && second.seat === album.companion && second.seat.taken,
       gone: !first.fig.root.parent && first.seat === null && first.role !== second.role };
   });
   console.log('Connection', transfer);
+  assert.equal(transfer.falseClear, 0, 'no close command between an alighter and the next reserved step');
   assert.equal(transfer.alighted, transfer.next, 'second rider can board where the first disembarked');
   assert.ok(transfer.held && transfer.gone && transfer.company && !transfer.mixed, 'the first rider finishes in person');
+
+  // Queue a close immediately on arrival. The rear alighter and the
+  // new rider have already seen the bus and claimed their steps.
+  const requested = await page.evaluate(() => {
+    const t = trip(119, 4);
+    const { d, advance } = t;
+    d.doors();
+    d.relief.stand(d);
+    advance(45, rider => rider?.state === 'seated' && d.status === 'approach');
+    t.frame = { ...t.frame, number: 117, id: 'fixture-117', time: 37 };
+    advance(160, () => d.index === 1 && d.status === 'loading');
+    const acquired = d.relief.take(d);
+    d.doors();
+    const queued = d.queued;
+    let clear = 0, alighted = false, admitted = false;
+    const elapsed = advance(49, () => d.index > 1, rider => {
+      if (d.coach.extra?.step === 'rear') alighted = true;
+      if (d.coach.extra?.id === 'fixture-117' && rider?.state === 'boarding') admitted = true;
+      if (!admitted && d.status === 'closing') clear++;
+    });
+    return { acquired, queued, alighted, admitted, clear, left:elapsed < 49 && d.model.stepwells.sealed };
+  });
+  assert.deepEqual(requested, { acquired:true, queued:true, alighted:true, admitted:true, clear:0, left:true },
+    'a preselected close must serve both riders and release on its own');
 
   // Transition back to the city, then replay the same song at another
   // point while the first appearance is still a booking on this duty.

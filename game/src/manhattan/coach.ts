@@ -78,6 +78,10 @@ export class Saloon {
  // A through passenger rides outside the fare manifest but uses the
  // same physical step, hand lever, interlock and suspension.
  extra?:{rider:Rider;step?:Entrance}
+ // Someone changing with the last rider can have a place at a door
+ // before they physically set foot on it. Keep this out of the count
+ // of people already in the bus.
+ reservedStep?:Entrance
  checkTickets=false
  readonly people:Traveller[]=[]
  company:Company
@@ -95,8 +99,8 @@ export class Saloon {
  private frontExits=0
  // A request stays up until the last heel clears that step. For the
  // entrance, hold the brake while people find their places as well.
- get rearExits(){return this.gettingOff-this.frontExits+Number(this.extra?.step==='rear')}
- get frontBusy(){return this.extra?.step==='front' || this.waiting>0 || this.frontExits>0 || this.people.some(p=>p.rider.state==='boarding')}
+ get rearExits(){return this.gettingOff-this.frontExits+Number(this.extra?.step==='rear'||this.reservedStep==='rear')}
+ get frontBusy(){return this.reservedStep==='front'||this.extra?.step==='front' || this.waiting>0 || this.frontExits>0 || this.people.some(p=>p.rider.state==='boarding')}
  private mark=0
  private platform?:Platform
  boardings=0
@@ -180,7 +184,8 @@ export class Saloon {
    b.passengers=load.total
  }
  get seated(){return this.people.filter(x=>x.rider.state==='seated').length}
- get clear(){
+ get clear(){return !this.reservedStep&&this.stepsEmpty}
+ get stepsEmpty(){
    return !this.extra?.step&&!this.off.length&&!this.queue.length&&!this.atDoor&&!this.people.some(x=>['boarding','leaving'].includes(x.rider.state))
  }
  expect(index:number,s:number){

@@ -158,7 +158,7 @@ export class AlbumTravelers {
   private leave(v: Visit) {
     const d = this.duty, w = d.model.stepwells;
     if (d.stop === v.origin || d.status !== 'loading' || !d.bus.locked || !d.operation.ready) return;
-    if (!v.step && !d.coach.clear) return;
+    if (!v.step && !d.coach.stepsEmpty) return;
     // All selected rows use the centre exit. A front-only service
     // signals a rear door request exactly like an ordinary alighter.
     v.step = 'rear';
@@ -181,6 +181,7 @@ export class AlbumTravelers {
   update(frame: AlbumFrame | null, dt: number, reduced: boolean, platform?: AlbumTrack) {
     if (this.disposed) return;
     const d = this.duty;
+    d.coach.reservedStep = undefined;
     // City stops keep the normal door and seat rules. Only the live frame
     // can advance a passenger's gestures or light their keepsake.
     const call = frame ?? platform;
@@ -235,10 +236,22 @@ export class AlbumTravelers {
       if (r.state === 'walking') this.walkers.push(v);
       else release(v);
     }
+    // The incoming rider cannot take the previous rider's chair until
+    // it is released. Reserve the step across this turnover, even if the
+    // last heel and first foot happen to be a single tick apart. A seat
+    // taken by the player, a skip or a cancelled visit releases the hold.
+    if (d.status === 'loading' && !this.visit?.step) {
+      const guest = this.visit ?? this.waiting;
+      if (guest?.rider.state === 'seated' && guest.id !== id && guest.origin !== d.stop)
+        d.coach.reservedStep = 'rear';
+      else if (guest?.rider.state === 'waiting' && place(d.model.seats))
+        d.coach.reservedStep = 'front';
+    }
   }
 
   dispose() {
     this.disposed = true;
+    this.duty.coach.reservedStep = undefined;
     if (this.duty.coach.extra === this.visit) this.duty.coach.extra = undefined;
     if (this.prepared) release(this.prepared);
     if (this.visit) release(this.visit);
