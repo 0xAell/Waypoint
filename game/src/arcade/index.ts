@@ -364,18 +364,18 @@ export class LanternArcade {
     const guide=this.headingBack?-hurry*smooth(.1,.9,-c):forward*pace/3.95;
     if(this.headingBack || travel || steer)t.stop();
     const lastSide=t.side;
-    const {moved}=t.advance(dt,approach??guide,sit?0:right*pace/2.6,true,this.headingBack||!!sit);
+    const {moved,stride}=t.advance(dt,approach??guide,sit?0:right*pace/2.6,true,this.headingBack||!!sit,this.route);
     const here=t.metres+entranceZ;
     const lateral=sit ? T.MathUtils.lerp(t.side,sit.seatX,sit.across) : t.side;
     const promenade = t.metres > 0 ? gallery(t.metres,lateral) : undefined;
     const centre = gallery(t.metres);
     p.x=promenade ? arcadeX+promenade.x : pathX(-t.metres,lateral);
     p.z=(promenade?.z ?? centre.z)+this.shift;
-    p.vz=-t.speed;
+    p.vz=dt?-stride/dt:-t.speed;
     // The bookcase is solid. Pushing against it contributes no stride,
     // sound, bob or carry-over when backing up onto the coach.
     p.vx=dt?(t.side-lastSide)/dt:t.lateral;
-    if(p.speed>.01)p.pace(Math.hypot(t.speed*dt,p.vx*dt));
+    if(p.speed>.01)p.pace(Math.hypot(stride,p.vx*dt));
     this.hall.locate(t.bay);
     this.hall.drawers.step(dt,p.x,-t.metres,reduced);
     this.hall.service.step(dt,this.sound,reduced,this.route,t.metres);

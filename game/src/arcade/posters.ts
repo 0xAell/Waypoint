@@ -7,6 +7,7 @@ import { halo, pool, gold } from '../inside/art';
 import { byNumber } from '../waypoint/radio';
 import { printAt } from '../waypoint/plates';
 import { fittings, frame, paving, tilt, vitrines } from './architecture';
+import { seating, hasTerrace } from './floorplan';
 import { ArcadeLine, span, wrap } from './itinerary';
 import { bindings, volumeTriangles, type Binding } from './bindings';
 import { Rng } from '../core/math';
@@ -123,8 +124,8 @@ export class Bays {
   private readonly tile=paving();
   private readonly vaults=new Store();
   private readonly stock=new Store();
-  private vault(k: number) {
-    const root=frame(k,this.tile);
+  private vault(k:number,lookout:boolean) {
+    const root=frame(k,this.tile,lookout);
     const lamp=(x:number,y:number,z:number,r:number,ink:string,light:number)=>{
       const at=onCurve(k,x,z);
       halo(root,[at.x,y,at.z],r,ink,light).material.fog=true;
@@ -173,21 +174,21 @@ export class Bays {
       slot.root.rotation.y=point.yaw;
       slot.root.position.set(arcadeX+point.x,0,shift+point.z);
       if(slot.bay!==id||slot.print.board.userData.song!==n){
-        const variation=wrap(id+n*7,6);
+        const variation=seating(id,n);
+        const lookout=hasTerrace(id);
         const k=sweep(id);
-        // At most three sections of metalwork, six different outfits
-        // per sweep and nine live frames, regardless of distance.
-        const key=variation*3+Math.sign(k);
+        // The lookout fits a west alignment on a straight section only.
+        const key=variation*4+(lookout?2:Math.sign(k));
         const bench=onCurve(k,0,benchZ);
         slot.bench.makeRotationY(bench.yaw).setPosition(bench.x,0,bench.z);
         slot.arch.removeFromParent();
-        slot.arch=this.vaults.take(k,()=>this.vault(k));
+        slot.arch=this.vaults.take(lookout?2:k,()=>this.vault(k,lookout));
         slot.root.add(slot.arch);
         slot.print.mount(k);
         slot.bay=id;
         slot.variant=variation;
         slot.stock.removeFromParent();
-        slot.stock=this.stock.take(key,()=>fittings(variation,k));
+        slot.stock=this.stock.take(key,()=>fittings(variation,k,lookout));
         slot.root.add(slot.stock);
         slot.shelf=slot.stock.getObjectByName('Letters from the line') as T.Mesh|undefined;
         slot.print.board.userData.song=n;

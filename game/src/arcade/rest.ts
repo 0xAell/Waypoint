@@ -6,8 +6,7 @@ import { span, type Stroll } from './itinerary.ts';
 // recycled, so no position may depend on a scene node from a past frame.
 export const benchZ = span / 4;
 export const benchX = 2.37;
-export const hasSeat = (variant: number, side: number) =>
-  side < 0 ? variant % 3 === 1 : variant % 2 === 0 || variant === 3;
+export {hasSeat} from './floorplan.ts';
 
 export class Rest {
   readonly at: number;

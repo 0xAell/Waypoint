@@ -2,6 +2,7 @@ import * as T from 'three';
 export { paving } from './tiles';
 import { Rng } from '../core/math';
 import { Paint, beam, curve, gold, brass, half, star, type XYZ, PI } from '../inside/art';
+import { terrace } from './terrace';
 import { garden } from './conservatory';
 import { onCurve, span } from './course';
 import { hasSeat } from './rest';
@@ -93,12 +94,16 @@ function curveDeck(group: T.Group, k: number) {
   return group;
 }
 
-function rail(p:Paint,x:number) {
+function rail(p:Paint,x:number,open=false) {
+  const part=(w:number,h:number,c:string,y:number)=>{
+    if(open)p.b.box(w,h,6,c,[x,y,3]);
+    else girder(p,w,h,c,[x,y,0]);
+  };
   for(const h of [.18,.76,.94]){
-    girder(p,.112,.078,h===.94?brass:iron,[x,h,0]);
-    girder(p,.075,.026,black,[x,h-.039,0]);
+    part(.112,.078,h===.94?brass:iron,h);
+    part(.075,.026,black,h-.039);
   }
-  for(let i=0;i<36;i++){
+  for(let i=open?18:0;i<36;i++){
     const z=i/3-6;
     p.b.box(.048,.78,.048,iron,[x,.535,z]);
     if(i%3===0) {
@@ -111,15 +116,21 @@ function rail(p:Paint,x:number) {
 export const vitrines=[-2.41,1.767,-1.6] as XYZ;
 export const tilt=.981;
 
-export function frame(k: number, tile: T.MeshStandardMaterial) {
+export function frame(k: number, tile: T.MeshStandardMaterial,lookout=false) {
   const p=new Paint();
   girder(p,5.91,.312,'#2f2130',[0,-.163,0]);
   for(const d of [-1,1]){
-    girder(p,.169,.249,iron,[d*2.82,.04,0]);
-    girder(p,.21,.054,brass,[d*2.82,.179,0]);
+    if(lookout&&d>0){
+      p.b.box(.169,.249,6,iron,[2.82,.04,3]);
+      p.b.box(.21,.054,6,brass,[2.82,.179,3]);
+      p.group.add(terrace());
+    }else{
+      girder(p,.169,.249,iron,[d*2.82,.04,0]);
+      girder(p,.21,.054,brass,[d*2.82,.179,0]);
+    }
     girder(p,.149,.231,iron,[d*2.675,3.726,0]);
     girder(p,.22,.047,brass,[d*2.675,3.798,0]);
-    rail(p,2.722*d);
+    rail(p,2.722*d,lookout&&d>0);
     girder(p,.017,.006,gilding,[1.475*d,.006,0]);
   }
   // Two vaults in each section. Never draw the far edge twice.
@@ -130,7 +141,7 @@ export function frame(k: number, tile: T.MeshStandardMaterial) {
   return curveDeck(p.finish(),k);
 }
 
-export function fittings(id:number,k:number) {
+export function fittings(id:number,k:number,lookout=false) {
   const rigid=new Paint();
   const p=new Paint();
   const rng=new Rng(id*3189+197);
@@ -164,7 +175,7 @@ export function fittings(id:number,k:number) {
     garden(leaves,0,0,rng);
     install(leaves,x,0,z);
   };
-  if(id%3!==2)pot(2.29,-.94);
+  if(id%3!==2&&!lookout)pot(2.29,-.94);
   pot(-2.31,5.31);
   pot(-2.28,-4.55);
   c.add(rigid.finish());
