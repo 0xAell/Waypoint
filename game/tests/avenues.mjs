@@ -22,6 +22,11 @@ try{
   await page.waitForFunction(()=>window.waypoint)
   assert.equal(await page.locator('.ms-pick[aria-pressed=true][data-city=choose-1]').count(),1,'Direct route link lost')
   await page.locator('[data-city=home]:visible').first().click()
+  // Public deep links return to the single Play screen. The independent
+  // route selector and its route cards are still available at the depot.
+  await page.locator('#hud .wp-play').waitFor({state:'visible'})
+  await page.goto(server.resolvedUrls.local[0]+'?manual&depot',{waitUntil:'domcontentloaded'})
+  await page.waitForFunction(()=>window.waypoint)
   await page.locator('#hud .city-start').click()
   assert.equal(await page.locator('.ms-pick').count(),3)
   await page.locator('[data-city=choose-2]').click()
