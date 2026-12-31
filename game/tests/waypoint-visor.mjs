@@ -105,6 +105,13 @@ await shift(
         start?.inside && start.bottom < 0.22,
         `Mirror blocks road or clipped ${w} (${JSON.stringify(start)})`,
       );
+      if (w === 1392) {
+        await page.mouse.move(start.cx, start.cy);
+        const hand = () => page.evaluate(() => waypoint.renderer.domElement.style.cursor);
+        assert.equal(await hand(), 'grab', 'show how to tilt the mirror before you touch it');
+        await page.mouse.move(w * 0.51, h * 0.43);
+        assert.equal(await hand(), '', 'no hand left in the road');
+      }
       await tap(start);
       await step(0.64);
       const close = await view();

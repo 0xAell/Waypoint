@@ -363,8 +363,14 @@ export class Manhattan {
           return
         }
         const hit=onGlass(e)
-        if(hit!==false&&hit!==undefined)canvas.style.cursor='pointer'
-        else if(canvas.style.cursor==='pointer')canvas.style.cursor=''
+        // Palm has already picked the wheel or fare reader. Only
+        // override it for a nearer control that can take the press.
+        if(hit!==false&&hit!==undefined){
+          const movable=hit==='visor'||hit==='flip-guide'||hit==='take-guide'||
+            typeof hit==='object'&&('cord' in hit||'kind' in hit&&hit.kind==='scenery')
+          const cue=movable?'grab':'pointer'
+          if(canvas.style.cursor!==cue)canvas.style.cursor=cue
+        }
       }
       if(finger?.pointerId===e.pointerId&&Math.hypot(finger.clientX-e.clientX,finger.clientY-e.clientY)>9) lift()
    })
