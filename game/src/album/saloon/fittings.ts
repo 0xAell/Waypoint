@@ -353,7 +353,7 @@ export class RideButtons {
     for(let i=0;i<d.model.seats.length;i++){
       const seat=d.model.seats[i];
       const {x,y,z}=seat;
-      if(seat.visitor||Math.abs(z-ray.origin.z)>nearest+.29)continue;
+      if(seat.visitor||seat.stowed||Math.abs(z-ray.origin.z)>nearest+.29)continue;
       const half=seat.narrow?.19:.205;
       // Prefer the first visible surface, including when looking down
       // between two rows or leaning over the handle on an empty chair.

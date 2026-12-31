@@ -134,7 +134,7 @@ export class Foot {
       (s.z > 4.7 ? 6 : 0) +
       (side > 0 && s.z > 1 && s.z < 1.5 ? 4 : 0) +
       Math.abs(s.z - (side > 0 ? 2.03 : .42));
-    const pane = seats.filter(s => !s.taken && !s.visitor && s.x * side > .7).sort((a,b) => rank(a) - rank(b))[0];
+    const pane = seats.filter(s => !s.taken && !s.stowed && !s.visitor && s.x * side > .7).sort((a,b) => rank(a) - rank(b))[0];
     if (!pane) return;
     this.seated = pane;
     this.standing = pane.z;
@@ -246,7 +246,7 @@ export class Foot {
     const place = view.seat;
     const { relief } = this.d;
     if (!this.d.active || this.walk.active || this.path || relief.exitRequested || relief.position === 'street') return false;
-    if (!this.d.model.seats.includes(place) || place.taken || (place.visitor && place !== this.seated)) return false;
+    if (!this.d.model.seats.includes(place) || place.taken || place.stowed || (place.visitor && place !== this.seated)) return false;
     if (!relief.operating && !this.stand()) return false;
     if (this.seated !== place) this.observing = true;
     this.seated = place;
@@ -312,7 +312,7 @@ export class Foot {
     let close = 1.03,
       chair: Seat | undefined;
     for (const s of seats) {
-      if (s.taken || s.visitor || s.z > 4.72) continue;
+      if (s.taken || s.stowed || s.visitor || s.z > 4.72) continue;
       // Favor an unoccupied window pair on the side we're looking toward.
       const side = Math.sign(s.x);
       if (

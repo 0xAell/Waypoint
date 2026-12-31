@@ -133,12 +133,17 @@ await shift(async page => {
     city.act('exit');
     const pending = !foot.sitting && !seat.visitor && !album.seat();
     wait(() => foot.walk.active);
-    advance(.9);
+    // Both feet must clear the step before a second boarding input.
+    // Wait for the actual sill crossing, with a one-second upper bound.
+    const clearStep=()=>{
+      for(let ticks=0;foot.crossingStep && ticks<60;ticks++)advance(1/60);
+      return !foot.crossingStep;
+    };
+    const curb=foot.crossingStep&&clearStep();
     draw();
-    const outside = relief.position === 'street' && !album.seat() && !album.look('screen');
+    const outside = curb && relief.position === 'street' && !album.seat() && !album.look('screen');
     city.act('doors');
-    const crossing = !album.seat();
-    advance(.9);
+    const crossing = foot.crossingStep && !album.seat() && clearStep();
     const reboard = board(1);
     advance(6);
     draw();

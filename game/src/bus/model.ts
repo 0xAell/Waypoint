@@ -32,6 +32,8 @@ export interface Seat extends Placement {
   taken: boolean;
   /** Temporary occupant in the player’s seat, separate from the manifest. */
   visitor?: boolean;
+  /** Folded below the runner. No upholstery or passenger is visible. */
+  stowed?: boolean;
 }
 
 export const FRONT_DOOR = { x: 1.24, z: -4.45 };
@@ -353,6 +355,7 @@ export class BusModel {
     this.root.position.set(p.x, p.y, p.z);
     this.root.rotation.set(p.pitch, p.yaw, p.roll, 'YXZ');
     ride(this.body, this.wheels, p, this.doors, dt);
+    this.fittings.refit();
     this.fittings.swing(p, dt, this.windshield.reduced);
     this.chassis.adjust(p.travel);
     this.cutting.step(dt, this.windshield.reduced, p.gLat, p.gLong);

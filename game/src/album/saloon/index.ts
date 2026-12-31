@@ -91,7 +91,7 @@ export class AlbumSaloon {
         p.z === seat.z &&
         p.x * seat.x > 0 &&
         Math.abs(p.x) > 0.7 &&
-        !p.taken &&
+        !p.taken && !p.stowed &&
         (!p.visitor || p === this.duty.foot.passengerSeat),
     );
     return window ? guest : undefined;
@@ -111,7 +111,7 @@ export class AlbumSaloon {
   // arches. A request for a window still uses the television sightlines.
   sit(place:Seat,joining?:Guest) {
     const { foot, model } = this.duty;
-    if(this.disposed||place.taken||place.visitor&&place!==foot.passengerSeat)return false;
+    if(this.disposed || place.taken || place.stowed || (place.visitor && place!==foot.passengerSeat))return false;
     if (place === this.current?.seat) return this.look('auto');
     const view = new SeatRide(this.duty, place, this.aisle, this.camera, this.current);
     if (joining && !this.directing) view.join(joining, this.current?.looking);

@@ -360,7 +360,7 @@ const pickSeat = (model: BusModel, rider: Rider, rng: Rng, prefer?: (s: Seat) =>
     let cost = 0;
     for (const t of model.seats) {
       if (t.z !== s.z || t.x * s.x < 0) continue;
-      if(t.visitor && t!==s) cost = Math.max(cost, 6)
+      if((t.visitor || t.stowed) && t!==s) cost = Math.max(cost, 6)
       if(!t.taken) continue;
       if (Math.abs(t.x) < Math.abs(s.x)) return 20;
       cost = Math.max(cost, (occupants.get(t)?.to ?? 0) < rider.to ? 16 : 2);
@@ -381,8 +381,12 @@ const pickSeat = (model: BusModel, rider: Rider, rng: Rng, prefer?: (s: Seat) =>
     (s.z < -1.7 || (s.x<0 && Math.abs(s.z+.262)>.64))) : undefined;
   // Keep the original draw count. Taking a window seat must not re-roll
   // the manifest. A walking stick or the very last seat takes precedence.
-  const choices = order.find(s=>!s.visitor) ?? free.find(s=>!s.visitor)
-  const seat = (def?.id==='hermit' ? cane : undefined) ?? (open?.visitor ? undefined : open) ?? choices ?? order[0] ?? free[0] ?? model.seats[0];
+  const ready=(s:Seat)=>!s.visitor&&!s.stowed;
+  const choices = order.find(ready) ?? free.find(ready) ?? available.find(ready);
+  // Overflow unfolds the nearest spare place. Never seat a second
+  // passenger in the player's chair just to preserve an empty pair.
+  const seat = (def?.id==='hermit' ? cane : undefined) ?? (open&&ready(open)?open:undefined) ??
+    choices ?? empty.find(s=>s.stowed&&!s.visitor) ?? order[0] ?? free[0] ?? model.seats[0];
   seat.taken = true;
   occupants.set(seat, rider);
   return seat;

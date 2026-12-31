@@ -32,6 +32,6 @@ export function windowSeat(seats: Seat[], current?: Seat, side?: -1 | 1, near?: 
     return across + (order.get(s.z) ?? 4) + (shared ? 5 : 0) + (preferred * s.x < 0 ? .5 : 0);
   };
   return seats
-    .filter(s => Math.abs(s.x) > .7 && s.z > screenFor(s).z && (!side || s.x * side > 0) && !s.taken && (!s.visitor || s === current))
+    .filter(s => Math.abs(s.x) > .7 && s.z > screenFor(s).z && (!side || s.x * side > 0) && !s.taken && !s.stowed && (!s.visitor || s === current))
     .sort((a, b) => rank(a) - rank(b))[0];
 }

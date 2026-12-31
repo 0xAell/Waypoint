@@ -238,19 +238,29 @@ export function carriage(parent: T.Group, b: Builder, seats: Seat[]) {
   carpet(parent, -3.9, 5.069, saloonLine, () => runnerRadius, deck + .011, {z:lastTread, direction:1});
   const fold=fittedSeats(parent, seats, true);
   const rear=seats.filter(s=>s.z===bench[10]||s.z===bench[9]&&s.x>0);
-  const reserved=new Set<Seat>();
-  function lounge(open:boolean) {
-    if(open){
-      // Never take an occupied chair out from underneath a rider when
-      // changing programmes in the middle of a regular street service.
-      for(const s of rear)if(!s.visitor&&!s.taken){s.visitor=true;reserved.add(s);}
-    }else{
-      for(const s of reserved)delete s.visitor;
-      reserved.clear();
+  // Retain the occupied prefix of the folding assembly. Recheck on
+  // service changes and when the last seated rider steps off. The two
+  // instance counts and the set of selectable places always move together.
+  let extended=false, folded=0;
+  function refit(){
+    if(!extended && !folded)return;
+    let drop=0;
+    if(extended)for(let i=rear.length-1;i>=0;i--){
+      const chair=rear[i];
+      if(chair.taken||chair.visitor)break;
+      drop++;
     }
-    let cut=rear.length-1;
-    while(cut>=0&&reserved.has(rear[cut])&&!rear[cut].taken)--cut;
-    fold(rear.length-cut-1);
+    if(drop===folded)return;
+    for(let j=1;j<=rear.length;j++){
+      if(j<=drop)rear[rear.length-j].stowed=true;
+      else delete rear[rear.length-j].stowed;
+    }
+    fold(drop);
+    folded=drop;
+  }
+  function lounge(open:boolean) {
+    extended=open;
+    refit();
   }
   rowPlates(parent, b, roadRows, 0, 2.446, plateZ, .837, overhead);
   // Kick plate, brass edging and a jog around the rear lockers.
@@ -261,7 +271,7 @@ export function carriage(parent: T.Group, b: Builder, seats: Seat[]) {
     }
   }
   plate(b, 0.308, 0.079, 0.015, 0.011, brass, [-0.752, 1.124, -3.667]);
-  return {swing:gantry(parent,b),lounge};
+  return {swing:gantry(parent,b),lounge,refit};
 }
 
 const windows = [

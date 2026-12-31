@@ -17,9 +17,9 @@ function place(seats: Seat[], departing?: Seat | null) {
   let best: Seat | undefined, score = Infinity;
   for (const seat of seats) {
     const row = rows.indexOf(seat.z);
-    if (row < 0 || Math.abs(seat.x) > .7 || (seat.taken && seat !== departing) || seat.visitor) continue;
+    if (row < 0 || Math.abs(seat.x) > .7 || (seat.taken && seat !== departing) || seat.visitor || seat.stowed) continue;
     const window = seats.find(s => s !== seat && s.z === seat.z && s.x * seat.x > 0);
-    if (!window || window.taken) continue;
+    if (!window || window.taken || window.stowed) continue;
     const rank = row + (seat.x > 0 ? .3 : 0) - (window.visitor ? 5 : 0);
     if (rank < score) {
       best = seat;
