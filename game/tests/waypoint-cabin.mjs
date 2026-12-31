@@ -203,13 +203,16 @@ test('The TVs retain their cast marks. Only one cabinet serves the entire coach'
     const tv = body.getObjectByName('Passenger televisions'), cab = body.getObjectByName('Cab reader');
     const shell = body.getObjectByName('Saloon receivers');
     const {machine,opening}=receivers.stereo;
-    const { pads, stand } = receivers.buttons;
+    const { pads, stand, blind, cords } = receivers.buttons;
     assert.deepEqual(pads.map(p=>p.kind),['stop','stop','stop','stop','stop','door','scenery','relief','alight']);
-    const buttons = new Set([stand,...pads.map(p=>p.root)]);
+    const buttons = new Set([stand, blind.root, cords.rack, ...pads.map(p=>p.root)]);
     for (const button of buttons) assert.equal(button.parent,root);
     const warm=root.getObjectByName('Last reading light');
     assert(warm?.isPointLight && warm.parent===root,'One practical light at the last row');
-    assert.equal(root.children.filter(node=>!buttons.has(node)&&node!==warm).length,6,'One open aisle and five display batches');
+    assert.deepEqual(root.children.filter(node=>!buttons.has(node)&&node!==warm).map(o=>o.name).sort(),[
+      'Cab reader', 'Last row · open aisle to Lantern Arcade', 'Passenger televisions',
+      'Reading lamps', 'Saloon receivers', 'Television brackets',
+    ], 'One open aisle and five display batches beside the in-world controls');
     machine.deck.root.traverse(o=>{
       const map=o.material?.map;
       if(map)deckMaps.add(map);
