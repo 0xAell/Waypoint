@@ -40,7 +40,7 @@ export const dateAt=(time:number)=>turns[pageAt(time)][1]
 
 /** Three-sided metal prisms with a continuous print divided across
  * their faces. Stagger the pivot, so the sweep runs from left to right. */
-function print(w:World,pins:Pin[]){
+function print(w:World,pins:Pin[],office:NightOffice){
   const points:number[]=[],uv:number[]=[],axes:number[]=[],order:number[]=[]
   const pitch=frameW/count
   for(let i=0;i<count;i++)for(let face=0;face<3;face++){
@@ -66,7 +66,18 @@ function print(w:World,pins:Pin[]){
     const [when,page]=turns[i]
     const old=turns[Math.max(0,i-1)][1]
     const turn=smooth(when,when+.53,w.seconds)
-    roll.value.set(old,page,turn,boardLight(w))
+    const desk=office.items
+    const light=boardLight(w)
+    if(desk&&desk.relay>0){
+      // The slats and paper share a shaft. Outside the gate the next
+      // face picks up the live cue, even if the record moved on.
+      const day=desk.day
+      if(desk.flip>0){
+        const before=desk.relay<1?page:day
+        roll.value.set(before,day===31?24:day+1,smooth(0,1,desk.flip),light)
+      }else if(desk.relay<1)roll.value.set(day,page,smooth(0,1,1-desk.relay),light)
+      else roll.value.set(day,day,1,light)
+    }else roll.value.set(old,page,turn,light)
     still.value=Number(w.reduced)
   })
   const m=new T.ShaderMaterial({
@@ -315,7 +326,7 @@ export const calendarRoad:Place={
       const offset=p.i===95||p.i===78?19.67:r.range(-12,14)
       return estate.board(p,p.at(r.range(16.27,21.18),offset*p.sign,r.range(.81,1.09),-.08,yaw))
     })
-    print(w,boards)
+    print(w,boards,office)
     steel(w,boards)
     yield
     w.piece('Banks of ploughed snow',banks(w,4).filter(clearForOffice).filter(besideGarden),b=>{

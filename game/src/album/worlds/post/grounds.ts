@@ -192,8 +192,8 @@ export class NightOffice implements Outing {
     return (wood(u, d) || (d>=pavedReach && this.veranda?.contains(u,d))) ? 'wood' : undefined;
   }
   step(p: Point, dt: number) {
-    this.items?.step(dt);
     const { u, d } = coords(p);
+    this.items?.step(dt, d);
     const range = Math.abs(d - front),
       along = Math.abs(u - entry);
     if (range < 1.92 && along < 1.04) {

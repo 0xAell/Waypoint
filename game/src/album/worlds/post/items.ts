@@ -59,6 +59,8 @@ export class Fixtures {
   private readonly intersection = new T.Vector3();
   day = 24;
   flip = 0;
+  private linked = false;
+  relay = 0;
   drawer = 0;
   ember = 0.37;
   private open = false;
@@ -89,6 +91,8 @@ export class Fixtures {
         use: () => {
           if (this.flip > 0) return;
           this.flip = 0.001;
+          if (!this.linked) this.relay = this.flip;
+          this.linked = true;
           return 'use';
         },
       },
@@ -135,7 +139,11 @@ export class Fixtures {
     }
     return best;
   }
-  step(dt: number) {
+  step(dt: number, depth: number) {
+    // Release the desk's relay as the reader comes down the path.
+    // An unvisited desk never takes over from the recorded cue sheet.
+    if (depth < 9.8) this.linked = false;
+    this.relay = approach(this.relay, Number(this.linked), dt / 0.572);
     if (this.flip > 0) {
       this.flip = clamp(this.flip + dt / 0.572, 0, 1);
       if (this.flip === 1) {

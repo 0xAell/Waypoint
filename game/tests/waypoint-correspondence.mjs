@@ -15,6 +15,9 @@ await winter(async (page, go) => {
       const listing = a.outing?.items;
       const sheet = a.world.site.root.getObjectByName('Post · daybook');
       return {
+        slats: a.world.site.root
+          .getObjectByName('December · rotating calendar')
+          .material.uniforms.roll.value.toArray(),
         where: w.place,
         x: w.x,
         z: w.z,
@@ -32,6 +35,7 @@ await winter(async (page, go) => {
   assert.equal(start.where, 'Night Office');
   assert.ok(start.x > -30.52 && start.x < -29.7, 'The inlaid writing desk should be solid');
   assert.equal(start.day, 24);
+  assert(start.slats[1] < 0, 'The untouched street follows the record');
   assert.ok(start.sheet);
   assert.equal(start.delivered, false);
   const turn = async () => {
@@ -56,6 +60,8 @@ await winter(async (page, go) => {
   await go(0.17);
   const partial = await inspect();
   assert.ok(partial.progress > 0.02 && partial.progress < 0.92);
+  assert.equal(partial.slats[1], 25, 'The first page rolls the date on the street');
+  assert(partial.slats[2] > 0 && partial.slats[2] < 1, 'The slats should be turning');
   await go(0.78);
   assert.equal((await inspect()).day, 25);
   const leaves = [25];
@@ -72,6 +78,7 @@ await winter(async (page, go) => {
       'Turning the leaves must not move the viewer',
     );
     assert.equal(state.delivered, i >= 5, 'The last leaf sends one print to the clip and keeps it there');
+    assert.equal(state.slats[1], state.day);
     leaves.push(state.day);
   }
   console.log({ leaves });
@@ -79,6 +86,7 @@ await winter(async (page, go) => {
   await page.keyboard.press('b');
   await go(12.7);
   assert.ok(await page.evaluate(() => waypoint.city.duty.foot.walk.canBoard));
+  assert((await inspect()).slats[1] < 0, 'The street follows the music again at the curb');
   await page.keyboard.press('e');
   await go(4.2);
   await page.keyboard.press('b');
