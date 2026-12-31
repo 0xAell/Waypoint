@@ -80,7 +80,11 @@ await shift(async page => {
       if (seat) for (const s of model.seats) s.taken = s !== seat;
       const seated = board(side);
       if (seat) model.seats.forEach((s, i) => { s.taken = old[i]; });
-      if (!seated) throw new Error('No seat at ' + seat?.z);
+      if (seat?.stowed) {
+        if (seated || foot.passengerSeat === seat) throw new Error('Sat on a folded bench');
+        return { folded: true };
+      }
+      if (!seated || (seat && seat !== foot.passengerSeat)) throw new Error('No seat at ' + seat?.z);
       album.look('screen');
       advance(.06);
       draw();
@@ -115,10 +119,23 @@ await shift(async page => {
       assert.ok(sample.capPixels >= 14, 'Text reads from the actual chair');
     }
   }
-  const others = await page.evaluate(() => duty.model.seats.filter(s => Math.abs(s.x) > .7 && !s.taken)
-    .map(s => ({ x: s.x, z: s.z, ...checkSeat(Math.sign(s.x), s) })));
-  console.log('Fallback seats', others);
-  assert.ok(others.every(s => !s.obscured.length && s.extent < .95 && s.capPixels > 13),
+  const {others,folded,restored} = await page.evaluate(() => {
+    const model=duty.model;
+    const places=model.seats.filter(s => Math.abs(s.x) > .7 && !s.taken);
+    const test=s=>({ x:s.x, z:s.z, ...checkSeat(Math.sign(s.x),s) });
+    const folded=places.filter(s=>s.stowed);
+    const others=places.filter(s=>!s.stowed).map(test);
+    const refused=folded.map(test);
+    // The long aisle borrows the rear bench. Check its sightlines as
+    // well, once the real seat frames have been put back into service.
+    model.rearLounge(false);
+    const restored=folded.map(test);
+    return {others,folded:refused,restored};
+  });
+  console.log('Fallback seats',others,'stowed',folded.length,'restored',restored);
+  assert.ok(others.length && folded.length && folded.every(x=>x.folded));
+  assert.ok(restored.length===folded.length && restored.every(r=>!r.folded));
+  assert.ok(others.concat(restored).every(s => !s.obscured.length && s.extent < .95 && s.capPixels > 13),
     'Fallback seats also need a complete view');
   await page.evaluate(() => album.dispose());
 });
