@@ -116,6 +116,27 @@ await shift(async page=>{
   const bend=await measure();
   assert(bend.seat&&!bend.open,JSON.stringify({bay,variant,sx,sy,bend}));
   assert(Math.hypot(bend.cam[0]-arcadeX-seat.x,bend.cam[2]-origin(bay)-seat.z)<.16);
+  // A single long walk must not allocate another set of WebGL instance
+  // buffers every twelve metres. A second circuit reuses the first set.
+  const counts=await page.evaluate(()=>{
+    const a=waypoint.journey.arcade;
+    const used=new Set();
+    const loop=()=>{
+      for(let i=0;i<128;i++){
+        a.bays.arrange(a.route,i);
+        for(const slot of a.bays.slots)if(slot.root.visible)slot.stock.traverse(obj=>{
+          if(obj.isInstancedMesh)used.add(obj.instanceMatrix);
+        });
+      }
+      a.bays.arrange(a.route,0);
+      return used.size;
+    };
+    const counts=[loop(),loop(),loop()];
+    a.bays.arrange(a.route,a.trail.bay);
+    return counts;
+  });
+  assert(counts[0]>0,'Exercise the actual woven cushion batches');
+  assert.equal(counts[1],counts[2],'Instance allocations keep rising '+counts);
   await page.keyboard.press('b');
   await tick(42);
   assert(await page.evaluate(()=>waypoint.city.duty.relief.position==='wheel'));

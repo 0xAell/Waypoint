@@ -97,15 +97,33 @@ class Print {
   }
 }
 
+// One batch per simultaneous instance. Cloning an instanced seat mesh
+// also makes fresh GPU attributes, even when its geometry is shared.
+// Detach first, then let the next bay with the same fit reuse it intact.
+class Store {
+  private racks=new Map<number,T.Group[]>();
+  take(key:number, make:()=>T.Group) {
+    const batch=this.racks.get(key);
+    if(!batch) {
+      const item=make();
+      this.racks.set(key,[item]);
+      return item;
+    }
+    const idle=batch.find(item=>item.parent===null);
+    if(idle)return idle;
+    const item=batch[0].clone();
+    batch.push(item);
+    return item;
+  }
+}
+
 /** Both directions live in one continuous, rebased row. A single copy of
  * the metalwork supplies every arch and each group uses one of six shops. */
 export class Bays {
   private readonly tile=paving();
-  private readonly vaults=new Map<number,T.Group>();
-  private readonly stock=new Map<number,T.Group>();
+  private readonly vaults=new Store();
+  private readonly stock=new Store();
   private vault(k: number) {
-    const ready=this.vaults.get(k);
-    if(ready)return ready;
     const root=frame(k,this.tile);
     const lamp=(x:number,y:number,z:number,r:number,ink:string,light:number)=>{
       const at=onCurve(k,x,z);
@@ -118,7 +136,6 @@ export class Bays {
       lamp(x,2.904,-5.78,1.273,'#ffb854',.29);
       pool(root,x,-.02,2.26,3.64,'#ffb15e',.203,.014,true);
     }
-    this.vaults.set(k,root);
     return root;
   }
   private readonly slots=Array.from({length:9},()=>{
@@ -161,17 +178,16 @@ export class Bays {
         // At most three sections of metalwork, six different outfits
         // per sweep and nine live frames, regardless of distance.
         const key=variation*3+Math.sign(k);
-        if(!this.stock.has(key))this.stock.set(key,fittings(variation,k));
         const bench=onCurve(k,0,benchZ);
         slot.bench.makeRotationY(bench.yaw).setPosition(bench.x,0,bench.z);
         slot.arch.removeFromParent();
-        slot.arch=this.vault(k).clone();
+        slot.arch=this.vaults.take(k,()=>this.vault(k));
         slot.root.add(slot.arch);
         slot.print.mount(k);
         slot.bay=id;
         slot.variant=variation;
         slot.stock.removeFromParent();
-        slot.stock=this.stock.get(key)!.clone();
+        slot.stock=this.stock.take(key,()=>fittings(variation,k));
         slot.root.add(slot.stock);
         slot.shelf=slot.stock.getObjectByName('Letters from the line') as T.Mesh|undefined;
         slot.print.board.userData.song=n;
