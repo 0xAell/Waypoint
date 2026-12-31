@@ -223,9 +223,11 @@ export class Input {
   }
   private turn(x: number, y: number) {
     const { sensitivity, invert } = bindings.tuning;
-    this.lookX += (x * sensitivity) / 100;
-    const tilt = this.lookY + (y * (invert ? -1 : 1) * sensitivity) / 100;
-    this.lookY = this.absoluteGaze ? Math.max(-1.26, Math.min(1.21, tilt)) : Math.max(-.35, Math.min(.7, tilt));
+    const yaw = x * sensitivity / 100;
+    const pitch = y * (invert ? -1 : 1) * sensitivity / 100;
+    if(this.turnView){ this.turnView(yaw,pitch); return; }
+    this.lookX += yaw;
+    this.lookY = Math.max(-.35, Math.min(.7, this.lookY+pitch));
   }
   resetLook() {
     this.turning = false;
@@ -243,7 +245,8 @@ export class Input {
     return 0;
   }
   onFoot = false;
-  absoluteGaze = false;
+  // A player holding the camera has priority over an automatic turn.
+  turnView?: (right:number, down:number)=>void;
   private triggerHold = false;
   /** A step across the last row must not act like releasing and
    * pressing the movement keys again. Never carry vehicle actions. */

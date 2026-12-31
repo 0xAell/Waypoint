@@ -1,3 +1,4 @@
+import { gallery } from './course.ts';
 import { smooth } from '../core/math.ts';
 import { aisleX, bendStart, harbourEnd } from '../inside/layout.ts';
 
@@ -12,6 +13,19 @@ export const depthWeight = (gap: number) => smooth(.012,.68,Math.abs(gap));
 export const centreX = (z: number) => aisleX(z + depth) + arcadeX;
 export const pathX = (z: number, side: number) => centreX(z) + side;
 export const tangent = (z: number) => Math.atan2(centreX(z + .01) - centreX(z - .01), .02);
+
+// A standing eye reads the next metre of the runner as well as the
+// one underfoot. A chord eases the shoulders through both ends of a bend.
+// Sample by distance, not by time, so a pause or a reversal never drifts.
+export function bearing(metres:number) {
+  if(metres<0){
+    const z=-metres, reach=.85;
+    return smooth(-.205,.44,entranceZ-z)*
+      Math.atan2(centreX(z+reach)-centreX(z-reach),2*reach);
+  }
+  const a=gallery(metres-.98),b=gallery(metres+.98);
+  return Math.atan2(a.x-b.x,a.z-b.z);
+}
 
 // Lateral reach is measured from the carpet, not the coach's rigid axis.
 // Keep the walking line inside the toe kicks, flaring into the gallery only

@@ -11,7 +11,7 @@ import { ArcadeLine, Stroll } from './itinerary';
 import { gallery, origin } from './course';
 import { Rest } from './rest';
 import { boardwalk } from './hall';
-import { arcadeX, cabinetX, cabinetZ, depthWeight, entranceZ, pathX, tangent } from './entrance';
+import { arcadeX, cabinetX, cabinetZ, depthWeight, entranceZ, pathX, bearing } from './entrance';
 import './promenade.css';
 
 export interface WalkPose {
@@ -117,7 +117,13 @@ export class LanternArcade {
     }
     const gait=from?.stride;
     t.auto=gait?!!from?.strolling:!reduced||!!from;
-    this.input.absoluteGaze=true;
+    // Manual look has the same gain and response on either side of
+    // the last row. Only scripted turns need interpolation.
+    this.input.turnView=(yaw,down)=>{
+      this.pan=wrapAngle(this.pan+yaw);
+      this.pitch=clamp(this.pitch-down,-1.21,1.26);
+      this.restoreGaze();
+    };
     if(gait){
       t.speed=gait.along;
       t.lateral=gait.across;
@@ -144,7 +150,7 @@ export class LanternArcade {
   leave(){
     if(this.trail.bay>0)this.resumeAt=this.trail.bay;
     this.lyric=this.board=this.stroll=undefined;
-    this.input.absoluteGaze=false;
+    this.input.turnView=undefined;
     this.input.clear();
   }
   action(key:string){
@@ -205,7 +211,7 @@ export class LanternArcade {
       return;
     }
     const dx=cabinetX-pathX(-t.metres,t.side),dz=cabinetZ+t.metres;
-    const angle=this.pan+tangent(-t.metres);
+    const angle=this.pan+bearing(t.metres);
     if (Math.hypot(dx,dz)<=4.25 && -dx*Math.sin(angle)-dz*Math.cos(angle)>0) {
       this.player?.tune();
     }
@@ -347,7 +353,7 @@ export class LanternArcade {
     );
     // The yaw is relative to the physical tangent. A rider walks out
     // and back with the same eye, stride and continuous look controls.
-    cam.rotation.set(this.pitch,this.pan+(promenade?.yaw ?? tangent(-t.metres)),(start?.roll??0)*(1-blend),'YXZ');
+    cam.rotation.set(this.pitch,this.pan+bearing(t.metres),(start?.roll??0)*(1-blend),'YXZ');
     cam.updateMatrixWorld(true);
     if(dt>0&&here<-.44&&moved<0&&t.bay===0) {
       return {x:t.side,y:cam.position.y,z:-t.metres,yaw:this.pan,pitch:this.pitch,roll:0,fov:cam.fov,

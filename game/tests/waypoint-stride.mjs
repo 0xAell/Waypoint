@@ -17,7 +17,7 @@ await shift(async page=>{
       const pos=rear?.camera.position;
       const e=new t.Euler();
       if(rear)e.setFromQuaternion(rear.camera.quaternion,'YXZ');
-      const p=rear ? {x:pos.x,y:pos.y,z:pos.z-rear.shift,yaw:e.y,pitch:e.x,fov:rear.camera.fov}
+      const p=rear ? {x:pos.x,y:pos.y,z:pos.z-rear.shift,yaw:e.y,pitch:e.x,roll:e.z,fov:rear.camera.fov}
         : a.departure(c.street.camera);
       snapshots.push({...p,rear:!!rear,role:c.duty.relief.position});
     }
@@ -89,4 +89,10 @@ await shift(async page=>{
   const lenses=bend.map(s=>s.fov);
   assert(bend.at(-1).rear&&bend.at(-1).z<7.8,'Walked through the full elbow');
   assert(Math.max(...lenses)-Math.min(...lenses)<.15,'Standing riders keep a single lens as the room opens');
+  const arc=bend.map(s=>s.yaw);
+  const rates=arc.slice(1).map((yaw,i)=>yaw-arc[i]);
+  const kick=Math.max(...rates.slice(1).map((v,i)=>Math.abs(v-rates[i])))*180/Math.PI;
+  console.log('angular change per frame',kick.toFixed(3),'degrees');
+  assert(Math.max(...arc)-Math.min(...arc)>.34,'Keep a distinct turn before the first print');
+  assert(kick<.21,'The gaze should ease into and out of the bend');
 }, {viewport:{width:714,height:1032}}, false, false);

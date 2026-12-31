@@ -653,7 +653,15 @@ export class Foot {
       fov = lerp(fov, cam.aspect < .89 ? 86 : 73, smooth(0,1,t));
     }
     cam.position.copy(eye);
+    // Ease the last row into the frame of the curved coach. The arcade's
+    // verticals share its suspension, even over a bump in the road.
+    const level=this.d.voyage.performance?smooth(3.00,4.19,this.z):0;
+    if(level>0) {
+      const axis=matrix.elements;
+      cam.up.set(axis[4]*level,1+(axis[5]-1)*level,axis[6]*level).normalize();
+    }
     cam.lookAt(target);
+    if(level>0)cam.up.set(0,1,0);
     cam.fov = fov;
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld(true);
