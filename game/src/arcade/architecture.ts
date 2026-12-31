@@ -4,7 +4,8 @@ import { Rng } from '../core/math';
 import { Paint, beam, curve, gold, brass, half, star, type XYZ, PI } from '../inside/art';
 import { garden } from './conservatory';
 import { onCurve, span } from './course';
-import { benchZ, hasSeat } from './rest';
+import { hasSeat } from './rest';
+import { installLibrary } from './library';
 import { installBench } from './parlour';
 
 const black='#171723', timber='#59352e', iron='#193337', amber='#ffd579';
@@ -110,31 +111,6 @@ function rail(p:Paint,x:number) {
 export const vitrines=[-2.41,1.767,-1.6] as XYZ;
 export const tilt=.981;
 
-function shelf(p:Paint,random:Rng,z:number,palette:string){
-  const b=p.b;
-  b.box(.32,3.54,2.438,palette,[-2.861,1.733,z]);
-  for(const y of [.2,.81,1.44,2.15,2.84,3.56]){
-    b.box(.53,.078,2.49,timber,[-2.65,y,z]);
-    b.box(.02,.015,2.49,brass,[-2.38,y+.025,z]);
-    if(y>3)continue;
-    let u=-1.14;
-    while(u<1.02){
-      const size=random.range(.074,.175);
-      const h=random.range(.237,.485);
-      const x=-2.54+random.range(-.041,.043);
-      b.box(.213,h,size,random.pick([...colours,'#bb8156','#95554b']),[x,y+.039+h/2,z+u+size*.5]);
-      for(const where of [.26,.88]){
-        b.box(.017,.02,size*.948,gilding,[x+.104,y+.039+h*where,z+u+size*.5]);
-      }
-      u+=size+.008;
-    }
-  }
-  for(const d of [1,-1]){
-    b.box(.48,3.7,.14,timber,[-2.65,1.805,z+d*1.245]);
-    b.box(.036,3.538,.024,brass,[-2.399,1.82,z+d*1.233]);
-  }
-}
-
 export function frame(k: number, tile: T.MeshStandardMaterial) {
   const p=new Paint();
   girder(p,5.91,.312,'#2f2130',[0,-.163,0]);
@@ -181,10 +157,8 @@ export function fittings(id:number,k:number) {
     if(!part.l.empty)rigid.l.merge(part.l,[at.x,y,at.z],turn+at.yaw);
   };
   install(poster,...vitrines,tilt);
-  const furniture=new Paint();
-  if (!hasSeat(id,-1)) shelf(furniture,rng,0,colour);
+  if (!hasSeat(id,-1)) installLibrary(c,k);
   for (const side of [-1,1]) if (hasSeat(id,side)) installBench(c,k,side,id);
-  install(furniture,0,0,benchZ);
   const pot = (x:number,z:number) => {
     const leaves=new Paint();
     garden(leaves,0,0,rng);

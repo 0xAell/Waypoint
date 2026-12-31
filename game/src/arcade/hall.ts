@@ -10,6 +10,7 @@ import { terminus } from './station';
 import { CounterService } from './service';
 import { Drawers } from './drawers';
 import { Heights } from './sky';
+import { ReadingRoom } from './reader';
 import { Bays } from './posters';
 
 // The original coach bend leads to the first print. Both the aisle
@@ -17,6 +18,7 @@ import { Bays } from './posters';
 // turntable and the moving sky. There is no second set of exhibits.
 export class Boardwalk {
   readonly scene = new T.Scene();
+  readonly reading=new ReadingRoom(this.scene);
   readonly sky = new Heights(this.scene);
   readonly bays = new Bays(this.scene);
   private readonly coach=buildBend();

@@ -8,7 +8,11 @@ import { byNumber } from '../waypoint/radio';
 import { printAt } from '../waypoint/plates';
 import { fittings, frame, paving, tilt, vitrines } from './architecture';
 import { ArcadeLine, span, wrap } from './itinerary';
+import { bindings, volumeTriangles, type Binding } from './bindings';
 import { Rng } from '../core/math';
+
+export type Volume={mesh:T.Mesh; book:Binding};
+type Pick={bay:number;side:number;pad:number;volume?:Volume};
 
 const paper=new T.PlaneGeometry(2.153,1.555);
 const w=768,h=554;
@@ -120,7 +124,7 @@ export class Bays {
   private readonly slots=Array.from({length:9},()=>{
     const root=new T.Group(),print=new Print();
     root.add(print.board);
-    return {root,print,bay:NaN,variant:-1,stock:new T.Group(),arch:new T.Group(),bench:new T.Matrix4()};
+    return {root,print,bay:NaN,variant:-1,stock:new T.Group(),shelf:undefined as T.Mesh|undefined,arch:new T.Group(),bench:new T.Matrix4()};
   });
   private centre=NaN;
   private view?:ArcadeLine;
@@ -169,6 +173,7 @@ export class Bays {
         slot.stock.removeFromParent();
         slot.stock=this.stock.get(key)!.clone();
         slot.root.add(slot.stock);
+        slot.shelf=slot.stock.getObjectByName('Letters from the line') as T.Mesh|undefined;
         slot.print.board.userData.song=n;
         slot.print.set(n);
       }
@@ -180,11 +185,21 @@ export class Bays {
     this.ray.setFromCamera(this.cursor,cam);
     const hit=this.ray.intersectObjects(this.cases,false).find(h=>h.object.parent?.visible);
     const item=hit && this.slots.find(slot=>slot.print.board===hit.object);
-    let target=item ? {bay:item.bay,side:0,pad:0} : undefined;
+    let target:Pick|undefined=item ? {bay:item.bay,side:0,pad:0} : undefined;
     let range=Math.min(hit?.distance ?? Infinity,6.2);
     for(const slot of this.slots) {
       if(!slot.root.visible)continue;
       if(Math.abs(slot.root.position.z-cam.position.z)>range+5)continue;
+      if(slot.shelf&&Math.abs(slot.root.position.z-cam.position.z)<9){
+        const page=this.ray.intersectObject(slot.shelf,false)[0];
+        if(page&&page.distance<Math.min(range,3.68)&&page.faceIndex!=null){
+          const book=bindings[Math.floor(page.faceIndex/volumeTriangles)];
+          if(book){
+            target={bay:slot.bay,side:0,pad:0,volume:{mesh:slot.shelf,book}};
+            range=page.distance;
+          }
+        }
+      }
       this.bench.multiplyMatrices(slot.root.matrixWorld,slot.bench).invert();
       this.local.copy(this.ray.ray).applyMatrix4(this.bench);
       for(const side of [-1,1]){

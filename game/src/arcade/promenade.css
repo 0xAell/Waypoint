@@ -104,6 +104,14 @@
 }
 .story .arc-steps button[data-do=stroll] { flex: 1; }
 .story .arc-drawer .story-tools .btn.journal span { display: inline; }
+.story .arc-reader-summary {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .story .arc-lyric {
   margin: 0;
   pointer-events: none;

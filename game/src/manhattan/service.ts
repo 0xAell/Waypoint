@@ -177,7 +177,7 @@ export class Manhattan {
     private journey:Journey,private toggle:(key:Setting)=>void,private refresh:()=>void){
    this.night=new NightService(this,sound)
    input.canWalk=()=>!!this.duty?.relief.operating&&!this.night.stereo?.open&&!this.night.rail?.expanded&&
-     !this.finder&&!this.hasSheet()&&(this.live||(this.page==='inside'&&!!this.journey.arcade&&!this.journey.paused))
+     !this.finder&&!this.hasSheet()&&(this.live||(this.page==='inside'&&!!this.journey.arcade&&!this.journey.arcade.reading.active&&!this.journey.paused))
    input.surface=this.palm
    cab.root.addEventListener('click',event=>{
      const el=(event.target as Element).closest<HTMLButtonElement>('button[data-city]')

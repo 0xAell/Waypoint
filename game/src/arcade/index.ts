@@ -9,6 +9,7 @@ import { mark } from '../album/symbols';
 import { byNumber } from '../waypoint/radio';
 import { ArcadeLine, Stroll } from './itinerary';
 import { gallery, origin } from './course';
+import type { Volume } from './posters';
 import { Rest } from './rest';
 import { boardwalk } from './hall';
 import { arcadeX, cabinetX, cabinetZ, depthWeight, entranceZ, pathX, bearing } from './entrance';
@@ -35,6 +36,7 @@ export const rideControls = (gallery: boolean) => `
   <button type="button" data-do="arc-menu" aria-controls="arc-drawer" aria-expanded="false" aria-label="Ride controls" title="Ride controls">
     ${mark('menu')}
   </button>
+  ${gallery ? '<span class="arc-reader-summary" role="status" aria-atomic="true" lang="en"></span>' : ''}
   <div id="arc-drawer" class="arc-drawer" role="group" aria-label="Ride controls" hidden>
     <div class="arc-edge">
       ${gallery ? `<button type="button" data-do="arc-wheel" title="Walk to the wheel · B">${mark('wheel')} <span>Drive</span></button>
@@ -56,6 +58,7 @@ export const rideControls = (gallery: boolean) => `
 export class LanternArcade {
   private readonly hall=boardwalk();
   readonly scene=this.hall.scene;
+  readonly reading=this.hall.reading;
   readonly camera=new T.PerspectiveCamera(57,1,.04,180);
   private walker=new Walker(()=>this.sound.fx('step',.94+.065*Math.sin(this.walker.stride)));
   private sky=this.hall.sky;
@@ -69,6 +72,7 @@ export class LanternArcade {
   private get(s:string){return this.parent.querySelector<HTMLElement>(s)!}
   private next='';
   private lyric?:HTMLElement;
+  private summary?:HTMLElement;
   private board?:HTMLElement;
   private stroll?:HTMLButtonElement;
   constructor(private input:Input,private sound:Sound, private parent:HTMLElement) {}
@@ -120,8 +124,14 @@ export class LanternArcade {
     // Manual look has the same gain and response on either side of
     // the last row. Only scripted turns need interpolation.
     this.input.grasp=event=>{
-      if(this.trail.metres>=-5.84||this.rest)return;
+      if(this.reading.active)return this.reading.swipe(this.camera);
+      if(this.rest)return;
       const stop=()=>{this.trail.stop();this.headingBack=false;this.goal=undefined};
+      if(this.trail.metres>=-5.84){
+        const item=this.bays.tap(this.camera,event.clientX,event.clientY);
+        if(item?.volume)return this.reading.grip(item.volume,this.sound,stop);
+        return;
+      }
       const u=event.clientX/innerWidth*2-1,v=1-2*event.clientY/innerHeight;
       return this.hall.service.grip(this.camera,event,this.sound,stop)??
         this.hall.drawers.grip(this.camera,u,v,event,this.sound,stop);
@@ -146,6 +156,7 @@ export class LanternArcade {
     this.input.lookY=-this.pitch;
     this.label=this.next='';
     this.lyric=this.get('.arc-lyric');
+    this.summary=this.get('.arc-reader-summary');
     this.board=this.get('.arc-board');
     this.stroll=this.get('[data-do=stroll]') as HTMLButtonElement;
     this.update(0,reduced);
@@ -155,12 +166,14 @@ export class LanternArcade {
     this.input.lookY=-this.pitch;
   }
   leave(){
+    this.reading.clear();
     if(this.trail.bay>0)this.resumeAt=this.trail.bay;
-    this.lyric=this.board=this.stroll=undefined;
+    this.lyric=this.board=this.stroll=this.summary=undefined;
     this.input.grasp=this.input.turnView=undefined;
     this.input.clear();
   }
   action(key:string){
+    this.reading.close();
     const t=this.trail;
     const wasReturning=this.headingBack;
     if(this.rest)this.rest.leaving=true;
@@ -219,12 +232,20 @@ export class LanternArcade {
   }
   // Only the cabinet at the threshold has a record selector. The walk
   // recentres for rendering, so measure reach in unwrapped metres.
+  private read(volume:Volume){
+    this.trail.stop();
+    this.headingBack=false;
+    this.goal=undefined;
+    this.reading.open(volume,this.sound);
+  }
   useCabinet() {
+    if(this.reading.close())return;
     if(this.rest){this.rest.leaving=true;return}
     if(this.handle(0,0))return;
     const t = this.trail;
     if(t.metres>-5.87){
       const item=this.bays.tap(this.camera,innerWidth/2,innerHeight/2);
+      if(item?.volume)return this.read(item.volume);
       if(item?.side)this.sit(item.bay,item.side,item.pad);
       return;
     }
@@ -241,12 +262,14 @@ export class LanternArcade {
     this.rest=new Rest(bay,side,pad);
   }
   interactive(x:number,y:number){
+    if(this.reading.active)return true;
     if(this.rest&&!this.rest.leaving)return true;
     if(this.trail.metres>-5.87 && this.bays.tap(this.camera,x,y))return true;
     const u=x/innerWidth*2-1,v=1-2*y/innerHeight;
     return this.handle(u,v,true)||this.hall.hit(this.camera,u,v);
   }
   tap(x:number,y:number){
+    if(this.reading.active){this.reading.tap(x,this.camera);return}
     if(this.rest) {this.rest.leaving=true;return}
     const u=x/innerWidth*2-1,v=1-2*y/innerHeight;
     if(this.handle(u,v))return;
@@ -261,6 +284,7 @@ export class LanternArcade {
       return this.player?.tune(key);
     }
     const item=this.bays.tap(this.camera,x,y);
+    if(item?.volume&&this.trail.metres>-5.87)return this.read(item.volume);
     if(item?.side&&this.trail.metres>-5.87){this.sit(item.bay,item.side,item.pad);return}
     if(Math.cos(this.pan)<-.36){this.walkHome();return}
     if(item&&!item.side&&item.bay>=0) {
@@ -289,7 +313,9 @@ export class LanternArcade {
       previous.setAttribute('aria-label',previous.title);
       this.stroll!.setAttribute('aria-pressed',String(moving));
     }
-    const words=this.player?.captions() ? f?.cue?.text??'' : '';
+    const summary=this.summary;
+    if(summary&&summary.textContent!==this.reading.summary)summary.textContent=this.reading.summary;
+    const words=!this.reading.active&&this.player?.captions() ? f?.cue?.text??'' : '';
     if(this.next!==words){
       this.lyric!.textContent=this.next=words;
       this.lyric!.hidden=!words;
@@ -301,6 +327,7 @@ export class LanternArcade {
     const {throttle,reverse,steer}=this.input.controls();
     const travel=throttle-reverse;
     if(travel||steer){
+      this.reading.close();
       this.headingBack=false;
       this.goal=undefined;
       if(this.rest)this.rest.leaving=true;
@@ -374,6 +401,7 @@ export class LanternArcade {
     // and back with the same eye, stride and continuous look controls.
     cam.rotation.set(this.pitch,this.pan+bearing(t.metres),(start?.roll??0)*(1-blend),'YXZ');
     cam.updateMatrixWorld(true);
+    this.reading.step(dt,cam,reduced);
     if(dt>0&&here<-.44&&moved<0&&t.bay===0) {
       return {x:t.side,y:cam.position.y,z:-t.metres,yaw:this.pan,pitch:this.pitch,roll:0,fov:cam.fov,
         stride:{along:t.speed,across:p.vx,metres:p.stride,heel:p.phase%1},
