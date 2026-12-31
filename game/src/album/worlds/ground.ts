@@ -14,7 +14,20 @@ type Lens=ReturnType<typeof film>
 // Sawn flags pick up the same dust as the carriageway. Address each flag
 // in its staggered course so its mineral colour holds still in reflections.
 const weathering=/*glsl*/`
-  #if defined(PATHWAY) && defined(ALBUM)
+  #if defined(PATHWAY) && defined(ALPINE)
+    // Combed snow catches in the lee of the kerb. Sample the long
+    // ridges across the grain of the wind, not on the paving grid.
+    vec2 sweep=mat2(.628,.778,-.778,.628)*pos;
+    vec4 flake=texture2D(field,sweep*vec2(.056,.393)+.091*smear.xy);
+    float veil=smoothstep(.24,.81,dot(flake.rgb,vec3(.53,.33,.14)));
+    float drift=(1.-side)*smoothstep(.37,1.76,curb)*(1.-.58*shovel);
+    float furrow=sin(sweep.y*27.43+flake.r*2.4+smear.g*4.31);
+    float pleat=furrow*veil*(1.-smoothstep(.02,.084,px))*drift;
+    float rime=drift*smoothstep(.39,.71,slush+.23*veil);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.821,.91,.994),.46*rime);
+    diffuseColor.rgb*=1.+.114*pleat+.167*(flake.b-.5)*drift;
+    diffuseColor.rgb*=1.-vec3(.22,.196,.147)*(1.-smoothstep(.0,.62,curb+.12*smear.g));
+  #elif defined(PATHWAY) && defined(ALBUM)
     {
       vec2 size=vec2(.98,1.36);
       vec2 flag=slab/size;
@@ -48,18 +61,16 @@ function carriage(w:World,lens:Lens){
     mesh.layers.set(0)
     const m=mesh.material
     const compile=m.onBeforeCompile
-    m.customProgramCacheKey=()=>`night-album-grade-3-${path}-${winter}`
+    m.customProgramCacheKey=()=>`night-album-grade-4-${path}-${winter}`
     m.onBeforeCompile=(s,r)=>{
       compile.call(m,s,r)
-      Object.assign(s.uniforms,lens,{accent:w.brush.accent,shade:site.u.dark})
-      if(path)Object.assign(s.uniforms,w.stallCast)
+      Object.assign(s.uniforms,lens)
+      if(path)Object.assign(s.uniforms,w.stallCast,{nearby:w.brush.nearby,radiance:w.brush.radiance})
       // Limit the variant to this visit's own material. The earlier
       // five destinations retain their original street shader programs.
       s.fragmentShader=s.fragmentShader
         .replace('#define TIDE',winter?'#define ALPINE':'#define ALBUM')
-        .replace('void main() {',(path&&winter?footsteps:'')+silver+/*glsl*/`
-          uniform vec3 accent;
-          uniform float shade;
+        .replace('void main() {',(path&&winter?footsteps:'')+silver+(path?bounce:'')+/*glsl*/`
           #ifdef PATHWAY
             uniform vec4 castFoot[2];
             uniform float castWeight;
@@ -77,8 +88,12 @@ function carriage(w:World,lens:Lens){
           vec3 glimmer=reflection(lookout,puddles,skyline*.57);
           outgoingLight=mix(outgoingLight,glimmer,wetFilm);
           #ifdef PATHWAY
-            float line=1.-smoothstep(.029,.063+px,abs(curb-4.57));
-            outgoingLight+=line*accent*(.079+.134*shade)*(1.-side);
+            outgoingLight+=diffuseColor.rgb*lamplight(asphalt,vec3(.0,1.,.0))*(1.-side);
+            #ifdef ALPINE
+              // Sunlit ice at walking distance, fixed in the pavement.
+              float speck=smoothstep(.902,.986,aggregate.a)*smoothstep(.69,.89,flake.a);
+              outgoingLight+=speck*(.16+.391*fresco)*rime*vec3(.767,.89,1.);
+            #endif
             if(castWeight>.0){
               vec2 a=max(vec2(.0),abs(pos-castFoot[0].xy)-castFoot[0].zw);
               vec2 b=max(vec2(.0),abs(pos-castFoot[1].xy)-castFoot[1].zw);
