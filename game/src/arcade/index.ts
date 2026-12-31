@@ -230,7 +230,7 @@ export class LanternArcade {
     }
     const dx=cabinetX-pathX(-t.metres,t.side),dz=cabinetZ+t.metres;
     const angle=this.pan+bearing(t.metres);
-    if (Math.hypot(dx,dz)<=4.25 && -dx*Math.sin(angle)-dz*Math.cos(angle)>0) {
+    if (this.hall.faceVisible(this.camera) && Math.hypot(dx,dz)<=4.25 && -dx*Math.sin(angle)-dz*Math.cos(angle)>0) {
       this.player?.tune();
     }
   }

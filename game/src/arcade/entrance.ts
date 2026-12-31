@@ -39,6 +39,6 @@ export function laneWidth(z: number) {
 
 // The pin is the middle of the illuminated front, with the walnut shell
 // recessed into the left alcove. Its face looks down the aisle at row 11.
-export const cabinetX = -1.118;
-export const cabinetZ = entranceZ - 1.04;
-export const cabinetYaw = .84;
+export const cabinetX = -1.092;
+export const cabinetZ = entranceZ - 1.235;
+export const cabinetYaw = .98;

@@ -154,7 +154,7 @@ export class RearAisle {
       gaze.copy(cabin).invert().multiply(cam.quaternion);
     }
     const pitch=-.058;
-    const bearing=Math.PI+.066+.088*narrow;
+    const bearing=Math.PI+.096+.091*narrow;
     angles.setFromQuaternion(gaze,'YXZ');
     // Choose the short arc once, then unwrap each update relative to it.
     const delta=wrapAngle(angles.y-bearing);
@@ -162,7 +162,7 @@ export class RearAisle {
     const arc=smooth(.06,.49,t)*(1-smooth(.57,1,t));
     const runner=smooth(.28,.97,t);
     this.local.set(
-      T.MathUtils.lerp(.136+.068*narrow,home.x,runner),
+      T.MathUtils.lerp(-.074-.006*narrow,home.x,runner),
       T.MathUtils.lerp(1.77+.065*narrow,home.y,homeward)+.303*arc,
       T.MathUtils.lerp(edge-2.04+approach*.41-.13*narrow,home.z,smooth(0,.63,t))-.155*arc,
     );

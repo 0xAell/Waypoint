@@ -80,9 +80,14 @@ export class Boardwalk {
       unit.updateMatrixWorld(true);
     }
   }
+  private readonly reader=new T.Vector3();
+  faceVisible(cam:T.PerspectiveCamera) {
+    const machine=this.pin;
+    return !!machine?.visible&&machine.worldToLocal(this.reader.copy(cam.position)).z>.04;
+  }
   hit(cam: T.PerspectiveCamera, x: number, y: number) {
     const unit = this.pin;
-    if (!unit?.visible) return false;
+    if (!unit || !this.faceVisible(cam)) return false;
     this.point.set(x, y);
     this.ray.setFromCamera(this.point, cam);
     this.ray.far = 16;

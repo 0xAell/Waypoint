@@ -80,8 +80,11 @@ export class Panel {
     this.hits.setFromCamera(this.pointer.set(x,y),camera);
     // A hand must be in front of the glass. The bevels are double-edged
     // in profile, so a side view of the shell cannot operate the rack.
-    if(this.mesh.worldToLocal(this.local.copy(this.hits.ray.origin)).z<=.04)return;
-    this.hits.far=1.96;
+    const eye=this.mesh.worldToLocal(this.local.copy(this.hits.ray.origin));
+    // Use one reach limit at the middle of the rack. Comparing each
+    // key's depth independently used to send K and 9 to different UIs.
+    if(eye.z<=.04||Math.hypot(eye.x,eye.y-.635,eye.z-.029)>2.045)return;
+    this.hits.far=2.49;
     const hit=this.hits.intersectObject(this.mesh,false)[0];
     const face=hit?.faceIndex;
     if(face==null)return;
@@ -89,7 +92,6 @@ export class Panel {
     if(i>=0)return this.caps[i].key;
     // Only the face of a readable strip takes a selection. Farther away,
     // a tap still opens the accessible, large-print version of the rack.
-    if(hit.distance>1.78)return;
     const card=this.sleeves.findIndex(s=>face>=s.face+16&&face<s.face+18);
     if(card>=0)return String(card+1);
   }
