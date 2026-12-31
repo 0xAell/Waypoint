@@ -1,5 +1,7 @@
 import { Landscape } from '../../../core/scenery';
 import { handcart, mailbags } from '../../../air/handcart';
+import { kilim } from './kilim';
+import { panorama } from './panorama';
 import { signs } from './lettering';
 import { warmth } from './warmth';
 import type { World, Pin } from '../world';
@@ -22,7 +24,7 @@ export function clearForOffice(pin: Pin) {
 
 export function* station(w: World, office: NightOffice) {
   office.items = new Fixtures(office);
-  const wood = timber(w);
+  const wood = timber(w, office.items);
   w.piece('Post · approach', [postPin()], decking, { far: 111, pigment: wood });
   yield;
   shutters(w, office, wood);
@@ -33,6 +35,8 @@ export function* station(w: World, office: NightOffice) {
   w.piece('Post · almanac', [postPin()], daybook, { far: 36, pigment: wood });
   calendar(w, office.items);
   yield;
+  panorama(w, wood);
+  kilim(w);
   parcels(w, office.items, wood);
   warmth(w, office.items, wood);
   yield;

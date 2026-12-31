@@ -38,6 +38,7 @@ export const lodgeLevel = (x: number, z: number) => {
     d = kerb - x;
   return wood(u, d) ? planks(u, d) : snowAt(u, d);
 };
+export const weave = { x: 0.093, z: -3.049, width: 6.28, length: 3.14 };
 export const sentries = [entry - 2.12, entry + 2.12] as const;
 export const archway = 5.18;
 export const yard = { left: -0.26, right: 14.86, end: 30.94 };
@@ -88,8 +89,7 @@ export class NightOffice implements Outing {
       });
     };
     // Picketed garden, with a clear apron continuing onto the pavement.
-    for (const u of [yard.left, yard.right])
-      block(u - 0.1, u + 0.1, 3.46, yard.end);
+    for (const u of [yard.left, yard.right]) block(u - 0.1, u + 0.1, 3.46, yard.end);
     block(yard.left, yard.right, yard.end - 0.1, yard.end + 0.1);
     const left = desk - span,
       right = desk + span;
@@ -113,10 +113,7 @@ export class NightOffice implements Outing {
   contains(p: Point) {
     const { u, d } = coords(p);
     return (
-      d >= 3 &&
-      d <= yard.end + 0.14 &&
-      u >= yard.left - 0.13 &&
-      u <= yard.right + 0.13
+      d >= 3 && d <= yard.end + 0.14 && u >= yard.left - 0.13 && u <= yard.right + 0.13
     );
   }
   near(x: number, z: number, range: number) {
@@ -138,6 +135,11 @@ export class NightOffice implements Outing {
   }
   floor(p: Point) {
     const { u, d } = coords(p);
+    if (
+      Math.abs(u - desk - weave.x) < weave.width / 2 &&
+      Math.abs(front - d - weave.z) < weave.length / 2
+    )
+      return 'cloth';
     return wood(u, d) ? 'wood' : undefined;
   }
   step(p: Point, dt: number) {
@@ -148,8 +150,7 @@ export class NightOffice implements Outing {
     if (range < 1.92 && along < 1.04) {
       if (!this.travel) this.side = d < front ? 1 : -1;
       this.hold = 0.55;
-    } else if (range > 1.31 || along > 1.24)
-      this.hold = Math.max(0, this.hold - dt);
+    } else if (range > 1.31 || along > 1.24) this.hold = Math.max(0, this.hold - dt);
     const travel = clamp(this.travel + (this.hold ? 2.38 : -1.24) * dt, 0, 1);
     if (travel === this.travel) return;
     const before = this.travel;

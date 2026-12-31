@@ -62,6 +62,10 @@ await winter(async (page, go) => {
     'A solid rear wall keeps the visitor inside',
   );
   assert.equal(back.place, 'Night Office');
+  assert.ok(
+    back.heard.filter(s => s === 'cloth').length >= 3,
+    'The boards give way to wool before the writing desk',
+  );
   await page.keyboard.press('b');
   await page.evaluate(() => {
     const w = waypoint.city.duty.foot.walk;
@@ -71,12 +75,7 @@ await winter(async (page, go) => {
   const out = await status();
   console.log(
     JSON.stringify({
-      path: [start, trail, inside, back, out].map(f => [
-        f.x,
-        f.z,
-        f.y,
-        f.place,
-      ]),
+      path: [start, trail, inside, back, out].map(f => [f.x, f.z, f.y, f.place]),
       sounds: out.heard.join(' '),
     }),
   );
