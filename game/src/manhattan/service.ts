@@ -122,9 +122,12 @@ export class Manhattan {
             pose.strolling=walk==='guided'
           }
        }else if(!rear.ready){
-          // A quick second tap can arrive before the seat swivel settles.
+          // Follow the same row and path as a walk from the front seat.
+          // The welcome camera must never carry us over the passengers.
           if(!d.relief.operating||!d.foot.sitting)return
-          rear.requestWalk(this.street.camera)
+          this.standInAisle()
+          this.input.handOff()
+          this.night.returnWalk?.begin('rear')
           return
        }
        this.input.throughAisle(()=>{
@@ -274,10 +277,11 @@ export class Manhattan {
             const d=this.duty, cabin=this.night.saloon
             if(!d||!cabin)return
             if(hit==='board'||hit==='approach')return this.act('board-step')
-            if(hit==='wheel')return this.night.walkBack()
+            if(hit==='wheel')return this.act('walk-cab')
             if(typeof hit==='number'){
               const place=d.model.seats[hit]
               if(!place||place.taken||place.visitor)return
+              this.standInAisle()
               if(cabin.seat(place.x<0?-1:1,place))this.windowRide()
               return
             }
@@ -1062,11 +1066,10 @@ export class Manhattan {
     if(!behind&&human.throttle>.3&&this.night.active&&this.night.returnWalk?.continuePastCabinet())this.input.handOff()
     if(foyer?.showing&&this.night.active&&!behind&&!this.finder&&!this.hasSheet()&&
        !this.night.stereo?.open&&!this.night.rail?.expanded){
-       if(foyer.ready&&(human.throttle>.3||foyer.walkWhenReady))return this.onBoard('arcade')
-       // Looking or sidestepping takes over the moving eye. Only a
-       // deliberate walk toward the arcade should continue the swivel.
-       if((human.reverse??0)>.3||human.steer||this.input.lookX||this.input.lookY)this.standInAisle()
-       else if(!foyer.ready&&human.throttle>.3&&d.foot.sitting)foyer.requestWalk(this.street!.camera)
+       if(foyer.ready&&human.throttle>.3)return this.onBoard('arcade')
+       // W always moves in the direction we're looking, even if the
+       // invitation has just started settling towards the window.
+       if(human.throttle>.3||(human.reverse??0)>.3||human.steer||this.input.lookX||this.input.lookY)this.standInAisle()
     }
     this.night.before(dt)
     const shoulder=!this.street!.console.busy&&this.view===0&&!this.check?this.input.shoulder:0
@@ -1093,8 +1096,7 @@ export class Manhattan {
     this.street!.console.rack.follow(d,this.settings.reduced)
     d.step(dt,human,this.steering,this.training,this.small,this.settings.reduced,!!this.check)
     const beforeRear=d.foot.z
-    // Don't leave the seat underneath a pending camera turn.
-    if(!foyer?.walkWhenReady||!d.foot.sitting)d.foot.step(dt,this.input,this.settings.reduced,this.small,behind)
+    d.foot.step(dt,this.input,this.settings.reduced,this.small,behind)
     this.night.after(dt,this.settings.reduced,this.minimal||!!this.finder)
     // Crossing the aisle on foot needs no second confirmation. Use the
     // forward crossing, so a return to a stationary coach cannot bounce.

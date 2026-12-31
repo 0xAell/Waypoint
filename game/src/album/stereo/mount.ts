@@ -59,14 +59,8 @@ export class RearAisle {
   private frame: AlbumFrame | null = null;
   private still = true;
   private age = -1;
-  private held = false;
-  walkWhenReady=false;
   private back=0;
-  private direction=0;
   private bias=0;
-  private readonly from=new T.Vector3();
-  private readonly fromRotation=new T.Quaternion();
-  private fromFov=65;
   get showing() {
     return this.age >= 0;
   }
@@ -84,41 +78,21 @@ export class RearAisle {
     parent.add(this.opening,this.readingLamp);
     this.update(null, true);
   }
-  reveal(hold = false, cam?:T.PerspectiveCamera) {
-    this.age = 0;
+  reveal() {
+    this.age=0;
     this.distance=0;
-    this.held = hold;
-    this.back = hold && cam && !this.still ? 0 : 1;
-    this.direction=1;
-    this.autoReturn=!hold;
+    this.back=1;
+    this.autoReturn=true;
     this.bias=0;
-    if(cam && !this.back) {
-      const body=this.parent.parent!;
-      this.from.copy(cam.position).applyMatrix4(this.matrix.copy(body.matrixWorld).invert());
-      this.fromRotation.copy(body.getWorldQuaternion(cabin)).invert().multiply(cam.quaternion);
-      this.fromFov=cam.fov;
-      // An exterior film shot has no walkable path to the back row.
-      if(Math.abs(this.from.x)>1.2||Math.abs(this.from.z)>5||this.from.y>2.65)this.back=1;
-    }
   }
-  requestWalk(cam:T.PerspectiveCamera) {
-    // A tap as the camera settles toward the window should turn back
-    // from that exact angle. A turn already in progress can continue.
-    if(!this.showing||this.direction<0)this.reveal(true,cam);
-    this.walkWhenReady=true;
-  }
-  resumeTour() { this.held=false;this.autoReturn=true; }
+  resumeTour() { this.autoReturn=true; }
   dismiss(ease=false) {
-    this.walkWhenReady=false;
     if(ease && this.showing && !this.still){
-      this.held=false;
       this.age=3.9+(1-this.back)*(rollIn-3.9);
-      this.direction=-1;
       this.autoReturn=false;
       return;
     }
     this.age=-1;
-    this.held=false;
     this.back=0;
   }
   get ready(){return this.showing&&this.back>.97}
@@ -126,18 +100,10 @@ export class RearAisle {
     this.hall?.setTime(clock);
     if(!aboard){this.dismiss();return}
     if(!this.showing||freeze)return;
-    if(this.direction>0 && this.back<1) {
-      this.back=Math.min(1,this.back+dt/1.45);
-      return;
-    }
-    if(this.held)this.age=Math.min(3.65,this.age+dt);
-    else this.age+=dt*(this.direction<0&&!this.autoReturn?1.65:1);
-    if(this.direction>0)this.distance=smooth(0,3.65,this.age);
+    this.age+=dt*(this.autoReturn?1:1.36);
+    if(this.age<=3.9)this.distance=smooth(0,3.65,this.age);
     if(this.age>=rollIn)this.dismiss();
-    else if(this.age>3.9&&!this.still) {
-      this.direction=-1;
-      this.back=(rollIn-this.age)/(rollIn-3.9);
-    }
+    else if(this.age>3.9&&!this.still)this.back=(rollIn-this.age)/(rollIn-3.9);
   }
   pose(cam:T.PerspectiveCamera) {
     if(!this.showing)return;
@@ -146,13 +112,9 @@ export class RearAisle {
     const t=1-this.back, homeward=smooth(0,1,t);
     const body=this.parent.parent!;
     body.getWorldQuaternion(cabin);
-    let far=cam.fov;
-    if(this.direction>0&&this.back<1) {
-      home.copy(this.from);gaze.copy(this.fromRotation);far=this.fromFov;
-    } else {
-      home.copy(cam.position).applyMatrix4(this.matrix.copy(body.matrixWorld).invert());
-      gaze.copy(cabin).invert().multiply(cam.quaternion);
-    }
+    const far=cam.fov;
+    home.copy(cam.position).applyMatrix4(this.matrix.copy(body.matrixWorld).invert());
+    gaze.copy(cabin).invert().multiply(cam.quaternion);
     const pitch=-.058;
     const bearing=Math.PI+.096+.091*narrow;
     angles.setFromQuaternion(gaze,'YXZ');
@@ -167,7 +129,10 @@ export class RearAisle {
       T.MathUtils.lerp(edge-2.04+approach*.41-.13*narrow,home.z,smooth(0,.63,t))-.155*arc,
     );
     cam.position.copy(this.local).applyMatrix4(body.matrixWorld);
-    angles.set(T.MathUtils.lerp(pitch,angles.x,homeward),bearing+this.bias*homeward,angles.z*homeward);
+    // Cross at window height, past the stop switch. Look up at the
+    // television only once it actually enters the line of sight.
+    const lift=smooth(.421,1,t), turn=smooth(0,1-.081*narrow,t);
+    angles.set(T.MathUtils.lerp(pitch,angles.x,lift)-.123*arc,bearing+this.bias*turn,angles.z*homeward);
     cam.quaternion.copy(cabin).multiply(gaze.setFromEuler(angles));
     cam.fov=T.MathUtils.lerp(63+narrow*29,far,homeward);
     cam.updateProjectionMatrix();

@@ -45,8 +45,15 @@ await shift(async page => {
     assert(limits.step < .115, 'Camera changed places on first input');
     assert(limits.turn < .105, 'Camera jumped to the reserved seat angle');
     assert(limits.lens < 3.35, 'Window zoom snapped');
-    assert.equal(limits.tour, false);
+    assert.equal(limits.tour, false, 'Avoid pulling the camera back through the aisle');
     assert.equal(limits.state, result);
+    if (key === 'y') {
+      const reached = await page.evaluate(() => {
+        waypoint.run(6, () => !!waypoint.journey.arcade);
+        return !!waypoint.journey.arcade;
+      });
+      assert(reached, 'Y finishes walking the actual aisle');
+    }
     if (key === 'u') assert(Math.abs(limits.first - 2.23 / 30) < .012, 'Keep the first look input');
   };
   for (const [i, scene] of [
@@ -56,6 +63,8 @@ await shift(async page => {
     ['u', 4.86, 'walking'],
     ['a', 6.32, 'walking'],
     ['e', 5.63, 'walking'],
+    ['w', 6.19, 'walking'],
+    ['y', 6.58, 'rear'],
   ].entries()) {
     if (i) {
       await page.reload({ waitUntil: 'domcontentloaded' });
