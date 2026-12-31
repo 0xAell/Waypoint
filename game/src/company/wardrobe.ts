@@ -1,8 +1,9 @@
+import {Color} from 'three'
 import {Figure,type Arm} from '../passengers/figure'
 import {smooth} from '../core/math'
 import {face} from '../passengers/portrait'
 import {joint,sides,tau,type Sculpt,type Side} from '../passengers/sculpt'
-import {band,boots,coat,glint,gold,ink,lapels,parchment,scarf,sleeve,type Coat} from '../passengers/tailor'
+import {band,boots,coat,glint,gold,ink,lapels,parchment,sleeve,type Coat} from '../passengers/tailor'
 import {fare} from './pass'
 import type {Identity} from './casting'
 import {hair} from './hair'
@@ -174,7 +175,43 @@ function worker(b:Sculpt,m:Coat,s:Style){
   collar(b,m,s.trim,s.wool)
   for(let j=0;j<4;j++)m.stud(.061,.056+j*.105,.009,'#c9b18e')
 }
-function coatFront(b:Sculpt,m:Coat,s:Style){
+// Separate folds of the same knitted scarf. Leave room under a turned
+// jaw for speech. The top layer gives a little as the chin settles on it.
+function muffler(b:Sculpt,f:Figure,s:Style){
+  const fold=f.extras.muffler=joint(f.torso)
+  const direction=sin(3*s.seed)>0?1:-1
+  const contrast=new Color(s.cloth).lerp(new Color(s.trim),.223)
+  const body=new Color(s.trim),line=contrast.clone().lerp(new Color(parchment),.416)
+  const thread=new Color()
+  const round=[
+    [.071,-.042,.64],[.121,-.046,.65],[.147,-.042,.76],[.16,-.036,.87],
+    [.166,-.027,.91],[.17,-.015,.95],[.169,.001,1],[.166,.012,.88],
+    [.163,.024,.95],[.156,.034,1],[.14,.043,.94],[.104,.048,.84],
+    [.076,.046,.64],[.062,.039,.48],[.061,.008,.43],
+  ]
+  for(const d of sides){
+    const upper=d>0
+    const build=()=>b.surface(.018,.94,()=>b.grid(s.trim,64,round.length-1,(u,v,i,j)=>{
+      const [r,h,k]=round[j],a=u*tau,side=sin(a),front=cos(a)
+      const roll=.0029*cos(2.1*tau*v+.97*side)+.0024*cos(5*a+v*1.96)
+      const radius=r+roll+(upper?-.008:.003)*smooth(.07,.14,r)
+      const sweep=(upper?.009:.024)*side*d*direction+.004*sin(3*a+v*2.13)
+      const fall=(upper?.027:.037)*front+.003*cos(2*a) - (upper?.009*smooth(.152,.074,r):0)
+      const y=(upper?.575:.517)+h+sweep-fall
+      const clean=upper?body:contrast
+      const pin=i%16===0||i%16===3
+      thread.copy(clean)
+      if(j===(upper?4:8))thread.lerp(line,.581)
+      else if(pin)thread.lerp(upper?contrast:body,.39)
+      const dye=k*(.919+.038*cos(32*a+v*.7)+.044*sin(4*a+v*8))
+      return [side*radius,y,-.009-front*radius*1.092,dye,thread]
+    },true))
+    if(upper)b.flex(fold,.441,.572,build)
+    else build()
+  }
+}
+
+function coatFront(b:Sculpt,f:Figure,m:Coat,s:Style){
   const {outfit,wool,trim,cloth}=s
   if(outfit==='vera')return tailorJacket(b,m,s)
   if(outfit==='leon')return porter(b,m,s)
@@ -191,7 +228,7 @@ function coatFront(b:Sculpt,m:Coat,s:Style){
       for(const d of sides)for(let j=0;j<3;j++)m.stud(d*.064,.084+j*.104,.012,'#bfa879')
     }else m.panel(cloth,[[.236,0,0],[.266,-.026,.026],[.474,-.016,.016],[.511,-.032,.032]],.021)
   }else if(outfit==='parka'){
-    scarf(b,cloth,trim,.162)
+    muffler(b,f,s)
     m.seam(ink,[[0,.014],[0,.151],[0,.294],[0,.449]],.006,.009)
     for(let j=0;j<3;j++){
       const y=.229+j*.091
@@ -255,7 +292,7 @@ export function tailor(part:Identity,winter=false,s=style(part)){
         const padding=f.extras.padding=joint(f.torso)
         b.accent(padding,(x,y)=>smooth(.12,.198,Math.abs(x))*smooth(.166,.369,y),()=>{
           const m=coat(b,s.wool,null,width,width-(s.breadth>.96?.012:.024),depth,s.outfit==='vera'?.147:.092)
-          coatFront(b,m,s)
+          coatFront(b,f,m,s)
           if(winter)neckwear(b,m,s)
         })
       })

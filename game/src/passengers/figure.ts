@@ -682,6 +682,14 @@ export class Figure {
     for (const arm of this.sleeves) this.poseArm(arm, s, swing, breath, beat, t);
 
     const e = this.extras;
+    if(e.muffler){
+      const pressure = smooth(.062,.413,-this.head.rotation.x);
+      // Turn the top fold around the base of the neck. It gives
+      // at the chin without sinking into the coat at the shoulders.
+      const dip = -.146 * pressure;
+      e.muffler.rotation.set(dip, 0, -.022 * pressure * sin(this.head.rotation.y));
+      e.muffler.position.set(0, .579 * (1 - cos(dip)), -.579 * sin(dip));
+    }
     const hemWidth = e.padding ? lerp(1, e.padding.scale.x, .64) : 1;
     for (let i=0; i<this.hems.length; i++) {
       const {front,back} = this.hems[i];

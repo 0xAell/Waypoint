@@ -40,12 +40,24 @@ export function seams(b:Sculpt,a:Arm,s:Style,cane:boolean){
   },[s.breadth,s.breadth,s.breadth]))
 }
 
-// A second layer under Vera's silk and the broad scarf on a parka.
+// A second layer under Vera's silk and the trailing end of a parka scarf.
 // For the others a ribbed fold lies over the lapels but above the
 // breast pocket. Keep the front low enough for the chin to turn.
 export function neckwear(b:Sculpt,m:Coat,s:Style){
   const {outfit}=s
-  const lined=outfit==='vera'||outfit==='parka'
+  if(outfit==='parka'){
+    // One end of the scarf slips out from the lower fold. A second
+    // collar in the same place would cut through it on a head turn.
+    const d=sin(s.seed*3)>0?1:-1
+    m.panel(s.cloth,[[.303,d*.044,d*.119],[.355,d*.053,d*.127],[.434,d*.048,d*.123],[.482,d*.036,d*.108]],.014)
+    for(const y of [.317,.328,.352])m.seam(s.trim,[[d*.05,y],[d*.091,y+.001],[d*.122,y]],y>.34?.004:.002,.023)
+    for(let k=0;k<9;k++){
+      const x=(.047+k*.0084)*d
+      m.seam(k%4?s.cloth:s.trim,[[x,.31],[x,.292],[x+.004*d,.284+.003*sin(k*3.51)]],.003,.016)
+    }
+    return
+  }
+  const lined=outfit==='vera'
   const bib=outfit==='inez'||outfit==='cardigan'
   const rib=outfit==='frank'||outfit==='quilt'
   const wide=outfit==='kit'||outfit==='varsity'
@@ -56,7 +68,7 @@ export function neckwear(b:Sculpt,m:Coat,s:Style){
     outfit==='inez'?['#fae1b5','#a63531']:
     outfit==='frank'?['#983f32','#702b25']:
     outfit==='vera'?['#822b46','#e09662']:
-    outfit==='parka'?[s.wool,'#f4c791']:[s.cloth,s.trim]
+    [s.cloth,s.trim]
   const width=(lined||bib?.163:rib?.132:wide?.158:.148)+.039*(s.breadth-.872)
   const height=lined?.078:rib?.141:wide?.136:.116
   const sideDrop=check?.011:bib?.007:rib?0:wide?.028:.014
