@@ -311,9 +311,16 @@ export class RideButtons {
     if(walk.active){
       const stop=walk.pointAt(this.ray.ray);
       if(stop)return stop;
-      // Do not board through the offside, the roof or a shop window.
-      if(walk.inside||walk.seated||ray.origin.x<1.15||walk.distance>12)return;
-      if(box(1.226,1.42,-4.38,.12,1.08,.58,12))return walk.canBoard?'board':'approach';
+      // Up close, only the real opening can be used. At a distance
+      // take the walk back by tapping a visible part of the coach.
+      if(walk.inside||walk.returning||foot.crossingStep||walk.distance>42)return;
+      const onStep=ray.origin.x>=1.15&&box(1.226,1.42,-4.38,.12,1.08,.58,39);
+      if(!onStep){
+        if(walk.distance<2.47||!box(0,1.52,0,1.235,1.19,5.522,39))return;
+        if(ray.origin.distanceTo(this.point)<1.72||Math.abs(this.point.y-2.71)<.0001)return;
+      }
+      const reach=this.point.distanceTo(ray.origin);
+      if(walk.seesCoach(this.ray.ray,reach))return onStep&&walk.canBoard?'board':'approach';
       return;
     }
     if(foot.crossingStep)return;

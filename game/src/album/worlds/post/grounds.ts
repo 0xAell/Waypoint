@@ -25,8 +25,7 @@ export const rail = 1.53,
   slope = 12.68,
   bay = 5.93;
 export const sill = elevation(lot.z - entry) + 0.435;
-export const snowAt = (u: number, d: number) =>
-  elevation(lot.z - u) + (d <= 6.3 ? 0.17 : 0.095);
+export const snowAt = (u: number, d: number) => elevation(lot.z - u) + (d <= 6.3 ? 0.17 : 0.095);
 export const planks = (u: number, d: number) =>
   lerp(snowAt(u, slope), sill, clamp((d - slope) / (apron - slope), 0, 1));
 const wood = (u: number, d: number) =>
@@ -62,6 +61,7 @@ function leaf(side: number, turn: number): Box {
 }
 export class NightOffice implements Outing {
   items?: import('./items').Fixtures;
+  obscures?: (ray: import('three').Ray, reach: number) => boolean;
   pick(ray: import('three').Ray) {
     return this.items?.pick(ray);
   }
@@ -105,16 +105,13 @@ export class NightOffice implements Outing {
       block(Math.min(u, r), Math.max(u, r), apron - 0.093, apron + 0.093);
       block(r - 0.088, r + 0.088, slope, apron);
     }
-    for (const x of sentries)
-      block(x - 0.126, x + 0.126, archway - 0.126, archway + 0.126);
+    for (const x of sentries) block(x - 0.126, x + 0.126, archway - 0.126, archway + 0.126);
     block(desk - bay, left, front - 0.1, front + 0.1);
     block(right, desk + bay, front - 0.1, front + 0.1);
   }
   contains(p: Point) {
     const { u, d } = coords(p);
-    return (
-      d >= 3 && d <= yard.end + 0.14 && u >= yard.left - 0.13 && u <= yard.right + 0.13
-    );
+    return d >= 3 && d <= yard.end + 0.14 && u >= yard.left - 0.13 && u <= yard.right + 0.13;
   }
   near(x: number, z: number, range: number) {
     if (
@@ -155,8 +152,7 @@ export class NightOffice implements Outing {
     if (travel === this.travel) return;
     const before = this.travel;
     this.travel = travel;
-    for (let i = 0; i < 2; i++)
-      Object.assign(this.leaves[i], leaf(i * 2 - 1, this.angle));
+    for (let i = 0; i < 2; i++) Object.assign(this.leaves[i], leaf(i * 2 - 1, this.angle));
     if (before === 0) return 'door';
     if (travel === 0) return 'use';
   }

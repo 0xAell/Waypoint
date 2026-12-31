@@ -14,6 +14,7 @@ export interface Keepsake {
 }
 export interface Outing {
   pick?(ray:Ray):Keepsake|undefined;
+  obscures?(ray:Ray,reach:number):boolean;
   readonly stop?: Point;
   contains(point:Point): boolean;
   near(x:number,z:number,range:number): Box[];

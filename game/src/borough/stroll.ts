@@ -14,6 +14,7 @@ import {bank,gates} from '../park/chart'
 import {bounds,buildings,streetLevel} from './streets'
 import {collapse,door,Journal,type Directory} from './journal'
 import {Room,type Fixture} from './rooms'
+import {screened,silhouette,streetHeight} from './hail'
 import {Homebound} from './homebound'
 import {distance,Trail} from './trail'
 import {detour} from './detour'
@@ -750,6 +751,28 @@ export class Stroll {
     this.sight.origin.set(this.x,this.y+1.636,this.z)
     this.sight.direction.set(-Math.sin(this.yaw)*c,Math.sin(this.tilt),-Math.cos(this.yaw)*c)
     return room.pick(this.sight)
+  }
+  seesCoach(ray:T.Ray,reach:number){
+    if(!this.active||this.auto||this.inside||reach>39)return false
+    if(this.outing?.obscures?.(ray,reach))return false
+    const span=reach*.5
+    const x=ray.origin.x+ray.direction.x*span,z=ray.origin.z+ray.direction.z*span
+    if(!this.suspended){
+      for(const b of this.duty.district.col.near(x,z,span+.4)){
+        if(screened(ray,reach,b,streetHeight(b)))return false
+      }
+      for(const b of this.shelters.near(x,z,span+.4)){
+        if(screened(ray,reach,b,b.hx>.2?1.03:2.72))return false
+      }
+      for(const b of this.outdoor(x,z,span+.4)){
+        if(screened(ray,reach,b,'h' in b&&typeof b.h==='number'?b.h+.18:1.92))return false
+      }
+    }
+    for(const car of this.cars?.()??[]){
+      if(screened(ray,reach,vehicle(car),(car.hz??2.24)>3?3.12:1.59))return false
+    }
+    for(const other of this.passers())if(silhouette(ray,reach,other))return false
+    return true
   }
   pointAt(ray:T.Ray){
     if(this.active&&!this.auto)return this.outing?.pick?.(ray)

@@ -417,7 +417,7 @@ export class Foot {
       this.returnToStep = false;
       if (key === 'board-step') {
         if (w.canBoard) this.board(input);
-        else if (!w.inside && !w.seated) {
+        else if (!w.inside && !w.returning) {
           this.returnToStep = true;
           w.home();
         }
@@ -516,8 +516,10 @@ export class Foot {
       }
       if (this.returnToStep) {
         if (Math.hypot(f, right) > .08) this.returnToStep = false;
-        else if (this.walk.canBoard) this.board(input);
-        else if (!this.walk.returning) this.returnToStep = false;
+        else if (!w.returning) {
+          this.returnToStep = false;
+          if (w.canBoard) this.board(input);
+        }
       }
       return;
     }

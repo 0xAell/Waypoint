@@ -1,3 +1,5 @@
+import * as T from 'three';
+import { Occluders } from '../../../core/occluders';
 import { Landscape } from '../../../core/scenery';
 import { handcart, mailbags } from '../../../air/handcart';
 import { kilim } from './kilim';
@@ -31,6 +33,15 @@ export function* station(w: World, office: NightOffice) {
   yield;
   gableRoof(w, wood);
   yardLights(w);
+  // A pole in front of the coach is not an invitation to board. Use
+  // the actual slats and uprights so the view between them stays open.
+  const sight = new Occluders(
+    w.site.root.children.filter(
+      (o): o is T.Mesh => o.name.startsWith('Post · ') && o instanceof T.Mesh,
+    ),
+  );
+  office.obscures = (ray, reach) =>
+    office.contains(ray.origin) && (Boolean(office.place(ray.origin)) || sight.blocks(ray, reach));
   signs(w, wood);
   w.piece('Post · almanac', [postPin()], daybook, { far: 36, pigment: wood });
   calendar(w, office.items);
