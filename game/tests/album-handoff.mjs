@@ -50,7 +50,13 @@ await studio(1352, 760, async (page) => {
     return value;
   };
   const states = {};
-  states.cab = await run('cab');
+  // The dashboard and TV are the only lyric surfaces on first play.
+  // Select the optional Auto mode through the same control as a rider.
+  const initial = await run('dashboard');
+  assert.ok(initial.cue && !initial.text);
+  const always = await run('always', 'lines');
+  assert.equal(always.text, true);
+  states.cab = await run('cab', 'lines');
   states.walk = await run('walk', 'switch', 0.5);
   states.ready = await run('ready', null, 6);
   states.window = await run('window', 'window', 3);
