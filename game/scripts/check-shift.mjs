@@ -42,7 +42,7 @@ const groups = {
     company-cup company-curb company-dispatch company-events company-eyes company-face
     company-fares company-footwell company-groom company-guests company-hands company-landscape company-lids company-limbs
     company-models company-moments company-motion company-neighbors company-pace company-page
-    company-platform company-props company-scarves company-script company-sketch company-space company-step
+    company-platform company-props company-scarves company-sight company-script company-sketch company-space company-step
     company-stop company-talk company-voice control-pose crosstown cylinders demand
     directory east-drive elsewhere forecast guide-steps hand-contact headways
     interline itinerary joints leaf-wake lining narrows

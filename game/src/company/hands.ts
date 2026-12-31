@@ -168,7 +168,9 @@ export class Hands {
   interrupt(f:Figure){
     this.from=f.sleeves.map(remember)
     const height=max(this.from[0].position[1],this.from[1].position[1])
-    this.release=.277+.139*smooth(.416,.651,height)
+    // A hand held high at the temple travels farther on the way back.
+    const raised=this.gesture==='salute'||this.gesture==='brow'&&!!f.extras.rims
+    this.release=.277+(raised?.305:.139)*smooth(.416,.651,height)
     this.dropEar=undefined
     if(this.ear>.01){
       // If interrupted halfway up, the hand is already clear of the
@@ -576,7 +578,7 @@ export class Hands {
       pole=.034
     }else if(f.extras.rims){
       const frame=f.extras.rims
-      mark.set(d*.136,.041,-.213).applyQuaternion(frame.quaternion).add(frame.position)
+      mark.set(d*.146,.045,-.204).applyQuaternion(frame.quaternion).add(frame.position)
       hand=[3.439,d*.287,d*.611]
       bend=.983
       pole=-.061
@@ -598,6 +600,7 @@ export class Hands {
       wrist.copy(mark).sub(tip.applyQuaternion(rotation))
       return move(arm,w,[wrist.x,wrist.y,wrist.z],[-.069,-.515,-1],hand,earPath)
     }
+    let forward=.161
     const length=tip.length()
     axis.copy(tip).applyQuaternion(rotation).normalize()
     // The fingertip stays put as the face turns away. Roll the wrist
@@ -606,10 +609,26 @@ export class Hands {
     const r=Math.sqrt(max(.0001,1-z*z))
     const x=max(d*axis.x*r/max(.001,Math.hypot(axis.x,axis.y)),Math.min(.2,(d*mark.x-.163)/length))
     touch.set(d*x,Math.sqrt(max(.00001,r*r-x*x)),z).normalize()
+    // Give a salute room on the aisle side. Rolling every wrist forward
+    // across a turned face hides the near eye. Let the fingertips stay
+    // by the temple while the elbow opens away from the nose.
+    if((gesture==='salute'||gesture==='brow'&&f.extras.rims)&&d!==f.seatSide){
+      const clear=1-(f.seatPose?.company(d)??0)
+      const open=clear*smooth(.054,.132,d*mark.x)
+      if(open>0){
+        // Leave 25.3 cm from centre to wrist on an unshared bench,
+        // with the line from wrist to fingertip tipped forward by 21°.
+        const span=Math.min(.714,(.253-d*mark.x)/length)
+        const extent=Math.sqrt(1-span*span)
+        touch.lerp(out.set(-d*span,extent*Math.cos(.369),extent*Math.sin(.369)),open).normalize()
+        pole=lerp(pole,.238,open)
+        forward=lerp(forward,.763,open)
+      }
+    }
     rotation.premultiply(align.setFromUnitVectors(axis,touch))
     wrist.copy(mark).addScaledVector(touch,-length)
     angle.setFromQuaternion(rotation,'ZYX')
-    move(arm,w,[wrist.x,wrist.y,wrist.z],[d*pole,-1,-.161],[angle.x,angle.y,angle.z])
+    move(arm,w,[wrist.x,wrist.y,wrist.z],[d*pole,-1,-forward],[angle.x,angle.y,angle.z])
   }
 
   // Return the hand still available for a conversational gesture.

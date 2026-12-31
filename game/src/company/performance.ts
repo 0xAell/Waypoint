@@ -154,6 +154,7 @@ export class Performance extends Reading {
     const handover=e==='handover'||reprise
     // A passer-by gets a brief nod. Let the hand come to rest first,
     // then the eyes return to the paper or the view through the window.
+    const temple=q.gesture==='salute'||q.gesture==='brow'&&!!f.extras.rims
     const hello=e==='greet'
     const span=hello ? this.person.activity==='nap'?2.65:2.1+.19*(seed&3) : 4.27
     const response=e==='idle'?0:beat(age,0,sudden?1.5:reprise?2.45:span,sudden?.098:.21,.72)
@@ -354,6 +355,7 @@ export class Performance extends Reading {
       if(e==='greet'||e==='thanks'||e==='return'){
         smile+=.53*response
         if(hello){
+          if(temple)turn*=1+.206*response
           const nod=beat(age,.386,.973,.214,.308)
           lift-=(.157+.039*(seed&1))*nod
           blink=max(blink,.283*nod)
@@ -514,7 +516,8 @@ export class Performance extends Reading {
     this.hand=q.gesture
     this.movement=age
     const settle=hello?span-.66:sudden?1.62:reprise?1.94:3.28
-    this.extent=damp(this.extent,response*beat(age,.22,settle)*care*k,12,dt)
+    const reach=temple ? beat(age,.143,settle,.323,.476) : beat(age,.22,settle)
+    this.extent=damp(this.extent,response*reach*care*k,temple?17:12,dt)
     this.base=sin(phase*3.2)*.014*k
     attention=max(attention,response,friend?1:talking,glance,watch*.92,ready,overhear,engaged)
     this.hands.step(f,dt,phase,{response:q,line,age:glanceAt,extent:this.extent,attention,check,sip,taste,gather:.827*gather,talk:talking,water:this.water,scene,together:!!friend&&!response,
