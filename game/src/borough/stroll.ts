@@ -406,7 +406,7 @@ export class Stroll {
     }
     return false
   }
-  private resolve(){
+  private resolve(prev?:Point,dt=0){
     // Across an open or damaged storefront the body can touch pavement
     // furniture before its centre reaches the outside of the building.
     const exposed=!this.room||local(this.room.entry,this.here).d<.431
@@ -431,10 +431,16 @@ export class Stroll {
             depth+=this.contact(vehicle(c))
         }
         for(const p of crowd){
+          // Reject the whole inward part of a stride. If another walker
+          // has stepped in since the last pose, ease that existing overlap
+          // out at walking speed, once per tick regardless of solver passes.
           const len=distance(p,this.here)
-          if(len>=.49||len<.001)continue
-          const push=Math.min(.018,.49-len)
-          this.here.x+=(this.x-p.x)*push/len;this.here.z+=(this.z-p.z)*push/len
+          const radius=prev?Math.min(.524,distance(p,prev)+dt*1.12):.49
+          const push=radius-len
+          if(push<=0||len<.001)continue
+          this.here.x+=(this.x-p.x)*push/len
+          this.here.z+=(this.z-p.z)*push/len
+          depth+=push
         }
       }
       for(const r of this.rooms.values()){
@@ -476,7 +482,7 @@ export class Stroll {
       r.open=clamp(r.open+dt*(r.hold?2.61:-1.94),0,1)
     }
     this.here.x+=dx;this.here.z+=dz
-    if(!this.resolve()){
+    if(!this.resolve(prev,dt)){
       this.here.x=prev.x;this.here.z=prev.z
     }
     if(this.room){
