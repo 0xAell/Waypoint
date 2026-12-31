@@ -297,8 +297,8 @@ export class Hands {
     if(e.rims){
       const peer=hand==='rims'||hand==='measure'?gesture:0
       this.lowered=damp(this.lowered,max(h==='brow'?a:0,peer),6,dt)
-      e.rims.rotation.x=-.119*this.lowered
-      e.rims.position.z=-.012*this.lowered
+      e.rims.rotation.x=-.278*this.lowered
+      e.rims.position.z=-.022*this.lowered
     }
     if(!prop)return
     const d=this.holding
@@ -562,7 +562,7 @@ export class Hands {
       hand=[3.745,-.709,-.614]
       bend=.16
     }else if(gesture==='salute'){
-      mark.set(d*.152,.072,-.119)
+      mark.set(d*.158,.084,-.103)
       hand=[3.536,d*.211,d*.686]
     }else if(gesture==='chin'){
       const rub=sin(this.phase*5.76)

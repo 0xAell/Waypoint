@@ -49,8 +49,19 @@ try{
         f.update(dt,j*dt)
         if(j<96||age<.64||age>1.03||j%4)continue
         f.root.updateMatrixWorld(true)
-        eye.set(-sign*.072,-.005,-.177).applyMatrix4(f.head.matrixWorld)
+        const near=f.portrait.eyes.find(e=>e.side===-sign)
+        eye.set(0,0,-.0416).applyMatrix4(near.gaze.matrixWorld)
         gaze.set(ctx.x,ctx.y,ctx.z).sub(eye).normalize()
+        if(f.extras.rims&&age>.83){
+          // Allow a view of both pupils above the upper tortoiseshell rim.
+          for(const {side,gaze:iris} of f.portrait.eyes){
+            const pupil=new Vector3(0,0,-.0416).applyMatrix4(iris.matrixWorld)
+            const line=new Vector3(ctx.x,ctx.y,ctx.z).sub(pupil).normalize()
+            const lens=dot.set(side*.073,.043,-.206).applyMatrix4(f.extras.rims.matrixWorld).sub(pupil)
+            const rise=lens.y-line.y*lens.dot(line)
+            assert(rise<-.008, 'Glasses cover the eye at '+Math.round(rise*1000)+' mm')
+          }
+        }
         for(const i of points){
           const v=mesh.applyBoneTransform(i,dot.fromBufferAttribute(position,i)).applyMatrix4(mesh.matrixWorld).sub(eye)
           const z=v.dot(gaze)
