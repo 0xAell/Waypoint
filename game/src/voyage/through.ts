@@ -46,8 +46,19 @@ export class Voyage extends Passage {
     return this.landscape.substituted ? (this.place === 'alpine' ||
       (this.d.district.winter && (this.place === 'past'||this.place==='future'))) : this.d.district.winter;
   }
+  // Weather seen through the glass is local. A record change never changes
+  // tyre grip, the road schedule or the brake calculation under a moving bus.
+  get falling() {
+    const air=this.performance?.worlds.weather?.air;
+    return air ?? (this.snow ? 'snow' : this.rain ? 'rain' : undefined);
+  }
   get precip() {
-    if (this.performance?.worlds.substituted) return 0;
+    const weather=this.performance?.worlds.weather;
+    if (weather) {
+      const wet=weather.wet??.65;
+      if(weather.air==='snow')return .17+.40*wet;
+      return weather.air === 'rain' ? .51 + .48*wet : 0;
+    }
     if (this.landscape.substituted && this.place==='alpine')return .38
     return this.d.district.forecast.precip * (this.snow?.46:1);
   }

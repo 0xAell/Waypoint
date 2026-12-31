@@ -689,7 +689,9 @@ export class Duty {
    this.voyage.view(dt,small,reduced)
    if(!this.voyage.landscape.substituted&&this.district.pigeons.step(b,this.roadTime,reduced,walker.active?walker:b))this.audio.fx('flap',.92)
    const op=this.operation
-   this.model.windshield.update(this.roadTime,this.voyage.rain||this.voyage.snow,reduced,this.relief.operating?1:op.wiper,this.voyage.precip)
+   const falling=this.voyage.falling
+   this.model.windshield.update(this.roadTime,falling==='rain'||falling==='snow',reduced,
+      this.relief.operating?1:op.wiper,this.voyage.precip,falling==='snow',!!this.voyage.performance)
    this.model.windshield.demister(op.air.film,op.air.demand,this.district.sky.night)
    this.model.handover(this.relief.operating)
    this.model.sync(b,dt,this.district.sky.night,this.gear)

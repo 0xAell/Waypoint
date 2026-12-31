@@ -105,6 +105,9 @@ export class AlbumWorlds {
   get upcomingStop(){return this.world?.outing?.stop}
   get ready(){return !!this.world&&!this.steps}
 
+  // A build can be warm in the background while the city is still visible.
+  // Only weather on the far side of the actual windscreen reaches the sensor.
+  get weather(){return this.substituted?this.world?.setting:undefined}
   get winter(){
     const cover=this.world?.setting.ground[0]
     return cover==='snow'||cover==='ice'

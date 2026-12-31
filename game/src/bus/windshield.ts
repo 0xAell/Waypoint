@@ -78,6 +78,8 @@ const drops = `
   varying vec2 vAt;
   varying float vTail;
   varying float vOpacity;
+  varying float vCrystal;
+  uniform float freeze;
   uniform float seconds;
   uniform float wind;
   uniform float amount;
@@ -105,7 +107,12 @@ const drops = `
 
   void main(){
     float age = fract(drift.x + seconds * drift.y);
-    float travel = smoothstep(.27,1.,age);
+    // A flake holds on the cold edges of the pane. Near the heater vents
+    // it softens sooner and runs down as a bead. Both obey the same blade.
+    float edge = smoothstep(.69,1.,max(abs(anchor.x),abs(anchor.y)*2.));
+    float thaw = .15+.18*drift.w+.23*edge;
+    vCrystal = freeze*(1.-smoothstep(thaw*.44,thaw,age));
+    float travel = smoothstep(max(.27,thaw*freeze),1.,age);
     travel *= travel;
     vec2 p = anchor.xy;
     bool sideWindow = rebate.w == 0.;
@@ -116,6 +123,7 @@ const drops = `
     float left = sideWindow ? 1. : remaining(p);
     float size = mix(.52,1.,min(fresh,left));
     vec2 radius = anchor.zw * size;
+    radius = mix(radius, vec2(radius.x*(1.07+.72*drift.x)),vCrystal);
     float tail = min(drift.z * travel * .79, max(0.,rebate.y + rebate.z - .01 - p.y));
     // Clip to the rounded rebates and the centre mullion.
     vec2 corner = max(vec2(0.),abs(p)-rebate.xy);
@@ -135,6 +143,7 @@ const water = `
   varying vec2 vAt;
   varying float vTail;
   varying float vOpacity;
+  varying float vCrystal;
   void main() {
     vec2 p = vAt;
     p.x *= 1. + .18 * clamp(p.y,-1.,1.);
@@ -148,6 +157,9 @@ const water = `
     float glint = 1. - smoothstep(.08,.32 + w*.31,length(p-vec2(-.26,.35)));
     vec3 light = mix(vec3(.013,.027,.047),vec3(.713,.845,1.),min(1.,.83*lower+glint+.21*rim));
     float a = coverage * (.142 + .125*rim + .306*lower + .568*glint);
+    float core = vCrystal*(1.-smoothstep(.44,1.+.31*w,d));
+    light = mix(light,vec3(.63,.766,.91),core);
+    a = mix(a,.89,core);
     light = mix(light,vec3(.367,.465,.538),tail);
     gl_FragColor = vec4(light,vOpacity * (a + tail * .128));
   }
@@ -190,7 +202,7 @@ function beads(side = false) {
   quad.dispose();
   const film = new T.Mesh(g, new T.ShaderMaterial({
     uniforms: {
-      seconds: { value: 0 }, amount: { value: .6 }, wind: { value: 0 },
+      seconds: { value: 0 }, amount: { value: .6 }, wind: { value: 0 }, freeze: { value: 0 },
       spindle: { value: new T.Vector3(stud.x, stud.y - height, blade.offset) },
       rebate: { value: rebate },
       sweep: { value: new T.Vector4(blade.heel, blade.tip, park, reach) },
@@ -233,6 +245,8 @@ export class Windshield {
   private stroke = 1.52;
   private dwell = .775;
   private wind = 0;
+  private film = 0;
+  private crystals = 0;
   speed = 0;
   reduced = false;
 
@@ -256,7 +270,7 @@ export class Windshield {
     return this.reduced ? (loose ? park : park+rise) : -this.right.rotation.z;
   }
 
-  update(time: number, rain: boolean, reduced: boolean, setting=1,strength=1) {
+  update(time: number, rain: boolean, reduced: boolean, setting=1,strength=1,snow=false,blend=false) {
     const active = setting === 1 ? rain : setting > 1;
     const reset = this.time > time;
     const dt = reset ? time : time - this.time;
@@ -282,13 +296,25 @@ export class Windshield {
     this.right.rotation.z = -a;
     const u = this.glass.material.uniforms;
     u.seconds.value = reduced ? 0 : time;
-    u.amount.value = (reduced ? .28 : .8) * (.41+.59*strength);
+    // Use road time, not the record playhead. The last sheet of water
+    // can drain off the glass while the blade finishes parking.
+    const wet=rain ? .41+.59*strength : 0;
+    if (blend && !reset && !reduced) {
+      this.film += clamp(wet - this.film, -dt * .65, dt * 1.63);
+      this.crystals += clamp(Number(snow) - this.crystals, -dt * 1.3, dt * 1.8);
+    } else {
+      this.film = wet;
+      this.crystals = Number(snow);
+    }
+    u.freeze.value=this.crystals;
+    u.amount.value = (reduced ? .28 : .8) * this.film;
     u.wind.value = reduced ? 0 : this.wind;
     u.motor.value.set(reduced ? 1 : !active && this.phase===0 ? 9 : this.phase, this.stroke, this.dwell / this.stroke);
     const side = this.window.material.uniforms;
     side.seconds.value = u.seconds.value;
     side.wind.value = u.wind.value;
     side.amount.value = u.amount.value * .444;
-    this.window.visible = this.glass.visible = rain;
+    side.freeze.value=u.freeze.value;
+    this.window.visible = this.glass.visible = this.film>.001;
   }
 }
