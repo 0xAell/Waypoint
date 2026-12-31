@@ -145,6 +145,9 @@ export class Deck {
   private readonly bed=works();
   private readonly paper=canvasTexture(384,384,()=>{});
   private readonly display=canvasTexture(152,100,()=>{});
+  // Lend these canvases to the enlarged view. No extra texture or readback.
+  get cut(): HTMLCanvasElement { return this.tracks.image; }
+  get labelArt(): HTMLCanvasElement { return this.paper.image; }
   private printed=-1;
   private stamp='';
   private readonly bezel:T.MeshBasicMaterial;

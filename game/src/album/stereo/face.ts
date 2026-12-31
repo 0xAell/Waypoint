@@ -1,3 +1,7 @@
+import type { Deck } from './deck';
+import { dialCentre } from './turn';
+import { arm } from './changer';
+import { paperLabel } from './platen';
 import type { AlbumFrame } from '../types';
 import { byNumber } from '../../waypoint/radio';
 import { banks, bankFor, labelFor, pressingFor } from './codes';
@@ -275,63 +279,82 @@ function titles(g: Ink, n: number, bank: string) {
     text(g, x + 10, 657, key, 'bold 15px monospace', '#411d15');
   }
 }
-function vinyl(g: Ink, n: number, angle: number, progress: number, lift: number) {
+function vinyl(g: Ink, n: number, angle: number, progress: number, lift: number, deck?: Deck) {
+  const state=deck?.state;
+  const mm = dialCentre.radius / 148;
   g.save();
-  g.translate(cx - 6, 290);
+  g.translate(dialCentre.x,dialCentre.y);
   disk(g, 0, 0, 117, metal(g, -23, -117, 10, 234, nickel));
   disk(g, 0, 0, 112, '#0d0d12');
-  const glint = g.createConicGradient(0.53, 0, 0);
-  [
-    '#080a12',
-    '#2f3350',
-    '#090a12',
-    '#46474a',
-    '#0c0d11',
-    '#070911',
-    '#46474e',
-    '#090a11',
-    '#181927',
-    '#080a12',
-  ].forEach((s, i) => glint.addColorStop(i / 9, s));
-  disk(g, 0, 0, 109, glint);
-  for (let i = 48; i < 109; i += 3) {
-    g.strokeStyle = i % 5 === 0 ? '#c4d5ee52' : '#b5c1d721';
-    g.lineWidth = 1;
-    g.beginPath();
-    g.arc(0, 0, i, 0, turn);
-    g.stroke();
+  if (deck && state) {
+    // Roll the pressing down to its magazine before the next one rises.
+    // The glass always follows the cam in the cabinet at our feet.
+    disk(g,0,0,106,'#233034');
+    for (let i=0;i<12;i++) {
+      g.strokeStyle=i%4 ? '#344246' : '#946740';
+      g.lineWidth=.82;
+      g.beginPath();g.arc(0,0,(66+5.9*i)*mm,0,turn);g.stroke();
+    }
+    if (state.number>0 && state.carriage>.001) {
+      g.save();
+      g.translate(0,mm*368*(1-state.carriage));
+      g.beginPath();g.arc(0,0,109,0,turn);g.clip();
+      g.drawImage(deck.cut,-109,-109,218,218);
+      g.rotate(-state.spin);
+      g.beginPath();g.arc(0,0,41,0,turn);g.clip();
+      g.drawImage(deck.labelArt,-41,-41,82,82);
+      g.restore();
+    }
+  } else {
+    disk(g, 0, 0, 109, metal(g, -100,-65,197,124, ['#191720','#080916','#232534','#14111c','#0c0c17']));
+    for (let i = 48; i < 109; i += 3) {
+      g.strokeStyle = i % 5 === 0 ? '#c4d5ee52' : '#b5c1d721';
+      g.lineWidth = 1;
+      g.beginPath();g.arc(0,0,i,0,turn);g.stroke();
+    }
+    g.save();
+    g.rotate(angle);
+    g.scale(41/192,41/192);
+    paperLabel(g,n);
+    g.restore();
   }
+  const spindle=state?.pin??1;
+  disk(g,0,0,12,'#1b100b');
+  if(spindle>.02) {
+    disk(g, 0, 0, spindle*11, metal(g, -7, -9, 15, 18, nickel));
+    disk(g, 0, 0, spindle*5, '#201812');
+    disk(g, -2, -2, spindle*2.8, '#fff8d8');
+  }
+  block(g, -152, -16, 50, 39, 5, metal(g, -152, 0, 50, 0, brass));
+  block(g, -148, -12, 42, 31, 2, '#132522');
+  text(g, -127, 5, labelFor(state?.number ?? n), 'bold 25px monospace', '#ffe295');
+
+  const pivotX=arm.x*mm*1000,pivotY=-arm.y*mm*1000;
   g.save();
-  g.rotate(angle);
-  disk(g, 0, 0, 45, '#ffd892');
-  disk(g, 0, 0, 41, '#c83521');
-  text(g, 0, -22, 'WAYPOINT', 'bold 10px sans-serif', '#ffeeae');
-  disk(g, 0, 0, 14, '#511b16');
-  disk(g, 0, 0, 8, '#f9ca81');
-  text(g, 0, 24, '45', 'bold 14px Georgia,serif', '#ffeeae');
-  disk(g, 0, 0, 4, '#201812');
-  disk(g, -2, -2, 3, '#fff8d8');
+  g.translate(pivotX,pivotY);
+  g.rotate(state ? -state.angle : 1.92+.58*progress-lift*(.58*progress+.53));
+  g.scale(mm,mm);
+  const tube = new Path2D();
+  tube.moveTo(0,0);
+  tube.lineTo(73,-13);
+  tube.lineTo(107,-3);
+  tube.lineTo(124,0);
+  g.lineJoin='round';
+  const air=state?.lift??lift;
+  g.shadowColor='#080606dd';g.shadowOffsetX=2+air*2;g.shadowOffsetY=3+air*3;g.shadowBlur=3+air*3;
+  stroke(g,tube,15,'#462310');
+  g.shadowBlur=0;g.shadowColor='transparent';
+  stroke(g,tube,11,'#f4daa1');
+  stroke(g,tube,4,'#ffffef');
+  g.translate(117,0);
+  g.rotate(.166);
+  block(g,-21,-12,40,26,3,metal(g,-18,0,35,12,brass));
+  block(g,-15,-11,29,21,2,'#ffead3');
+  for(let j=0;j<3;j++)block(g,-10+j*6,-7,2,14,1,'#995b3b');
+  block(g,11,-12,10,26,1,'#c33521');
   g.restore();
-  block(g, -152, -26, 50, 43, 6, metal(g, -152, 0, 50, 0, brass));
-  block(g, -148, -22, 42, 35, 2, '#132522');
-  text(g, -127, -4, labelFor(n), 'bold 26px monospace', '#ffe295');
-  // A fixed pivot and two rigid lengths. The stylus settles at the
-  // run-in, follows a circular arc and lifts at the run-out.
-  g.save();
-  g.translate(125,-34);
-  g.rotate(.54*progress - lift*(.54*progress+.51));
-  const arm = new Path2D();
-  arm.moveTo(0,0);
-  arm.lineTo(-22,62);
-  arm.lineTo(-38,76);
-  stroke(g,arm,15,'#140d0a');
-  stroke(g,arm,10,'#d49850');
-  stroke(g,arm,3,'#ffefc1');
-  block(g,-49,68,25,22,4,metal(g,-38,68,0,24,brass));
-  block(g,-47,83,17,7,2,'#ce3328');
-  g.restore();
-  disk(g,125,-34,16,metal(g,109,-48,25,31,nickel));
-  bolt(g,125,-34,6);
+  disk(g,pivotX,pivotY,15,metal(g,109,-48,25,31,nickel));
+  bolt(g,pivotX,pivotY,6);
   // Reflection in the curved glass in front of the record, clear of the label.
   const reflection = new Path2D(
     'M-147 -4 Q-122 -130 -16 -125 Q-108 -97 -147 -4 M-97 -74 Q-31 -135 59 -103 Q-39 -111 -97 -74',
@@ -354,6 +377,7 @@ export class StereoFace {
   get still(){return this.quiet}
   cue(time?:number) { this.cueTime=time; }
   private tick = -1;
+  private inGlass = false;
   private bank = '';
   get selection(){return this.bank || labelFor(this.number)}
   private changed = false;
@@ -366,7 +390,7 @@ export class StereoFace {
     this.g.drawImage(this.base, 90, 450, 492, 226, 90, 450, 492, 226);
     titles(this.g, this.number, this.bank);
   }
-  paint(frame: AlbumFrame | null, reduced: boolean, visible = true) {
+  paint(frame: AlbumFrame | null, reduced: boolean, visible = true, deck?: Deck) {
     const n = frame?.number ?? 0;
     this.quiet=reduced;
     const cue=this.cueTime;
@@ -375,7 +399,10 @@ export class StereoFace {
     const tick = !visible || (reduced && cue===undefined) ? 0 : Math.floor(time*rate)*(24/rate);
     const paperChanged = this.changed;
     this.changed = false;
-    if (n === this.number && tick === this.tick) return paperChanged;
+    const reprint=n!==this.number || paperChanged;
+    const moving=visible && deck && (!deck.state.docked || deck.state.lift>0 || !this.inGlass);
+    this.inGlass = !!deck;
+    if (n === this.number && tick === this.tick && !moving) return paperChanged;
     const g = this.g;
     if (n !== this.number) {
       g.clearRect(0, 0, faceWidth, faceHeight);
@@ -394,8 +421,10 @@ export class StereoFace {
     const drop=Math.max(0,1 - Math.min(time, (frame?.duration??0)-time)/.78);
     const lift=reduced?0:drop*drop*(3-2*drop);
     vinyl(g, n, (tick / 24) * turn * .75,
-      cue!==undefined && frame?.duration ? cue/frame.duration : reduced ? 0 : (frame?.progress ?? 0), lift);
+      cue!==undefined && frame?.duration ? cue/frame.duration : reduced ? 0 : (frame?.progress ?? 0), lift, deck);
     g.restore();
-    return true;
+    // The enlarged window is never sampled by the GPU. Only upload
+    // changes to the lettering visible on the physical cabinet.
+    return reprint;
   }
 }

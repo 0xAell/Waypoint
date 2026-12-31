@@ -50,11 +50,18 @@ export function grooves(){
 
 export function printLabel(map:T.CanvasTexture,n:number){
   const g:Brush=map.image.getContext('2d')!;
-  const code=labelFor(n);
   g.save();g.translate(192,192);
+  disk(g,276,'#32221d');
+  paperLabel(g,n);
+  g.restore();
+  map.needsUpdate=true;
+}
+
+// Centred on the spindle. The portable player uses the same printing plate.
+export function paperLabel(g:Brush,n:number) {
+  const code=labelFor(n);
   const ink=pigments[Math.max(0,'ABCDEFGHJK'.indexOf(code[0]))];
   const light='#ffedbe';
-  disk(g,276,'#32221d');
   disk(g,190,light);
   disk(g,183,ink);
   disk(g,175,light);
@@ -77,8 +84,6 @@ export function printLabel(map:T.CanvasTexture,n:number){
   g.fillRect(-105,72,210,3);
   g.font='italic 900 44px Georgia,serif';g.fillText('W',0,123);
   g.font='bold 14px monospace';g.fillText('LINE  13',0,144);
-  g.restore();
-  map.needsUpdate=true;
 }
 
 export function indicator(map:T.CanvasTexture,stamp:string){

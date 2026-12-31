@@ -145,7 +145,7 @@ export class RearAisle {
     // The platter has its own geometry in the aisle. Repaint its flat
     // counterpart only in the magnified reader.
     const visible = !!this.dial.canvas.closest?.('dialog[open]');
-    if (this.dial.paint(frame, reduced,visible)) this.texture.needsUpdate = true;
+    if (this.dial.paint(frame, reduced, visible, visible ? this.machine.deck : undefined)) this.texture.needsUpdate = true;
     this.machine.panel.step(this.dial.selection,dt,reduced,frame?.number??0);
     this.machine.panel.wheel.step(dt,frame?(this.dial.cueAt??frame.time)/Math.max(.01,frame.duration):0,reduced);
   }
