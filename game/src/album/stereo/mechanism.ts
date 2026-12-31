@@ -1,5 +1,7 @@
 import { banks, pressingFor } from './codes';
+import { turnOnGlass, type Turn, type Change } from './turn';
 import { clamp } from '../../core/math';
+export type { Change } from './turn';
 
 const digits='123456789';
 export const keybed = `
@@ -17,9 +19,7 @@ export const keybed = `
     </button>
   </div>`;
 
-type Travel = {id:number; x:number; y:number; target:HTMLButtonElement; moved:boolean};
-export type Change = (stage:'take'|'drag'|'drop'|'cancel', offset:number)=>void;
-
+type Travel = {id:number; x:number; y:number; target:HTMLButtonElement; moved:boolean; cue?:Turn};
 /** A rocker indexes once per stroke. Letting go or losing the pointer
  * returns the chrome cap under spring tension, without a second click. */
 export class Mechanism {
@@ -42,21 +42,20 @@ export class Mechanism {
       const target=(e.target as Element).closest<HTMLButtonElement>('.st-lever, .st-face');
       if(!target)return;
       target.setPointerCapture(e.pointerId);
-      this.gesture={id:e.pointerId,x:e.clientX,y:e.clientY,target,moved:false};
+      const cue=target.dataset.st==='play' ? turnOnGlass(target, e, this.scrub) : undefined;
+      this.gesture={id:e.pointerId,x:e.clientX,y:e.clientY,target,moved:false,cue};
     });
     paper.addEventListener('pointermove',e=>{
       const g=this.gesture;
       if(!g||g.id!==e.pointerId)return;
       const dx=e.clientX-g.x,dy=e.clientY-g.y;
       if(!g.moved&&Math.hypot(dx,dy)<7)return;
-      const platter=g.target.dataset.st==='play';
       if(!g.moved){
         g.moved=true;
         this.block=g.target;
         g.target.setAttribute('data-held','');
-        if(platter)this.scrub('take',0);
       }
-      if(platter)this.scrub('drag',(dx-dy)/Math.max(160,g.target.clientWidth*1.35));
+      if(g.cue)g.cue.move(dx,dy);
       else{
         const shift=clamp(Math.abs(dy)>Math.abs(dx)?dy:dx,-22,22);
         g.target.style.setProperty('--stroke',shift+'px');
@@ -97,7 +96,7 @@ export class Mechanism {
     if(t.hasPointerCapture(g.id))t.releasePointerCapture(g.id);
     t.removeAttribute('data-held');
     if(!g.moved)return;
-    if(t.dataset.st==='play')this.scrub(cancel?'cancel':'drop',0);
+    if(g.cue)g.cue.release(cancel);
     else{
       const shift=parseFloat(t.style.getPropertyValue('--stroke'));
       t.style.removeProperty('--stroke');

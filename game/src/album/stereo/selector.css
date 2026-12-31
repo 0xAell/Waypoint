@@ -313,6 +313,8 @@
    The fine rule under each title is part of its printed paper strip. */
 .st-case {isolation:isolate; perspective:1200px}
 .st-case .st-face {touch-action:none;cursor:grab}
+/* The needle's rotation centre stays on the spindle when pressed. */
+.st-case .st-face:not(:disabled):active {transform:none}
 .st-case .st-face[data-held] {cursor:grabbing}
 .st-case .st-face[data-held] span {opacity:0}
 .st-stylus {

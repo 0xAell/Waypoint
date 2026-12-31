@@ -1,7 +1,7 @@
 import * as T from 'three';
 import { Builder } from '../../core/builder';
-import { clamp01, lerp, smooth, wrapAngle } from '../../core/math';
-import type { DragControl } from '../../core/grip';
+import { clamp01, lerp, smooth } from '../../core/math';
+import { Turn } from './turn';
 import { spindle } from './deck';
 import { faceHeight,faceWidth } from './face';
 import type { Change } from './mechanism';
@@ -27,49 +27,6 @@ function surface(camera:T.Camera,root:T.Object3D,pole:typeof button) {
     if(p.z<1e-5)return p.set(Infinity,Infinity,0);
     return p.divideScalar(p.z);
   };
-}
-
-type Plane=ReturnType<typeof surface>;
-class Turn implements DragControl {
-  held=false;
-  private offset=0;
-  private last:number;
-  private circular:boolean;
-  constructor(private x:number, private y:number, private radius:number, private plane:Plane,
-    private stop:()=>void, private change:Change){
-    const p=plane(x,y);
-    this.last=Math.atan2(-p.y,p.x);
-    // A drag from the spindle is a straight back-cue. At small screen
-    // sizes let any part act as a jog slider rather than demand precision.
-    const dist=Math.hypot(p.x,p.y), xx=p.x;
-    const tiny=Math.abs(plane(x+14,y).x-xx)>radius*.61;
-    this.circular=dist>radius*.41 && !tiny;
-  }
-  move(dx:number,dy:number) {
-    if(!this.held){
-      if(Math.hypot(dx,dy)<7)return true;
-      this.held=true;
-      this.stop();
-      this.change('take',0);
-    }
-    if(this.circular){
-      const p=this.plane(this.x+dx,this.y+dy);
-      const angle=Math.atan2(-p.y,p.x);
-      // Keep the turn continuous through 12 o'clock. Passing through the
-      // spindle briefly loses the tangent, so pick it up without jumping.
-      if(p.z===0||Math.hypot(p.x,p.y)<this.radius*.24)this.last=NaN;
-      else{
-        if(Number.isFinite(this.last))this.offset+=wrapAngle(angle-this.last)/(2*pi);
-        this.last=angle;
-      }
-    }else this.offset=(dx-dy)/Math.max(164,Math.min(340,innerWidth*.24));
-    this.change('drag',this.offset);
-    return true;
-  }
-  release(cancel:boolean) {
-    if(this.held)this.change(cancel?'cancel':'drop',this.offset);
-    this.held=false;
-  }
 }
 
 function bezel(){
