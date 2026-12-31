@@ -277,14 +277,35 @@ export class Manhattan {
       if(!d.foot.walk.active)return cabin?.hit(s.camera,e.clientX,e.clientY)
    }
    let finger:PointerEvent|undefined
-   this.input.foregroundTap=e=>finger===e
    let pressed:ReturnType<typeof onGlass>
+   const lift=()=>{
+      if(typeof pressed==='object')pressed.touch=false
+      finger=undefined
+   }
+   this.input.foregroundTap=e=>{
+      if(finger!==e)return false
+      const buttons=this.night.saloon?.cabinets.buttons, d=this.duty
+      if(typeof pressed==='object'&&pressed.kind==='scenery'&&buttons&&this.street&&d){
+        return buttons.lever(this.street.camera,pressed,d,()=>{
+          lift()
+          if(this.live&&this.duty===d&&!d.relief.operating&&!this.night.stereo?.open){
+            this.sound.play('relay')
+            this.act('scenery')
+          }
+        })
+      }
+      return true
+   }
+   addEventListener('blur',lift)
    canvas.addEventListener('pointerdown',e=>{
       if(e.button!==0||!e.isPrimary)return
+      lift()
       pressed=onGlass(e)
+      if(typeof pressed==='object')pressed.touch=true
       finger=pressed!==false&&pressed!==undefined?e:undefined
    },true)
-   canvas.addEventListener('pointercancel',()=>{finger=undefined})
+   for(const event of ['pointercancel','lostpointercapture'] as const)
+     canvas.addEventListener(event,e=>{if(finger?.pointerId===e.pointerId)lift()})
    canvas.addEventListener('pointermove',e=>{
       if(e.pointerType==='mouse'&&!e.buttons){
         if(this.page==='inside'&&this.journey.arcade){
@@ -297,11 +318,11 @@ export class Manhattan {
         if(hit!==false&&hit!==undefined)canvas.style.cursor='pointer'
         else if(canvas.style.cursor==='pointer')canvas.style.cursor=''
       }
-      if(finger?.pointerId===e.pointerId&&Math.hypot(finger.clientX-e.clientX,finger.clientY-e.clientY)>9) finger=undefined
+      if(finger?.pointerId===e.pointerId&&Math.hypot(finger.clientX-e.clientX,finger.clientY-e.clientY)>9) lift()
    })
    canvas.addEventListener('pointerup',e=>{
       const start=finger
-      finger=undefined
+      if(start?.pointerId===e.pointerId)lift()
       if(start?.pointerId===e.pointerId&&Math.hypot(start.clientX-e.clientX,start.clientY-e.clientY)<=9){
         // A moving camera must not turn a jukebox tap into a walk.
         const hit=onGlass(e)
@@ -328,10 +349,10 @@ export class Manhattan {
             }
             cabin.cabinets.buttons.press(hit)
             this.sound.play('relay')
-            if(hit==='stop')this.act('exit')
-            else if(hit==='door')this.act(d.status==='closing'?'frontDoor':'doors')
-            else if(hit==='scenery')this.act('scenery')
-            else if(hit==='relief')this.act('bags')
+            if(hit.kind==='stop'||hit.kind==='alight')this.act('exit')
+            else if(hit.kind==='door')this.act(d.status==='closing'?'frontDoor':'doors')
+            else if(hit.kind==='scenery')this.act('scenery')
+            else if(hit.kind==='relief')this.act('bags')
           }
         })
       }

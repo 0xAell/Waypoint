@@ -96,7 +96,7 @@ export class Input {
   stick = neutral();
   surface?: SurfaceControl;
   // A raised switch can cover the otherwise clickable instrument panel.
-  foregroundTap?: (e: PointerEvent) => boolean;
+  foregroundTap?: (e: PointerEvent) => boolean | DragControl;
   canWalk?:()=>boolean;
   magnify?:(delta:number)=>void;
   rollCloser?:(x:number,y:number)=>boolean;
@@ -172,10 +172,12 @@ export class Input {
     canvas.addEventListener('pointerdown', (e) => {
       // A grip already under the finger belongs to the fitting. Empty
       // lower-left space remains the walking pad, including a second touch.
-      const grip=!this.drag && !this.surface?.active && e.button===0 ? this.grasp?.(e) : undefined;
+      const contact = this.foregroundTap?.(e);
+      const grip=!this.drag && !this.surface?.active && e.button===0
+        ? (typeof contact === 'object' ? contact : this.grasp?.(e)) : undefined;
       if (!grip && this.thumb.down(e,canvas))return;
       if (this.drag || this.surface?.active || e.button !== 0) return;
-      if (!this.foregroundTap?.(e) && this.surface?.down(e, canvas)) {
+      if (!contact && this.surface?.down(e, canvas)) {
         canvas.style.cursor = 'grabbing';
         canvas.setPointerCapture(e.pointerId);
         return;
