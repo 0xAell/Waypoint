@@ -7,10 +7,16 @@ import { crossStreet, type Point } from '../../borough/addresses';
 
 // A visitable location belongs to the record. Keep the same colliders,
 // footfall plane and clock alive from the step out to the step back on.
+export interface Footpath {
+  via: Point[];
+  end: Point;
+  look?: number;
+  settle?: Keepsake;
+}
 export interface Keepsake {
   readonly visit:string;
   readonly seat?:Box;
-  walk?(from:Point):{via:Point[];end:Point};
+  walk?(from: Point): Footpath;
   use?(): 'use'|'relay'|undefined;
 }
 export interface Outing {

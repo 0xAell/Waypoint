@@ -8,7 +8,7 @@ import {discContact,type Box} from '../world/colliders'
 import type {Impact} from '../world/impact'
 import type {Duty} from '../manhattan/duty'
 import {elevation} from '../manhattan/line'
-import {platformBounds,platformLevel,type Keepsake} from '../album/worlds/platform'
+import {platformBounds,platformLevel,type Footpath,type Keepsake} from '../album/worlds/platform'
 import {at,crossStreet,halls,local,type Point} from './addresses'
 import {bank,gates} from '../park/chart'
 import {bounds,buildings,streetLevel} from './streets'
@@ -49,7 +49,7 @@ export class Stroll {
   private readonly log=new Journal()
   private readonly trail=new Trail()
   private readonly returnPace=new Homebound()
-  private crossing?:{path:Trail;end:Point}
+  private crossing?:{path:Trail}&Omit<Footpath,'via'>
   private readonly rooms=new Map<number,Room>()
   private readonly errands=new Map<number,'asked'|'ready'>()
   private readonly counter=new Counter()
@@ -561,9 +561,14 @@ export class Stroll {
   }
   private guide(dt:number){
     if(this.crossing){
-      const {path,end}=this.crossing,remaining=distance(this.here,end)
+      const {path,end,look,settle}=this.crossing,remaining=distance(this.here,end)
       if(remaining<.0008){
+        if(look!==undefined){
+          this.heading=this.reduced?look:this.returnPace.face(this.heading,look,dt)
+          if(Math.abs(wrapAngle(this.heading-look))>.008)return [0,0]
+        }
         this.cancel()
+        if(settle)this.useItem(settle)
         return [0,0]
       }
       const pace=this.returnPace.pace(path,this.here,path.next(this.here),this.heading,remaining,remaining<5.6,dt)
@@ -796,11 +801,11 @@ export class Stroll {
     if(item.walk){
       if(this.crossing)return false
       const path=new Trail()
-      const {end,via}=item.walk(this.here)
+      const {end,via,look,settle}=item.walk(this.here)
       path.rejoin(end,via)
       this.cancel()
       this.hands.clear()
-      this.crossing={path,end}
+      this.crossing={path,end,look,settle}
       return true
     }
     if(item.seat){

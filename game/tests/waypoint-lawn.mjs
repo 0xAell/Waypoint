@@ -197,3 +197,65 @@ test('The sills, railing and four tall corner posts share the ice frame', () =>
     }
     assert.equal(w.site.prepare.length, 1);
   }));
+
+test('One invitation from the pavement keeps both arms and both corners of the way clear', () =>
+  district(site => {
+    let total = 0;
+    for (const side of [-1, 1])
+      for (let i = -16; i <= 16; i++)
+        for (const d of [0.42, 2.56, 4.75, 6.99, 7.214, 7.83, 8.46, 9.18]) {
+          const u = -16 + side * 6.8;
+          const from = point(u + i * 0.318, d);
+          if (Math.abs(coords(from).u + 16) > 9.89) continue;
+          const margin = site.near(from.x, from.z, 10);
+          if (margin.some(b => discContact(from.x, from.z, body + 0.01, b))) continue;
+          const aim = point(u, 7.83);
+          const ray = cast(
+            new Vector3(from.x, site.level(from.x, from.z) + 1.636, from.z),
+            new Vector3(aim.x, site.level(aim.x, aim.z) + 0.61, aim.z),
+          );
+          const item = site.pick(ray);
+          assert.equal(item?.visit, 'rink bench', JSON.stringify({ side, i, d }));
+          assert.equal(site.pick(ray), item);
+          let spot, end, via;
+          if (item.walk) ({ settle: spot, end, via } = item.walk(from));
+          else {
+            spot = item;
+            end = from;
+            via = [];
+          }
+          let p = from;
+          for (const q of via) {
+            assert(clearSegment(p, q, margin, body + 0.003), JSON.stringify({ from, p, q }));
+            p = q;
+          }
+          assert.deepEqual(p, end);
+          assert.ok(spot?.seat);
+          const facing = Math.atan2(end.x - spot.seat.x, end.z - spot.seat.z);
+          const rest = seat(spot.seat, end, facing);
+          assert(
+            rest && clearSegment(end, rest.foot, margin, body - 0.003),
+            'A clear seat at ' + JSON.stringify({ side, i, d }),
+          );
+          ++total;
+        }
+    assert(total > 331);
+  }));
+
+test('From the avenue a tap on the ice stops at the railing with a view across the garden', () =>
+  district(site => {
+    for (const u of [-20, -16, -12]) {
+      const from = point(u, 2.1),
+        to = point(u - 0.3, 16.36),
+        h = site.level(to.x + 7, to.z);
+      const eye = new Vector3(from.x, site.level(from.x, from.z) + 1.64, from.z);
+      const ice = cast(eye, new Vector3(to.x, h - 0.07, to.z));
+      const item = site.pick(ice);
+      assert.equal(item?.visit, 'ice garden');
+      const { via, end, look } = item.walk(from);
+      assert(coords(end).d > 9 && coords(end).d < 9.98 && Math.sin(look) > 0.98);
+      assert.deepEqual(via.at(-1), end);
+      assert(clearSegment(from, end, site.near(from.x, from.z, 11)));
+      assert(!site.pick(cast(eye, eye.clone().add(new Vector3(-1, 1, 0)))));
+    }
+  }));

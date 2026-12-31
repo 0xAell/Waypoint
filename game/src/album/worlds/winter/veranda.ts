@@ -35,6 +35,26 @@ const obstacle = (x: number, d: number, half: number, depth: number): Box => ({
   surface: 'timber',
 });
 
+// The bench faces the water. Follow the same walkable boards as the
+// player, around the nearest end, and use the ordinary seat interaction.
+const approach = (x: number, settle: Keepsake): Keepsake => ({
+  visit: settle.visit,
+  walk(from) {
+    const { u, d } = coords(from),
+      delta = u - lawn.u - x;
+    const end = point(lawn.u + x, bench.d + 1.08),
+      via = [];
+    if (d < bench.d + 0.601) {
+      const turn = lawn.u + x + Math.sign(delta || -x) * (bench.half + 0.684);
+      if (d < bench.d - 0.58 && Math.abs(delta) < bench.half + 0.68)
+        via.push(point(turn, Math.min(bench.d - 0.786, Math.max(bench.d - 1.36, d))));
+      via.push(point(turn, bench.d + 1.08));
+    }
+    via.push(end);
+    return { end, via, settle };
+  },
+});
+
 export class Veranda {
   readonly walls: Box[] = [obstacle(0, rail, reach + 0.095, 0.097)];
   private readonly bays = seats.map(x => {
@@ -46,7 +66,11 @@ export class Veranda {
       new T.Vector3(2 * bench.depth, 1.01, 2 * bench.half),
     );
     const target: Keepsake = { visit: 'rink bench', seat };
-    return { volume, target };
+    return { volume, target, approach: approach(x, target) };
+  });
+  private readonly views: Keepsake[] = Array.from({ length: 9 }, (_, i) => {
+    const end = point(lawn.u + i - 4, rail - 0.87);
+    return { visit: 'ice garden', walk: () => ({ end, via: [end], look: Math.PI / 2 }) };
   });
   private readonly hit = new T.Vector3();
   constructor() {
@@ -73,14 +97,19 @@ export class Veranda {
   }
   pick(ray: T.Ray) {
     const { u, d } = coords(ray.origin);
-    if (!inGallery(u, d)) return;
-    for (const { target, volume } of this.bays) {
-      if (
-        ray.intersectBox(volume, this.hit) &&
-        this.hit.distanceTo(ray.origin) < 2.45 &&
-        d > bench.d + bench.depth + 0.216
-      )
-        return target;
+    const x = u - lawn.u;
+    if (d < 0.2 || d >= rail || Math.abs(x) > reach - 0.36) return;
+    for (const { target, approach, volume } of this.bays) {
+      if (!ray.intersectBox(volume, this.hit) || this.hit.distanceTo(ray.origin) > 9.65) continue;
+      const seat = target.seat!;
+      if (d > bench.d + 0.596 && d < bench.d + 1.85 && Math.abs(ray.origin.z - seat.z) < 1.38) return target;
+      return approach;
     }
+    if (d >= rail - 1.61 || Math.abs(x) > 4.56 || ray.direction.x > -0.44) return;
+    const t = (d - rail) / ray.direction.x;
+    const rim = x - t * ray.direction.z;
+    const y = ray.origin.y + t * ray.direction.y - deck;
+    if (Math.abs(rim) > 5.13 || y < -0.12 || y > 1.26) return;
+    return this.views[clamp(Math.round(rim) + 4, 0, 8)];
   }
 }
