@@ -4,6 +4,7 @@ import { Landscape } from '../../../core/scenery';
 import { handcart, mailbags } from '../../../air/handcart';
 import { kilim } from './kilim';
 import { panorama } from './panorama';
+import { reply } from './reply';
 import { signs } from './lettering';
 import { warmth } from './warmth';
 import type { World, Pin } from '../world';
@@ -26,6 +27,7 @@ export function clearForOffice(pin: Pin) {
 
 export function* station(w: World, office: NightOffice) {
   office.items = new Fixtures(office);
+  office.souvenir = () => (office.items?.day === 31 ? reply() : undefined);
   const wood = timber(w, office.items);
   w.piece('Post · approach', [postPin()], decking, { far: 111, pigment: wood });
   yield;

@@ -25,6 +25,7 @@ export interface DisplayLight extends Point {
 }
 
 export interface Outing {
+  souvenir?(): import('three').CanvasTexture | undefined;
   display?:readonly DisplayLight[];
   celebration?(x:number,z:number,yaw:number):import('../../voyage/skyRoll').DistantRoll | undefined;
   skates?(listener: Point & { yaw: number }): import('../../voyage/blades').SkatePass | undefined;

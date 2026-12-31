@@ -1,4 +1,4 @@
-import type { Object3D, PerspectiveCamera } from 'three';
+import type { CanvasTexture, Object3D, PerspectiveCamera } from 'three';
 import type { Seat } from '../../bus/model';
 import { settle } from '../../bus/cloth';
 import { approach, smooth } from '../../core/math';
@@ -27,6 +27,7 @@ export class AlbumSaloon {
   private reserved = false;
   private loaded?: Seat;
   private pressure = 0;
+  private delivered?: CanvasTexture;
   private disposed = false;
   constructor(
     private readonly duty: Duty,
@@ -182,6 +183,13 @@ export class AlbumSaloon {
   ) {
     if (this.disposed) return;
     this.aisle.handover();
+    if (!this.delivered && this.duty.foot.walk.active) {
+      const mail = this.duty.voyage.performance?.worlds.outing?.souvenir?.();
+      if (mail) {
+        this.delivered = mail;
+        this.duty.model.setPostcard(mail);
+      }
+    }
     this.aboard = guest;
     this.load(dt,reduced);
     this.cabinets.buttons.update(this.duty,dt,reduced);
@@ -202,6 +210,11 @@ export class AlbumSaloon {
     if(this.loaded&&!this.loaded.taken)settle(this.loaded);
     this.loaded=undefined;
     this.film.update(null, undefined);
+    if (this.delivered) {
+      this.duty.model.setPostcard(null);
+      this.delivered.dispose();
+      this.delivered = undefined;
+    }
     this.aisle.restore();
     if (this.duty.foot.aisleView === this.aisle) this.duty.foot.aisleView = undefined;
     this.cabinets.dispose();

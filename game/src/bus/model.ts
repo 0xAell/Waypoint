@@ -316,6 +316,8 @@ export class BusModel {
     this.attendant.driverView(on);
   }
 
+  get visorPrint() {return this.keepsake.root;}
+
   setPostcard(texture: THREE.CanvasTexture | null) {
     this.keepsake.set(texture);
   }

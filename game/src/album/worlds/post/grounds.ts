@@ -72,6 +72,7 @@ function leaf(side: number, turn: number): Box {
   };
 }
 export class NightOffice implements Outing {
+  souvenir?: Outing['souvenir'];
   veranda?: import('../winter/veranda').Veranda;
   items?: import('./items').Fixtures;
   obscures?: (ray: import('three').Ray, reach: number) => boolean;

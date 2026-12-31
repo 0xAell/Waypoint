@@ -71,7 +71,7 @@ class Street {
    this.flashers=new Flashers(model.body)
    this.validator=new Validator(model.body)
    this.console=new Console(this.model,this.camera,road)
-   this.visor=new AisleMirror(this.model.body)
+   this.visor=new AisleMirror(this.model.body, this.model.visorPrint)
    this.district.scene.add(this.model.root,this.fleet.group,this.neighbors.group,this.platforms.group)
    this.district.packing.transit(this.model.root)
    this.district.packing.transit(this.fleet.group)
@@ -287,7 +287,10 @@ export class Manhattan {
         }
         return false
       }
-      if(!d.relief.operating&&s.visor.hit(s.camera,e.clientX,e.clientY))return 'visor' as const
+      if(!d.relief.operating){
+        if(Math.abs(d.bus.v)<=.115&&s.visor.mail(s.camera,e.clientX,e.clientY))return 'letter' as const
+        if(s.visor.hit(s.camera,e.clientX,e.clientY))return 'visor' as const
+      }
       const focus=this.night.saloon?.focus(s.camera,e.clientX,e.clientY)
       if(focus&&focus!=='window')return focus
       const item=cabin?.buttons.hit(d,s.camera,e.clientX,e.clientY)
@@ -314,6 +317,7 @@ export class Manhattan {
    this.input.foregroundTap=e=>{
       if(finger!==e)return false
       const buttons=this.night.saloon?.cabinets.buttons, d=this.duty
+      if(pressed==='letter')return true
       if(pressed==='visor')return this.street!.visor.grasp()
       if(pressed==='take-guide'||pressed==='flip-guide'||
          pressed==='ride-front'||pressed==='ride-step'||pressed==='ride-rear'){
@@ -389,7 +393,7 @@ export class Manhattan {
             const d=this.duty, cabin=this.night.saloon
             if(!d||!cabin)return
             if(hit==='remind')return this.act('remind')
-            if(hit==='visor')return this.street!.visor.tap(d,this.input.lookX,this.input.lookY)
+            if(hit==='visor'||hit==='letter')return this.street!.visor.tap(d,this.input.lookX,this.input.lookY,hit==='letter')
             if(hit==='screen'||hit==='window'||hit==='guest'||hit==='detail')
               return cabin.look(cabin.looking===hit?'auto':hit)
             if(hit==='board'||hit==='approach')return this.act('board-step')

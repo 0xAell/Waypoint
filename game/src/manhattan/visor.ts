@@ -105,6 +105,7 @@ export class AisleMirror {
   private tilt = 0;
   private wantPan = 0;
   private wantTilt = 0;
+  private reading = false;
   private peek = 0;
   private watch = 0;
   private priorX = 0;
@@ -116,7 +117,10 @@ export class AisleMirror {
   private readonly coaches: T.Object3D[] = [];
   private lead = 0;
   private texture?: T.WebGLRenderTarget;
-  constructor(private body: T.Group) {
+  constructor(
+    private body: T.Group,
+    private print: T.Object3D,
+  ) {
     this.bezel.add(rim(), this.glass);
     this.bezel.position.copy(pivot);
     this.bezel.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -127,6 +131,7 @@ export class AisleMirror {
     this.eye.layers.set(CABIN_LAYER);
   }
   reset() {
+    this.reading = false;
     this.watch = this.peek = 0;
     this.pan = this.tilt = this.wantTilt = this.wantPan = 0;
     this.bezel.rotation.set(pitch, yaw, 0, 'YXZ');
@@ -135,6 +140,16 @@ export class AisleMirror {
   }
   expire() {
     this.age = 1;
+  }
+  mail(cam: T.PerspectiveCamera, px: number, py: number) {
+    if (!this.mount.visible || !this.print.visible) return false;
+    this.screen.set((2 * px) / innerWidth - 1, 1 - (2 * py) / innerHeight);
+    this.cast.setFromCamera(this.screen, cam);
+    this.cast.ray.applyMatrix4(this.inverse.copy(this.print.matrixWorld).invert());
+    const ray = this.cast.ray;
+    if (ray.direction.z >= -0.1 || ray.origin.z < 0.07) return false;
+    const p = ray.at(-ray.origin.z / ray.direction.z, this.spot);
+    return Math.abs(p.x) < 0.099 && Math.abs(p.y) < 0.072;
   }
   hit(cam: T.PerspectiveCamera, px: number, py: number) {
     if (!this.mount.visible || !this.glass.visible) return false;
@@ -168,10 +183,15 @@ export class AisleMirror {
     };
     return drag;
   }
-  tap(d: Duty, x: number, y: number) {
+  tap(d: Duty, x: number, y: number, letter = false) {
     // A passing glance must not displace the road while driving.
     if (Math.abs(d.bus.v) > 0.115) return;
-    this.watch = this.watch > 0 ? 0 : 3.7;
+    if (this.peek && this.reading !== letter) {
+      this.watch = 0;
+      return;
+    }
+    this.reading = letter;
+    this.watch = this.watch > 0 ? 0 : letter ? 6.5 : 3.7;
     this.priorX = x;
     this.priorY = y;
     this.expire();
@@ -180,12 +200,8 @@ export class AisleMirror {
     this.mount.visible = d.circulate;
     if (!this.mount.visible) return;
     this.age += dt;
-    if (leave) this.watch = this.peek = 0;
-    if (
-      driving ||
-      Math.abs(d.bus.v) > 0.115 ||
-      Math.abs(x - this.priorX) + Math.abs(y - this.priorY) > 0.001
-    )
+    if (leave || (this.reading && !this.print.visible)) this.watch = this.peek = 0;
+    if (driving || Math.abs(d.bus.v) > 0.115 || Math.abs(x - this.priorX) + Math.abs(y - this.priorY) > 0.001)
       this.watch = 0;
     else if (!this.moving) this.watch = Math.max(0, this.watch - dt);
     this.peek = reduced
@@ -202,6 +218,19 @@ export class AisleMirror {
     this.observer.copy(cam.position).applyMatrix4(this.inverse.copy(this.body.matrixWorld).invert());
     if (!this.peek) return;
     const f = smooth(0, 1, this.peek);
+    if (this.reading) {
+      // Move the eye before narrowing the lens. Both the paper and the
+      // brass clasp stay where they are, including on a narrow phone.
+      const lean = smooth(0, 0.83, this.peek);
+      const reach = this.spot.set(0.244, 0.164, -0.119).add(this.observer).applyMatrix4(this.body.matrixWorld);
+      cam.position.lerp(reach, lean);
+      const page = this.spot.setFromMatrixPosition(this.print.matrixWorld).sub(cam.position);
+      const halfHeight = Math.max(0.091, 0.115 / cam.aspect);
+      const fov = (2 * Math.atan2(halfHeight, page.length()) * 180) / Math.PI;
+      target.lerp(page.setLength(cam.position.distanceTo(target)).add(cam.position), lean);
+      cam.fov = lerp(cam.fov, clamp(fov, 8, cam.fov), smooth(0.24, 1, this.peek));
+      return;
+    }
     const centre = this.spot.copy(pivot).applyMatrix4(this.body.matrixWorld).sub(cam.position);
     const span = centre.length();
     centre.setLength(cam.position.distanceTo(target)).add(cam.position);
@@ -262,12 +291,7 @@ export class AisleMirror {
       // materials with trim, but instanced and plain geometry link apart.
       const assembly = this.body.parent ?? this.body;
       assembly.traverseVisible(o => {
-        if (
-          !(o instanceof T.Mesh) ||
-          o.children.length ||
-          Array.isArray(o.material) ||
-          !o.material.visible
-        )
+        if (!(o instanceof T.Mesh) || o.children.length || Array.isArray(o.material) || !o.material.visible)
           return;
         const key = [
           o.material.id,
