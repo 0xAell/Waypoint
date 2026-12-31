@@ -9,6 +9,8 @@ await shift(async page => {
     const d=waypoint.city.duty, f=d.foot, w=f.walk;
     return { street:w.active, locked:d.bus.locked, at:d.relief.atDoor(d), metre:d.s,
       world:d.voyage.landscape.name, scenic:d.voyage.landscape.substituted,
+      weather:d.voyage.performance.worlds.world?.site.u.seconds.value,
+      page:d.voyage.performance.worlds.world?.seconds,
       track:waypoint.city.night.frame?.id, path:f.path, yaw:f.yaw, x:f.x,z:f.z, distance:w.distance };
   });
   const motion = async (seconds,label) => {
@@ -47,12 +49,16 @@ await shift(async page => {
     c.select(c.current===4?5:4);
     return c.ready;
   });
-  await step(11);
+  await step(8);
+  const alongside=await read();
+  await step(3);
   const after=await read();
   assert(after.scenic&&after.street&&after.locked);
   assert.notEqual(after.track,before.track);
   assert.equal(after.world,before.world);
   assert.equal(after.metre,before.metre);
+  assert(Math.abs(after.weather-alongside.weather-3)<.036,'Snow and steam keep moving while the next record plays');
+  assert.equal(after.page,alongside.page,'The old scenery stays on its own final cue');
   await page.evaluate(()=>{waypoint.input.lookX=Math.PI});
   await step(.14);
   await page.keyboard.down('w');

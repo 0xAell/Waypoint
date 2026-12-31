@@ -30,25 +30,30 @@ export function platformLevel(x: number, z: number) {
   return elevation(z) + .02 + .15 * smooth(-.15, .16, road);
 }
 
+// Only ambient motion has a life beyond the track. Do not forge a new
+// playhead for caption cues, changing dates or a choreographed departure.
+export type SceneryFrame = AlbumFrame & { airTime?: number };
+function retain(old: SceneryFrame, frame: AlbumFrame | null, dt: number, blend: number): SceneryFrame {
+  if (frame?.id === old.id) return { ...frame, blend };
+  return { ...old, blend, airTime: (old.airTime ?? old.time) + dt };
+}
+
 /** A city stop and a stop in a song have the same door. While on foot,
  * hold the street under that door, even through a side break or a seek.
  * The actual record, passenger screens and timetable have their own clocks. */
 export class StopView {
   cityOnly = false;
-  private bank?: { frame: AlbumFrame | null };
+  private bank?: { frame: SceneryFrame | null };
   private gain = 1;
-  private last: AlbumFrame | null = null;
-  private tail?: AlbumFrame;
+  private last: SceneryFrame | null = null;
+  private tail?: SceneryFrame;
 
   update(frame: AlbumFrame | null, walking: boolean, scenic: boolean, dt: number) {
     if (walking) {
       this.bank ??= { frame: scenic ? this.last : null };
       const held = this.bank.frame;
       if (!held) return this.last = null;
-      const current = frame?.id === held.id ? frame : held;
-      this.bank.frame = this.last = {
-        ...current, blend: approach(held.blend, 1, dt / 2),
-      };
+      this.bank.frame = this.last = retain(held, frame, dt, approach(held.blend, 1, dt / 2));
       return this.last;
     }
     if (this.bank) {
@@ -60,7 +65,7 @@ export class StopView {
     if (this.tail) {
       const blend = approach(this.tail.blend, frame?.id === this.tail.id ? frame.blend * target : 0, dt / 2.5);
       if (blend > .001 && (this.tail.id !== frame?.id || Math.abs(blend - frame.blend * target) > .001)) {
-        this.tail = { ...(frame?.id === this.tail.id ? frame : this.tail), blend };
+        this.tail = retain(this.tail, frame, dt, blend);
         return this.last = this.tail;
       }
       this.gain = blend > .001 ? target : 0;

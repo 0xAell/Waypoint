@@ -4,7 +4,7 @@ import type {BusPhysics} from '../../bus/physics'
 import {clamp01,lerp,smooth} from '../../core/math'
 import {crosswind} from '../../elsewhere/crosswind'
 import {shafts} from '../../elsewhere/light'
-import type {AlbumFrame} from '../types'
+import type {SceneryFrame} from './platform'
 import {World,type Place} from './world'
 import {air} from './air'
 import {kerbs} from './kerbs'
@@ -110,7 +110,7 @@ export class AlbumWorlds {
     this.steps=arrive(w,d)
   }
 
-  update(frame:AlbumFrame|null,bus:BusPhysics,_roadTime:number,small:boolean,reduced:boolean,eye?:{x:number;z:number}):void{
+  update(frame:SceneryFrame|null,bus:BusPhysics,_roadTime:number,small:boolean,reduced:boolean,eye?:{x:number;z:number}):void{
     const d=this.district
     const place=frame&&byId.get(frame.id)
     // Sample after District.update. Also support a scrub/close before
@@ -133,12 +133,13 @@ export class AlbumWorlds {
     if(site.root.visible)this.visited=true
     for(const {node,visible} of this.hidden)node.visible=!site.root.visible&&visible
     site.u.cloud.value=1-this.clear
-    w.read(frame,reduced)
-    site.update(bus,frame.time,small,reduced,eye)
+    const ambient=frame.airTime??frame.time
+    w.read(frame,reduced,ambient)
+    site.update(bus,ambient,small,reduced,eye)
     // Site freezes its weather clock during reduced motion. The cache
     // used by film() still needs to see a change of light or a seek
     // even when the bus and the viewer are completely stationary.
-    site.time=frame.time
+    site.time=reduced?frame.time:ambient
     const L=site.light
     const {sun,hemi,fog}=d.sky
     if(blend>0){

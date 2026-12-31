@@ -389,12 +389,12 @@ export class World {
     }
   }
 
-  read(frame:AlbumFrame,reduced:boolean){
+  read(frame:AlbumFrame,reduced:boolean,ambient=frame.time){
     this.reduced=reduced
     this.preview=frame.preview
     this.p=this.brush.passage.value=clamp01(frame.progress)
     this.seconds=frame.preview&&this.place.duration?this.p*this.place.duration:frame.time
-    this.t=reduced?0:frame.time
+    this.t=reduced?0:ambient
     this.strength=this.brush.pressure.value=reduced?0:clamp01(frame.energy)
     for(const script of this.scripts)script(this)
   }
