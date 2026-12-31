@@ -10,7 +10,29 @@ await shift(async page=>{
   await step(.04);
   await page.locator('.wp-play').click();
   await page.evaluate(()=>waypoint.city.night.conductor.ready);
-  await step(.6);
+  // Count new programs started *inside* the draw calls, when the driver
+  // has to wait on them. Driver-specific wall times don't belong in CI.
+  const opening=await page.evaluate(()=>{
+    const g=waypoint,r=g.renderer,draw=r.render;
+    g.run(.6);
+    const count=()=>r.info.programs.length;
+    let first,misses=0;
+    const before=count();
+    const street=g.city.street.district.scene;
+    try{
+      r.render=function(scene,camera){
+        const initial=count();
+        if(scene.isScene) first??=initial;
+        const result=draw.call(r,scene,camera);
+        if(scene===street||scene===g.city.night.saloon.cabinets.stereo.promenade.scene)misses+=count()-initial;
+        return result;
+      };
+      g.draw();
+    }finally{r.render=draw;}
+    return {parallel:r.extensions.has('KHR_parallel_shader_compile'),before,first,misses,after:count()};
+  });
+  console.log('Opening program budget',opening);
+  if(opening.parallel)assert(opening.misses<=18,JSON.stringify(opening));
   await page.keyboard.down('w');
   await step(1.74);
   await page.keyboard.up('w');

@@ -25,6 +25,27 @@ export class LinePass extends RenderPass {
  * half the view. Here neither lens ever changes, even at exactly z = 0.
  */
 export class FloorJoin {
+  // Submit both views to the driver's parallel compiler before the first
+  // draw needs the result. Booking every material, including those behind
+  // us or miles away, would delay the view and waste program memory.
+  private warmed?: T.WebGLInfo;
+  private queue(renderer:T.WebGLRenderer, scene:T.Scene, camera:T.PerspectiveCamera) {
+    if (scene.matrixWorldAutoUpdate) scene.updateMatrixWorld();
+    const clip = new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    const visible = new T.Group();
+    scene.traverseVisible(o => {
+      if (o.children.length || !o.layers.test(camera.layers)) return;
+      if (!(o instanceof T.Mesh || o instanceof T.Line || o instanceof T.Points)) return;
+      if (!Array.isArray(o.material) && !o.material.visible) return;
+      if (o.frustumCulled && !clip.intersectsObject(o)) return;
+      // A borrowed list of leaf drawables only. Never reparent a mesh
+      // or include a second copy of one of the scene's lights.
+      visible.children.push(o);
+    });
+    renderer.compile(visible,camera,scene);
+  }
+
   private readonly section = new T.Scene();
   private readonly space = new T.Matrix4();
   private readonly boundary = new T.Plane();
@@ -107,6 +128,13 @@ export class FloorJoin {
 
   draw(renderer: T.WebGLRenderer, street: T.Scene, bus: T.PerspectiveCamera, hall: T.Scene, walk: T.PerspectiveCamera,
        sill: T.Matrix4, edge: number, height: number, aboard: boolean) {
+    if (this.warmed !== renderer.info) {
+      this.warmed = renderer.info;
+      if (renderer.extensions.has('KHR_parallel_shader_compile')) {
+        this.queue(renderer,hall,walk);
+        this.queue(renderer,street,bus);
+      }
+    }
     const near = aboard ? street : hall, camera = aboard ? bus : walk;
     const auto = renderer.autoClear, background = near.background;
     const shadow = renderer.shadowMap.needsUpdate, update = renderer.shadowMap.autoUpdate;
