@@ -46,7 +46,7 @@ export class SeatRide implements SeatGuide {
   private readonly length: number;
   private readonly target: Pose = { yaw: 0, tilt: 0, fov: 73 };
   private readonly source: Pose;
-  private readonly screen;
+  readonly screen;
   private age = 0;
   private change = 0;
   private span = 0;

@@ -47,6 +47,10 @@ export class AlbumSaloon {
     return this.directing && this.current?.looking === 'auto' ? 'film' : (this.current?.looking ?? 'free');
   }
 
+  focus(camera:PerspectiveCamera,x:number,y:number) {
+    if(!this.film.cutaway&&!this.duty.relief.exitRequested)return this.cabinets.focus(this.current,camera,x,y);
+  }
+
   get neighbor() {
     return this.current?.neighbor;
   }
@@ -131,6 +135,7 @@ export class AlbumSaloon {
     this.aboard = guest;
     this.cabinets.buttons.update(this.duty,dt,reduced);
     this.current?.visit(guest);
+    this.cabinets.reading(this.current,dt,reduced);
     this.current?.listen(frame, dt, reduced, outlook);
     if (!this.seated || this.current?.looking !== 'auto' || reduced) this.directing = false;
     this.film.update(frame, this.directing && this.current?.inPlace ? shot : undefined, guest, seed);

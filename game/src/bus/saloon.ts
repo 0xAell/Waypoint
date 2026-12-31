@@ -264,6 +264,12 @@ export function carriage(parent: T.Group, b: Builder, seats: Seat[]) {
   return {swing:gantry(parent,b),lounge};
 }
 
+const windows = [
+  Array.from({ length: 6 }, (_, i) => [-3.9 + i * 1.5, -2.54 + i * 1.5]),
+  [[-3.7, -2.36], [-2.2, -0.86], [0.86, 2.2], [2.34, 3.68], [3.82, 5.16]],
+] as const;
+export const windowBays = (side:number) => windows[side < 0 ? 0 : 1];
+
 // The seam along the sill is also the anchor for each sliding window.
 export function innerSkin(b: Builder) {
   const clear = [
@@ -315,16 +321,7 @@ export function innerSkin(b: Builder) {
       b.box(.014, .01, len, '#b39869', [1.17 * side, 1.21, z]);
       b.box(.039, .037, len, '#725541', [1.181 * side, 1.277, z]);
     }
-    const bays =
-      side < 0
-        ? Array.from({ length: 6 }, (_, i) => [-3.9 + i * 1.5, -2.54 + i * 1.5])
-        : [
-            [-3.7, -2.36],
-            [-2.2, -0.86],
-            [0.86, 2.2],
-            [2.34, 3.68],
-            [3.82, 5.16],
-          ];
+    const bays = windowBays(side);
     const ledges = side < 0 ? [[-4.05, 5.461]] : [[-3.74, -.812], [.812, 5.461]];
     for (const [start, end] of ledges) {
       const length = end - start, z = (start + end) / 2;

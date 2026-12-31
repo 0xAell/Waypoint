@@ -272,6 +272,8 @@ export class Manhattan {
           s.console.busy||(!d.relief.operating&&this.view!==0)||
           (this.night.saloon?.film.cutaway&&!this.night.saloon.cabinets.stereo.showing))return false
       const cabin=this.night.saloon?.cabinets
+      const focus=this.night.saloon?.focus(s.camera,e.clientX,e.clientY)
+      if(focus)return focus
       const item=cabin?.buttons.hit(d,s.camera,e.clientX,e.clientY)
       if(item!==undefined)return item
       if(!d.foot.walk.active)return cabin?.hit(s.camera,e.clientX,e.clientY)
@@ -334,6 +336,8 @@ export class Manhattan {
           else {
             const d=this.duty, cabin=this.night.saloon
             if(!d||!cabin)return
+            if(hit==='screen'||hit==='window'||hit==='guest'||hit==='detail')
+              return cabin.look(cabin.looking===hit?'auto':hit)
             if(hit==='board'||hit==='approach')return this.act('board-step')
             if(hit==='wheel')return this.act('walk-cab')
             if(typeof hit==='number'){

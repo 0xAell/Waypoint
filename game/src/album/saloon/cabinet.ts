@@ -10,6 +10,8 @@ import { CABIN_LAYER, type BusModel } from '../../bus/model';
 import type { Duty } from '../../manhattan/duty';
 import type { AlbumFrame } from '../types';
 import { screens } from './screens';
+import { windowBays } from '../../bus/saloon';
+import type { SeatRide } from './ride';
 import { Programme } from './programme';
 import { RideButtons } from './fittings';
 import { RearAisle } from '../stereo/mount';
@@ -188,6 +190,8 @@ export class Cabinets {
   );
   private readonly shade = new T.Color();
   private readonly warm = new T.Color('#fac885');
+  private readonly opal = new T.Color();
+  private readonly wick = new Float32Array(screens.length);
 
   constructor(private model: BusModel) {
     model.rearLounge(true);
@@ -198,6 +202,7 @@ export class Cabinets {
     for (const [i, matrix] of [...glass, register].entries()) {
       this.cases.setMatrixAt(i, matrix);
       this.lamps.setMatrixAt(i, matrix);
+      this.lamps.setColorAt(i, this.opal);
       if (i < glass.length) this.displays.setMatrixAt(i, matrix);
     }
     const face = new T.Mesh(this.panel, this.small);
@@ -209,6 +214,21 @@ export class Cabinets {
     this.root.add(this.cases, this.displays, brackets, face, this.lamps);
     this.root.traverse((o) => o.layers.enable(CABIN_LAYER));
     model.body.add(this.root);
+  }
+
+  /** A small change in the glass beneath the local set confirms a tap
+   * even in portrait, where the framing may already be quite close. */
+  reading(view:SeatRide | undefined,dt:number,reduced:boolean) {
+    const target=view?.inPlace&&view.looking==='screen'?view.screen:undefined;
+    for(let i=0;i<screens.length;i++){
+      const to=screens[i]===target?1:0;
+      const from=this.wick[i];
+      if(from===to)continue;
+      const k=reduced||Math.abs(to-from)<.003?to:damp(from,to,12,dt);
+      this.wick[i]=k;
+      this.lamps.setColorAt(i,this.opal.setRGB(1-.71*k,1+.98*k,1+1.55*k));
+      this.lamps.instanceColor!.needsUpdate=true;
+    }
   }
 
   update(frame: AlbumFrame, dt: number, reduced: boolean, follow = true) {
@@ -227,6 +247,41 @@ export class Cabinets {
     this.tv.city(duty, upcoming, card);
     this.reader.city(duty);
     this.lamps.material.color.copy(this.warm);
+  }
+
+  private readonly pointer = new T.Vector2();
+  private readonly ray = new T.Raycaster();
+  private readonly local = new T.Ray();
+  private readonly inverse = new T.Matrix4();
+  private readonly point = new T.Vector3();
+
+  // Only the glass beside this seat and its own receiver. Never travel to
+  // another row or tap through the back of a hanging television.
+  focus(view:SeatRide | undefined,camera:T.PerspectiveCamera,x:number,y:number) {
+    if(!view?.inPlace)return;
+    this.pointer.set(2*x/innerWidth-1,1-2*y/innerHeight);
+    this.ray.setFromCamera(this.pointer,camera);
+    this.ray.far=3.54;
+    const tv=this.ray.intersectObject(this.displays,false)[0];
+    if(tv?.instanceId!==undefined&&screens[tv.instanceId]===view.screen)return 'screen' as const;
+
+    const {ray}=this.ray;
+    const guest=view.neighbor;
+    if(guest){
+      guest.face.getWorldPosition(this.point);
+      this.point.y+=.068;
+      if(ray.distanceSqToPoint(this.point)<.151**2)return 'guest' as const;
+      guest.item.getWorldPosition(this.point);
+      if(ray.distanceSqToPoint(this.point)<.142**2)return 'detail' as const;
+    }
+    const side=Math.sign(view.seat.x);
+    const r=this.local.copy(ray).applyMatrix4(this.inverse.copy(this.model.body.matrixWorld).invert());
+    if(r.direction.x*side<.18)return;
+    const t=(1.225*side-r.origin.x)/r.direction.x;
+    if(t<0||t>1.1)return;
+    const point=r.at(t,this.point);
+    if(point.y<1.316||point.y>2.37)return;
+    for(const [a,b] of windowBays(side))if(point.z>a+.025&&point.z<b-.025)return 'window' as const;
   }
 
   hit(camera:T.PerspectiveCamera,x:number,y:number) {
