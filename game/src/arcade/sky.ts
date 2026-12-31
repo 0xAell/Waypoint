@@ -1,8 +1,9 @@
 import * as T from 'three';
 import { Rng, smooth, lerp } from '../core/math';
-import { Paint, PI, gold, blur } from '../inside/art';
+import { Paint, blur } from '../inside/art';
 import { balloon } from './air';
 import { nightPlate } from './moon';
+import { quays } from './quays';
 import { NightMail } from './mail';
 import { rooftops, DistrictTime, type Spindle } from './skyline';
 import { Whale } from '../inside/pod';
@@ -23,7 +24,7 @@ function sky() {
     side:T.BackSide, depthWrite:false, fog:false,
     uniforms:{
       top:{value:new T.Color()}, haze:{value:new T.Color()}, band:{value:new T.Color()},
-      lunar:{value:new T.Color()}, time:{value:0}, night:{value:nightPlate()}
+      lunar:{value:new T.Color()}, distanceColour:{value:new T.Color()}, time:{value:0}, night:{value:nightPlate()}
     },
     vertexShader:`
       varying vec3 v;
@@ -36,7 +37,7 @@ function sky() {
       }`,
     fragmentShader:`
       varying vec3 v;
-      uniform vec3 top,haze,band,lunar;
+      uniform vec3 top,haze,band,lunar,distanceColour;
       uniform float time;
       uniform sampler2D night;
       float hash(vec2 s) {
@@ -95,6 +96,15 @@ function sky() {
         gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
+        // Beyond the two ends of the valley, sky and buildings share the
+        // colour of suspended water. Three applies fog in the target's
+        // output space. Match that both on film and in the direct view.
+        float sight=abs(d.z)/max(.001,length(d.xz));
+        float valley=smoothstep(.33,.814,sight);
+        float altitude=smoothstep(.126,.331,d.y);
+        float bankEdge=valley*(1.-altitude)*smoothstep(.076,.126,disc);
+        vec3 distant=linearToOutputTexel(vec4(distanceColour,1.)).rgb;
+        gl_FragColor.rgb=mix(gl_FragColor.rgb,distant,bankEdge);
       }`,
   });
   const dome = new T.Mesh(new T.SphereGeometry(132,44,26),material);
@@ -103,44 +113,9 @@ function sky() {
 }
 
 function island(seed:number,stations:Spindle[]) {
-  const p=new Paint(),b=p.b,l=p.l,r=new Rng(seed);
+  const p=new Paint();
   rooftops(p,seed,stations);
-  const stone=['#353345','#2d2d42','#242035','#403548','#53445e'];
-  const glow=['#fbc680','#ffa772','#ffedb1','#ffb78f','#95ded6'];
-  for(const d of [-1,1]) {
-    for(let j=0;j<6;j++){
-      const z=-10+j*4.05;
-      const x=d*r.range(14.62,16.67);
-      const y=r.range(-6.1,.1);
-      const w=r.range(2.2,4.4);
-      const h=r.range(4.2,6.58);
-      const body=r.pick(stone);
-      b.box(w,h,3.3,body,[x,y-h*.5,z]);
-      for(const down of [0,.23,.425])b.box(w+.216,.075,3.56,down===0?'#915e51':'#211d2e',[x,y-down,z]);
-      b.cone(w*.91,r.range(1.3,3.3),r.pick(['#482b3b','#1b2630','#252841']),[x,y+.55,z],[0,PI/4,0],4);
-      for(let f=0;f<4;f++)for(let a=-1;a<=1;a++){
-        const h=y-.9-f*1.14;
-        const on=r.chance(.57);
-        const g=on?l:b;
-        const c=on?r.pick(glow):'#1e1628';
-        g.box(.37,.547,.04,c,[x+.57*a,h,z+1.668],undefined,on?1.66:.65);
-        g.box(.031,.615,.36,c,[x-w*d*.5,h,z+.841*a],undefined,on?1.42:.62);
-        b.box(.076,.039,.417,'#2e2832',[x-(w+.03)*d*.5,h-.126,z+.841*a]);
-      }
-      if(j%3===1){
-        const top=r.range(1.12,4.66);
-        b.cyl(.698,.846,5.5,'#4d3843',[x,top-2.75,z],undefined,8);
-        b.cyl(.802,.846,.12,'#a4785c',[x,top-.27,z],undefined,8);
-        l.cyl(.569,.581,.921,r.pick(glow),[x,top+.353,z],undefined,8,1.66);
-        b.cone(.965,2.064,'#273240',[x,top+1.677,z],undefined,8);
-        b.cyl(.016,.049,1.84,'#987050',[x,top+2.594,z]);
-        l.ball(.094,gold,[x,top+3.48,z],1,6,1.82);
-      }
-      for(let i=0;i<5;i++){
-        b.ball(r.range(1.4,2.1),r.pick(stone),[x+r.range(-2,2),y-h,z+r.range(-2,2)],[1,r.range(1.2,3.72),.94],6);
-      }
-    }
-  }
+  quays(p,seed);
   return p.finish();
 }
 
@@ -189,6 +164,8 @@ export class Heights {
     const a=colours[wrap(i,colours.length)],b=colours[wrap(i+1,colours.length)];
     for(const [value,key] of [[sky.top.value,'zenith'],[sky.haze.value,'haze'],[sky.band.value,'band'],[sky.lunar.value,'sun'],[this.horizon.color,'fog']] as const)
       value.set(a[key]).lerp(this.tint.set(b[key]),dawn);
+    this.horizon.color.lerp(sky.haze.value,.522);
+    sky.distanceColour.value.copy(this.horizon.color);
     this.rim.color.copy(sky.band.value).lerp(this.tint.set('#90a4ed'),.48);
     const outdoor=smooth(-8,-3,metres);
     const noon=.5+.5*Math.sin(t*.29);
