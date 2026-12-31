@@ -11,13 +11,50 @@ interface Position extends Point {yaw:number}
 // Lay out one block at a time. A bend shifts the tread slightly, so plan
 // with a margin larger than a shoulder and sample by actual arc length.
 const pitch=.421,step=.178,first=.816
+interface Pass {z:number;dir:number;lead:number;bend:number}
+function bow(p:Pass,z:number){
+  const d=(z-p.z)*p.dir
+  return p.bend*smooth(p.lead,.41,d)*smooth(-3.11,-.41,d)
+}
+
 class Line {
+  private pass?:Pass
   private readonly distances:Float32Array
-  constructor(private top:number,private x:Float32Array,readonly length:number){
+  constructor(private top:number,private x:Float32Array,readonly length:number,
+    private side:Side,private key:number){
     const d=this.distances=new Float32Array(x.length)
     for(let k=1;k<d.length;k++)d[k]=d[k-1]+Math.hypot(x[k]-x[k-1],pitch)
   }
-  read(progress:number,place:Position){
+  /** Choose a clear shoulder once, before reaching a person. The arc
+   * stays put as they turn to watch. Never slide after their camera or
+   * trade places with another actor in a tightly packed queue. */
+  private plan(eye:Point,lead:number,dir:number){
+    const j=(eye.z-this.top)/pitch
+    if(j<8||j>=this.x.length-8)return
+    const i=Math.floor(j)
+    const across=lerp(this.x[i],this.x[i+1],j-i)-eye.x
+    if(Math.abs(across)>.771)return
+    const wanted=Math.sign(across)||dir
+    for(const sign of [wanted,-wanted]){
+      const bend=.805*sign-across
+      if(Math.abs(bend)>.423*(lead-.41))continue
+      const curve={z:eye.z,dir,lead,bend}
+      let open=true
+      for(let k=i-8;k<=i+8&&open;k++){
+        const z=this.top+pitch*k
+        const dx=bow(curve,z)
+        // Check the inside of the arc too. A lamp or a second walker
+        // can occupy the gap even when both end points are clear.
+        const n=Math.ceil(Math.abs(dx)/step)
+        for(let a=1;a<=n;a++)if(!this.side.clear(this.key,this.x[k]+dx*a/n,z)){
+          open=false;break
+        }
+        if(Math.hypot(z-eye.z,this.x[k]+dx-eye.x)<.705)open=false
+      }
+      if(open)return curve
+    }
+  }
+  read(progress:number,place:Position,eye?:Point,dir=1){
     const xs=this.x,d=this.distances,end=d.length-1
     if(!this.length){
       place.x=xs[0];place.z=this.top;place.yaw=0
@@ -37,6 +74,17 @@ class Line {
     const v=(xs[b]-xs[before])/(b-before)
     const w=(xs[after]-xs[a])/(after-a)
     place.yaw=Math.atan2(lerp(v,w,f),pitch)
+    if(this.pass&&(dir!==this.pass.dir||Math.abs(place.z-this.pass.z)>3.32))this.pass=undefined
+    if(eye&&!this.pass&&Math.abs(eye.x-place.x)<1.73){
+      const lead=dir*(place.z-eye.z)
+      if(lead>1.71&&lead<=3.27)this.pass=this.plan(eye,lead,dir)
+    }
+    if(this.pass){
+      const p=this.pass
+      place.x+=bow(p,place.z)
+      const slope=(bow(p,place.z+.068)-bow(p,place.z-.068))/.136
+      place.yaw=Math.atan(Math.tan(place.yaw)+slope)
+    }
   }
 }
 
@@ -89,18 +137,31 @@ class Side {
       }
     }
   }
+  clear(key:number,x:number,z:number){
+    const i=Math.round((x-this.x)/this.dx),j=Math.round((z-this.top)/pitch)
+    if(i<0||i>=this.columns||j<0||j>=this.rows)return false
+    const owner=this.blocked[j*this.columns+i]
+    return !owner||owner===key
+  }
   private claim(start:number,xs:Float32Array,length:number){
+    // 0 = open, 1 = scenery or overlapping reservations. Private
+    // shoulders carry the line's own id. All non-zero values still
+    // exclude a new lane during the original block layout pass.
+    const key=2+this.paths.size
     const m=this.columns
     for(let k=0;k<xs.length;k++){
       const v=(xs[k]-this.x)*this.sign
       for(let j=Math.max(0,start+k-2);j<=Math.min(this.rows-1,start+k+2);j++){
         const dz=(start+k-j)*pitch
         for(let i=Math.max(0,Math.ceil((v-1)/step));i<m&&step*i<v+1;i++){
-          if((step*i-v)**2+dz*dz<.986)this.blocked[j*m+i]=1
+          if((step*i-v)**2+dz*dz<.986){
+            const a=j*m+i,owner=this.blocked[a]
+            this.blocked[a]=owner&&owner!==key?1:key
+          }
         }
       }
     }
-    return new Line(this.top+start*pitch,xs,length)
+    return new Line(this.top+start*pitch,xs,length,this,key)
   }
   // Minimise deviation from the actor's preferred side of the walk. A
   // step can cross at most one lateral interval. Try a nearby span before

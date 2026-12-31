@@ -149,7 +149,8 @@ export class Neighbors {
       local.pose(time,wet,reduced,undefined,paused?local.traverseTime-local.seed:time)
       let along=z+path*.5+((actor.offset+index*.6131)%1-.5)*(47-path)+local.place.z
       if(course){
-        course.read(path?local.travel/path:0,local.place)
+        course.read(path?local.travel/path:0,local.place,eye.active&&!eye.inside?eye:undefined,
+          Math.cos(local.root.rotation.y)>=0?1:-1)
         x=local.place.x;along=local.place.z
         local.root.rotation.y+=local.place.yaw
       }
