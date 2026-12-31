@@ -36,7 +36,24 @@ function neighbor(seed:number,crossing=false){
  const mesh=body.bind(root)
  mesh.castShadow=false
  mesh.boundingSphere!.radius=2.6
- return {local,root,mesh,edge,walking,path,offset:rng.range(0,1),lane:seed%4>1?3.45:1.52}
+ // Upgrade at walking distance on the same rig. The shared space used
+ // for culling follows the footfall even when the coat changes, and the
+ // buffer between the two distances stops a passing walker flickering.
+ let portrait:typeof mesh|undefined
+ const detail=(distance2:number,small:boolean)=>{
+   const cutoff=small?(portrait?.visible?16:12):(portrait?.visible?23:18)
+   const near=distance2<cutoff*cutoff
+   if(near&&!portrait){
+     const cloth=new Sculpt()
+     dress(cloth,local,2)
+     portrait=cloth.bind(root)
+     portrait.castShadow=false
+     portrait.boundingSphere=mesh.boundingSphere
+   }
+   mesh.visible=!near
+   if(portrait)portrait.visible=near
+ }
+ return {local,root,mesh,detail,edge,walking,path,offset:rng.range(0,1),lane:seed%4>1?3.45:1.52}
 }
 
 // Five blocks around the coach, with an additional column by the next
@@ -129,6 +146,7 @@ export class Neighbors {
       const y=elevation(along)+.17
       local.place.x=x;local.place.y=y;local.place.z=along
       local.root.position.set(x,y,along)
+      actor.detail(d2,small)
       actor.mesh.boundingSphere!.center.set(x,y+1,along)
       if(!actor.walking||paused)local.root.rotation.y=.5*Math.PI*edge
       local.place.yaw=local.root.rotation.y
@@ -140,7 +158,7 @@ export class Neighbors {
     for(const {l,paths} of this.crossings){
       if(Math.abs(l.x-eye.x)>77||Math.abs(l.z-eye.z)>(small?78:137))continue
       for(let j=0;j<paths.length;j++){
-        const {local,root,mesh}=this.crossing[4*(l.street%5)+j]
+        const {local,root,mesh,detail}=this.crossing[4*(l.street%5)+j]
         const {x,z,dir,progress,curb}=walk(l,time,paths[j])
         const dx=x-bus.x,dz=z-bus.z
         if(Math.abs(dx*bus.fz-dz*bus.fx)<1.95&&Math.abs(dx*bus.fx+dz*bus.fz)<6.58)continue
@@ -151,8 +169,9 @@ export class Neighbors {
         mesh.boundingSphere!.center.set(x,y+1,z)
         local.root.position.set(x,y,z);local.root.rotation.y=-dir*Math.PI/2
         if(!reduced&&!visitors)this.focus(local,bus,time)
-      root.visible=true;this.visible.push(local.place)
+        root.visible=true;this.visible.push(local.place)
         const d2=(x-eye.x)**2+(z-eye.z)**2
+        detail(d2,small)
         if(d2<1700)this.shade.ground(local,d2)
       }
     }
