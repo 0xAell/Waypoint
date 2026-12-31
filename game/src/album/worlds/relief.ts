@@ -4,6 +4,7 @@ import {elevation,latitude} from '../../manhattan/line'
 import {pin} from '../../elsewhere/props'
 import {reflect} from '../../elsewhere/film'
 import {pigment} from './pigment'
+import {highrise} from './highrise'
 import type {World,Relief} from './world'
 
 const profile:Record<Relief,readonly [foot:number,scale:number,spacing:number]>={
@@ -124,8 +125,7 @@ export function* relief(w:World){
   if(form==='city'||form==='works')yield* city(w,form==='works',base,rim)
 }
 
-/** A second street grid beyond the built lots. Lighted window strips
- * have different floor plans on each of the four sides. */
+/** A second street grid beyond the built lots. */
 function* city(w:World,industrial:boolean,base:T.Color,edge:T.Color){
   const {rng}=w
   for(let k=0;k<4;k++){
@@ -138,24 +138,7 @@ function* city(w:World,industrial:boolean,base:T.Color,edge:T.Color){
     }
     for(const z of [-3270,351])for(let i=0;i<7;i++)
       towers.push(pin(-274+i*97+rng.range(0,79),elevation(z),z+rng.range(-82,81),0,rng.range(.69,1.39)))
-    const h=(industrial?27:54)+k*(industrial?7:11)
-    const wall=base.clone().lerp(edge,.24+k*.13)
-    w.piece('Outer blocks '+k,towers,(b,l)=>{
-      b.box(29,h+8,23,wall,[0,h*.5-4,0])
-      b.box(25,1.4,20,edge,[0,h+.64,0])
-      b.box(14,4.4,11,base,[1,h+2,0])
-      if(k===2||industrial){
-        b.cyl(1.06,1.32,h*.35,edge,[6,h*1.17,0],undefined,6)
-        l.ball(.47,w.accent,[6,h*1.35,0],1,6,1.85)
-      }
-      for(let y=6;y<h-1;y+=4.73){
-        const a=rng.int(0,2)
-        for(const side of [-1,1]){
-          if(rng.chance(.71))l.box(6.4+a*3.2,1.22,.18,rng.chance(.68)?0xffd795:w.accent,[rng.range(-6,6),y,11.51*side],undefined,.69)
-          if(rng.chance(.77))l.box(.18,1.32,5.4+a*3,0xffdfa9,[14.52*side,y,rng.range(-4.5,4.5)],undefined,.36)
-        }
-      }
-    },{far:660,cast:false,receive:false})
+    highrise(w,towers,k,industrial,base,edge)
     yield
   }
 }

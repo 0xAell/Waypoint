@@ -137,6 +137,18 @@ try{
       for(let i=0;i<attr.array.length;i++)assert(Number.isFinite(attr.array[i]),o.name)
     })
     assert(shapes.size>12,id)
+    if(['city','works'].includes(p.setting.horizon[0])){
+      const highrise=root.children.filter(item=>item.name.startsWith('Outer blocks '))
+      assert.equal(highrise.length,4,id+' windows should share a single pass with each tower')
+      for(const tower of highrise){
+        const {position,frontage}=tower.geometry.attributes
+        assert.ok(tower.isInstancedMesh&&position.count<850,'The distant skyline must stay instanced and cheap')
+        assert.equal(frontage.count,position.count,id+' unclassified roof detail')
+        const walls=new Set()
+        for(let i=0;i<frontage.count;i++)if(frontage.getX(i)>0)walls.add(frontage.getX(i))
+        assert.ok(walls.size>=2,id+' needs a setback in the silhouette')
+      }
+    }
     update(frame(p,.56))
     const middle=light()
     assert(middle.every(Number.isFinite),id+' invalid lighting value')
