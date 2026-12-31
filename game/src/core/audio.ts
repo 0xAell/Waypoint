@@ -23,6 +23,7 @@ export type Effect =
   | 'purr'
   | 'paper'
   | 'china'
+  | 'pour'
   | 'journal'
   | 'punchCall'
   | 'track'
@@ -612,6 +613,17 @@ export class Sound {
         air(3100, 0.14, 0.47, 0.09);
         drop(391, 134, 0.14, 0.36);
         drop(430, 930, 0.08, 0.16, 0.26);
+        break;
+      case 'pour':
+        // The hollow chamber gets smaller as the stream fills the cup.
+        air(1820,.054,1.206);
+        air(4070,.032,.824,.155);
+        for(let i=0;i<14;i++){
+          const h=313+191*i/13+65*Math.sin(i*7.23);
+          const when=i*.081+.014*Math.cos(i*9)+.014;
+          air(h*2.1,.038,.084,when);
+          drop(h,h*1.7,.027,.05,when);
+        }
         break;
       case 'water':
       case 'soup':

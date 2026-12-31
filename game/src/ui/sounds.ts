@@ -39,6 +39,7 @@ const words: Partial<Record<Noise, string>> = {
   arch: 'Notes rising',
   wind: 'Wind rushes past',
   china: 'A saucer clinks',
+  pour: 'Tea pours into a cup',
   switch: 'A switch clicks',
 };
 const priority: Noise[] = [

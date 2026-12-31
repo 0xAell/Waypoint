@@ -7,6 +7,7 @@ import { origin } from './course';
 import { cabinetX, cabinetYaw, cabinetZ } from './entrance';
 import { buildBend } from './bend';
 import { terminus } from './station';
+import { CounterService } from './service';
 import { Drawers } from './drawers';
 import { Heights } from './sky';
 import { Bays } from './posters';
@@ -20,9 +21,10 @@ export class Boardwalk {
   readonly bays = new Bays(this.scene);
   private readonly coach=buildBend();
   readonly clock=terminus();
+  readonly service=new CounterService();
   readonly drawers=new Drawers();
   constructor(){
-    this.coach.add(this.clock.root,this.drawers.root);
+    this.coach.add(this.clock.root,this.drawers.root,this.service.root);
     this.scene.add(this.coach);
   }
   private route?: ArcadeLine;
@@ -37,6 +39,7 @@ export class Boardwalk {
     this.panel=panel;
     this.pin?.removeFromParent();
     this.pin = machine;
+    this.service.clear();
     this.scene.add(machine);
     this.route = undefined;
     this.visited = false;

@@ -244,7 +244,7 @@ function slip(c: Brush, id: number) {
     c.fillText(id === 0 ? 'Black tea, cloves & orange' : 'Tea · chicory · dried fruit', 256, 151, 432);
     c.font = 'italic 31px Georgia,serif';
     c.fillStyle = sea;
-    c.fillText(id === 0 ? 'One pot. Two cups. A saucer.' : 'Bring your own tin.', 256, 203, 427);
+    c.fillText(id === 0 ? 'One cup for you. One to share.' : 'Bring your own tin.', 256, 203, 427);
   }
   tooth(c, w, h, 0.5);
 }

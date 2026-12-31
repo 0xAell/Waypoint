@@ -27,6 +27,7 @@ export class ArcadeLine {
     }
     return order[index];
   }
+  get size(){return this.list.length;}
   get cached(){return this.cache.size;}
 }
 

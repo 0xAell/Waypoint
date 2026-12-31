@@ -187,6 +187,17 @@ export class LanternArcade {
   }
   private handle(u:number,v:number,tryOnly=false){
     if(this.trail.metres>=-5.84)return false;
+    const service=this.hall.service;
+    const machine=service.find(this.camera,u,v);
+    if(machine){
+      if(!tryOnly){
+        this.trail.stop();
+        this.headingBack=false;
+        this.goal=undefined;
+        service.use(machine,this.sound);
+      }
+      return true;
+    }
     const desk=this.hall.drawers;
     const unit=desk.find(this.camera,u,v);
     if(!unit)return false;
@@ -333,6 +344,7 @@ export class LanternArcade {
     if(p.speed>.01)p.pace(Math.hypot(t.speed*dt,p.vx*dt));
     this.hall.locate(t.bay);
     this.hall.drawers.step(dt,p.x,-t.metres,reduced);
+    this.hall.service.step(dt,this.sound,reduced,this.route,t.metres);
     this.bays.arrange(this.route,t.bay);
     this.sky.move(dt,t.metres,centre.z+this.shift,reduced);
     this.controls(this.player?.frame()??null);
