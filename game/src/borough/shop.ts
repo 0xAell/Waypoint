@@ -99,7 +99,7 @@ export class Shop {
     const stamp=this.retain(lettering(r,bits,small))
     root.add(stamp.mesh)
     yield
-    const worker=this.retain(host(r,small))
+    const worker=this.retain(host(r))
     root.add(worker.anchor)
     yield
     const dial=finishRoom(e,inside,lit)

@@ -75,7 +75,7 @@ function traveller(index: number) {
   );
   const person = new Local('talk', Beat.strip(9), look, 3.184 * index, 1.23);
   const body = new Sculpt();
-  dress(body, person, 1);
+  dress(body, person, 2);
   const node = new T.Group();
   node.name = 'Local traveller ' + index;
   node.add(person.root);

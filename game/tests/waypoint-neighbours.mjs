@@ -9,6 +9,15 @@ await shift(async page => {
     const d = c.duty,
       n = c.street.neighbors;
     n.pavement = d.foot.walk.promenade;
+    const { shoppers, display } = d.foot.walk;
+    const company = display.company;
+    for (const person of shoppers.slice(0, 6)) {
+      company.sync(person, true, 125);
+      const { actor, anchor } = company.cast.get(person);
+      const skin = anchor.getObjectByProperty('isSkinnedMesh', true);
+      if (!skin.skeleton.bones.includes(actor.pupils)) throw Error('Missing eyes at a shop window');
+    }
+    company.clear();
     const people = [...n.pool, ...n.crossing];
     const skins = new Set();
     let visits = 0,

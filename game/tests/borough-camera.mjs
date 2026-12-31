@@ -53,7 +53,7 @@ try{
    const old=renderer.getRenderTarget(),out=[]
    for(const id of [0,35,279,421,926,1308]){
      const room=new Room(lots[id].entry)
-     const worker=host(room,false)
+     const worker=host(room)
      scene.add(worker.anchor)
      cam.position.set(room.host.u,1.45,1.43-room.host.d)
      worker.update(1,room.desk,true)

@@ -33,6 +33,7 @@ await shift(async (p) => {
         for (const a of park.people.actors) {
           if (!a.mesh.visible) continue;
           const { person: p, bike } = a;
+          if (!a.mesh.skeleton.bones.includes(p.pupils)) throw Error('Missing park visitor eyes');
           if (p.dog) {
             pets++;
             continue;

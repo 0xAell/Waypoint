@@ -35,7 +35,7 @@ function personAt(root: T.Group, i: number, style: 'rider' | 'runner' | 'dog', b
     owner ? new Spaniel() : undefined,
   );
   const b = new Sculpt();
-  dress(b, person, 1);
+  dress(b, person, 2);
   const bike = biker ? bicycle(b, person, trim) : undefined;
   const mesh = b.bind(root);
   mesh.name = (owner ? 'Spaniel outing' : biker ? 'East Drive cyclist' : 'Reservoir jogger') + ' ' + i;

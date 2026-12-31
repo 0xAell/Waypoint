@@ -73,12 +73,12 @@ export function staff(r:Room){
 
 // Each worker is bound to the actual room, so their hands, the held
 // object and the view out to the waiting coach share the same projection.
-export function host(r:Room,small:boolean){
+export function host(r:Room){
   const {entry:e,host}=r
   const {look,seed}=staff(r)
   const localHost=new Local(host.task,Beat.strip(0),look,seed)
   const body=new Sculpt()
-  dress(body,localHost,small?1:2)
+  dress(body,localHost,2)
   const anchor=new T.Group()
   anchor.name=host.name
   anchor.position.set(host.u,0,-host.d)

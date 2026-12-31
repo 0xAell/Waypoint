@@ -18,7 +18,7 @@ function traveler(slot: number) {
   });
   const person = new Local('talk', Beat.strip(4.1), look, slot + 0.4, 1.286);
   const cast = new Sculpt();
-  dress(cast, person, 1);
+  dress(cast, person, 2);
   root.add(person.root);
   const skin = cast.bind(root, { radius: 2.18 });
   root.name = 'Passenger · taxi stand ' + slot;

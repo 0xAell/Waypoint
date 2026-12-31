@@ -64,7 +64,7 @@ export class Company {
     for(const p of seen){
       const old=this.cast.get(p)
       const d=distance(p,eye)
-      const level=d>(old&&old.level>0?15.3:12.76)?0:small||d>(old?.level===2?6.21:4.93)?1:2
+      const level=d>(old&&old.level>0?15.3:12.76)?0:d>(old?.level===2?6.21:4.93)?1:2
       if(old?.level===level)continue
       old?.dispose()
       const next=shopper(p,level,this.dusk)

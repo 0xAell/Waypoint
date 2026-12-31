@@ -18,7 +18,7 @@ try{
    if(!process.argv.includes('--all')&&!e.landmark&&joins.has(key)&&e.id%59)continue
    joins.add(key)
    tasks.add(h.task)
-   const view=host(r,e.id%3===0),actor=view.actor
+   const view=host(r),actor=view.actor
    const cam=at(e,h.u,h.d-1.54)
    const desk=view.anchor.getObjectByProperty('isSkinnedMesh',true)
    assert.ok(actor&&desk,'The live clerk needs a reference pose')

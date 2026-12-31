@@ -33,6 +33,12 @@ await shift(async (p) => {
         open = !!live && live.visible && live.userData.door > 0.99;
       }
     }
+    const platforms = c.street.platforms;
+    platforms.draw(f, m, false, false, false);
+    if (!platforms.people.size) throw Error('No riders for the stopping service');
+    for (const { person, skin } of platforms.people.values()) {
+      if (!skin.skeleton.bones.includes(person.pupils)) throw Error('Missing shuttle passenger eyes');
+    }
     const { x, z, yaw } = m,
       b = d.bus;
     b.x = x + 7.43 * Math.sin(yaw);

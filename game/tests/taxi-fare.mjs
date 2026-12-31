@@ -51,6 +51,7 @@ await shift(async (p) => {
         }
         if (lot.cabs.fares.count) throw Error('Duplicate fare');
         const a = agent.person;
+        if (!agent.skin.skeleton.bones.includes(a.pupils)) throw Error('Faceless taxi fare');
         a.head.getWorldPosition(head);
         a.body.getWorldPosition(hip);
         if (moving) lurch = Math.max(lurch, last.distanceTo(head));

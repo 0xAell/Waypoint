@@ -59,13 +59,14 @@ try{
    hats.add(look.hat)
    clerks.add(r.host.name)
    assert.deepEqual(staff(new Room(e)).look,look)
-   for(const small of [false,true]){
-     const figure=host(r,small),mesh=figure.anchor.getObjectByProperty('isSkinnedMesh',true)
+   for(const offset of [-.37,.37]){
+     const figure=host(r),mesh=figure.anchor.getObjectByProperty('isSkinnedMesh',true)
      assert.ok(mesh)
+     assert.ok(mesh.skeleton.bones.includes(figure.actor.pupils),e.name+' · no eyes behind the counter')
      for(const [talk,startled,reduced] of [[0,0,false],[1,0,false],[0,2.47,false],[1,0,true]]){
        r.startled=startled
        r.speaking=talk
-       figure.update(12.73,at(e,r.desk.u,r.desk.d-1.1),reduced)
+       figure.update(12.73,at(e,r.desk.u+offset,r.desk.d-1.1),reduced)
        figure.anchor.updateMatrixWorld(true)
        mesh.skeleton.update()
        assert.ok(mesh.skeleton.boneMatrices.every(Number.isFinite))
