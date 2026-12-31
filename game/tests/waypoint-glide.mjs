@@ -141,6 +141,13 @@ test('There is one pair by the Night Office, with a reduced-motion pose, distanc
     assert.equal(meshes.length, 2);
     for (const m of meshes) {
       assert(m.layers.isEnabled(27));
+      const g = m.geometry;
+      const full = g.drawRange.count;
+      m.onBeforeShadow();
+      assert(g.drawRange.count < full * 0.47, 'Avoid threading every eyelid in the shadow pass');
+      m.onAfterShadow();
+      assert.equal(g.drawRange.count, full);
+      assert.equal(full, g.userData.fullCount);
       m.geometry.addEventListener('dispose', () => retired++);
     }
     const root = floor.children[0];

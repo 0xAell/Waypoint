@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { smooth } from '../../../core/math';
+import { dressFare } from '../../../passengers/distance';
 import { reflect } from '../../../elsewhere/film';
 import type { World } from '../world';
 import { Pencil } from './cuts';
@@ -20,11 +21,13 @@ export function* rink(w: World, feet: T.Vector3[]) {
   const light = glow(w);
   const inner = skater(-1);
   light(inner);
+  dressFare(inner.root);
   w.site.cleanup.push(() => inner.dispose());
   floor.add(reflect(inner.root));
   yield;
   const outer = skater(1);
   light(outer);
+  dressFare(outer.root);
   w.site.cleanup.push(() => outer.dispose());
   floor.add(reflect(outer.root));
   const pair = new Partners(inner, outer, feet);
