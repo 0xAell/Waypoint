@@ -11,6 +11,26 @@ await shift(
       waypoint.run(10);
       waypoint.draw();
     });
+    // Take the line all the way to the forward edge of the quarter-light.
+    // The prior post hit the middle of the pane even though a full-height
+    // grab and both step animations worked.
+    const sight = await page.evaluate(async () => {
+      const { roofEye } = await import('/src/bus/cockpit.ts');
+      const { stepRail } = await import('/src/bus/footboard.ts');
+      let gap = Infinity;
+      for (const side of [-0.035, 0, 0.035])
+        for (const sway of [-0.025, 0, 0.025]) {
+          const x = roofEye.x + side,
+            z = roofEye.z + sway;
+          const dx = 1.225 - x,
+            dz = -5.46 - z;
+          const clearance = (dz * (stepRail.x - x) - dx * (stepRail.z - z)) / Math.hypot(dx, dz);
+          gap = Math.min(gap, clearance - 0.023); // raised collars
+        }
+      return gap;
+    });
+    assert(sight > 0.015, 'Keep the full quarter-light visible while steering');
+    console.log('Sightline margin in mm', Math.round(1000 * sight));
     await page.keyboard.press('q');
     await page.evaluate(() => {
       waypoint.run(110, () => waypoint.city.duty.foot.walk.active);

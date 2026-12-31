@@ -87,7 +87,10 @@ function press() {
 
 // Fixed stanchion on the heater side of the front step. The swinging
 // leaves have their own handles, which mustn't take the rider's weight.
-export const stepRail = { x: 0.701, z: -4.982, radius: 0.019, grasp: 1.661 } as const;
+// From the pilot's eye the full diameter, including both collars,
+// falls just ahead of the quarter-light. The roof and the grip share
+// the same centre, with room behind the upright for a winter glove.
+export const stepRail = { x: 0.624, z: -5.138, radius: 0.019, grasp: 1.661 } as const;
 
 function stanchion(b: Builder) {
   const { x, z, radius } = stepRail;
