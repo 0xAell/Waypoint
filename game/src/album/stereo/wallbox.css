@@ -243,3 +243,34 @@
     @keyframes printAdvance {from {transform:translateY(-5%);filter:brightness(.68)}}
   }
 }
+
+/* Give the visible screen above a touch keyboard to the matching rows.
+   Never shrink text or interfere with the browser's own zoom. */
+.bus-stereo[data-typing] {
+  position:fixed;
+  margin:0 auto;
+  top:calc(var(--keyboard-top) + 4px);
+  bottom:auto;
+  padding:0;
+  height:calc(var(--keyboard-room) - 8px);
+  max-height:none;
+  --rim:9px;
+}
+.bus-stereo[data-typing] .st-case {
+  display:flex;
+  padding:var(--rim);
+  border-radius:13px;
+}
+.bus-stereo[data-typing] .st-case :is(header, .st-window, .st-mechanism, #st-options, [data-st=more]) {display:none}
+.bus-stereo[data-typing] .st-row {
+  margin:0 0 4px;
+  height:40px;
+  border-radius:6px;
+  align-items:center;
+}
+.bus-stereo[data-typing] .st-row [data-st=close] {position:static}
+.bus-stereo[data-typing] .st-row label {flex:1 0 106px}
+.bus-stereo[data-typing] .st-keys {display:none}
+.bus-stereo[data-typing] .st-empty {display:flex}
+.bus-stereo[data-typing] .st-songs button[data-st=tune] {padding-block:2px}
+.bus-stereo[data-typing] .st-songs [data-st=tune] > div {padding-block:1px;align-self:center}

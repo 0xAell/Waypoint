@@ -88,6 +88,21 @@ export class Stereo {
   private filtering = false;
   private last = '';
   private visible: number[] = [];
+  // A phone may pan the visible part of the page without resizing CSS vh.
+  // Respect pinch zoom. While typing keep the focused field at the top.
+  private keyboard = () => {
+    const vv = window.visualViewport, d = this.paper;
+    const typing = vv && d.open && vv.scale <= 1.01 &&
+      (vv.height < innerHeight - 88 || (vv.height < 307 && document.activeElement === this.search));
+    d.toggleAttribute('data-typing', !!typing);
+    if (typing) {
+      d.style.setProperty('--keyboard-top', vv.offsetTop + 'px');
+      d.style.setProperty('--keyboard-room', vv.height + 'px');
+    } else {
+      d.style.removeProperty('--keyboard-top');
+      d.style.removeProperty('--keyboard-room');
+    }
+  };
   private drag = false;
   private held = false;
   private fresh = true;
@@ -133,6 +148,7 @@ export class Stereo {
       this.get('.st-scrub time').textContent = clockText(this.seek.valueAsNumber);
     };
     this.seek.onpointercancel = this.seek.onblur = this.seek.onchange = () => this.commitSeek();
+    this.search.onfocus = this.keyboard;
     this.search.oninput = () => {
       this.options(false);
       this.filter();
@@ -442,6 +458,9 @@ export class Stereo {
     this.level.setAttribute('aria-valuetext', this.level.value + '%');
     this.button('shelf').hidden = this.act.inside();
     this.paper.showModal();
+    window.visualViewport?.addEventListener('resize', this.keyboard);
+    window.visualViewport?.addEventListener('scroll', this.keyboard);
+    this.keyboard();
     this.picture.show();
     this.update();
     if (matchMedia('(pointer:fine)').matches) {
@@ -479,6 +498,9 @@ export class Stereo {
     this.liner?.hide();
     this.dial.browse('');
     this.paper.close();
+    window.visualViewport?.removeEventListener('resize', this.keyboard);
+    window.visualViewport?.removeEventListener('scroll', this.keyboard);
+    this.keyboard();
     this.act.clear();
   }
   update() {
