@@ -2909,7 +2909,7 @@ export class Journey {
     if (this.paused) return;
     if (this.rideDrawer && code === 'Escape') {
       if (!this.rideDrawer.hidden) return this.setRideMenu(false);
-      if (this.arcade?.reading.close()) return;
+      if (this.arcade?.reading.close()||this.arcade?.lowerGlass()) return;
       return this.act('arc-seat');
     }
     if (this.arcade) {

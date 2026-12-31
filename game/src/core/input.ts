@@ -1,3 +1,4 @@
+import { Magnifier } from './magnifier';
 import type { Grip } from './grip';
 import { WalkingThumb } from './thumb';
 import { bindings } from './bindings';
@@ -97,7 +98,9 @@ export class Input {
   // A raised switch can cover the otherwise clickable instrument panel.
   foregroundTap?: (e: PointerEvent) => boolean;
   canWalk?:()=>boolean;
-  private readonly thumb=new WalkingThumb(()=>!!this.canWalk?.());
+  magnify?:(delta:number)=>void;
+  private readonly lens:Magnifier;
+  private readonly thumb=new WalkingThumb(()=>!this.magnify&&!!this.canWalk?.());
   private crossing=false;
   onDeck?: (pad: Pad) => boolean;
   private turning = false;
@@ -110,6 +113,10 @@ export class Input {
   private drag: { id: number; x: number; y: number; grip?:Grip } | null = null;
 
   constructor(private canvas: HTMLElement) {
+    this.lens=new Magnifier(canvas,()=>this.magnify,()=>{
+      this.drag?.grip?.release(true);
+      this.drag=null;
+    });
     addEventListener('pointerdown', () => bindings.usingPad(false), { capture: true });
     addEventListener('keydown', () => bindings.usingPad(false), { capture: true });
     addEventListener('keydown', (e) => {
@@ -221,6 +228,7 @@ export class Input {
     });
   }
   clear(keepForward = false) {
+    this.lens.clear();
     if(!this.crossing)this.thumb.clear();
     for (const key of this.held) {
       if (!keepForward || (key !== 'KeyW' && key !== 'ArrowUp')) this.held.delete(key);

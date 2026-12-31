@@ -10,6 +10,7 @@ import { byNumber } from '../waypoint/radio';
 import { ArcadeLine, Stroll } from './itinerary';
 import { gallery, origin } from './course';
 import type { Volume } from './posters';
+import { Observer } from './observe';
 import { Rest } from './rest';
 import { boardwalk } from './hall';
 import { arcadeX, cabinetX, cabinetZ, depthWeight, entranceZ, pathX, bearing } from './entrance';
@@ -80,6 +81,19 @@ export class LanternArcade {
   private start?:WalkPose;
   private headingBack=false;
   private rest?:Rest;
+  private viewer?:Observer;
+  lowerGlass(){
+    if(!this.viewer)return false;
+    this.viewer.leaving=true;return true;
+  }
+  private observe(unit:T.Group,bay:number) {
+    this.trail.stop();
+    this.headingBack=false;
+    this.goal=undefined;
+    this.viewer=new Observer(unit,bay,this.sound);
+    this.input.magnify=delta=>this.viewer?.focus(delta);
+    this.input.lookX=-Math.PI*.5;this.input.lookY=0;
+  }
   get seated(){return !!this.rest?.seated}
   private goal?:WalkPose['goal'];
   private elapsed=0;
@@ -104,6 +118,9 @@ export class LanternArcade {
       this.route=ride.line();
       this.resumeAt=undefined;
     }
+    this.viewer?.clear();
+    this.viewer=undefined;
+    this.input.magnify=undefined;
     this.player=ride;
     this.hall.drawers.putAway();
     this.rest=undefined;
@@ -125,7 +142,7 @@ export class LanternArcade {
     // the last row. Only scripted turns need interpolation.
     this.input.grasp=event=>{
       if(this.reading.active)return this.reading.swipe(this.camera);
-      if(this.rest)return;
+      if(this.rest||this.viewer)return;
       const stop=()=>{this.trail.stop();this.headingBack=false;this.goal=undefined};
       if(this.trail.metres>=-5.84){
         const item=this.bays.tap(this.camera,event.clientX,event.clientY);
@@ -137,6 +154,7 @@ export class LanternArcade {
         this.hall.drawers.grip(this.camera,u,v,event,this.sound,stop);
     };
     this.input.turnView=(yaw,down)=>{
+      if(this.viewer&&!this.viewer.leaving)return this.viewer.turn(yaw,down);
       this.pan=wrapAngle(this.pan+yaw);
       this.pitch=clamp(this.pitch-down,-1.21,1.26);
       this.restoreGaze();
@@ -167,6 +185,8 @@ export class LanternArcade {
   }
   leave(){
     this.reading.clear();
+    this.viewer?.clear();this.viewer=undefined;
+    this.input.magnify=undefined;
     if(this.trail.bay>0)this.resumeAt=this.trail.bay;
     this.lyric=this.board=this.stroll=this.summary=undefined;
     this.input.grasp=this.input.turnView=undefined;
@@ -174,6 +194,8 @@ export class LanternArcade {
   }
   action(key:string){
     this.reading.close();
+    if(this.viewer&&key==='centre'){this.viewer.centre();return}
+    this.lowerGlass();
     const t=this.trail;
     const wasReturning=this.headingBack;
     if(this.rest)this.rest.leaving=true;
@@ -239,12 +261,13 @@ export class LanternArcade {
     this.reading.open(volume,this.sound);
   }
   useCabinet() {
-    if(this.reading.close())return;
+    if(this.reading.close()||this.lowerGlass())return;
     if(this.rest){this.rest.leaving=true;return}
     if(this.handle(0,0))return;
     const t = this.trail;
     if(t.metres>-5.87){
       const item=this.bays.tap(this.camera,innerWidth/2,innerHeight/2);
+      if(item?.glass)return this.observe(item.glass,item.bay);
       if(item?.volume)return this.read(item.volume);
       if(item?.side)this.sit(item.bay,item.side,item.pad);
       return;
@@ -262,13 +285,14 @@ export class LanternArcade {
     this.rest=new Rest(bay,side,pad);
   }
   interactive(x:number,y:number){
-    if(this.reading.active)return true;
+    if(this.viewer||this.reading.active)return true;
     if(this.rest&&!this.rest.leaving)return true;
     if(this.trail.metres>-5.87 && this.bays.tap(this.camera,x,y))return true;
     const u=x/innerWidth*2-1,v=1-2*y/innerHeight;
     return this.handle(u,v,true)||this.hall.hit(this.camera,u,v);
   }
   tap(x:number,y:number){
+    if(this.lowerGlass())return;
     if(this.reading.active){this.reading.tap(x,this.camera);return}
     if(this.rest) {this.rest.leaving=true;return}
     const u=x/innerWidth*2-1,v=1-2*y/innerHeight;
@@ -284,6 +308,7 @@ export class LanternArcade {
       return this.player?.tune(key);
     }
     const item=this.bays.tap(this.camera,x,y);
+    if(item?.glass)return this.observe(item.glass,item.bay);
     if(item?.volume&&this.trail.metres>-5.87)return this.read(item.volume);
     if(item?.side&&this.trail.metres>-5.87){this.sit(item.bay,item.side,item.pad);return}
     if(Math.cos(this.pan)<-.36){this.walkHome();return}
@@ -315,7 +340,7 @@ export class LanternArcade {
     }
     const summary=this.summary;
     if(summary&&summary.textContent!==this.reading.summary)summary.textContent=this.reading.summary;
-    const words=!this.reading.active&&this.player?.captions() ? f?.cue?.text??'' : '';
+    const words=!this.viewer&&!this.reading.active&&this.player?.captions() ? f?.cue?.text??'' : '';
     if(this.next!==words){
       this.lyric!.textContent=this.next=words;
       this.lyric!.hidden=!words;
@@ -328,9 +353,16 @@ export class LanternArcade {
     const travel=throttle-reverse;
     if(travel||steer){
       this.reading.close();
+      this.lowerGlass();
       this.headingBack=false;
       this.goal=undefined;
       if(this.rest)this.rest.leaving=true;
+    }
+    const watch=this.viewer?.guide(t,dt,reduced);
+    if(this.viewer?.done){
+      this.viewer.clear();
+      this.viewer=undefined;
+      this.input.magnify=undefined;
     }
     const sit=this.rest;
     const approach=sit?.step(t,dt,reduced);
@@ -346,7 +378,7 @@ export class LanternArcade {
     // A guided U-turn takes a step. Do not apply a pointer-sized lag
     // coefficient to a half-circle commanded by a button in one frame.
     const turn=a*(reduced?1:1-Math.exp(-12*dt));
-    this.pan+=(this.headingBack||sit)&&!reduced?clamp(turn,-2.61*dt,2.61*dt):turn;
+    this.pan+=(this.headingBack||sit||this.viewer)&&!reduced?clamp(turn,-2.61*dt,2.61*dt):turn;
     this.pitch=reduced?tilt:damp(this.pitch,tilt,12,dt);
 
     // Walk in the direction of the gaze. The same measured stride carries
@@ -364,7 +396,8 @@ export class LanternArcade {
     const guide=this.headingBack?-hurry*smooth(.1,.9,-c):forward*pace/3.95;
     if(this.headingBack || travel || steer)t.stop();
     const lastSide=t.side;
-    const {moved,stride}=t.advance(dt,approach??guide,sit?0:right*pace/2.6,true,this.headingBack||!!sit,this.route);
+    const {moved,stride}=t.advance(dt,watch?.along??approach??guide,
+      watch?.across??(sit?0:right*pace/2.6),true,!watch&&(this.headingBack||!!sit),this.route);
     const here=t.metres+entranceZ;
     const lateral=sit ? T.MathUtils.lerp(t.side,sit.seatX,sit.across) : t.side;
     const promenade = t.metres > 0 ? gallery(t.metres,lateral) : undefined;
@@ -400,6 +433,7 @@ export class LanternArcade {
     // The yaw is relative to the physical tangent. A rider walks out
     // and back with the same eye, stride and continuous look controls.
     cam.rotation.set(this.pitch,this.pan+bearing(t.metres),(start?.roll??0)*(1-blend),'YXZ');
+    this.viewer?.apply(cam,dt,reduced);
     cam.updateMatrixWorld(true);
     this.reading.step(dt,cam,reduced);
     if(dt>0&&here<-.44&&moved<0&&t.bay===0) {

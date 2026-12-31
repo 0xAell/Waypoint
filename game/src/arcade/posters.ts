@@ -7,13 +7,14 @@ import { halo, pool, gold } from '../inside/art';
 import { byNumber } from '../waypoint/radio';
 import { printAt } from '../waypoint/plates';
 import { fittings, frame, paving, tilt, vitrines } from './architecture';
-import { seating, hasTerrace } from './floorplan';
+import { instrument } from './optics';
+import { seating, hasTerrace, finderM, finderX } from './floorplan';
 import { ArcadeLine, span, wrap } from './itinerary';
 import { bindings, volumeTriangles, type Binding } from './bindings';
 import { Rng } from '../core/math';
 
 export type Volume={mesh:T.Mesh; book:Binding};
-type Pick={bay:number;side:number;pad:number;volume?:Volume};
+type Pick={bay:number;side:number;pad:number;volume?:Volume;glass?:T.Group};
 
 const paper=new T.PlaneGeometry(2.153,1.555);
 const w=768,h=554;
@@ -142,7 +143,7 @@ export class Bays {
   private readonly slots=Array.from({length:9},()=>{
     const root=new T.Group(),print=new Print();
     root.add(print.board);
-    return {root,print,bay:NaN,variant:-1,stock:new T.Group(),shelf:undefined as T.Mesh|undefined,arch:new T.Group(),bench:new T.Matrix4()};
+    return {root,print,bay:NaN,variant:-1,stock:new T.Group(),shelf:undefined as T.Mesh|undefined,arch:new T.Group(),glass:undefined as T.Group|undefined,bench:new T.Matrix4()};
   });
   private centre=NaN;
   private view?:ArcadeLine;
@@ -184,6 +185,7 @@ export class Bays {
         slot.arch.removeFromParent();
         slot.arch=this.vaults.take(lookout?2:k,()=>this.vault(k,lookout));
         slot.root.add(slot.arch);
+        slot.glass=lookout ? slot.arch.getObjectByName(instrument) as T.Group : undefined;
         slot.print.mount(k);
         slot.bay=id;
         slot.variant=variation;
@@ -203,10 +205,26 @@ export class Bays {
     const hit=this.ray.intersectObjects(this.cases,false).find(h=>h.object.parent?.visible);
     const item=hit && this.slots.find(slot=>slot.print.board===hit.object);
     let target:Pick|undefined=item ? {bay:item.bay,side:0,pad:0} : undefined;
-    let range=Math.min(hit?.distance ?? Infinity,6.2);
+    let range=Math.min(hit?.distance ?? Infinity,7.21);
     for(const slot of this.slots) {
       if(!slot.root.visible)continue;
       if(Math.abs(slot.root.position.z-cam.position.z)>range+5)continue;
+      if(slot.glass){
+        this.local.copy(this.ray.ray).applyMatrix4(this.bench.copy(slot.root.matrixWorld).invert());
+        // Treat the hollow eyepiece as a contact. A ray down the centre
+        // of that opening deliberately does not hit any metal triangles.
+        this.bounds.min.set(finderX-.286,.081,-finderM-.318);
+        this.bounds.max.set(finderX+.219,1.758,-finderM+.318);
+        if(this.local.intersectBox(this.bounds,this.hit)){
+          const ray=this.local, d=this.hit.distanceTo(ray.origin);
+          const jamb=ray.origin.z+ray.direction.z*(2.687-ray.origin.x)/ray.direction.x;
+          const clear=ray.origin.x>2.68||(jamb<-.35&&jamb>-5.65);
+          if(d<Math.min(7.21,range)&&clear){
+            target={bay:slot.bay,side:0,pad:0,glass:slot.glass};
+            range=d;
+          }
+        }
+      }
       if(slot.shelf&&Math.abs(slot.root.position.z-cam.position.z)<9){
         const page=this.ray.intersectObject(slot.shelf,false)[0];
         if(page&&page.distance<Math.min(range,3.68)&&page.faceIndex!=null){
@@ -221,6 +239,7 @@ export class Bays {
       this.local.copy(this.ray.ray).applyMatrix4(this.bench);
       for(const side of [-1,1]){
         if(!hasSeat(slot.variant,side))continue;
+        if(range>6.2)range=6.2;
         const x=side*(benchX-.075);
         this.bounds.min.set(x-.378,.021,-1.05);
         this.bounds.max.set(x+.378,1.221,1.05);

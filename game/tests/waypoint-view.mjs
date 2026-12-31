@@ -26,7 +26,8 @@ await shift(async page=>{
     for(const m of [.78,1.82,2.99,4.19,5.17]){
       for(let i=0;i<19;i++)stones.push(probe(at(x+1.4+i*.21,1,-m),at(0,-1,0)));
       for(const y of [.17,.52,.94,1.2,1.67])sill.push(probe(at(x+1.5,y,-m),at(1,0,0)));
-      rail.push(probe(at(x+5,.94,-m),at(1,0,0)));
+      // The stand is inside the railing. Start the ray past its coin box.
+      rail.push(.928+probe(at(x+5.928,.94,-m),at(1,0,0)));
     }
     return {at:a.trail.metres,r:rail,solid:stones.filter(v=>v<.971||v>1.01),between:Math.min(...sill)};
   },arcadeX);

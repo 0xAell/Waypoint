@@ -2,6 +2,7 @@ import * as T from 'three';
 import { Rng } from '../core/math';
 import { canvasTexture } from '../core/builder';
 import { Paint, beam, curve, half, PI, pool, sign, type XYZ } from '../inside/art';
+import { longGlass } from './optics';
 import { bevel, finderM, finderX, outerRail } from './floorplan';
 
 const walnut='#652c27',bronze='#85502f',edge='#eab771',brass='#c0884e';
@@ -181,6 +182,7 @@ function balcony(p:Paint){
 export function terrace(){
   const p=new Paint();
   balcony(p);
+  p.group.add(longGlass());
   const root=p.finish();
   root.name='East lookout';
   return root;
