@@ -11,9 +11,13 @@ import { createServer } from 'node:http';
 import { quietPage } from '../tests/quiet.mjs';
 
 const from = resolve(process.argv[2] ?? '.');
+// Pass a full-resolution one-walk or calendar-reel output folder
+// followed by --walk or --calendar to print its muted README preview.
+const [mode] = process.argv.slice(3);
+assert(!mode || mode === '--walk' || mode === '--calendar', 'Unknown 60 Hz roll');
 const city = existsSync(join(from, 'itinerary.json'));
 const cab = existsSync(join(from, 'sheet.json'));
-if (!city && !cab) assert.equal(JSON.parse(readFileSync(join(from, 'cuts.json'), 'utf8')).at(-1)[1], 2925, 'Expected the Long Aisle cut');
+if (!mode && !city && !cab) assert.equal(JSON.parse(readFileSync(join(from, 'cuts.json'), 'utf8')).at(-1)[1], 2925, 'Expected the Long Aisle cut');
 const out = mkdtempSync(join(from, 'loops-'));
 function u24(n) {
   const b = Buffer.alloc(3);
@@ -71,7 +75,9 @@ try {
     let elapsed = 0;
     for (const [start, end, stride, fps] of edits) {
       for (let i = start; i <= end; i += stride) {
-        const image = readFileSync(join(from, String(i).padStart(cab ? 5 : 4, '0') + '.jpg')).toString('base64');
+        const filename = mode ? join('frames', 'f' + String(i).padStart(4, '0') + '.jpg')
+          : String(i).padStart(cab ? 5 : 4, '0') + '.jpg';
+        const image = readFileSync(join(from, filename)).toString('base64');
         const bits = await page.evaluate(
           async ({ image, w, h, quality }) => {
             const raw = Uint8Array.from(atob(image), (x) => x.charCodeAt(0));
@@ -124,7 +130,22 @@ try {
     console.log(out, name, w, h, frames.length, Math.round(elapsed) + 'ms', file.byteLength + ' bytes');
   }
   // [first frame, last frame, step in frames, GIF-like playback rate]
-  if (cab) {
+  if (mode === '--walk') {
+    await take('lantern-walk', 720, .712, [[0, 1304, 8, 15]]);
+  } else if (mode === '--calendar') {
+    const { cut } = await import('./waypoint/calendar-camera.mjs');
+    const shot = (name, at, frames = 18) => {
+      const i = cut.findIndex(c => c[2] === name);
+      const start = Math.round(at * 60), end = start + (frames - 1) * 4;
+      assert(i >= 0 && start / 60 >= cut[i][0] && end / 60 < cut[i + 1][0], name);
+      return [start, end, 4, 15];
+    };
+    await take('calendar-road', 800, .73, [
+      shot('run', 37.44, 22), shot('wheel', 44.13), shot('ticket', 99.36),
+      shot('glass', .32), shot('flight', 69.21), shot('lookout', 110.23, 22),
+      shot('window', 10.58, 21), shot('rail', 56.61, 23), shot('goodbye', 136.04, 25)
+    ]);
+  } else if (cab) {
     const { fps, shots } = JSON.parse(readFileSync(join(from, 'sheet.json'), 'utf8'));
     assert.equal(fps, 60, 'Use the original cab exposures');
     function cut(name, start, duration) {
