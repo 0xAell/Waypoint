@@ -48,6 +48,49 @@ await shift(async page=>{
       high:pct(face,.93),glow:pct(annulus,.5),still};
   });
   console.log(result);
+  const crossings=await page.evaluate(()=>{
+    const g=waypoint,sky=g.journey.arcade.sky;
+    sky.move(0,0,0,true);
+    const position=()=>[...sky.craft,...sky.pod.map(w=>w.root),...sky.roots].map(x=>x.position.clone());
+    const first=position();
+    sky.move(0,5,-5,true);
+    const second=position();
+    sky.move(0,5,7,true);
+    const third=position();
+    const movement=second.map((x,i)=>x.distanceTo(first[i]));
+    // Allow a far group to have wrapped at the back of the fog.
+    for(let i=0;i<movement.length;i++)if(Math.min(Math.abs(first[i].z),Math.abs(second[i].z+5))>47)movement[i]=0;
+    const shiftError=third.map((x,i)=>Math.abs(x.z-second[i].z-12));
+    const reach={body:Infinity,top:-Infinity,under:Infinity};
+    let slow=Infinity,glide=-1,diff=1;
+    let watch=sky.pod.map(w=>w.root.position.clone());
+    const axis=sky.dust.position.x-.62*Math.cos(sky.time*.3);
+    for(let i=0;i<730;i++){
+      sky.move(.25,0,0,false);
+      for(const [j,w] of sky.pod.entries()){
+        const body=w.root;
+        const at=body.position;
+        const velocity=at.clone().sub(watch[j]);
+        if(velocity.length()<2){
+          slow=Math.min(slow,velocity.length()*4);
+          glide=Math.max(glide,velocity.length()*4);
+          const forward=new g.THREE.Vector3(1,0,0).applyQuaternion(body.quaternion);
+          diff=Math.min(diff,forward.dot(velocity.normalize()));
+        }
+        watch[j].copy(at);
+        const x=Math.abs(at.x-axis);
+        reach.body=Math.min(reach.body,x);
+        reach.top=Math.max(reach.top,x);
+        reach.under=Math.min(reach.under,at.y);
+      }
+    }
+    return {movement,shiftError,reach,slow,glide,diff};
+  });
+  console.log(crossings);
+  assert(Math.max(...crossings.movement)<1e-6,'The pod or its balloons move with the walker');
+  assert(Math.max(...crossings.shiftError)<1e-6,'A 12 m reset moved a sky object');
+  assert(crossings.slow>1 && crossings.glide<2.6 && crossings.diff>.97,'Swim without reversing or sliding sideways');
+  assert(crossings.reach.body>8.43 && crossings.reach.top<10.4 && crossings.reach.under>2.38,'Leave room for roofs, rails and fins');
   assert(result.still,'Reduced motion holds the sky still');
   assert(result.error<.06 && result.outliers<180,'Walking displaced the moon or the stars');
   assert(result.low>result.glow+23,'The moon blends into its halo');

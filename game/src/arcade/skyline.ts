@@ -11,7 +11,7 @@ export function rooftops({b,l}: Paint, seed: number) {
   const r = new Rng(seed*527+1944);
   for (const s of [-1,1]) {
     const facing = s<0?PI/2:-PI/2;
-    const block = s*r.range(18.8,22.4);
+    const block = s*r.range(22.68,24.44);
     for (let j=0;j<4;j++) {
       const z = -9+j*6;
       const roofType = (seed*3+j+(s>0?2:0))%5;

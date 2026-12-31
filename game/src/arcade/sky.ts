@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Rng, smooth, lerp } from '../core/math';
-import { Paint, PI, beam, curve, gold, type XYZ, halo, blur } from '../inside/art';
+import { Paint, PI, gold, blur } from '../inside/art';
+import { balloon } from './air';
 import { nightPlate } from './moon';
 import { rooftops } from './skyline';
 import { Whale } from '../inside/pod';
@@ -108,7 +109,7 @@ function island(seed:number) {
   for(const d of [-1,1]) {
     for(let j=0;j<6;j++){
       const z=-10+j*4.05;
-      const x=d*r.range(10.2,19);
+      const x=d*r.range(14.62,16.67);
       const y=r.range(-6.1,.1);
       const w=r.range(2.2,4.4);
       const h=r.range(4.2,6.58);
@@ -142,23 +143,6 @@ function island(seed:number) {
   return p.finish();
 }
 
-function balloon(c:string){
-  const p=new Paint();
-  p.b.ball(1.44,c,[0,2.8,0],[1,1.25,1],16);
-  for(let i=0;i<12;i++){
-    const a=i*PI/6;
-    const point=(r:number,y:number):XYZ=>[r*Math.sin(a),y,r*Math.cos(a)];
-    const pts=[.235,.665,1.072,1.46,1.914,2.33,2.798].map(u=>point(1.446*Math.sin(u),2.8+1.81*Math.cos(u)));
-    curve(p.b,pts,.026,'#e4a878',10);
-    if(i%3===0)beam(p.b,point(.548,1.157),point(.305,.168),.016,'#584132');
-  }
-  p.b.cyl(.481,.299,.347,'#533238',[0,1.086,0]);
-  p.b.cyl(.366,.29,.508,'#784031',[0,0,0]);
-  p.l.ball(.194,'#ffcb6e',[0,.575,0],[.68,1.75,.69],8,4);
-  halo(p.group,[0,.556,0],1.78,gold,.61);
-  return p.finish();
-}
-
 export class Heights {
   private dome=sky();
   private sun=new T.DirectionalLight('#ffd9ad',1.69);
@@ -168,7 +152,7 @@ export class Heights {
   private horizon=new T.FogExp2('#614e66',.045);
   private roots=[island(1),island(2),island(3),island(4),island(5)];
   private pod=[new Whale(1,true),new Whale(2,true)];
-  private craft=[balloon('#973944'),balloon('#286467'),balloon('#aa633d')];
+  private craft=[balloon(0),balloon(1),balloon(2)];
   private dust:T.Points<T.BufferGeometry,T.PointsMaterial>;
   private seeds=new Float32Array(570);
   private time=0;
@@ -231,21 +215,25 @@ export class Heights {
       const u=wrap(j*24+run+60,120)-60;
       this.roots[j].position.set(block,0,here+u);
     }
+    // The air lanes are fixed to the masonry. Walking (or moving the
+    // floating origin) can't propel anything through the night sky.
     for(let j=0;j<this.pod.length;j++){
       const w=this.pod[j];
-      const a=t*.119+j*3.86;
-      const x=(j? -1:1)*(9.71+2.62*Math.sin(a));
-      const z=13*Math.cos(a+1.6)-6.637;
-      w.root.position.set(x+block,3.518+1.791*Math.sin(a+.69)+j*2.738,here+z);
-      w.root.rotation.y=Math.atan2(13*Math.sin(a+1.6),2.62*(j?-1:1)*Math.cos(a));
-      w.root.rotation.z=.082*Math.cos(a*.64);
-      w.swim(t,.123*Math.sin(a+j));
+      const sign=j?-1:1;
+      const a=t*.137+j*4.73;
+      const b=t*.166+j*2.24-.72;
+      const x=sign*(9.346+.72*Math.sin(a));
+      const z=wrap(run+1.873*t-32+64*j+64,128)-64;
+      const dx=sign*.72*.137*Math.cos(a),dy=.166*1.39*Math.cos(b);
+      w.root.position.set(x+block,3.887+1.39*Math.sin(b),here+z);
+      w.root.rotation.set(0,Math.atan2(-1.873,dx),Math.atan2(dy,Math.hypot(dx,1.873)),'YXZ');
+      w.swim(t,.103*Math.sin(a+j));
     }
     for(let j=0;j<this.craft.length;j++){
-      const a=t*.158+j*2;
-      const k=wrap(j*20+run*.41+41,60)-41;
-      this.craft[j].position.set(block+(j%2?-1:1)*(14.48+Math.sin(a)*2.419),3.012+1.588*Math.cos(a+j)+j*2.427,here+k);
-      this.craft[j].rotation.z=.089*Math.cos(a*.88);
+      const a=t*.106+j*1.99;
+      const z=wrap(run-23+j*42+t*(j===1?.732:-.758)+64,128)-64;
+      this.craft[j].position.set(block+(j%2?-1:1)*(12.288+Math.sin(a)*.43),6.117+1.24*Math.cos(a)+j*.86,here+z);
+      this.craft[j].rotation.set(.044*Math.sin(a),.146*Math.sin(a*.61),.069*Math.cos(a*.88));
     }
   }
 }
