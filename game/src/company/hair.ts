@@ -53,28 +53,40 @@ function hairline(b:Sculpt,s:Style){
   if(cut==='cropped'||cut==='fade'||cut==='knit'||cut==='workcap')return crew(b,s)
   const dark=new Color(hair),gloss=new Color(s.shine),mixed=new Color()
   const part=sin(s.seed*1.13)>0?1:-1
-  b.surface(.038,.51,()=>b.grid(hair,40,13,(u,v,_i,j)=>{
-    const a=tau*u
-    const side=sin(a),front=cos(a)
-    const temples=pow(abs(side),4)
-    const frontLine=smooth(.083,.911,front)
-    const start=-.886+.549*temples+frontLine*1.34-.291*frontLine*temples
-    const pitch=lerp(start,PI/2,Math.max(0,(v-.042)/.958))
-    const cleft=sin(17*a+pitch*2.31)+.45*cos(a*10+pitch*.79)
-    const grain=.0023*cleft
-    const rim=j===0?.76:1
-    // The nape is often the part of a passenger seen longest. Comb
-    // the existing rings round the ears and across the crown.
-    const back=smooth(.2,-.69,front)
-    const flow=a+part*.245*sin(pitch+.33*side)+.048*sin(3*a+s.seed)
-    const ridge=.5+.31*sin(9*flow+s.seed)+.19*cos(5*flow-.81)
-    const sweep=smooth(-.85,-.25,pitch)*smooth(1.43,.31,pitch)
-    const sheen=sweep*(.41+.59*back)*(.047+.225*ridge*ridge)
-    const tint=mixed.copy(dark).lerp(gloss,sheen)
-    const x=.198+grain-.009*temples*smooth(.41,.073,v)
-    const z=.22+grain
-    const tone=.757+.185*v+sweep*(.049*cleft+.17*(ridge-.5))
-    return [rim*x*side*cos(pitch),.023+.218*sin(pitch),.014-rim*z*front*cos(pitch),tone,tint]
+  const bob=cut==='bob'
+  const curly=cut==='headphones'||cut==='coils'
+  const gathered=cut==='wave'||cut==='bun'||cut==='braids'
+  const rows=bob?23:17
+  b.surface(.051,.59,()=>b.grid(hair,bob?89:68,rows,(u,_v,_i,j)=>{
+    const v=Math.max(0,(j-1)/(rows-1))
+    const a=tau*u,side=sin(a),front=cos(a)
+    const temples=pow(abs(side),4),frontLine=smooth(.083,.911,front)
+    const nape=smooth(.374,-.229,front),back=smooth(-.152,-.936,front)
+    const fall=bob?nape:0
+    const start=lerp(-.886+.549*temples+frontLine*1.34-.291*frontLine*temples,-.931,fall)
+    const pitch=lerp(start,PI/2,v)
+    const y=.023+.218*sin(pitch)
+    // Continue over the shoulders in the same strips as the crown.
+    // The lock curves back under the chin, leaving room to look down.
+    const hem=fall*smooth(.11,-.139,y)
+    const low=hem*(-.049+.019*cos(a*3)+.005*sin(15*a+.7))
+    const flow=a+part*(gathered?.42:.219)*sin(pitch+.33*side)+.05*sin(3*a+s.seed)
+    const curl=sin(18*a+pitch*5.3+s.seed)+.65*sin(7*a-8*pitch)
+    const wave=sin(12*flow+s.seed)+.59*cos(9*flow-.81)
+    const blade=sin(21*flow-.41*s.seed+sin(11*flow))
+    const sweep=smooth(-1,-.553,pitch)*smooth(1.43,.31,pitch)
+    const wavelet=(.0027*wave+.00165*blade)*(.44+.56*sweep)
+    const grain=(wavelet+(curly?.0053*curl:.0006*curl)*nape)*smooth(1,.89,v)
+    const rim=j===0?.73:1
+    const body=fall*smooth(.159,.058,y)
+    const turn=smooth(-.174,-.215,y+low)
+    const width=lerp((.198-.009*temples*smooth(.41,.073,v))*cos(pitch),.207-.034*turn,body)
+    const depth=lerp(.22*cos(pitch),.226-.033*turn,body)
+    const band=.5+.5*cos(3.9*PI*v+.64*wave+.61*side)
+    const glint=(.156+.045*wave+.077*blade+.138*band)*(.58+.42*back)
+    const tint=mixed.copy(dark).lerp(gloss,sweep*glint+(curly?.074:.026)*nape)
+    const tone=(.717+.209*v+.047*wave+.089*blade+.051*curl)*(j===0?.42:1)
+    return [rim*(width+grain)*side,y+low,.014-rim*(depth+grain)*front,tone,tint]
   },true))
 }
 
@@ -136,16 +148,7 @@ function barber(b:Sculpt,s:Style){
 
 function bob(b:Sculpt,s:Style){
   const {skin:{hair},shine}=s
-  // A continuous heavy hem curves inward under the ear, with a sliver of
-  // negative space between its lower edge and the shoulder seam.
-  b.grid(hair,33,9,(u,v,_i,j)=>{
-    const a=lerp(1.139,5.145,u)
-    const twist=sin(23*a+v*2.37)
-    const radius=.2+.008*sin(PI*v)+.002*twist-.049*smooth(.86,1,v)-.027*smooth(.23,0,v)
-    const x=radius*sin(a),z=.019-(radius+.006)*cos(a)
-    const y=lerp(-.199+.021*cos(3*a),.173,v)
-    return [x,y,z,.69+.053*twist+.25*v+(j===1?.08:0)]
-  })
+  // Side pieces and a fringe sit on the continuous, turned-under cap.
   for(const d of sides){
     for(let j=0;j<3;j++)lock(b,hair,shine,[
       [d*.043,.222,-.011+j*.039,.019],[d*.162,.12,-.088+j*.051,.041],
@@ -164,33 +167,70 @@ function bob(b:Sculpt,s:Style){
 
 function curls(b:Sculpt,s:Style,short:boolean){
   const {skin:{hair},shine}=s
-  const count=short?18:24
-  for(let i=0;i<count;i++){
-    const a=tau*i/count+.024*sin(i*7.11)
-    const x=sin(a),z=-cos(a)
-    const effect=.5+.5*sin(7.829*i+1.3)
-    const r=(short?.172:.187)+.016*effect
-    const y=.083+.043*cos(a)+.053*effect+.012*cos(8.03*i)
-    const width=(short?.039:.053)+effect*.013
-    b.bead(hair,[x*r,y,z*r+.016],[width,.05+.016*effect,width*.9],9,a)
-    if(i%2===0||s.skin.detail){
-      const rim=r+width*.735
-      const twist=.98*sin(3.628*i)
-      const strand=(u:number,v:number,t:number,w:number):Knot=>{
-        const a=u*cos(twist)-v*sin(twist)
-        return [x*t-z*a,y+u*sin(twist)+v*cos(twist),z*t+x*a+.016,w]
+  // Lay irregular C and S curls from the part down to the nape. A comb
+  // follows each lock over the crown, under the headphone band and back
+  // towards the ear. Alternate the tight and the open side of the curl.
+  const count=short?17:21
+  const copper=short&&s.outfit==='kit'?'#bb6635':shine
+  const p=(a:number,r:number,y:number,t:number,w:number):Knot=>
+    [r*sin(a)+t*cos(a),y,.014-r*cos(a)+t*sin(a),w]
+  b.surface(.045,.53,()=>{
+    for(let i=0;i<count;i++){
+      const a=tau*i/count+.024*sin(i*7.11)
+      const m=.5+.5*sin(i*2.52+s.seed), d=sin(i*8.28)>.16?1:-1
+      const back=smooth(.43,-.77,cos(a))
+      const lift=.043*m+.009*cos(i*6.88)+back*.021*sin(i*14.62)
+      const reach=short?.961:1.04
+      const end=.126+lift-back*.092-.032*sin(a)**2
+      const r=(.21-.037*smooth(.084,.175,end)) * reach
+      const turn=smooth(-.29,.46,cos(a))
+      const u=.021*d+.012
+      const w=(.039+.01*m)*reach
+      const part=.026*sin(a+.9)+.014*sin(i*3.42)
+      const lock:Knot[]=[
+        p(a,.009,.216,part,.014),
+        p(a,.061,.242+lift*.16,part+.024,w*.773),
+        p(a,.122,.219+lift*.36,.019-u*.49,w),
+        p(a,r*(.907-back*.064),.173+lift*.62,.006-u,w*.883),
+        p(a,r*.994,lerp(.159,end,.7),.013*d-.025*back,w*.917),
+        p(a,r+.006,end-.008,.021*d,w*.707),
+        p(a,r+.012,end-.029,-.007*d,w*.434),
+        p(a,r,end-.027,-.034*d,w*.189),
+        p(a,r-.017,end-.006,-.027*d,.001),
+      ]
+      b.stroke(hair,lock,20,10,.918,copper)
+      if(i%2===1){
+        const dir=turn>.43?1:-1
+        // Looser tips at the hairline, spread over several heights.
+        b.stroke(hair,[p(a,r-.024,end+.033,-.047*dir,.018),
+          p(a,r+.012,end+.026,-.043*dir,.022),
+          p(a,r+.011,end-.014,-.02*dir,.017),
+          p(a,r+.008,end-.043,-.027*dir,.009),
+          p(a,r-.016,end-.052,-.036*dir,.001)],13,8,.861,copper)
       }
-      b.stroke(hair,[
-        strand(-.028,.021,r-.011,.005),strand(-.039,.021,rim-.006,.019),
-        strand(.007,-.018-.019*effect,rim,.016),strand(.033,.009,rim-.005,.012),
-        strand(.009,.027,rim+.006,.007),strand(.001,.015,rim+.013,.0005),
-      ],13,10,.81,short?'#ae6436':shine)
     }
-  }
-  for(let j=0;j<13;j++){
-    const a=2.399*j,r=.146*Math.sqrt(j/13)
-    b.bead(hair,[r*sin(a),.223-.054*(j/13)+.023*sin(j),.016-r*cos(a)],[.072,.069,.076],10)
-  }
+    for(let i=-4;i<=4;i++){
+      const a=PI+i*.257+.052*cos(i*1.63)
+      const shift=sin(2.76*i+.63)
+      const r=(short?.214:.223)+.008*shift
+      const edge=-.114+.045*Math.abs(i/4)+.014*shift
+      const y=.018+.029*sin(i*1.92)
+      const s=i%3===1?-.032:.022
+      b.stroke(hair,[
+        p(a,r-.061,y+.109,-s,.026),p(a,r-.039,y+.057,.022,.029),
+        p(a,r+.011,y,.026*shift,.029),p(a,r+.009,edge*.41,-s,.025),
+        p(a,r-.012,edge*.8,-s*.67,.019),p(a,r-.029,edge,.011,.01),
+        p(a,r-.046,edge*.95,.018,.001),
+      ],17,9,.78,copper)
+    }
+    for(let i=0;i<4;i++){
+      const a=tau*(i*2.618+.08)
+      const offset=.006*i
+      b.stroke(hair,[p(a,.018,.212,-.026,.024),p(a,.057,.254,-.009,.019),
+        p(a,.117,.233,.018,.022),p(a,.151,.189+offset,.036,.015),
+        p(a,.166,.189+offset,.021,.006),p(a,.173,.197+offset,.009,.001)],14,8,.761,copper)
+    }
+  })
 }
 
 function headphones(b:Sculpt,s:Style){

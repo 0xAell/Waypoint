@@ -31,7 +31,7 @@ try{
       tri.a.fromArray(b.vertices,b.index[i]*3)
       tri.b.fromArray(b.vertices,b.index[i+1]*3)
       tri.c.fromArray(b.vertices,b.index[i+2]*3)
-      if(Math.max(tri.a.y,tri.b.y,tri.c.y)<0)continue
+      if(Math.max(tri.a.y,tri.b.y,tri.c.y)<-.08)continue
       for(const r of rays)if(r.ray.intersectTriangle(tri.a,tri.b,tri.c,false,hit))r.outer=Math.max(r.outer,origin.distanceTo(hit))
     }
     assert.ok(rays.length>100)
@@ -42,7 +42,32 @@ try{
   const checked=new Set()
   for(const part of people){
     const s=style(part)
-    if(!['cropped','fade','workcap','knit'].includes(s.cut))continue
+    if(!['cropped','fade','workcap','knit'].includes(s.cut)){
+      const profile=s.cut+!!s.skin.detail
+      if(!checked.has(profile)){
+        const back=new Sculpt()
+        hair(back,{extra(){}},{...s,glasses:false,earring:false})
+        clearance(back,s)
+        checked.add(profile)
+        if(s.cut==='bob'){
+          // Looking forward over June's shoulder, the crown and hem used
+          // to cross one another in diamonds as the bus swayed.
+          const ray=new Ray(new Vector3(),new Vector3(0,0,-1))
+          for(const x of [-.067,-.038,.003,.041,.075])for(let y=-.144;y<=.134;y+=.013){
+            ray.origin.set(x,y,.36)
+            let hits=0
+            for(let i=0;i<back.index.length;i+=3){
+              tri.a.fromArray(back.vertices,back.index[i]*3)
+              tri.b.fromArray(back.vertices,back.index[i+1]*3)
+              tri.c.fromArray(back.vertices,back.index[i+2]*3)
+              if(ray.intersectTriangle(tri.a,tri.b,tri.c,true,hit)&&hit.z>.061)hits++
+            }
+            assert.equal(hits,1,'A single continuous bob from nape to crown')
+          }
+        }
+      }
+      continue
+    }
     cuts++
     const b=new Sculpt()
     hair(b,{},{...s,glasses:false,earring:false})
