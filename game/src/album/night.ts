@@ -350,7 +350,7 @@ export class NightService {
     this.conductor.arrived(this.travelers!.guest?.number);
     this.returnWalk?.after(reduced, destination => {
       if (destination === 'wheel') c.finishHandover();
-      if (destination === 'rear') c.onBoard('arcade');
+      if (destination === 'rear') c.onBoard('arcade','guided');
     });
     const last = this.library.log.complete.at(-1);
     // Leave the timetable uncovered whenever Evelyn takes the wheel.

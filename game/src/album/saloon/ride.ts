@@ -1,6 +1,7 @@
 import { Matrix4, Vector3, type PerspectiveCamera } from 'three';
 import { roofEye } from '../../bus/cockpit';
 import type { Seat } from '../../bus/model';
+import { aisleLens } from '../../core/stride.ts';
 import { saloonLine } from '../../bus/runner';
 import { approach, clamp, lerp, smooth, wrapAngle } from '../../core/math';
 import type { Duty } from '../../manhattan/duty';
@@ -18,16 +19,19 @@ type Pose = { yaw: number; tilt: number; fov: number };
 const standing = 2.047;
 const sitting = 1.747;
 const aspect = () => innerWidth / Math.max(1, innerHeight);
-const wideLens = () => aspect() < .95 ? 91 : 73;
+const wideLens = () => aisleLens(aspect());
 const turn = (from: number, to: number, t: number) => wrapAngle(from + t * wrapAngle(to - from));
 
 // A constant walking speed in the long part of the aisle, with a half step
 // easing into each end. Time is independent of render cadence.
-function along(time: number, span: number) {
+function along(time: number, span: number, initial: number) {
   const ramp = Math.min(.27, span / 2);
-  if (time < ramp) return time * time / (2 * ramp * (span - ramp));
-  if (time > span - ramp) return 1 - (span - time) ** 2 / (2 * ramp * (span - ramp));
-  return (time - ramp / 2) / (span - ramp);
+  // Integral of speed with a constant middle section and a soft stop.
+  // Keep a stride already underway when coming in from the arcade.
+  const lead = ramp * .5 * (1 - initial), distance = span - lead - .5 * ramp;
+  if (time < ramp) return time * (initial + (1-initial) * time / (2*ramp)) / distance;
+  if (time > span - ramp) return 1 - (span - time) ** 2 / (2 * ramp * distance);
+  return (time - lead) / distance;
 }
 
 export class SeatRide implements SeatGuide {
@@ -36,6 +40,7 @@ export class SeatRide implements SeatGuide {
   private readonly end: Vector3;
   private readonly cab: boolean;
   private readonly entry: number;
+  private readonly initial: number;
   private readonly from: number;
   private readonly cut: number;
   private readonly length: number;
@@ -102,13 +107,15 @@ export class SeatRide implements SeatGuide {
     this.start = leaving?.start ?? this.eye.clone();
     this.age = leaving?.age ?? 0;
     const fromRow = Math.abs(this.start.x) > .42 || this.start.y < 1.94;
-    this.entry = this.cab ? .94 : fromRow ? .9 : .28;
     this.from = this.cab ? -3.61 : this.start.z - (fromRow && this.start.y < 1.94 ? .139 : 0);
     const sharing = (chair: Seat) => model.seats.some(s =>
       s.taken && s !== chair && s.x * chair.x > 0 && s.z === chair.z);
     this.cut = seat.z - (sharing(seat) ? .373 : .247);
     const distance = Math.abs(this.from - this.cut);
-    this.length = this.entry + distance / 2.12 + .27 + 1.08;
+    this.initial = !this.cab && !fromRow && distance > .65 && foot.arriving ?
+      clamp(Math.sign(this.cut - this.from) * foot.arriving.along / 2.12, 0, 1) : 0;
+    this.entry = this.initial ? 0 : this.cab ? .94 : fromRow ? .9 : .28;
+    this.length = this.entry + distance / 2.12 + .27 * (1 - this.initial * .5) + 1.08;
     if (!this.cab && foot.passengerSeat === seat && this.eye.distanceTo(this.end) < .28) {
       this.settled = this.adjust = true;
       this.age = this.length;
@@ -214,8 +221,9 @@ export class SeatRide implements SeatGuide {
       eye.y = lerp(start.y, standing, smooth(0, .56, age / entry));
       eye.z = lerp(start.z, from, smooth(this.cab ? .27 : 0, this.cab ? 1 : .47, age / entry));
     } else if (age < length - 1.08) {
-      const z = lerp(from, cut, along(age - entry, length - entry - 1.08));
-      eye.set(saloonLine(z), standing, z);
+      const z = lerp(from, cut, along(age - entry, length - entry - 1.08, this.initial));
+      const carry = this.initial ? 1 - smooth(0, .27, age) : 0;
+      eye.set(lerp(saloonLine(z), start.x, carry), lerp(standing, start.y, carry), z);
     } else {
       const t = age - (length - 1.08);
       eye.set(

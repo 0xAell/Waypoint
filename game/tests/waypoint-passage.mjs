@@ -33,6 +33,7 @@ await shift(async page => {
     const stats=await page.evaluate(({goal,seconds})=>{
       const g=waypoint,d=g.city.duty,f=d.foot;
       let lift=0,swing=0,zoom=0,i=0,at=0,yawAt=0;
+      let stride=Infinity, crossings=0, hold=0, rear=!!g.journey.arcade;
       const complete=()=>goal==='seat'?g.city.live&&f.sitting&&f.seatGuide?.inPlace:
         goal==='rear'?!!g.journey.arcade&&g.journey.arcade.trail.metres>-11.7:
         goal==='handover'?f.aisleGuide?.destination==='wheel' && f.aisleGuide.reach>.55:
@@ -46,6 +47,17 @@ await shift(async page => {
         g.draw();
         const b=window.sample(),a=window.last;
         const move=a.p.distanceTo(b.p),arc=a.q.angleTo(b.q)*180/Math.PI;
+        // In each direction, both simulations must inherit the actual
+        // walking velocity. A zero-length frame isn't a large jump but
+        // creates a very obvious hitch on the last step.
+        if(rear!==!!g.journey.arcade){
+          rear=!rear;
+          if(Math.abs(b.p.z-13.5)<.21){
+            crossings++;
+            hold=6;
+          }
+        }
+        if(hold>0){hold--;stride=Math.min(stride,Math.abs(a.p.z-b.p.z)*30);}
         if(move>lift){lift=move;at=i}
         if(arc>swing){swing=arc;yawAt=i}
         zoom=Math.max(zoom,Math.abs(a.lens-b.lens));
@@ -54,6 +66,7 @@ await shift(async page => {
       }
       const fmt=x=>+x.toFixed(3);
       return {ok:complete(),seconds:fmt(i/30),step:fmt(lift),at,turn:fmt(swing),yawAt,lens:fmt(zoom),
+        crossings,stride:crossings?fmt(stride):undefined,
         track:g.city.night.frame?.number,role:d.relief.position,page:g.city.page};
     },{goal,seconds});
     console.log(label,stats);
@@ -94,12 +107,18 @@ await shift(async page => {
   results.push(await observe('early pedal','wheel',2));
   await page.keyboard.up('w');
   assert(results.at(-1).ok,'A forward step during the sit interrupted the handover');
+  // A boarding passenger can have us leaning aside when we take
+  // the wheel. A quick step back to the aisle must not reapply the
+  // entire old sidestep on the first free frame of the new walk.
+  await page.evaluate(()=>{waypoint.city.duty.foot.aisleView.lean=-.37;});
   await hit('b','stand',3);
   await hit('y','rear');
   await hit('Escape','seat',17);
   await hit('y','rear');
   await hit('b','wheel',17);
   await hit('q','door',3);
+  assert(results.reduce((n,s)=>n+s.crossings,0)>=5,'Guided walks missed the seam');
+  assert(results.every(s=>!s.crossings||s.stride>1.12),'Lost momentum following the runner');
   assert(results.every(s=>s.track===results[0].track),'Changed recordings on the walk');
   assert(results.every(s=>s.step<.135 && s.turn<10 && s.lens<3),'A shortcut cut or jumped between cameras');
 }, {viewport:{width:820,height:510}}, false, false);

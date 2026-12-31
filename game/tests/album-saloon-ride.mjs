@@ -133,9 +133,13 @@ await shift(async page => {
     city.act('camera');
     advance(.65);
     const manual = album.looking;
+    const selected = foot.passengerSeat;
+    const held = duty.model.seats.filter(s=>s.visitor && s!==selected);
     city.act('doors');
     advance(.75);
-    const stood = !album.seated && !foot.sitting && !duty.model.seats.some(s => s.visitor);
+    // Folded seats in the last row stay reserved for the open passage.
+    const stood = !!selected && !selected.visitor && !album.seated && !foot.sitting &&
+      duty.model.seats.every(s=>!!s.visitor===held.includes(s));
     return { long, short, free, still, outward, back, manual, stood };
   });
   console.log('Glances, input and reduced motion', gaze);

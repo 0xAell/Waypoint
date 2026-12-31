@@ -31,6 +31,7 @@ try {
     const body = new Group(), cabin = new Group();
     body.add(cabin);
     const d = {
+      voyage: { performance: true, canLeave: true },
       relief: new ReliefDriver(), model: { seats: [inside, window], body, cabin }, coach: { people: [] },
       bus: { steer: .38 }, status: 'approach', index: 0, stages: 12, active: true, notice() {},
     };
@@ -238,9 +239,16 @@ try {
       heldAt(.86);
       held++;
       if (interrupt && held === 13) {
-        if (interrupt === 'turn') input.lookX = .02;
-        else if (interrupt === 'move') input.steer = .9;
-        else walk.cancel();
+        // During the final sit the wheel must inherit the grip, even
+        // if the driver begins steering a fraction of a second early.
+        // Only an explicit cancellation leaves March in the seat.
+        if (interrupt !== 'cancel') {
+          assert.ok(walk.settlingAtWheel);
+          if (interrupt === 'turn') input.lookX = .02;
+          else input.steer = .9;
+          continue;
+        }
+        walk.cancel();
         for (let j = 0; j < 42; j++) {
           spin();
           march.update(time, dt, wheel.rotation.z, 0, 0, 0);
@@ -251,10 +259,10 @@ try {
       }
     }
     assert.ok(held >= 13);
-    assert.equal(handoffs.length, interrupt ? 0 : 1);
+    assert.equal(handoffs.length, interrupt === 'cancel' ? 0 : 1);
     assert.equal(foot.cabOverlap, 0, 'the lens settles after either outcome');
     assert.deepEqual(meshes(), original, 'no duplicate arms left behind');
-    if (interrupt) assert.ok(real.every((o, i) => o.parent.position.equals(before[i])));
+    if (interrupt === 'cancel') assert.ok(real.every((o, i) => o.parent.position.equals(before[i])));
     else {
       assert.ok(reference.changingGrip, 'arrive midway through a regrip');
       for (let i = 0; i < 30; i++) {

@@ -104,7 +104,7 @@ export class Manhattan {
  requests=true
  onRecord?:()=>void
  hasSheet=()=>false
- onBoard(key:string):void{
+ onBoard(key:string,walk?:'free'|'guided'):void{
     if(!this.live||!this.duty)return
     if (key === 'timetable') {this.act('timetable');return}
     // A record can also be playing on an ordinary, scheduled duty.
@@ -113,10 +113,14 @@ export class Manhattan {
        const rear=this.night.saloon?.cabinets.stereo
        if(!rear||!this.street||!this.night.active)return
        const d=this.duty
-       const pose=rear.departure(this.street.camera)
+       const pose:WalkPose=rear.departure(this.street.camera)
        if(!d.foot.sitting&&d.relief.operating&&!d.foot.walk.active) {
           pose.x=-d.foot.x;pose.z=aisleOrigin-d.foot.z;pose.y=d.foot.y-walkFloor
-          pose.yaw=d.foot.yaw-Math.PI;pose.pitch=d.foot.pitch;pose.roll=0
+          pose.yaw=d.foot.yaw-Math.PI;pose.pitch=d.foot.pitch
+          if(walk&&d.foot.z>4.25){
+            pose.stride=d.foot.strideAtRear
+            pose.strolling=walk==='guided'
+          }
        }else if(!rear.ready){
           // A quick second tap can arrive before the seat swivel settles.
           if(!d.relief.operating||!d.foot.sitting)return
@@ -137,7 +141,7 @@ export class Manhattan {
  private crossing?:WalkPose
  returnThroughAisle(p:WalkPose){
     if(this.page!=='inside'||!this.duty)return
-    this.duty.foot.atRear(-p.x,aisleOrigin-p.z,p.yaw+Math.PI,p.pitch,walkFloor+p.y,p.fov)
+    this.duty.foot.atRear(-p.x,aisleOrigin-p.z,p.yaw+Math.PI,p.pitch,walkFloor+p.y,p.fov,p.stride)
     this.input.onFoot=true
     this.view=3
     this.resume()
@@ -1094,7 +1098,7 @@ export class Manhattan {
     // forward crossing, so a return to a stationary coach cannot bounce.
     if(this.night.active&&d.relief.operating&&!d.foot.walk.active&&
        !d.foot.sitting&&!behind&&beforeRear<4.416&&d.foot.z>=4.416){
-       this.onBoard('arcade')
+       this.onBoard('arcade','free')
        if(!this.live)return
     }
     if(!d.circulate&&d.index>0&&d.index<d.stages&&((d.index>this.recorded&&d.status==='loading'&&d.parked)||

@@ -211,7 +211,8 @@ export class Input {
   private turn(x: number, y: number) {
     const { sensitivity, invert } = bindings.tuning;
     this.lookX += (x * sensitivity) / 100;
-    this.lookY = Math.max(-0.35, Math.min(0.7, this.lookY + (y * (invert ? -1 : 1) * sensitivity) / 100));
+    const tilt = this.lookY + (y * (invert ? -1 : 1) * sensitivity) / 100;
+    this.lookY = this.absoluteGaze ? Math.max(-1.26, Math.min(1.21, tilt)) : Math.max(-.35, Math.min(.7, tilt));
   }
   resetLook() {
     this.turning = false;
@@ -229,15 +230,20 @@ export class Input {
     return 0;
   }
   onFoot = false;
+  absoluteGaze = false;
   private triggerHold = false;
   /** A step across the last row must not act like releasing and
    * pressing the movement keys again. Never carry vehicle actions. */
   throughAisle(change:()=>void) {
-    const keys=[...this.held].filter(k=>/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(k));
-    const {forward,back,steer}=this.stick;
+    const keys=[...this.held].filter(k=>/^(Key[WASDUOIK]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(k));
+    const {forward,back,steer,x,y}=this.stick;
+    const drag=this.drag;
+    // The same canvas still has capture. Leave the physical camera
+    // gesture intact, even if either scene clears its own focus state.
     change();
+    this.drag=drag;
     for(const key of keys)this.held.add(key);
-    Object.assign(this.stick,{forward,back,steer});
+    Object.assign(this.stick,{forward,back,steer,x,y});
     this.triggerHold=false;
   }
   handOff() {

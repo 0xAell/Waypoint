@@ -1,4 +1,5 @@
 import { type PerspectiveCamera, Vector3 } from 'three';
+import { aisleLens } from '../../core/stride.ts';
 import { roofEye } from '../../bus/cockpit';
 import { saloonLine } from '../../bus/runner';
 import { bench } from '../../bus/saloon';
@@ -11,7 +12,7 @@ import { screens } from './screens';
 const standing = 2.047;
 const vestibule = -3.57;
 const aisleTilt = -.147;
-const wide = () => innerWidth < innerHeight * .95 ? 91 : 73;
+const wide = () => aisleLens(innerWidth / Math.max(1, innerHeight));
 
 type Destination = 'wheel' | 'rear' | 'aisle' | 'step' | 'cabinet';
 
@@ -113,6 +114,12 @@ export class ReturnWalk implements AisleGuide {
     this.fromYaw = ahead + wrapAngle(this.yaw - ahead);
     this.turn = Math.max(1.08, Math.hypot(this.fromYaw - ahead, this.fromTilt - aisleTilt) * .72);
     this.age = this.crossing = this.speed = this.reach = 0;
+    if (destination === 'wheel' && foot.arriving && foot.arriving.along < 0) {
+      // We are already standing and moving. Starting a rise here would
+      // stop the player at the threshold for a third of a second.
+      this.rise = 0;
+      this.speed = -foot.arriving.along;
+    }
     return true;
   }
 
@@ -173,7 +180,8 @@ export class ReturnWalk implements AisleGuide {
     eye.z = Math.max(vestibule, eye.z - this.speed * dt);
     const phase = (this.cut - eye.z) * 5.1;
     const moving = this.speed / pace;
-    eye.y = standing + Math.sin(phase * 2) * .009 * moving;
+    const bob = Math.sin(phase * 2) * .009 * moving;
+    eye.y = lerp(this.start.y, standing + bob, this.rise ? 1 : smooth(0, .23, this.age));
     this.pass(saloonLine(eye.z) + Math.sin(phase) * .014 * moving, dt);
   }
 
@@ -217,8 +225,9 @@ export class ReturnWalk implements AisleGuide {
     // fresh directional input will have released the guide already.
     const rack = this.destination === 'cabinet';
     const narrow = smooth(1.43, .56, innerWidth / innerHeight);
-    const mark = rack ? 3.134 - .13 * narrow : 4.427;
-    const braking = rack ? Math.sqrt(9 * Math.abs(this.eye.z - mark)) : 1.85;
+    const mark = rack ? 3.134 - .13 * narrow : 4.46;
+    const braking = rack ? Math.sqrt(9 * Math.abs(this.eye.z - mark)) :
+      lerp(1.85, 1.28, smooth(3.42, 4.41, this.eye.z));
     this.speed = Math.min(1.85, this.speed + dt * 4.5, braking);
     this.eye.z = approach(this.eye.z, mark, this.speed * dt);
     this.eye.y = standing + Math.sin((this.eye.z - this.cut) * 10.2) * .009 * this.speed / 1.85;

@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { Walker } from '../inside/quays';
 import { clamp, damp, smooth, wrapAngle } from '../core/math';
+import { aisleLens, bob, type Stride } from '../core/stride.ts';
 import type { Input } from '../core/input';
 import type { Sound } from '../core/audio';
 import type { AlbumFrame } from '../album/types';
@@ -16,6 +17,8 @@ import './promenade.css';
 export interface WalkPose {
   x:number; y:number; z:number;
   yaw:number; pitch:number; roll:number; fov:number;
+  stride?:Stride;
+  strolling?:boolean;
   goal?:'wheel'|'stop'|'seat';
 }
 export interface MusicPass {
@@ -112,7 +115,15 @@ export class LanternArcade {
     } else if(this.resumeAt!==undefined) {
       t.bay=this.resumeAt;
     }
-    t.auto=!reduced||!!from;
+    const gait=from?.stride;
+    t.auto=gait?!!from?.strolling:!reduced||!!from;
+    this.input.absoluteGaze=true;
+    if(gait){
+      t.speed=gait.along;
+      t.lateral=gait.across;
+      this.walker.stride=gait.metres;
+      this.walker.phase=gait.heel;
+    }
     this.walker.reset({x:t.side,z:-t.offset});
     this.walker.angle=0;
     this.pan=from?wrapAngle(from.yaw):0;
@@ -133,6 +144,7 @@ export class LanternArcade {
   leave(){
     if(this.trail.bay>0)this.resumeAt=this.trail.bay;
     this.lyric=this.board=this.stroll=undefined;
+    this.input.absoluteGaze=false;
     this.input.clear();
   }
   action(key:string){
@@ -283,14 +295,14 @@ export class LanternArcade {
     // A guided U-turn takes a step. Do not apply a pointer-sized lag
     // coefficient to a half-circle commanded by a button in one frame.
     const turn=a*(reduced?1:1-Math.exp(-12*dt));
-    this.pan+=(this.headingBack||sit)&&!reduced?clamp(turn,-3.85*dt,3.85*dt):turn;
+    this.pan+=(this.headingBack||sit)&&!reduced?clamp(turn,-2.61*dt,2.61*dt):turn;
     this.pitch=reduced?tilt:damp(this.pitch,tilt,12,dt);
 
     // Walk in the direction of the gaze. The same measured stride carries
     // the eye along the runner, across the seam and back to the last row.
     const c=Math.cos(this.pan), s=Math.sin(this.pan);
     if(t.auto&&Math.cos(this.input.lookX)<-.12)t.stop();
-    const oriented=this.input.dragging||Math.abs(this.input.lookX-(start?wrapAngle(start.yaw):0))>.012;
+    const oriented=!!start?.stride||this.input.dragging||Math.abs(this.input.lookX-(start?wrapAngle(start.yaw):0))>.012;
     const forward=travel*c-steer*s, right=-steer*c-(oriented?travel*s:0);
     const distance=t.metres+entranceZ;
     const pace=.41+.32*smooth(.4,3,distance)+(this.input.running?.21:0);
@@ -316,12 +328,14 @@ export class LanternArcade {
     this.controls(this.player?.frame()??null);
 
     const cam=this.camera,ratio=innerWidth/Math.max(1,innerHeight);
-    const seat=ratio<.95?91:73;
-    const fov=T.MathUtils.lerp(seat,ratio<.89?80:64,smooth(-.8,2.7,here));
+    const fov=aisleLens(ratio);
     cam.aspect=ratio;cam.fov=T.MathUtils.lerp(start?.fov??fov,fov,blend);
     cam.updateProjectionMatrix();
-    const bob=reduced?0:Math.sin(p.stride*5.1)*.012*Math.min(1,p.speed*.6);
-    const height=T.MathUtils.lerp(start?.y??1.615,1.615,blend)+bob;
+    // Integrate the same stride on both sides of the last row. An
+    // arrival from the opening seated shot still rises from the seat.
+    const first=start?.stride;
+    const base=(start?.y??1.615)-(first&&!reduced?bob(first.metres,Math.hypot(first.along,first.across)):0);
+    const height=T.MathUtils.lerp(base,1.615,blend)+(reduced?0:bob(p.stride,p.speed));
     cam.position.set(
       p.x,
       sit ? T.MathUtils.lerp(height,1.349,sit.settle) : height,
@@ -332,7 +346,9 @@ export class LanternArcade {
     cam.rotation.set(this.pitch,this.pan+(promenade?.yaw ?? tangent(-t.metres)),(start?.roll??0)*(1-blend),'YXZ');
     cam.updateMatrixWorld(true);
     if(dt>0&&here<-.44&&moved<0&&t.bay===0) {
-      return {x:t.side,y:cam.position.y,z:-t.metres,yaw:this.pan,pitch:this.pitch,roll:0,fov:cam.fov,goal:this.headingBack?this.goal:undefined};
+      return {x:t.side,y:cam.position.y,z:-t.metres,yaw:this.pan,pitch:this.pitch,roll:0,fov:cam.fov,
+        stride:{along:t.speed,across:t.lateral,metres:p.stride,heel:p.phase%1},
+        goal:this.headingBack?this.goal:undefined};
     }
   }
 }

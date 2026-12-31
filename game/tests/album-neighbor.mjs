@@ -48,8 +48,18 @@ await shift(async (page, url) => {
       await shot(number, 'seat');
       continue;
     }
+    // Normal play leaves the words on the TV. Opt in to additional
+    // subtitles for the portrait and the close-up being measured here.
+    if (!await page.evaluate(()=>waypoint.city.night.rail.extraLyrics)) {
+      assert(await page.locator('.nr-copy').isHidden(),'Floating lyrics off by default');
+      for(const key of ['menu','scope','lines'])await page.locator('[data-night="'+key+'"]').click({timeout:3000});
+    }
     const look = async (key, duration) => {
-      await page.locator('[data-night="' + key + '"]').click();
+      const action = page.locator('[data-night="' + key + '"]');
+      const look=page.locator('[data-night="look"]');
+      if(!await look.isVisible())await page.locator('[data-night="menu"]').click();
+      if(!await action.isVisible())await look.click({timeout:3000});
+      await action.click({timeout:3000});
       return page.evaluate(
         ({ duration }) => {
           const { city: c, run, draw } = waypoint;

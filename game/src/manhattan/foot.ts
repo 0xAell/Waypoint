@@ -1,5 +1,6 @@
 import { CatmullRomCurve3, PerspectiveCamera, Vector3 } from 'three';
 import type { Duty } from './duty';
+import { aisleLens, bob, type Stride } from '../core/stride.ts';
 import type { Input } from '../core/input';
 import type { Sound } from '../core/audio';
 import type { Seat } from '../bus/model';
@@ -39,6 +40,13 @@ export class Foot {
   aisleView?: { shift(x: number, z: number, dt: number): number; end(): void };
   private stride = 0;
   private speed = 0;
+  private along = 0;
+  private across = 0;
+  private landing?: Stride;
+  get arriving() { return this.landing; }
+  get strideAtRear(): Stride {
+    return {along: this.along, across: this.across, metres: this.stride, heel: this.amount / .61};
+  }
   private amount = 0;
   private angle = left;
   private tilt = firstLook;
@@ -148,6 +156,8 @@ export class Foot {
     this.tilt = firstLook;
     this.height = deck;
     this.intent = NaN;
+    this.landing = undefined;
+    this.along = this.across = 0;
     this.speed = this.amount = this.stride = this.lift = this.path = 0;
   }
   stand() {
@@ -161,18 +171,24 @@ export class Foot {
     return true;
   }
   /** Rejoin the coach at the actual tread, leaving the relief driver in place. */
-  atRear(x:number,z:number,yaw:number,pitch:number,y:number,fov:number) {
+  atRear(x:number,z:number,yaw:number,pitch:number,y:number,fov:number,gait?:Stride) {
     this.seated=undefined;
     this.sidestep=undefined;
     this.intent=NaN;
-    this.x=this.lane=clamp(x,-.19,.26);
+    this.x=this.lane=clamp(x,-.26,.26);
     this.z=this.standing=clamp(z,-3.88,4.53);
     this.angle=wrapAngle(yaw);
     this.tilt=pitch;
     this.height=y;
-    this.lift=clamp((deck-y)/.39,0,1);
+    this.lift=gait?0:clamp((deck-y)/.39,0,1);
+    this.landing=gait;
+    if(gait){
+      this.stride=gait.metres;
+      this.amount=.61*gait.heel;
+    }
     this.lens={from:fov,progress:0};
-    this.speed=this.path=0;
+    this.path=0;
+    this.speed=gait?Math.hypot(gait.along,gait.across):0;
   }
   get yaw(){return this.angle}
   get y(){return this.height}
@@ -238,7 +254,13 @@ export class Foot {
     if (stand) this.seated = undefined;
     else this.viewing = undefined;
   }
-  private follow(view: AisleGuide) {
+  private follow(view: AisleGuide, dt = 0) {
+    this.landing = undefined;
+    this.along = dt ? (view.eye.z - this.z) / dt : 0;
+    this.across = dt ? (this.x - view.eye.x) / dt : 0;
+    const distance = Math.hypot(this.along, this.across) * dt;
+    this.stride += distance;
+    this.amount = (this.amount + distance) % .61;
     this.x = view.eye.x;
     this.z = view.eye.z;
     this.height = view.eye.y;
@@ -503,7 +525,7 @@ export class Foot {
     const guide = this.viewing ?? this.returning;
     if (guide) {
       guide.step(dt, reduced);
-      this.follow(guide);
+      this.follow(guide, dt);
       return;
     }
     if (this.lens) {
@@ -511,6 +533,14 @@ export class Foot {
       lens.progress = reduced ? 1 : lens.progress + dt / .56;
       if (lens.tilt !== undefined) this.tilt = lerp(lens.tilt, -.08, smooth(0, 1, lens.progress));
       if (lens.progress >= 1) this.lens = undefined;
+    }
+    if (this.landing && dt > 0) {
+      // Resume the spring at its running displacement. Starting its
+      // target at eye position would brake the passenger for one step.
+      const lead = reduced ? 0 : dt / Math.expm1(15 * dt);
+      this.standing += this.landing.along * lead;
+      this.lane -= this.landing.across * lead;
+      this.landing = undefined;
     }
     const prior = this.standing;
     if (!this.seated && !this.path) {
@@ -522,7 +552,9 @@ export class Foot {
         this.standing = clamp(this.standing + stride * (-f * cos - right * sin), -3.88, 4.53);
         const entry = 1 - smooth(-3.83, -3.365, this.standing);
         const centre = 0.065 + 0.105 * (smooth(2.12, 2.59, this.standing) - smooth(3.45, 3.96, this.standing));
-        this.lane = clamp(this.lane + stride * (right * cos - f * sin), centre - 0.128, centre + 0.113 + 0.31 * entry);
+        const rear = this.d.voyage.performance ? smooth(3.68, 4.23, this.standing) : 0;
+        this.lane = clamp(this.lane + stride * (right * cos - f * sin),
+          lerp(centre - .128,-.26,rear), lerp(centre + .113 + .31 * entry,.26,rear));
       }
     }
     const distance = Math.abs(this.standing - prior);
@@ -556,12 +588,19 @@ export class Foot {
       if (gap > 0) k = Math.min(k, dt * 2.42 / gap);
     }
     this.lift += (lift - this.lift) * k;
+    const lastX = this.x, lastZ = this.z;
     this.x += (x - this.x) * k;
     this.z += (z - this.z) * k;
-    const bob = reduced ? 0 : Math.sin(this.stride * 5.1) * 0.016 * Math.min(1, this.speed * 0.64);
-    this.height = deck - 0.39 * this.lift + bob;
-    if (this.aisleView && !this.seated && !reduced && !this.path && !r.exitRequested && this.lift < .05)
-      this.x = this.aisleView.shift(this.x, this.z, dt);
+    this.height = deck - .39 * this.lift + (reduced ? 0 : bob(this.stride, this.speed));
+    if (this.aisleView && !this.seated && !reduced && !this.path && !r.exitRequested && this.lift < .05) {
+      // A neighbour can pass us while we're standing up. Move into the
+      // lean at the same rate as during the guided walk, including the
+      // first tick after the handover. Never apply it as a camera cut.
+      const shifted = this.aisleView.shift(this.x, this.z, dt);
+      this.x = approach(lastX, shifted, dt * 2.3);
+    }
+    this.along = dt ? (this.z - lastZ) / dt : 0;
+    this.across = dt ? (lastX - this.x) / dt : 0;
     if (this.d.voyage.performance && !this.path && !r.exitRequested && !this.seated && this.standing < -3.63 &&
         this.lane > .32 && f > .25 && sin < -.62 && r.atDoor(this.d) && this.d.voyage.canLeave) {
       this.request(input);
@@ -582,7 +621,7 @@ export class Foot {
     target
       .set(this.x - Math.sin(this.angle) * cos, this.height + Math.sin(this.tilt), this.z - Math.cos(this.angle) * cos)
       .applyMatrix4(matrix);
-    let fov = this.passengerFov(cam.aspect < .95 ? 91 : 73);
+    let fov = this.passengerFov(aisleLens(cam.aspect));
     if (this.path) {
       const leaving = this.path > 0;
       const t = leaving ? 1 - this.path : -this.path;
