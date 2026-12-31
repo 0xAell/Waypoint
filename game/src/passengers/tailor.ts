@@ -180,6 +180,7 @@ export interface Sleeve {
   bare?: boolean;
   stain?: string;
   tapered?: boolean;
+  bareHands?: boolean;
 }
 export function sleeve(b: Sculpt,{side:d,upper,elbow,wrist,thumb,fingers,index}: Arm,opts: Sleeve) {
   const { cloth,glove,cuff,braid,broad=1,holds,claws,bare } = opts;
@@ -224,8 +225,9 @@ export function sleeve(b: Sculpt,{side:d,upper,elbow,wrist,thumb,fingers,index}:
       }
     },[broad,1,broad]);
   });
-  b.on(wrist,()=>opts.grip ? opts.grip(b,d,glove)
-    : hand(b,d,glove,holds==='both'||holds===d,broad,claws,thumb,fingers,opts.stain,index));
+  const palm = () => opts.grip ? opts.grip(b,d,glove)
+    : hand(b,d,glove,holds==='both'||holds===d,broad,claws,thumb,fingers,opts.stain,index);
+  b.on(wrist,()=>opts.bareHands ? b.skin(.042,.18,palm) : palm());
 }
 
 /** Full-cut knees hide the hinge. The welt is a continuous separate ring,

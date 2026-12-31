@@ -64,6 +64,22 @@ function swatch() {
   return tex;
 }
 
+// Negative lamp weight denotes the soft edge of skin in the existing
+// attribute. Glints and fabric keep the stock response. Wrap the *light*
+// only. In a dark car, cheek and lip should fall into shadow together.
+function skinLight() {
+  return T.ShaderChunk.lights_phong_pars_fragment.replace(
+    'irradiance * BRDF_Lambert( material.diffuseColor )',
+    `wrapDiffuse * BRDF_Lambert( material.diffuseColor )`,
+  ).replace(
+    'vec3 irradiance = dotNL * directLight.color;',
+    `vec3 irradiance = dotNL * directLight.color;
+    float wrap = clamp(-vFinish.y,0.,1.);
+    float velvet = saturate((dot(geometryNormal,directLight.direction)+.47)/1.47);
+    vec3 wrapDiffuse = irradiance + wrap * (velvet-dotNL) * vec3(1.,.782,.664) * directLight.color;`,
+  );
+}
+
 const grain = swatch();
 const puppet = new T.MeshPhongMaterial({ vertexColors: true, specular: 0xbdb3a6, shininess: 44 });
 puppet.onBeforeCompile = (shader) => {
@@ -86,7 +102,7 @@ puppet.onBeforeCompile = (shader) => {
     // At a sub-pixel triangle edge MSAA may shade just outside the
     // triangle. Extrapolated colours must remain valid for the root below.
     diffuseColor.rgb = clamp(diffuseColor.rgb,0.0,1.25) * max(.1,1.0 + grain * vFinish.z);
-    totalEmissiveRadiance += vFinish.y * diffuseColor.rgb;`,
+    totalEmissiveRadiance += max(0.,vFinish.y) * diffuseColor.rgb;`,
   ).replace(
     '#include <lights_phong_fragment>',
     `#include <lights_phong_fragment>
@@ -94,7 +110,8 @@ puppet.onBeforeCompile = (shader) => {
     material.specularShininess = 15.0 + 77.0 * material.specularStrength;
     float nap = 1.0 - clamp(dot(normalize(vViewPosition),normal),0.0,1.0);
     totalEmissiveRadiance += .146 * vFinish.z * nap * nap * sqrt(diffuseColor.rgb);`,
-  ).replace('#include <lights_pars_begin>', lampSpread(784));
+  ).replace('#include <lights_phong_pars_fragment>', skinLight())
+    .replace('#include <lights_pars_begin>', lampSpread(784));
 };
 
 streetLit(puppet, 'rider');
@@ -183,6 +200,7 @@ export class Sculpt {
     this.nap = n;
     this.emission = e;
   }
+  skin(gloss: number, nap: number, build: () => void) { this.surface(gloss, nap, build, -.82); }
   metal(build: () => void) { this.surface(.49, .09, build); }
   light(brightness: number, build: () => void) { this.surface(.02, 0, build, brightness); }
 

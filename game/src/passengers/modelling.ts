@@ -21,7 +21,7 @@ export function model(b: Sculpt, rows: Ring[], who: Human, skin: Skin, broad: nu
   const reach = yaga ? 0.092 : gus ? 0.064 : jac ? 0.04 : sharp ? 0.063 : commuter ? 0.021 + width * 0.674 : 0.056;
   const tip = skin.noseTip ?? (yaga ? -0.045 : jac ? -0.03 : sharp ? -0.033 : -0.028);
   const crown = sharp ? 0.166 : 0.144;
-  const cheek = jac ? 0.0178 : sharp ? 0.012 : commuter ? 0.015 : 0.0175;
+  const cheek = jac ? 0.0178 : sharp ? 0.012 : commuter ? 0.0128 : 0.0175;
   const base = new Color(skin.base),
     rose = new Color(skin.flush),
     shadow = new Color(skin.crease);
@@ -48,7 +48,7 @@ export function model(b: Sculpt, rows: Ring[], who: Human, skin: Skin, broad: nu
     centre = 0,
     shade = 1,
     curve = 0;
-  b.surface(0.033, 0.189, () =>
+  b.skin(0.056, 0.157, () =>
     b.grid(
       skin.base,
       commuter ? (skin.detail ? 66 : 46) : 76,
@@ -144,8 +144,8 @@ export function model(b: Sculpt, rows: Ring[], who: Human, skin: Skin, broad: nu
         if (whisker) {
           // Fade the stubble into the cheek. Keep the middle of the lip
           // and the hinge on the same deforming surface as the jaw.
-          const line = -.116 + .085 * smooth(.039,.146,ax);
-          const grain = .83 + .17 * sin(i * 61.73 + j * 39.67);
+          const line = -.119 + .081 * smooth(.039,.146,ax);
+          const grain = .858 + .041 * sin(i * 61.73 + j * 39.67);
           const w = smooth(line + .024, line - .013, y) * smooth(.015,.039,ax + .72 * abs(y + .083));
           mid.lerp(whisker, grain * w * (skin.beard ?? 0));
         }
@@ -183,7 +183,7 @@ export function model(b: Sculpt, rows: Ring[], who: Human, skin: Skin, broad: nu
         const flush = wash((cx - 0.093) / 0.051, (cy + 0.041) / 0.049) * ((jac ? 0.599 : 0.475) + d * cx * 0.274);
         const strength = (old ? 0.49 : 0.68) + 0.08 * cos(shift);
         cheekColour.copy(base).lerp(rose, flush);
-        b.grid(
+        b.skin(0.034, 0.157, () => b.grid(
           skin.crease,
           8,
           2,
@@ -195,7 +195,7 @@ export function model(b: Sculpt, rows: Ring[], who: Human, skin: Skin, broad: nu
             return [x * d * broad, y, depth(x, y) - 0.00069 * (1 - v), 1 - 0.081 * (1 - v), col];
           },
           true,
-        );
+        ));
       }
     }
   }
@@ -216,7 +216,7 @@ export function ear(b: Sculpt, side: -1 | 1, x: number, who: Human, skin: Skin) 
   const radius = [0, 0.25, 0.414, 0.544, 0.651, 0.768, 0.917, 1, 0.907, 0.666, 0];
   const depth = [0.014, 0.016, 0.024, 0.021, 0.02, 0.029, 0.026, 0.01, -0.002, -0.013, -0.019];
   const tones = [crease, dish, rim, rim, dish, rim, base, rim, rim, flush, base];
-  b.surface(0.037, 0.139, () =>
+  b.skin(0.042, 0.139, () =>
     b.grid(
       base,
       local ? 13 : 23,

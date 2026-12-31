@@ -108,6 +108,28 @@ test('Combed hair closes at both texture scales and the twill changes direction'
   mesh.skeleton.dispose();
 });
 
+test('Eyes and cheeks share a draw call while cabin light wraps around skin', () => {
+  const f = new Portrait();
+  const mesh = meshOf((b, head) => face(b, head, f, 'local'));
+  const { finish, skinIndex } = mesh.geometry.attributes;
+  const glints = new Set(f.eyes.map(e => mesh.skeleton.bones.indexOf(e.gaze)));
+  let cheek = 0, lamp = 0;
+  for (let i = 0; i < finish.count; i++) {
+    const x = finish.getY(i);
+    if (glints.has(skinIndex.getX(i))) {
+      assert(x >= 0);
+      if (x > 0.2) lamp++;
+    } else if (x < 0 && x >= -1 && finish.getZ(i) > 0) cheek++;
+  }
+  assert(cheek > 1800 && lamp > 40);
+  const shader = { ...ShaderLib.phong, uniforms:{} };
+  mesh.material.onBeforeCompile(shader);
+  assert(shader.fragmentShader.includes('wrapDiffuse'));
+  assert(shader.fragmentShader.includes('amberSweep'));
+  mesh.geometry.dispose();
+  mesh.skeleton.dispose();
+});
+
 test('The back of a work cap leaves a shaded, combed nape visible from the next seat', async () => {
   const { hair } = await source('company/hair');
   const { style } = await source('company/styles');

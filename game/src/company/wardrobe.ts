@@ -221,7 +221,7 @@ function sleeves(b:Sculpt,a:Arm,s:Style,cane:boolean,winter:boolean){
     a.index=joint(a.wrist)
     a.palmScale=breadth
   }
-  sleeve(b,a,{grip:cane?caneGrip:undefined,cloth:outfit==='varsity'?trim:wool,glove:winter?gloves(s):base,cuff:trim,broad:breadth,braid:outfit==='leon'||outfit==='vera'?gold:undefined})
+  sleeve(b,a,{grip:cane?caneGrip:undefined,cloth:outfit==='varsity'?trim:wool,bareHands:!winter,glove:winter?gloves(s):base,cuff:trim,broad:breadth,braid:outfit==='leon'||outfit==='vera'?gold:undefined})
   if(winter)seams(b,a,s,cane)
   const d=a.side
   if(outfit==='varsity'||outfit==='kit')b.on(a.upper,()=>{
@@ -249,7 +249,7 @@ export function tailor(part:Identity,winter=false,s=style(part)){
       (['hem','pocket','lapel','hands'] as const)[(part.look>>>5)%4]:'hands',
     dress(b,f){
       b.on(f.torso,()=>{
-        b.loft(s.skin.base,[[.499,.078,.073],[.593,.063,.07,-.008],[.679,.068,.062,-.021],[.713,.064,.059,-.026]],18)
+        b.skin(.036,.147,()=>b.loft(s.skin.base,[[.499,.078,.073],[.593,.063,.07,-.008],[.679,.068,.062,-.021],[.713,.064,.059,-.026]],18))
         // Only the padded outside of the coat gathers on a packed
         // bench. Do not narrow the skull, shoulders or the face.
         const padding=f.extras.padding=joint(f.torso)

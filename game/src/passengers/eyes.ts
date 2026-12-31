@@ -130,7 +130,7 @@ function lids(b: Sculpt, skin: Skin, type: EyeType, r: number, d: Side, top: Bon
       ((upper ? 0.211 : 0.122) + corner) * s * s -
       (upper ? 0.067 : -0.078) * s * d;
     b.on(upper ? top : bottom, () => {
-      b.surface(0.023, 0.215, () =>
+      b.skin(0.028, 0.183, () =>
         b.grid(
           skin.base,
           type === 'local' ? 19 : 26,
