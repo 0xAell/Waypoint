@@ -1,8 +1,14 @@
+import { Landscape } from '../../../core/scenery';
+import { handcart, mailbags } from '../../../air/handcart';
+import { warmth } from './warmth';
 import type { World, Pin } from '../world';
 import { coords, type NightOffice } from './grounds';
 import { postPin, timber } from './paint';
 import { gableRoof } from './roof';
+import { parcels } from './bureau';
+import { calendar, daybook } from './almanac';
 import { decking } from './porch';
+import { cart, Fixtures } from './items';
 import { yardLights } from './yard';
 import { shutters } from './sash';
 
@@ -14,6 +20,7 @@ export function clearForOffice(pin: Pin) {
 }
 
 export function* station(w: World, office: NightOffice) {
+  office.items = new Fixtures(office);
   const wood = timber(w);
   w.piece('Post · approach', [postPin()], decking, { far: 111, pigment: wood });
   yield;
@@ -21,4 +28,24 @@ export function* station(w: World, office: NightOffice) {
   yield;
   gableRoof(w, wood);
   yardLights(w);
+  w.piece('Post · almanac', [postPin()], daybook, { far: 36, pigment: wood });
+  calendar(w, office.items);
+  yield;
+  parcels(w, office.items, wood);
+  warmth(w, office.items, wood);
+  yield;
+  // The mail car on the viaduct and the waiting room run the same stock.
+  const trolley = new Landscape();
+  handcart(trolley);
+  mailbags(trolley);
+  const bag = trolley.b.finish(w.site.root, wood)!;
+  bag.name = 'Post · inbound mail';
+  postPin(cart.x, 0, cart.z).matrix.decompose(
+    bag.position,
+    bag.quaternion,
+    bag.scale,
+  );
+  w.site.move.push(() => {
+    bag.visible = w.site.focus.distanceToSquared(bag.position) < 45 * 45;
+  });
 }

@@ -1,4 +1,4 @@
-import type * as T from 'three'
+import * as T from 'three'
 import {Display} from './display'
 import {Hands} from './hands'
 import {entrance,fixtureContact,type Contact} from './aim'
@@ -8,7 +8,7 @@ import {discContact,type Box} from '../world/colliders'
 import type {Impact} from '../world/impact'
 import type {Duty} from '../manhattan/duty'
 import {elevation} from '../manhattan/line'
-import {platformBounds,platformLevel} from '../album/worlds/platform'
+import {platformBounds,platformLevel,type Keepsake} from '../album/worlds/platform'
 import {at,crossStreet,halls,local,type Point} from './addresses'
 import {bank,gates} from '../park/chart'
 import {bounds,buildings,streetLevel} from './streets'
@@ -32,7 +32,7 @@ import {body,clearSegment,foldedLeaves,landing,landings,reachable,stepWell,vehic
 export interface Stride {
   forward?:number; right?:number; turn?:number; look?:number; run?:boolean
 }
-type Sound='stone'|'wood'|'door'|'glass'|'crash'|'use'|'cloth'|'water'|'snow'
+type Sound='relay'|'stone'|'wood'|'door'|'glass'|'crash'|'use'|'cloth'|'water'|'snow'
 type Action='board'|'use'|'none'
 const finite=(x:number|undefined)=>x&&Number.isFinite(x)?x:0
 const arrows=['↑','↗','→','↘','↓','↙','←','↖']
@@ -53,6 +53,7 @@ export class Stroll {
   private readonly damage
   private readonly hands
   private readonly driven={x:Infinity,z:Infinity}
+  private readonly sight=new T.Ray()
   private readonly here={x:0,z:0}
   private readonly busDoor={x:0,z:0}
   private readonly lean={x:0,y:0,z:0}
@@ -726,6 +727,38 @@ export class Stroll {
   private gesture(repair:boolean,reach:number){
     if(!this.reduced&&!this.hideHands?.())this.hands.begin(repair,reach)
   }
+  private nearbyItem(){
+    const room=this.outing
+    if(!room?.pick||!this.active||this.auto||this.seated)return
+    const c=Math.cos(this.tilt)
+    this.sight.origin.set(this.x,this.y+1.636,this.z)
+    this.sight.direction.set(-Math.sin(this.yaw)*c,Math.sin(this.tilt),-Math.cos(this.yaw)*c)
+    return room.pick(this.sight)
+  }
+  pointAt(ray:T.Ray){
+    if(this.active&&!this.auto)return this.outing?.pick?.(ray)
+  }
+  useItem(item:Keepsake){
+    if(!this.active||this.auto||!this.outing)return false
+    if(item.seat){
+      if(this.seated){
+        this.cancel();this.cue?.('cloth',.39)
+        return true
+      }
+      const box=item.seat
+      const yaw=Math.atan2(this.x-box.x,this.z-box.z)
+      const spot=seat(box,this.here,yaw)||seat(box,this.here,this.heading)
+      if(!spot||!clearSegment(this.here,spot.foot,this.outing.near(this.x,this.z,2.67),body-.003))return false
+      this.cancel();this.hands.clear()
+      spot.indoor=item.visit
+      this.rest=spot;this.passage.push(spot.foot)
+      this.cue?.('cloth',.45)
+      return true
+    }
+    const sound=item.use?.()
+    if(sound)this.cue?.(sound,.56)
+    return !!sound
+  }
   interact():Action{
     if(!this.active)return 'none'
     if(this.seated){
@@ -739,6 +772,8 @@ export class Stroll {
       this.cue?.('cloth',.41)
       return 'use'
     }
+    const chance=this.nearbyItem()
+    if(chance&&this.useItem(chance))return 'use'
     const bench=this.bench()
     if(bench){
       this.cancel()

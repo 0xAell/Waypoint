@@ -19,7 +19,12 @@ await winter(async page => {
       const { x, z } = point(u, d);
       ray.set(new T.Vector3(x, y, z), new T.Vector3(tx, ty, tz));
       ray.far = len;
-      return ray.intersectObjects(geometry, false)[0];
+      // At the rear a leg of the desk is anchored to the surveyed
+      // boards. Check the supporting floor underneath the furniture.
+      const hits = ray.intersectObjects(geometry, false);
+      return ty === -1
+        ? hits.find(h => h.object.name !== 'Post · dispatch desk')
+        : hits[0];
     };
     const failures = [];
     let peak = 0,

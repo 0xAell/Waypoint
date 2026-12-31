@@ -1,3 +1,4 @@
+import type { Ray } from 'three';
 import type { Box } from '../../world/colliders';
 import type { AlbumFrame } from '../types';
 import { approach, clamp, smooth } from '../../core/math';
@@ -6,7 +7,13 @@ import { crossStreet, type Point } from '../../borough/addresses';
 
 // A visitable location belongs to the record. Keep the same colliders,
 // footfall plane and clock alive from the step out to the step back on.
+export interface Keepsake {
+  readonly visit:string;
+  readonly seat?:Box;
+  use?(): 'use'|'relay'|undefined;
+}
 export interface Outing {
+  pick?(ray:Ray):Keepsake|undefined;
   readonly stop?: Point;
   contains(point:Point): boolean;
   near(x:number,z:number,range:number): Box[];

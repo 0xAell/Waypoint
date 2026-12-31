@@ -153,7 +153,7 @@ function fitting(kind: Act, label: string) {
 }
 
 type Pad = ReturnType<ReturnType<typeof fitting>['create']>;
-export type Contact = Pad | Cord | Fare | 'front' | 'wheel' | 'board' | 'approach' | number;
+export type Contact = import('../worlds/platform').Keepsake | Pad | Cord | Fare | 'front' | 'wheel' | 'board' | 'approach' | number;
 
 export class RideButtons {
   readonly pads: Pad[] = [];
@@ -309,6 +309,8 @@ export class RideButtons {
       return !!at && at.distanceTo(ray.origin)<reach;
     };
     if(walk.active){
+      const stop=walk.pointAt(this.ray.ray);
+      if(stop)return stop;
       // Do not board through the offside, the roof or a shop window.
       if(walk.inside||walk.seated||ray.origin.x<1.15||walk.distance>12)return;
       if(box(1.226,1.42,-4.38,.12,1.08,.58,12))return walk.canBoard?'board':'approach';

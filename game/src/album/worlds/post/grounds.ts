@@ -60,6 +60,10 @@ function leaf(side: number, turn: number): Box {
   };
 }
 export class NightOffice implements Outing {
+  items?: import('./items').Fixtures;
+  pick(ray: import('three').Ray) {
+    return this.items?.pick(ray);
+  }
   readonly stop = point(entry, 0);
   readonly walls: Box[] = [];
   readonly leaves = [leaf(-1, 0), leaf(1, 0)];
@@ -137,6 +141,7 @@ export class NightOffice implements Outing {
     return wood(u, d) ? 'wood' : undefined;
   }
   step(p: Point, dt: number) {
+    this.items?.step(dt);
     const { u, d } = coords(p);
     const range = Math.abs(d - front),
       along = Math.abs(u - entry);
@@ -145,11 +150,7 @@ export class NightOffice implements Outing {
       this.hold = 0.55;
     } else if (range > 1.31 || along > 1.24)
       this.hold = Math.max(0, this.hold - dt);
-    const travel = clamp(
-      this.travel + (this.hold ? 2.38 : -1.24) * dt,
-      0,
-      1,
-    );
+    const travel = clamp(this.travel + (this.hold ? 2.38 : -1.24) * dt, 0, 1);
     if (travel === this.travel) return;
     const before = this.travel;
     this.travel = travel;

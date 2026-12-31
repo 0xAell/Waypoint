@@ -378,6 +378,7 @@ export class Manhattan {
               return
             }
             if(typeof hit==='string')return paper(hit)
+            if('visit' in hit)return d.foot.walk.useItem(hit)
             if('cord' in hit){
               cabin.cabinets.buttons.cords.tap(hit)
               this.sound.play('relay')

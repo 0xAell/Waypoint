@@ -109,6 +109,7 @@ export class Foot {
     walk.cue = (k, r) => {
       if (k === 'glass' || k === 'crash') audio.impact(k === 'glass' ? 'glass' : 'timber', r * 7, true);
       else if (k === 'door') audio.fx('gate');
+      else if (k === 'relay') audio.play('relay');
       else if (k === 'use') audio.fx('paper');
       else if (k === 'snow') audio.fx('crunch', .72 + r * .46);
       else if (k === 'water' && (d.voyage?.performance?.worlds.substituted ? d.voyage.performance.worlds.winter : d.district.winter)) audio.fx('slush', .69 + r * .36);
