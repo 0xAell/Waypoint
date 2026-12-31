@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {shift} from './through-harness.mjs'
+import {shift,clearStep} from './through-harness.mjs'
 import {connect} from './gamepad.mjs'
 
 // Check the walking instructions on a phone-sized layout. Use touch for
@@ -19,8 +19,9 @@ await shift(async page=>{
  await action('bags')
  await page.evaluate(()=>{run(.53);draw()})
  await action('doors')
+ await page.evaluate(()=>run(65,()=>w.active))
+ await clearStep(page,'street')
  const off=await page.evaluate(()=>{
-   run(65,()=>w.active);run(.81);draw()
    return [d.relief.position,w.canBoard,d.coach.seated,d.time]
  })
  assert.deepEqual(off.slice(0,3),['street',true,8])
@@ -37,18 +38,18 @@ await shift(async page=>{
  })
  assert.deepEqual(home,off)
  await action('doors')
- await page.evaluate(()=>{run(.8);draw()})
+ await clearStep(page,'aisle')
  await action('bags')
  assert.ok(await page.evaluate(()=>d.relief.position==='wheel'))
 
  await start()
  await connect(page)
  const result=await page.evaluate(()=>{
-   sample();tap(1);run(.36);tap(4);run(65,()=>w.active);run(.82);draw()
+   sample();tap(1);run(.36);tap(4);run(65,()=>w.active);run(2.56,()=>!d.foot.crossingStep);draw()
    const ensure=(ok,message)=>{
      if(!ok)throw Error(message+' at '+[d.relief.position,w.x,w.z,w.yaw,w.pitch,w.prompt,w.target,w.hint])
    }
-   ensure(w.active&&w.canBoard,'Not on pavement')
+   ensure(w.active&&w.canBoard&&!d.foot.crossingStep,'Not on pavement')
    const booked=[d.time,d.coach.seated,d.bus.x,d.bus.z]
    const path=d.book.preview(hotel)
    const horizontal=p=>{
@@ -99,7 +100,7 @@ await shift(async page=>{
    tap(1);run(55,()=>!w.returning);run(.39);draw()
    ensure(w.canBoard,'No coach')
    ensure(booked.join()===[d.time,d.coach.seated,d.bus.x,d.bus.z].join(),'Departure during relief')
-   tap(0);run(.67);tap(1);run(.79);draw()
+   tap(0);run(2.56,()=>!d.foot.crossingStep);ensure(!d.foot.crossingStep&&!w.active,'Doorway still occupied');tap(1);run(.79);draw()
    ensure(d.relief.position==='wheel','No handover')
    return [d.line.pattern,path.distance,d.roadTime,d.coach.seated]
  })
