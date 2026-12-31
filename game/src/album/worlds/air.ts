@@ -48,7 +48,8 @@ export function air(w:World){
     blending:glow?T.AdditiveBlending:T.NormalBlending,
     vertexShader:/*glsl*/`
       attribute vec3 path,type;
-      uniform vec4 cabin,wind;
+      uniform vec4 cabin,wind,officeCover;
+      uniform float roofHeight;
       uniform vec3 focus,grain,accent,glowTint,skyline;
       uniform float dark,seconds,pressure,passage,breeze,opacity,lumen,sparks;
       uniform int kind;
@@ -71,6 +72,11 @@ export function air(w:World){
         float h=p.y-focus.y;
         float clear=max(abs(local.x)-1.66,abs(local.y)-6.37);
         clear=max(clear,h-3.7);
+        if(officeCover.z>.0){
+          vec2 eave=abs(p.xz-officeCover.xy)-officeCover.zw;
+          float under=max(max(eave.x,eave.y),p.y-roofHeight+.5*abs(p.z-officeCover.y));
+          clear=min(clear,under);
+        }
         float dist=distance(p,cameraPosition);
         float front=1.-smoothstep(.42,2.81,abs(local.x));
         float visible=smoothstep(.0,.51,clear)*smoothstep(.81,3.68,dist);

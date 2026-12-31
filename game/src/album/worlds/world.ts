@@ -281,6 +281,7 @@ export class World {
       radiance:{value:Array.from({length:4},()=>new T.Color(0))},
       passage:{value:0},pressure:{value:0},accent:{value:this.accent},
       overcast:{value:this.setting.overcast??.34},
+      officeCover:{value:new T.Vector4(0,0,0,0)},roofHeight:{value:0},
       breeze:{value:1},shine:{value:1},sparks:{value:1}
     }
     const nearest=[-1,-1,-1,-1,-1],range=[0,0,0,0,0]

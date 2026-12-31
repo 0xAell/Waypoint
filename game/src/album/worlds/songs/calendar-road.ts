@@ -5,6 +5,7 @@ import {halos} from '../air'
 import {apartments,cottages,fence} from '../buildings'
 import {banks,belt,conifers,forestEdge} from '../flora'
 import {bars,boulder,rod,wire} from '../forms'
+import {clearForOffice,station} from '../post/index'
 import {NightOffice} from '../post/grounds'
 import {mist} from '../mist'
 import {pigment} from '../pigment'
@@ -290,7 +291,7 @@ export const calendarRoad:Place={
     changes:[.21,.476,.848,.973],
   },
   *build(w){
-    w.outing=new NightOffice()
+    const office=w.outing=new NightOffice()
     w.play(w=>{
       const gale=w.cue(58,62)*(1-w.cue(63,66))
       const storm=w.cue(102,117)*(1-w.cue(126,134))
@@ -307,21 +308,23 @@ export const calendarRoad:Place={
     print(w,boards)
     steel(w,boards)
     yield
-    w.piece('Banks of ploughed snow',banks(w,4),b=>{
+    w.piece('Banks of ploughed snow',banks(w,4).filter(clearForOffice),b=>{
       for(let i=0;i<4;i++)boulder(b,snow,[i*2.43-3.53,-.44,Math.cos(i*1.43)*.391],[2.41,1.08+.47*Math.sin(i),1.72],511*i+4)
     },{far:139,pigment:pigment(w,'snow'),cast:false})
     const fenceLine=w.row(p=>p.at(7.21,-14.41,1,-.021))
     fence(w,fenceLine,0x65362b,true,14.21)
     yield
     const houses=w.row((p,r)=>p.at(r.range(28.91,35),r.range(-12.3,-4.69),r.range(.84,1.24),0,r.range(-.31,.27)))
-    cottages(w,houses,{face:0x90382b,roof:0x342f39,trim:0xe3cab6,snow:true,smoke:true,
+    cottages(w,houses.filter(clearForOffice),{face:0x90382b,roof:0x342f39,trim:0xe3cab6,snow:true,smoke:true,
       power:w=>.69+.58*w.cue(38,42)-.71*w.cue(128,137)})
     const tall=w.row((p,r)=>p.group%2===1&&p.at(p.outer?65:46,r.range(4,11),r.range(.79,1.56)))
     apartments(w,tall,{wall:0x69717f,band:0x4f525d,pane:0xffb776,floors:4,bays:4,snow:true,balconies:true})
     yield
     const pine=[0x314842,0x375960,0x22394b]
-    conifers(w,belt(w,3,26,5.31,.51,1.17),pine,snow,11.71)
+    conifers(w,belt(w,3,26,5.31,.51,1.17).filter(clearForOffice),pine,snow,11.71)
     forestEdge(w,pine,19.52,snow)
+    yield
+    yield* station(w,office)
     mist(w,0xb1c4e9,.39,w=>.41+w.cue(62,74))
     // A leaf of paper tumbles around the foot of the frame.
     w.piece('Page in the wind',w.offset(boards,-5.39,3.21,1.47),(b,l)=>{
