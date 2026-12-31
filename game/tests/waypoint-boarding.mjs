@@ -131,7 +131,7 @@ try {
   assert.equal(await page.locator('dialog[open]').count(), 0);
   // On a slower machine the camera may already have reached the window.
   if (!await page.locator('.night-rail[data-foyer]').count()) await operate('turn');
-  await page.locator('.night-rail[data-foyer]').waitFor();
+  await page.locator('.night-rail[data-at-rear]').waitFor();
   await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
   const { width, height } = page.viewportSize();
   await page.mouse.click(width * .38, height * .57);

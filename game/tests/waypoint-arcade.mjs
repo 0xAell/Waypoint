@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { cabinetX, cabinetYaw, cabinetZ, clearLens, entranceZ, passJukebox } from '../src/arcade/entrance.ts';
 import { ArcadeLine, Stroll, span } from '../src/arcade/itinerary.ts';
 import { runningOrder } from '../src/album/sequence.ts';
 import { labelFor, pressingFor, bankFor } from '../src/album/stereo/codes.ts';
@@ -15,20 +16,48 @@ assert.equal(pressingFor('A2'), 117);
 assert.equal(pressingFor('I1'), undefined);
 assert.equal(pressingFor('K9'), undefined);
 
-const visitor = new Stroll();
-visitor.side = -0.64;
-visitor.offset = -2.24;
-for (let i = 0; i < 60; i++) visitor.advance(1 / 60, -1, 0);
-assert(visitor.metres >= -2.8, 'Manual walk cannot go through the cabinet');
-visitor.to(-1);
-for (let i = 0; i < 450; i++) visitor.advance(1 / 60, 0, 0);
-assert.equal(visitor.bay, -1, 'The guided walk skirts the jukebox');
-assert.equal(visitor.target, undefined);
-visitor.side = -0.66;
-visitor.to(1);
-for (let i = 0; i < 650; i++) visitor.advance(1 / 60, 0, 0);
-assert.equal(visitor.bay, 1);
-assert.equal(visitor.target, undefined);
+// The illuminated face is within reach from the sill, with room to walk
+// through on either side of the centre line without camera or path drift.
+assert(Math.hypot(cabinetX, entranceZ - cabinetZ) <= 1.85);
+for (const side of [-0.35, 0, 0.35]) {
+  for (const direction of [-1, 1]) {
+    const step = direction * 0.08;
+    for (let i = 0; i < 63; i++) {
+      const metres = (direction > 0 ? -entranceZ : 0) + i * step;
+      assert.equal(clearLens(side, -metres), side);
+      for (const guide of [true, false]) {
+        const slide = passJukebox(side, metres, side, step, guide, 1 / 60);
+        assert.equal(slide.x, side, 'A clear aisle stays straight');
+        assert.equal(slide.step, step, 'Walking speed stays constant past the jukebox');
+      }
+    }
+  }
+}
+const front = cabinetZ + 0.475 * Math.sin(cabinetYaw);
+const back = cabinetZ - 0.475 * Math.sin(cabinetYaw) - 0.5 * Math.cos(cabinetYaw);
+const rim = cabinetX + 0.475 * Math.cos(cabinetYaw);
+assert(rim < -0.7 && front < entranceZ, 'Cabinet fits to the left, beyond the last row');
+for (const edge of [back, cabinetZ, front]) {
+  assert(clearLens(-1.5, edge) > rim, 'Orbit camera clears both corners of the angled case');
+}
+for (const direction of [-1, 1]) {
+  const visitor = new Stroll();
+  visitor.side = cabinetX;
+  visitor.offset = direction > 0 ? -entranceZ : 0;
+  for (let i = 0; i < 60; i++) visitor.advance(1 / 60, direction, 0);
+  const stop = -visitor.metres;
+  const gap = direction > 0 ? stop - front : back - stop;
+  assert(gap > 0.2 && gap < 0.3, 'A walk toward the cabinet stops at shoulder distance');
+  visitor.to(direction);
+  for (let i = 0; i < 450; i++) visitor.advance(1 / 60, 0, 0);
+  assert.equal(visitor.bay, direction, 'The guided walk skirts the jukebox');
+  assert.equal(visitor.target, undefined);
+  visitor.side = -1.5;
+  visitor.to(-direction);
+  for (let i = 0; i < 650; i++) visitor.advance(1 / 60, 0, 0);
+  assert.equal(visitor.bay, -direction);
+  assert.equal(visitor.target, undefined);
+}
 const line = new ArcadeLine(runningOrder, 109);
 const size = runningOrder.length;
 assert.equal(size, 89);

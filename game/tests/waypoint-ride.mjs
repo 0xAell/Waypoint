@@ -2,6 +2,7 @@
 // movement and an isolated Web Audio output for decoding. No ship-time hook.
 import assert from 'node:assert/strict';
 import { shift } from './through-harness.mjs';
+import { cabinetZ } from '../src/arcade/entrance.ts';
 import { runningOrder } from '../src/album/sequence.ts';
 import { labelFor } from '../src/album/stereo/codes.ts';
 import { openingTrack } from '../src/waypoint/welcome.ts';
@@ -72,14 +73,13 @@ await shift(
       await click('[data-night=menu]');
       if (['stand','rear'].includes(k)) await click('[data-night=look]');
       await click('[data-night=' + k + ']');
-      await update(.25);
+      await update(k==='turn'?1.61:.25);
     };
     const arcade = async k => {
       await click('[data-do=arc-menu]');
       await click('[data-do=' + k + ']');
     };
-    // Project the physical turntable through the bus threshold. No screen
-    // coordinates are baked in, so this also checks the off-axis perspective.
+    // Both sides use the actual eye position in the same continuous aisle.
     const project = (surface) =>
       page.evaluate((surface) => {
         const g = waypoint,
@@ -90,14 +90,9 @@ await shift(
         const rear = cabinet.stereo;
         if (surface !== 'screen') {
           const { opening, eye, machine } = rear;
-          const { width, height } = opening.geometry.parameters;
-          const p =
-            surface === 'jukebox'
-              ? machine.front.getWorldPosition(new T.Vector3()).project(eye)
-              : new T.Vector3(0.048, 0.046, 0);
-          p.set((p.x * width) / 2, (p.y * height) / 2, 0)
-            .applyMatrix4(opening.matrixWorld)
-            .project(cam);
+          const p=surface==='jukebox'
+            ? machine.front.getWorldPosition(new T.Vector3()).project(eye)
+            : new T.Vector3(.15,1.23,3).project(eye);
           const x = ((p.x + 1) * innerWidth) / 2,
             y = ((1 - p.y) * innerHeight) / 2;
           return {
@@ -230,17 +225,115 @@ await shift(
     await update(0.35);
     assert.equal(await page.evaluate(() => waypoint.city.night.frame?.number), openingTrack);
 
-    // Walk forward in the pinned rear view, then check the return to the seat.
+    // A single held key crosses the last row. Reverse, turn around and
+    // look down the moving bus without changing seat, track or camera.
     await board('turn');
     await update(7.1);
     assert((await project('jukebox')).visible);
+    const stride=async (key, length) => {
+      await page.keyboard.down(key);
+      const result=await page.evaluate(async length=>{
+        const {city:c,journey:j}=waypoint;
+        const rear=c.night.saloon.cabinets.stereo;
+        const track=c.night.frame.number, conductor=c.night.conductor, service=c.duty;
+        const view=()=> {
+          if(!j.arcade)return rear.departure(c.street.camera);
+          const {position:p, rotation:r,fov}=j.arcade.camera;
+          return {x:p.x,y:p.y,z:p.z-j.arcade.shift,yaw:r.y,fov};
+        };
+        const probe=document.createElement('canvas');probe.width=40;probe.height=24;
+        const ctx=probe.getContext('2d',{willReadFrequently:true});
+        let eye=view(),maxStep=0,maxSwing=0,maxZoom=0,contrast=0,frames=0,previous;
+        for(let i=0;i<length;i++){
+          waypoint.run(1/30);
+          waypoint.draw();
+          const at=view();
+          maxStep=Math.max(maxStep,Math.hypot(eye.x-at.x,eye.y-at.y,eye.z-at.z));
+          const da=eye.yaw-at.yaw;
+          maxSwing=Math.max(maxSwing,Math.abs(Math.atan2(Math.sin(da),Math.cos(da))));
+          maxZoom=Math.max(maxZoom,Math.abs(eye.fov-at.fov));
+          if(Math.abs(at.z-4.1)<.26){
+            // A mis-clipped frame can show a closed back panel even
+            // when the eye is moving perfectly smoothly.
+            ctx.drawImage(waypoint.renderer.domElement,0,0,40,24);
+            const pixels=ctx.getImageData(0,0,40,24).data;
+            if(previous){
+              let d=0;
+              for(let k=0;k<pixels.length;k++)d+=Math.abs(pixels[k]-previous[k]);
+              contrast=Math.max(contrast,d*4/(3*pixels.length));
+            }
+            previous=pixels;frames++;
+          }
+          if(c.night.conductor!==conductor||c.duty!==service||c.night.frame.number!==track)
+            throw Error('The service restarted on the walk');
+          eye=at;
+          if(i%12===0)await new Promise(requestAnimationFrame);
+        }
+        return {maxStep,maxSwing,maxZoom,frames,contrast,city:c.live,metres:4.1-eye.z};
+      },length);
+      await page.keyboard.up(key);
+      console.log('Continuous aisle',key,result);
+      assert(result.maxStep<.16&&result.maxSwing<.1&&result.maxZoom<2);
+      assert(result.frames>4 && result.contrast<34);
+      return result;
+    };
+    const out=await stride('w',72);
+    assert(!out.city&&out.metres>1.6);
+    await update(.5);
+    const back=await stride('s',77);
+    assert(back.city&&back.metres<-.55);
     await page.keyboard.down('w');
-    await update(0.2);
+    await update(2.1);
     await page.keyboard.up('w');
-    assert(await page.evaluate(() => !!waypoint.journey.arcade));
+    assert(await page.evaluate(()=>!!waypoint.journey.arcade));
+    await page.evaluate(()=>{waypoint.input.lookX=Math.PI});
+    await update(.95);
+    const home=await stride('w',87);
+    assert(home.city&&home.metres<-.6);
+    assert(await page.evaluate(()=>waypoint.city.duty.relief.operating&&!waypoint.city.duty.foot.sitting));
+    await board('switch');
+    await update(.56);
+    // A forward press during a swivel should finish the turn and walk,
+    // even when the opening view is already drifting back to the seat.
+    await click('[data-night=menu]');
+    await click('[data-night=turn]');
+    await update(.3);
+    await page.keyboard.down('w');
+    await update(.18);
+    await page.keyboard.up('w');
+    await update(3.15);
+    assert(await page.evaluate(()=>!!waypoint.journey.arcade),'walk requested during the turn');
     await arcade('arc-seat');
-    await update(0.56);
-    assert(await page.evaluate(() => waypoint.city.live && !waypoint.journey.arcade));
+    await update(.7);
+    await page.evaluate(()=>waypoint.city.night.saloon.cabinets.stereo.reveal());
+    await update(4.86);
+    await page.evaluate(()=>waypoint.city.onBoard('arcade'));
+    await update(3.18);
+    assert(await page.evaluate(()=>!!waypoint.journey.arcade),'walk requested during the return swivel');
+    // Face the coach, resume a stroll in one tap, then tap the ground
+    // to walk back from the jukebox side of the first print.
+    await page.evaluate(()=>{waypoint.input.lookX=Math.PI});
+    await update(.7);
+    await arcade('stroll');
+    await update(.25);
+    assert(await page.evaluate(()=>waypoint.journey.arcade.trail.auto));
+    await page.evaluate(()=>{
+      const t=waypoint.journey.arcade.trail;
+      t.stop(); t.side=-1.22; t.offset=.8; t.bay=0;
+      waypoint.input.lookX=Math.PI;
+    });
+    await update(.82);
+    const floorPoint=await page.evaluate(()=>{
+      const cam=waypoint.journey.arcade.camera;
+      const pt=new waypoint.THREE.Vector3(0,0,4.1).project(cam);
+      return [innerWidth*(1+pt.x)/2,innerHeight*(1-pt.y)/2];
+    });
+    await page.mouse.click(...floorPoint);
+    assert(await page.evaluate(()=>waypoint.journey.arcade.headingBack),'the open runner should respond to a tap');
+    await update(4.6);
+    assert(await page.evaluate(()=>waypoint.city.live&&!waypoint.city.duty.foot.sitting),'tapping the bus floor returns on foot');
+    await board('switch');
+    await update(.7);
     // With automatic walking disabled, the gallery must still be
     // reachable before the driver leaves the cabin for the market.
     const reduced = await page.evaluate(() => waypoint.journey.settings.reduced);
@@ -264,7 +357,7 @@ await shift(
     await update(1);
     await board('turn');
     await board('arcade');
-    const samples = await page.evaluate(async () => {
+    const samples = await page.evaluate(async (z) => {
       const g = waypoint,
         a = g.journey.arcade;
       if (!a) throw Error('No arcade');
@@ -281,7 +374,7 @@ await shift(
         if (i < 89) seen.add(label());
         const machine = g.city.night.saloon.cabinets.stereo.machine.root;
         if (machine.visible !== Math.abs(bay) <= 2) throw Error('Repeated jukebox at ' + bay);
-        if (machine.visible && Math.abs(machine.position.z - bay * 12 - 3.52) > 0.001) throw Error('Cabinet moved');
+        if (machine.visible && Math.abs(machine.position.z - bay * 12 - z) > 0.001) throw Error('Cabinet moved');
         if (a.bays.slots.length !== 9 || a.route.cached > 3 || a.route.at(bay) !== label())
           throw Error('Rebase ' + bay);
         if (i % 6 === 0 || i >= 200) {
@@ -291,7 +384,7 @@ await shift(
         }
       }
       return { first, end: label(), count: seen.size, draw };
-    });
+    },cabinetZ);
     assert.equal(samples.first, openingTrack);
     assert.equal(samples.end, openingTrack);
     assert.equal(samples.count, 89);
@@ -305,13 +398,13 @@ await shift(
       t.bay = 573;
     });
     await update(0.15);
-    const print = await page.locator('.arc-board').getAttribute('data-track');
     await arcade('arc-seat');
     await update(0.5);
     assert.equal(await page.evaluate(() => waypoint.city.night.saloon.seated), true);
     await board('turn');
     await board('arcade');
-    assert.equal(await page.locator('.arc-board').getAttribute('data-track'), print);
+    assert.equal(await page.evaluate(()=>waypoint.journey.arcade.trail.bay),0,'Re-enter at the same last row');
+    assert.equal(await page.evaluate(()=>waypoint.journey.arcade.resumeAt),573);
     await arcade('back-cab');
     await update(1);
     await board('switch');

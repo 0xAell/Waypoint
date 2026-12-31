@@ -117,7 +117,7 @@
   width:100%; margin:0; border:0; padding:0; background:none; grid-template-columns:minmax(0,1fr);
   --safe: calc(var(--nr-room) - 16px);
 }
-.nr-copy,.nr-warning,.nr-return {
+.nr-copy,.nr-warning,.nr-return,.story .arc-lyric {
   text-align:center;
   color:white;
   position:absolute;
@@ -132,15 +132,15 @@
   background:#14110fc7;
   text-shadow:0 1px 4px #0008;
 }
-.nr-copy {
+.nr-copy,.story .arc-lyric {
   white-space:pre-line;
   font:550 clamp(17px,1.45vw,28px)/1.32 var(--reading);
   bottom:calc(var(--bottom) + clamp(118px,10vw,210px));
 }
 .nr-copy .nr-warm {color:#f0c57e}
-[data-text-size=large] .nr-copy {font-size:clamp(22px,1.86vw,34px)}
-[data-text-size=extra] .nr-copy {font-size:clamp(26px,2.12vw,40px)}
-.night-rail[data-role=seat] .nr-copy {bottom:max(calc(2 * var(--bottom)),4vh)}
+[data-text-size=large] :is(.nr-copy,.story .arc-lyric) {font-size:clamp(22px,1.86vw,34px)}
+[data-text-size=extra] :is(.nr-copy,.story .arc-lyric) {font-size:clamp(26px,2.12vw,40px)}
+.night-rail[data-role=seat] .nr-copy,.night-rail[data-foyer] .nr-copy,.story .arc-lyric {bottom:max(calc(2 * var(--bottom)),4vh)}
 .nr-return,.nr-warning {top:var(--nr-y); font-size:.95em; max-width:calc(100% - 120px)}
 .nr-return {gap:8px;right:auto;background:#191515ec;flex-wrap:wrap;justify-content:center}
 .nr-return button {padding:6px}

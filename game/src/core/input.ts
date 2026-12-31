@@ -228,6 +228,16 @@ export class Input {
   }
   onFoot = false;
   private triggerHold = false;
+  /** A step across the last row must not act like releasing and
+   * pressing the movement keys again. Never carry vehicle actions. */
+  throughAisle(change:()=>void) {
+    const keys=[...this.held].filter(k=>/^(Key[WASD]|Arrow(Up|Down|Left|Right)|Shift(Left|Right))$/.test(k));
+    const {forward,back,steer}=this.stick;
+    change();
+    for(const key of keys)this.held.add(key);
+    Object.assign(this.stick,{forward,back,steer});
+    this.triggerHold=false;
+  }
   handOff() {
     const { forward, back, steer } = this.stick;
     this.triggerHold = forward > 0.05 || back > 0.05 || Math.abs(steer) > 0.15;

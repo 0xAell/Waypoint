@@ -1,6 +1,6 @@
 # Waypoint
 
-[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch the trailer](https://0xaell.github.io/Waypoint/film/)　·　[Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1235/Waypoint.zip)　·　[Browse the films](#watch-the-films)
+[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch the trailer](https://0xaell.github.io/Waypoint/film/)　·　[Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1236/Waypoint.zip)　·　[Browse the films](#watch-the-films)
 
 [![A Line 13 bus and a yellow cab pass a dandelion taller than the trees at Lantern Marsh.](game/public/waypoint.jpg)](https://0xaell.github.io/Waypoint/)
 
@@ -12,11 +12,13 @@ On Fifth Avenue, the job is to pull in close enough for a woman with a shopping 
 
 [**Play**](https://0xaell.github.io/Waypoint/) starts *In the Last Days of December*. At the back of the bus, a jukebox is playing beneath a sign for Lantern Arcade. Tap the machine to choose a song, follow the lights past it, or settle into your window seat and watch the dates change on Calendar Road.
 
-[![The jukebox in the last row, with the lights of Lantern Arcade stretching beyond the bus](game/docs/media/rear-aisle.jpg)](https://0xaell.github.io/Waypoint/)
+| Past the last row | Looking back at Line 13 |
+| --- | --- |
+| [![A jukebox beside the open aisle into Lantern Arcade](game/docs/media/rear-aisle.jpg)](https://0xaell.github.io/Waypoint/) | [![The passengers and the moving street seen from the arcade](game/docs/media/line-13-return.jpg)](game/docs/media/lantern-walk.webp) |
 
 ## Where to start
 
-Take a window seat and watch the city change, or use the small menu in the upper right to **Drive**. You can swap seats, walk past the jukebox and come back midway through a verse. Silas keeps the bus moving.
+Hold **W** to walk past the jukebox. Turn around and walk back, or back up with **S**. You can see the street rolling by through the bus windows. Silas keeps driving until you choose **Drive** in the corner menu.
 
 | At the wheel | At the window | Beyond the last row |
 | --- | --- | --- |
@@ -37,7 +39,7 @@ The **jukebox at the back** is the only place to choose music. Tap one of its **
 
 **Drive** puts you at the wheel without interrupting the song. English captions move from the TV to the dashboard.
 
-[Eight seconds inside the bus](game/docs/media/lantern-walk.webp) · [Music and caption credits](game/docs/music.md) · [Illustrated route map (PDF)](docs/Line-13.pdf) · [All twelve sets](docs/journeys.md) · [Six short rides](game/docs/letters-from-the-road.md) · [Meet the passengers](game/docs/album-travelers.md) · [How to bring your own files](game/docs/waypoint.md#local-files)
+[Watch the walk out and back · 8s](game/docs/media/lantern-walk.webp) · [Music and caption credits](game/docs/music.md) · [Illustrated route map (PDF)](docs/Line-13.pdf) · [All twelve sets](docs/journeys.md) · [Six short rides](game/docs/letters-from-the-road.md) · [Meet the passengers](game/docs/album-travelers.md) · [How to bring your own files](game/docs/waypoint.md#local-files)
 
 ## The film collection
 

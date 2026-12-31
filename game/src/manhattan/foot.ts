@@ -151,6 +151,20 @@ export class Foot {
     this.reset();
     return true;
   }
+  /** Rejoin the coach at the actual tread, leaving the relief driver in place. */
+  atRear(x:number,z:number,yaw:number,pitch:number,y:number,fov:number) {
+    this.seated=undefined;
+    this.sidestep=undefined;
+    this.intent=NaN;
+    this.x=this.lane=clamp(x,-.19,.26);
+    this.z=this.standing=clamp(z,-3.88,4.53);
+    this.angle=wrapAngle(yaw);
+    this.tilt=pitch;
+    this.height=y;
+    this.lift=clamp((deck-y)/.39,0,1);
+    this.lens={from:fov,progress:0};
+    this.speed=this.path=0;
+  }
   get yaw(){return this.angle}
   get y(){return this.height}
   get sitting() {

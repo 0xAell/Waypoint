@@ -197,7 +197,7 @@ try {
     await shot('guide');
     await tap('[data-night=turn]');
     await page.waitForSelector('.night-rail[data-foyer]',{state:'attached'});
-    await page.waitForTimeout(420);
+    await page.waitForSelector('.night-rail[data-at-rear]',{state:'attached'});
     await touchCabinet();
   }else{
     await shot('window');
@@ -285,9 +285,28 @@ try {
     await page.waitForTimeout(1500);
     await quietRide();
     await shot('arcade');
-    await tap('[data-do=arc-menu]');
-    await tap('[data-do=arc-seat]');
-    await page.waitForSelector('.night-rail[data-role=seat]',{state:'attached'});
+    if(args.includes('--walk')){
+      // Turn by dragging in the actual release. Two strokes also fit on
+      // a phone. Tap the ground to return without using the seat shortcut.
+      await page.waitForTimeout(2250);
+      const {width:w,height:h}=page.viewportSize();
+      for(let i=0;i<2;i++){
+        await page.mouse.move(w/2+148,h*.5);
+        await page.mouse.down();
+        await page.mouse.move(w/2-148,h*.5,{steps:9});
+        await page.mouse.up();
+      }
+      await page.waitForTimeout(710);
+      await shot('line-13');
+      if(touch)await page.touchscreen.tap(w*.5,h*.75);
+      else await page.mouse.click(w*.5,h*.75);
+      await page.waitForSelector('.night-rail[data-role=foot]',{state:'attached',timeout:18000});
+      assert.equal(await page.evaluate(()=>window.proof.records.length),2);
+    }else{
+      await tap('[data-do=arc-menu]');
+      await tap('[data-do=arc-seat]');
+      await page.waitForSelector('.night-rail[data-role=seat]',{state:'attached'});
+    }
     await waitSong(119);
     await shot('return');
   }
@@ -296,7 +315,7 @@ try {
   assert.deepEqual(errors,[]);
   assert.equal(await page.locator('#problem:visible').count(),0);
   console.log(listener?'One Play · listening seat · jukebox · change song · caption · pause · reopen · resume · seek · handoff'
-    :'One Play · quiet window · rear jukebox · change song · cab · arcade · seat',result,requests);
+    :'One Play · quiet window · rear jukebox · change song · cab · arcade · '+(args.includes('--walk')?'walk back':'seat'),result,requests);
 }finally{
   release();
   await browser?.close();

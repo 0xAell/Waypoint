@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {aisleOrigin,walkFloor} from '../album/stereo/mount'
+import type { WalkPose } from '../arcade'
 import {durations,envelopes} from '../company/recordings'
 import {prefs} from '../core/preferences'
 import {BusModel} from '../bus/model'
@@ -102,20 +104,44 @@ export class Manhattan {
  requests=true
  onRecord?:()=>void
  hasSheet=()=>false
- onBoard(key:string){
+ onBoard(key:string):void{
     if(!this.live||!this.duty)return
-    if (key === 'timetable') return this.act('timetable')
+    if (key === 'timetable') {this.act('timetable');return}
     // A record can also be playing on an ordinary, scheduled duty.
     if(!this.duty.circulate&&!(key==='arcade'&&this.night.active))return
     if(key==='arcade'){
-       this.act('rear')
-       if(this.page==='inside')this.journey.enterArcade()
+       const rear=this.night.saloon?.cabinets.stereo
+       if(!rear||!this.street||!this.night.active)return
+       const d=this.duty
+       const pose=rear.departure(this.street.camera)
+       if(!d.foot.sitting&&d.relief.operating&&!d.foot.walk.active) {
+          pose.x=-d.foot.x;pose.z=aisleOrigin-d.foot.z;pose.y=d.foot.y-walkFloor
+          pose.yaw=d.foot.yaw-Math.PI;pose.pitch=d.foot.pitch;pose.roll=0
+       }else if(!rear.ready){
+          // A quick second tap can arrive before the seat swivel settles.
+          if(!d.relief.operating||!d.foot.sitting)return
+          rear.requestWalk(this.street.camera)
+          return
+       }
+       this.input.throughAisle(()=>{
+          this.crossing=pose
+          this.act('rear')
+          this.crossing=undefined
+       })
     }else if(key==='rear')this.act(key)
     else if(key==='options')this.hud.onOptions()
     else if(key==='keys')this.hud.onControls()
     else if(key==='passport')this.hud.onPassport()
  }
  readonly week=new Week()
+ private crossing?:WalkPose
+ returnThroughAisle(p:WalkPose){
+    if(this.page!=='inside'||!this.duty)return
+    this.duty.foot.atRear(-p.x,aisleOrigin-p.z,p.yaw+Math.PI,p.pitch,walkFloor+p.y,p.fov)
+    this.input.onFoot=true
+    this.view=3
+    this.resume()
+ }
  private turn=0
  private read=0
  private pa=new PublicAddress()
@@ -174,6 +200,15 @@ export class Manhattan {
  releaseControls(){
    this.palm.clear()
    this.input.clear()
+   if(this.page==='inside')this.journey.arcade?.restoreGaze()
+ }
+ standInAisle(){
+    const rear=this.night.saloon?.cabinets.stereo
+    if(!rear?.ready||!this.duty||!this.street)return
+    const at=rear.departure(this.street.camera)
+    this.duty.foot.atRear(-at.x,aisleOrigin-at.z,at.yaw+Math.PI,at.pitch,at.y+walkFloor,at.fov)
+    this.input.onFoot=true
+    rear.dismiss()
  }
  /** Dragging to look wins over pressing a button. A tap on the rear
   * threshold picks the same three-dimensional scene as the walker. */
@@ -504,9 +539,15 @@ export class Manhattan {
     }
     if(key==='songs'||(key==='radio'&&this.night.active))return
     if(this.live&&this.night.rail?.expanded&&key==='pause')return this.night.rail.stow()
-    if(this.live && (key==='doors'||key==='enter') && this.night.saloon?.cabinets.stereo.showing &&
-      !this.night.rail?.expanded && !this.hasSheet() && !this.minimal && this.street &&
-      this.night.saloon.cabinets.stereo.inSight(this.street.camera))return this.night.useCabinet()
+    const rear=this.night.saloon?.cabinets.stereo
+    const foot=this.duty?.foot
+    if(this.live&&rear&&foot&&(key==='doors'||key==='enter')&&!this.night.rail?.expanded&&
+       !this.hasSheet()&&!this.minimal&&this.street&&!foot.walk.active&&this.duty?.relief.operating){
+       if((rear.showing||(!foot.sitting&&foot.z>2.35))&&rear.inSight(this.street.camera))return this.night.useCabinet()
+       // The long story aisle is still in Views. Interacting at the last
+       // row should keep you here, on the same bus, facing into the walk.
+       if(!foot.sitting&&foot.rear&&Math.cos(foot.yaw)<-.32)return this.onBoard('arcade')
+    }
     if(key==='shutter'&&(this.live||this.page==='overview'))return this.camera()
     if(key==='album'&&this.page==='dispatch')return this.camera(true)
     const d=this.duty
@@ -813,7 +854,7 @@ export class Manhattan {
         }
         return
       }
-      if(d.relief.operating&&(key==='doors'||key==='enter')&&d.foot.rear&&!d.foot.sitting)key='rear'
+      if(!rear&&d.relief.operating&&(key==='doors'||key==='enter')&&d.foot.rear&&!d.foot.sitting)key='rear'
       if(key==='bags'||key==='rear'||key==='exit'&&!d.relief.operating){
         this.input.handOff();this.glance=0
         if(key==='rear'){
@@ -823,7 +864,7 @@ export class Manhattan {
            this.pa.stop();this.sound.seats?.stop();this.sound.crew?.stop()
            this.night.hide()
            this.page='inside';this.cab.root.hidden=true
-           this.journey.enter(false,true,this.night.passage)
+           this.journey.enter(false,true,this.night.passage,this.crossing)
            this.refresh()
         }else if(d.relief.operating){
            d.foot.take();this.input.onFoot=false;this.view=0
@@ -922,8 +963,11 @@ export class Manhattan {
     const foyer=this.night.saloon?.cabinets.stereo
     if(foyer?.showing&&this.night.active&&!behind&&!this.finder&&!this.hasSheet()&&
        !this.night.stereo?.open&&!this.night.rail?.expanded){
-       if(human.throttle>.3)return this.onBoard('arcade')
-       if((human.reverse??0)>.3){foyer.dismiss();this.input.clear()}
+       if(foyer.ready&&(human.throttle>.3||foyer.walkWhenReady))return this.onBoard('arcade')
+       if(!foyer.ready&&human.throttle>.3&&d.foot.sitting)foyer.requestWalk(this.street!.camera)
+       if(foyer.ready&&((human.reverse??0)>.3||human.steer||this.input.lookX||this.input.lookY)){
+         this.standInAisle()
+       }
     }
     this.night.before(dt)
     const shoulder=!this.street!.console.busy&&this.view===0&&!this.check?this.input.shoulder:0
@@ -950,12 +994,13 @@ export class Manhattan {
     this.street!.console.rack.follow(d,this.settings.reduced)
     d.step(dt,human,this.steering,this.training,this.small,this.settings.reduced,!!this.check)
     const beforeRear=d.foot.z
-    d.foot.step(dt,this.input,this.settings.reduced,this.small,behind)
+    // Don't leave the seat underneath a pending camera turn.
+    if(!foyer?.walkWhenReady||!d.foot.sitting)d.foot.step(dt,this.input,this.settings.reduced,this.small,behind)
     this.night.after(dt,this.settings.reduced,this.minimal||!!this.finder)
     // Crossing the aisle on foot needs no second confirmation. Use the
     // forward crossing, so a return to a stationary coach cannot bounce.
     if(this.night.active&&d.relief.operating&&!d.foot.walk.active&&
-       !d.foot.sitting&&!behind&&beforeRear<4.416&&d.foot.z>=4.416&&Math.cos(d.foot.yaw)<-.32){
+       !d.foot.sitting&&!behind&&beforeRear<4.416&&d.foot.z>=4.416){
        this.onBoard('arcade')
        if(!this.live)return
     }
@@ -1018,7 +1063,7 @@ export class Manhattan {
       this.read=.079
     }
  }
- prepare(dt:number,renderer:T.WebGLRenderer,eco:boolean,mirrors:boolean){
+ prepare(dt:number,renderer:T.WebGLRenderer,eco:boolean,mirrors:boolean,walkCam?:T.PerspectiveCamera){
     const d=this.duty!,st=this.street!
     const {district:D,camera:cam,model:m,fleet}=st
     const b=d.bus,input=this.input
@@ -1108,13 +1153,14 @@ export class Manhattan {
     if(!d.relief.operating){cam.lookAt(this.target);cam.updateProjectionMatrix();cam.updateMatrixWorld(true)}
     if(!this.check&&!this.finder&&d.relief.operating)this.night.saloon?.film.pose(cam)
     if(!this.check&&!this.finder&&d.relief.operating)this.night.saloon?.cabinets.stereo.pose(cam)
+    if(walkCam)this.night.saloon?.cabinets.stereo.follow(cam,walkCam,this.journey.arcade?.shift??0)
     this.finder?.pose(cam)
     if(st.console.busy)st.console.locate()
     d.sightlines.view(cam,this.check||d.relief.operating?0:view===1?9.64+wide*5:view===2?3.2:0)
     // All rendered layers now agree about the pose at this instant.
     D.scene.updateMatrixWorld()
-    this.night.saloon?.cabinets.stereo.prepare(renderer,cam,dt,
-       !this.check&&!d.foot.walk.active&&(d.relief.operating||view===0||view===3),eco||small)
+    this.night.saloon?.cabinets.stereo.prepare(cam,dt,
+       !this.check&&!d.foot.walk.active&&(d.relief.operating||view===0||view===3),walkCam)
     D.skylight.prepare(!eco&&renderer.shadowMap.enabled)
     D.passing.follow(m.body.matrixWorld,eco||d.voyage.landscape.substituted?0:D.sky.night,this.settings.reduced)
     D.packing.away(d.voyage.away,d.voyage.place==='alpine')

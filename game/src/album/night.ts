@@ -219,6 +219,7 @@ export class NightService {
       });
       this.passage = {
         line:()=>this.saloon!.cabinets.stereo.promenade.enter(this.conductor?.departure||this.frame?.number),
+        through:pose=>c.returnThroughAisle(pose),
         tune:()=>this.useCabinet(),
         frame:()=>this.frame,
         windowSeat:()=>{
@@ -293,14 +294,15 @@ export class NightService {
     if (['pause','camera','desk','slow','horn','assist','course','exit'].includes(key)) return c.act(key);
     if (['options','passport','keys','timetable'].includes(key)) return c.onBoard(key);
     if (key==='turn'){
-      if(aisle?.showing)aisle.dismiss();
+      if(aisle?.showing)aisle.dismiss(true);
       else {
         if (!this.saloon?.seated) this.seat();
-        if (this.saloon?.seated) aisle?.reveal(true);
+        if (this.saloon?.seated) aisle?.reveal(true,c.street?.camera);
       }
       return;
     }
     if(key==='arcade')return c.onBoard('arcade');
+    if(key==='stand'&&aisle?.ready)return c.standInAisle();
     aisle?.dismiss();
     if (key === 'rear') c.act('rear');
     else if (key === 'map') c.act('map');

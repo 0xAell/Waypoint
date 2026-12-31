@@ -2,7 +2,8 @@ import * as T from 'three';
 import { runningOrder } from '../album/sequence';
 import { openingTrack } from '../waypoint/welcome';
 import { ArcadeLine, span } from './itinerary';
-import { cabinetX, cabinetZ } from './entrance';
+import { entranceZ, cabinetX, cabinetYaw, cabinetZ } from './entrance';
+import { landing } from './landing';
 import { Heights } from './sky';
 import { Bays } from './posters';
 
@@ -13,6 +14,10 @@ export class Boardwalk {
   readonly scene = new T.Scene();
   readonly sky = new Heights(this.scene);
   readonly bays = new Bays(this.scene);
+  private readonly coach=landing();
+  constructor(){
+    this.scene.add(this.coach);
+  }
   private route?: ArcadeLine;
   private visited = false;
   private pin?: T.Group;
@@ -51,11 +56,13 @@ export class Boardwalk {
     if (!unit) return;
     // The walk recentres every twelve metres, but the jukebox has exactly
     // one address, at the bus. It never loops with the sets of prints.
+    this.coach.visible = Math.abs(centre) <= 4;
+    this.coach.position.z=entranceZ+centre*span;
     unit.visible = Math.abs(centre) <= 2;
     if (unit.visible) {
       this.origin.set(cabinetX, 0.012, cabinetZ + centre * span);
       unit.position.copy(this.origin);
-      unit.rotation.y = -0.036;
+      unit.rotation.y = cabinetYaw;
       unit.updateMatrixWorld(true);
     }
   }

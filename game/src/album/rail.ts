@@ -316,6 +316,7 @@ export class AlbumRail {
       else this.book.update(seated, s.follow && !quiet);
     }
     const foyer=s.cabinets.stereo.showing;
+    n.toggleAttribute('data-at-rear',s.cabinets.stereo.ready);
     if(n.hasAttribute('data-foyer')!==foyer){
       n.toggleAttribute('data-foyer',foyer);
       const back=this.b('turn');

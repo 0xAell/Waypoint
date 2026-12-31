@@ -45,7 +45,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { Photography } from './core/photography';
 import { installStock } from './core/printStock';
 import { counter, putAway, unroll } from './inside/approach';
-import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { LinePass } from './arcade/through';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { SoundCaptions } from './ui/sounds';
 import { Sound } from './core/audio';
@@ -141,7 +141,7 @@ const boot = async () => {
     samples,
   });
   const composer = new EffectComposer(renderer, target);
-  const pass=new RenderPass(game.scene, game.camera);
+  const pass=new LinePass(game.scene, game.camera);
   composer.addPass(pass);
   const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.23, 0.39, 1.38);
   composer.addPass(bloom);
@@ -502,7 +502,9 @@ const boot = async () => {
       journey.pass.wings, journey.pass.postman, journey.pass.pressCard, keeper(journey.pass)
     );
     city.returned();
-    if(city.active){
+    const crossing=journey.active ? journey.arcade : undefined;
+    pass.aisle=undefined;
+    if(city.active||crossing?.nearBus){
       if(!city.street||!city.duty||city.page==='dispatch'||city.page==='roster'||city.page==='history'||city.page==='archive')return;
       const {district,camera}=city.street;
       const eco=performanceMode();
@@ -515,12 +517,16 @@ const boot = async () => {
       const scene = district.scene, auto = scene.matrixWorldAutoUpdate;
       scene.matrixWorldAutoUpdate = false;
       try {
-        city.prepare(dt,renderer,eco,budget.mirrors);
+        city.prepare(dt,renderer,eco,budget.mirrors,crossing?.camera);
+        const rear=city.night.saloon?.cabinets.stereo;
+        if(rear?.joined)pass.aisle=rear;
         const film=city.finder||city.check?undefined:city.night.saloon?.film.optics;
-        const zone=city.finder?.frame??film;
-        print.frame(camera,zone?.focus,zone?.iris,film?.vignette);
+        const zone=rear?.joined||crossing ? undefined : city.finder?.frame??film;
+        if(rear?.joined||crossing)print.frame(camera,6,0,.41);
+        else print.frame(camera,zone?.focus,zone?.iris,film?.vignette);
         shadows(scene,Math.abs(city.duty.bus.v)>1);
-        if(eco) renderer.render(scene,camera);
+        if(eco&&pass.aisle)pass.aisle.draw(renderer,scene,camera);
+        else if(eco) renderer.render(scene,camera);
         else {bloom.strength=city.view===3?.095:.108;composer.render(dt);}
         city.mirror(renderer);
       } finally {
@@ -536,11 +542,11 @@ const boot = async () => {
         renderer.info.reset();
         pass.scene=arcade.scene;
         pass.camera=arcade.camera;
-        renderer.toneMappingExposure=1.024;
+        renderer.toneMappingExposure=city.duty?.sky===0?1.02:1.11;
         renderer.shadowMap.needsUpdate=false;
         shadowScene=undefined;
         if(eco)renderer.render(arcade.scene,arcade.camera);
-        else {print.frame(arcade.camera,6,0,.41);bloom.strength=.14;composer.render(dt);}
+        else {print.frame(arcade.camera,6,0,.41);bloom.strength=.095;composer.render(dt);}
         return;
       }
       const tray=journey.workshop?.tray;

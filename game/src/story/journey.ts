@@ -1,4 +1,4 @@
-import { LanternArcade, rideControls, type MusicPass } from '../arcade';
+import { LanternArcade, rideControls, type MusicPass, type WalkPose } from '../arcade';
 import { mark as playerIcon } from '../album/symbols';
 import { printJpeg } from '../core/print';
 import type { Sound } from '../core/audio';
@@ -398,11 +398,17 @@ export class Journey {
   get settings() {
     return this.game.profile.settings;
   }
-  enterArcade() {
-    this.act('arcade');
+  private prepareInterior() {
+    this.world ??= new Interior(this.pass, this.driver, this.prints, this.album, this.scenery);
+    this.syncPortrait();
+    this.world.fx = (name, pitch) => this.sound.fx(name, pitch);
+    this.world.camera.aspect = innerWidth / Math.max(1, innerHeight);
+    this.world.yaw = this.world.pitch = 0;
+    this.world.snap = true;
+    this.world.fleet.reset(this.pass.served.has(2));
+    this.world.gathering = false;
   }
-
-  enter(arrived = false, parked = false, stereo?: MusicPass) {
+  enter(arrived = false, parked = false, stereo?: MusicPass, crossing?:WalkPose) {
     this.stereo = stereo;
     if (!arrived && this.game.mode !== 'drive') this.seenPass = punches(this.pass);
     this.walkRequested = false;
@@ -418,15 +424,10 @@ export class Journey {
     this.hud.hideScreen();
     this.hud.showDrive(false);
     this.game.mode = 'inside';
-    this.world ??= new Interior(this.pass, this.driver, this.prints, this.album, this.scenery);
-    this.syncPortrait();
-    this.world.fx = (name, pitch) => this.sound.fx(name, pitch);
-    this.world.camera.aspect = innerWidth / Math.max(1, innerHeight);
+    // Walking through the last row doesn't need the market's separate
+    // story props or dialogue. Construct them only on a visit there.
+    if(!crossing)this.prepareInterior();
     this.driver.place(this.pass.stage);
-    this.world.yaw = this.world.pitch = 0;
-    this.world.snap = true;
-    this.world.fleet.reset(this.pass.served.has(2));
-    this.world.gathering = false;
     this.collecting = false;
     this.paused = false;
     this.pausedBox.hidden = true;
@@ -442,6 +443,13 @@ export class Journey {
       // the rider just left. Let the real walking graph reveal the town.
       const z = stereo ? rowTwelve.z - .55 : firstRow - .47;
       this.driver.reset({ x: aisleX(z), z });
+      if(crossing&&stereo) {
+        this.caption.hidden=true;
+        this.mode('arcade','<p class="arc-lyric" hidden lang="en"></p>');
+        this.gallery??=new LanternArcade(this.input,this.sound,this.content);
+        this.gallery.enter(stereo,this.settings.reduced,crossing);
+        return;
+      }
       this.walk();
       if (stereo && !this.settings.reduced) this.act('quay');
       this.sound.fx('step');
@@ -1999,7 +2007,7 @@ export class Journey {
     }
   }
   // The same bus, with its position, damage and passengers untouched.
-  private unpark(windowSeat = false) {
+  private unpark(windowSeat = false,walking=false) {
     if (!this.parked) return;
     this.pause(false);
     if(this.arcade) {
@@ -2017,8 +2025,9 @@ export class Journey {
     this.game.mode = 'drive';
     this.root.hidden = true;
     this.content.innerHTML = '';
-    this.world.set('walk');
+    this.world?.set('walk');
     this.hud.showDrive(true);
+    if(walking)return;
     this.game.snapCamera();
     this.sound.fx('button');
     if (!windowSeat) this.hud.toast('Back at the wheel', 'info');
@@ -2246,8 +2255,11 @@ export class Journey {
       this.pausedBox.scrollTop = 0;
       get(this.pausedBox, '[data-do="resume"]').focus({ preventScroll: true });
     } else {
-      this.input.lookX = this.world.yaw;
-      this.input.lookY = this.world.pitch;
+      if(this.arcade)this.arcade.restoreGaze();
+      else {
+        this.input.lookX = this.world.yaw;
+        this.input.lookY = this.world.pitch;
+      }
       this.sound.fx('button');
     }
   }
@@ -2290,7 +2302,7 @@ export class Journey {
     this.leaveCounter();
     this.field?.close();
     this.field = undefined;
-    requestStop(this.world);
+    if(this.world)requestStop(this.world);
     this.pause(false);
     this.input.clear();
     this.root.hidden = true;
@@ -2334,6 +2346,7 @@ export class Journey {
       return;
     }
     if(doIt==='market' && this.arcade && !this.paused) {
+      this.prepareInterior();
       this.walk();
       this.world.snap=true;
       this.world.update(0,this.settings.reduced);
@@ -3069,7 +3082,15 @@ export class Journey {
     this.timer += dt;
     if (this.toastLife > 0 && (this.toastLife -= dt) <= 0) this.tip.hidden = true;
     if (this.remaining > 0) this.remaining = Math.max(0, this.remaining - dt);
-    if(this.arcade)return this.arcade.update(dt,this.settings.reduced);
+    if(this.arcade){
+      const step=this.arcade.update(dt,this.settings.reduced);
+      const ride=this.stereo;
+      if(step&&ride)this.input.throughAisle(()=>{
+        this.unpark(true,true);
+        ride.through(step);
+      });
+      return;
+    }
     if(this.railway){
       this.railway.update(dt,this.settings.reduced);
       if(this.railway.ride.done){

@@ -105,24 +105,8 @@
 .story .arc-steps button[data-do=stroll] { flex: 1; }
 .story .arc-drawer .story-tools .btn.journal span { display: inline; }
 .story .arc-lyric {
-  position: absolute;
-  bottom: calc(var(--bottom) + 6px);
-  left: 50%;
-  width: max-content;
-  max-width: min(86vw, 52em);
-  transform: translateX(-50%);
   margin: 0;
-  padding: .36em .8em;
-  border-radius: 8px;
-  background: #100d0ac0;
-  color: #fff5e4;
-  font: 570 clamp(16px, 1.48vw, 25px)/1.3 var(--reading);
-  text-align: center;
-  white-space: pre-line;
   pointer-events: none;
-}
-@media(max-height: 425px) {
-  .story .arc-lyric { font-size: 14px; }
 }
 
 /* The same ride can spill into the market. Keep the working route map in

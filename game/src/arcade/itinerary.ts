@@ -46,7 +46,7 @@ export class Stroll {
     this.stop();
     this.target=index;
   }
-  advance(dt:number, forward:number, across:number) {
+  advance(dt:number, forward:number, across:number, coach=false, returning=false) {
     if(Math.abs(forward)+Math.abs(across)>.09)this.stop();
     let goal=this.auto?1.28:3.95*forward;
     if(this.target!==undefined){
@@ -61,13 +61,13 @@ export class Stroll {
     this.speed=approach(this.speed,goal,(Math.abs(goal)<Math.abs(this.speed)?10:6.8)*dt);
     this.lateral=damp(this.lateral,across*2.6,11,dt);
     const nextX=clamp(this.side+this.lateral*dt,-1.5,1.53);
-    const slide=passJukebox(this.side,this.metres,nextX,this.speed*dt,this.auto||this.target!==undefined,dt);
+    const slide=passJukebox(this.side,this.metres,nextX,this.speed*dt,returning||this.auto||this.target!==undefined,dt);
     this.side=slide.x;
     if(dt>0)this.lateral=(this.side-before)/dt;
     const moved=slide.step;
     if(dt>0)this.speed=moved/dt;
     this.offset+=moved;
-    const crossed=Math.floor((this.offset+span*.5)/span);
+    const crossed=coach&&this.bay===0&&this.offset<0?0:Math.floor((this.offset+span*.5)/span);
     this.offset-=crossed*span;
     this.bay+=crossed;
     return {moved,crossed};

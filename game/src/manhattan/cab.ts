@@ -175,7 +175,7 @@ export class Cab {
     if(walking){
       const show=(action:string,want:boolean)=>this.get('.ms-walk [data-city='+action+']').hidden=!want
       const request=relief.exitRequested,here=relief.atDoor(d)
-      const prompt=foot.prompt,near=outside?null:foot.neighbour
+      const prompt=foot.rear&&!foot.sitting&&!outside&&this.root.classList.contains('night-service')?'':foot.prompt,near=outside?null:foot.neighbour
       this.set('where',end?'Last stop':compact?d.parked?'At stop':'Next':outside?'On foot':foot.sitting?'Passenger seat':'Mr. March at the wheel')
       const walkingHint=d.book.hint()
       this.set('location',outside?walk.place:d.book.due?'Walk · '+d.book.due.name:d.voyage.label||d.runningTo.stop.name)

@@ -16,7 +16,11 @@ The jukebox is the only place to choose a song. Tap a title strip, search for an
 
 **Drive** puts you behind the wheel. Choose **Sit down** to let March drive. The song continues through both handovers. **Options** holds your passport, timetable and settings.
 
-In **Lantern Arcade**, walk with **WASD** or tap a poster to approach it. Press **Space** to start or stop strolling. The first 89 prints show every stop once. Walk on for another order, a different sky and a new view of the rooftops. The corner menu takes you to **Clock Market**, back to your seat or up to the cab.
+Hold **W** to follow the runner past the jukebox into **Lantern Arcade**. Back up with **S**, or drag the view around until you see **Line 13**. Tap the floor or walk forward to return on foot. The song keeps playing and March keeps driving.
+
+[![Look back past the jukebox to see the moving bus and the passengers aboard](media/line-13-return.jpg)](media/lantern-walk.webp)
+
+Walk with **WASD** or tap a poster to approach it. Press **Space** to start or stop strolling. The first 89 prints show every stop once. Walk on for another order, a different sky and a new view of the rooftops. The corner menu takes you to **Clock Market**, back to your seat or up to the cab.
 
 | Behind the wheel | In the window seat | Lantern Arcade |
 | --- | --- | --- |
@@ -65,4 +69,4 @@ Audio decoding and subtitle timing happen on your device. Outside links in **Pho
 
 Use **Saved games** at the depot to export Pip’s story before moving browsers. In **Local files**, **Save progress** exports listening progress. Review a file in **Load progress** before merging and choose whether to change the Continue position. The progress file carries no recordings. Keep any driving reports you want as separate exports. The active Manhattan checkpoint remains local.
 
-The [offline release](https://github.com/0xAell/Waypoint/releases/download/v0.1.1235/Waypoint.zip) includes all 89 songs. Extract the archive and open `Waypoint.html`. Keep the `Records` folder beside it. The browser may keep separate saves for local files and the website.
+The [offline release](https://github.com/0xAell/Waypoint/releases/download/v0.1.1236/Waypoint.zip) includes all 89 songs. Extract the archive and open `Waypoint.html`. Keep the `Records` folder beside it. The browser may keep separate saves for local files and the website.
