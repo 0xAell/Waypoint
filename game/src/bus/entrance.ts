@@ -5,6 +5,7 @@ import { smooth } from '../core/math';
 import { bead, butter, claret, gilt, ink, nickel, rubber, steel, type Metalwork, type Point } from './coachwork';
 import type { CoachFinish } from './finish';
 import { pack } from './packing';
+import { footboard } from './footboard';
 
 const half = Math.PI / 2;
 const xAxis: Point = [0, 0, half], zAxis: Point = [half, 0, 0];
@@ -284,6 +285,7 @@ function actuators(parent: T.Group, count: number) {
 export function fitDoors(parent: T.Group, inside: Builder, finish: CoachFinish, glass: T.MeshStandardMaterial,
   leaves: DoorLeaf[], stations: [[number, number], [number, number]]) {
   const diffusers = [new Builder(), new Builder()];
+  footboard(parent, inside, stations[0][0]);
   const crosshead = plug(parent, inside, stations[1][0]);
   for (const [index, [z, width]] of stations.entries()) {
     const sliding = index === 1;

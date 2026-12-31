@@ -75,7 +75,7 @@ export class BusModel {
   private keepsake = new VisorCard();
   readonly cutting = new Geranium();
   private lamps: THREE.PointLight[] = [];
-  private doorLamp = new THREE.PointLight('#ffe0b0', 0, 7, 1.4);
+  private doorLamp = new THREE.PointLight('#ffc883', 0, 2.54, 1.7);
   private stripMat = new THREE.MeshBasicMaterial({ color: '#ffe3b4' });
   private reflections = tailReflections(this.root);
   private idle = 0;
@@ -237,7 +237,9 @@ export class BusModel {
       this.lamps.push(p);
       this.body.add(p);
     }
-    this.doorLamp.position.set(0.95, 2.45, -4.45);
+    // One bounce from the two low jamb lamps. Keep the pool on the
+    // landing, clear of the driver's legs and the farebox glass.
+    this.doorLamp.position.set(1.417, .86, FRONT_DOOR.z);
     this.body.add(this.doorLamp);
 
     // Destination blinds
@@ -392,7 +394,7 @@ export class BusModel {
     this.stripMat.color.set('#ffe6bb').multiplyScalar(0.108 + 1.624 * this.cabinK);
     this.frontPane.emissiveIntensity = this.glassMat.emissiveIntensity =
       lerp(0.15, 0.022, this.eyeAtWheel) * this.cabinK * night;
-    this.doorLamp.intensity = this.stepwells.front * 1.7;
+    this.doorLamp.intensity = smooth(.079, .873, this.stepwells.front) * (1.19 + .74 * night);
     const braking = brake > .1;
     const reverse = p.backing || p.v < -.08;
     this.tailMat.color.set('#ff200e').multiplyScalar(braking ? 5.1 : 1.55);
