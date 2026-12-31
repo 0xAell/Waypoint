@@ -6,6 +6,7 @@ import type { Sound } from '../core/audio';
 import type { Seat } from '../bus/model';
 import { approach, clamp, damp, lerp, smooth, wrapAngle } from '../core/math';
 import { FrontSteps } from './frontSteps';
+import { StepSupport } from './stepSupport';
 import { Stroll } from '../borough/stroll';
 
 export const frontBay = -3.14;
@@ -92,6 +93,7 @@ export class Foot {
   private readonly target = new Vector3();
   private readonly eye = new Vector3();
   private readonly steps = new FrontSteps();
+  private readonly support = new StepSupport();
   x = 0.131;
   z = bay;
   private lane = 0.131;
@@ -142,6 +144,7 @@ export class Foot {
   }
 
   private reset() {
+    this.support.clear();
     this.seated = undefined;
     this.sidestep = undefined;
     this.lens = undefined;
@@ -500,7 +503,7 @@ export class Foot {
         if (look) look += this.steps.tilt(before);
         const beat = this.steps.tread(this.path);
         if (beat) this.audio.fx('step', beat);
-      }
+      } else this.support.clear();
     }
     if (this.walk.active) {
       const w = this.walk;
@@ -647,6 +650,7 @@ export class Foot {
     if (this.path) {
       const wide = this.steps.view(this.path, matrix, this.walk, this, eye, target);
       fov = lerp(fov, cam.aspect < .89 ? 86 : 73, wide);
+      this.support.hold(this.d.model.body, eye, this.path > 0, this.d.clock);
     }
     cam.position.copy(eye);
     // Ease the last row into the frame of the curved coach. The arcade's
@@ -665,6 +669,7 @@ export class Foot {
   dispose() {
     this.aisleView?.end();
     this.seated = undefined;
+    this.support.dispose();
     this.walk.dispose();
   }
 }

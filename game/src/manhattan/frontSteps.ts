@@ -81,7 +81,8 @@ export class FrontSteps {
     if (path > 0) return this.arc * this.weight(path);
     const remaining = -path * this.duration;
     const entry = this.pivot * smooth(0.73 * this.travel, this.duration, remaining);
-    return entry + this.arc * smooth(0.043, 0.862, this.distanceTime(path));
+    // Follow the stanchion on the way in, then look up at the driver.
+    return entry + this.arc * smooth(0.321, 0.885, this.distanceTime(path));
   }
 
   turn(path: number) {

@@ -85,7 +85,37 @@ function press() {
   return rubber;
 }
 
+// Fixed stanchion on the heater side of the front step. The swinging
+// leaves have their own handles, which mustn't take the rider's weight.
+export const stepRail = { x: 0.701, z: -4.982, radius: 0.019, grasp: 1.661 } as const;
+
+function stanchion(b: Builder) {
+  const { x, z, radius } = stepRail;
+  const copper = '#bd8e51',
+    bright = '#e1bd7a',
+    bronze = '#684531',
+    rubber = '#2b2321';
+  const cap = 2.646;
+  b.add(new T.CylinderGeometry(radius, radius, cap - deck, 18, 9), copper, [x, (cap + deck) * 0.5, z]);
+  for (const [base, sign] of [
+    [deck, 1],
+    [cap, -1],
+  ]) {
+    b.cyl(0.044, 0.047, 0.018, rubber, [x, base + 0.009 * sign, z], undefined, 16);
+    b.cyl(0.042, 0.042, 0.009, bright, [x, base + 0.021 * sign, z], undefined, 16);
+    b.cyl(0.031, 0.031, 0.088, bronze, [x, base + 0.067 * sign, z], undefined, 16);
+    for (const rise of [0.043, 0.097])
+      b.cyl(0.032, 0.032, 0.007, copper, [x, base + rise * sign, z], undefined, 16);
+    b.cyl(0.022, 0.022, 0.028, bright, [x, base + 0.119 * sign, z], undefined, 16);
+  }
+  for (const y of [1.072, 1.855]) {
+    b.cyl(0.022, 0.022, 0.045, bronze, [x, y, z], undefined, 16);
+    for (const d of [-1, 1]) b.cyl(0.023, 0.023, 0.006, bright, [x, y + 0.018 * d, z], undefined, 16);
+  }
+}
+
 export function footboard(parent: T.Group, b: Builder, at: number) {
+  stanchion(b);
   // Inboard edge clears the fare partition. The mat sits on the flat
   // part of the deck, below the moving gliders even when the bus kneels.
   const width = 1.034,

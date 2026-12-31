@@ -18,7 +18,7 @@ const n = 16;
 // Rings are fitted over the individual joints. The palm has an asymmetric
 // heel, wider at the thumb, and a soft fold at the top of the cuff.
 type Shape = 'wrap' | 'point' | 'pinch' | 'openThumb';
-function make(side: number, release: number, mode: Shape = 'wrap') {
+function make(side: number, release: number, mode: Shape = 'wrap', straight = false) {
   const press = mode !== 'wrap',
     openThumb = mode === 'openThumb',
     pinch = openThumb || mode === 'pinch';
@@ -30,7 +30,7 @@ function make(side: number, release: number, mode: Shape = 'wrap') {
     // Bend each section to the radius of the Bakelite. The fingertips
     // contact the same cylinder at the index and the little finger.
     const r = 230 + x;
-    vertices.push(side * (Math.sqrt(r * r - y * y) - 230) * 0.001, y * 0.001, z * 0.001);
+    vertices.push(side * (straight ? x : Math.sqrt(r * r - y * y) - 230) * 0.001, y * 0.001, z * 0.001);
     // Contact darkens the underside of a curled finger. On release the
     // shading peels away with the moving knuckles, even with shadows off.
     const shadow = 1 - 0.36 * (1 - release) * (1 - smooth(18, 32, Math.hypot(x, z)));
@@ -160,7 +160,13 @@ function make(side: number, release: number, mode: Shape = 'wrap') {
       // Follow the moving loft so it cannot hang in air during a transfer.
       if (thumb && i >= 2 && i <= 13) {
         const width = 0.64 * Math.min(1, (i - 1) / 2, (14 - i) / 2);
-        edge.push([x - v.x * h, y - v.y * h, z - v.z * h - 0.96 * smooth(1, 6, i) * (1 - release), width, width]);
+        edge.push([
+          x - v.x * h,
+          y - v.y * h,
+          z - v.z * h - 0.96 * smooth(1, 6, i) * (1 - release),
+          width,
+          width,
+        ]);
       }
       for (let j = 0; j < n; j++) {
         const a = Math.cos((j * 2 * Math.PI) / n),
@@ -388,7 +394,7 @@ function make(side: number, release: number, mode: Shape = 'wrap') {
       const z = from + (i >= 2 ? width : 0);
       // Follow the sloping dress seam at the wrist, including the
       // shallow crease in the leather between sections three and five.
-      const row = palm.findIndex((section) => section[2] <= z);
+      const row = palm.findIndex(section => section[2] <= z);
       const l = palm[row - 1],
         r = palm[row];
       const at = (key: number) => l[key] + ((r[key] - l[key]) * (l[2] - z)) / (l[2] - r[2]);
@@ -414,13 +420,17 @@ function make(side: number, release: number, mode: Shape = 'wrap') {
 
 type Skin = ReturnType<typeof make>;
 const patterns = new Map<number, Skin[]>();
-function cut(side: number) {
-  let poses = patterns.get(side);
+function cut(side: number, straight: boolean) {
+  const key = straight ? 2 * side : side;
+  let poses = patterns.get(key);
   if (!poses) {
-    poses = [make(side, 0), make(side, 0.54), make(side, 1), make(side, 1, 'point')];
+    // A vertical stanchion has the same section as the steering rim.
+    // Flatten the cut along its axis, including the seams and thumb.
+    poses = [0, 0.54, 1].map(open => make(side, open, 'wrap', straight));
+    poses.push(straight ? poses[2] : make(side, 1, 'point'));
     // Only the right hand turns the key.
-    if (side === 1) poses.push(make(1, 1, 'pinch'), make(1, 1, 'openThumb'));
-    patterns.set(side, poses);
+    if (!straight && side === 1) poses.push(make(1, 1, 'pinch'), make(1, 1, 'openThumb'));
+    patterns.set(key, poses);
   }
   return poses;
 }
@@ -434,8 +444,8 @@ export class DrivingHand {
   private last = -1;
   private stroke = -1;
   private clasp = -1;
-  constructor(side: number) {
-    const skins = (this.skins = cut(side));
+  constructor(side: number, straight = false) {
+    const skins = (this.skins = cut(side, straight));
     this.pieces = skins[0].pieces;
     const g = (this.geometry = skins[0].g.clone());
     for (const key of ['position', 'normal', 'color'])

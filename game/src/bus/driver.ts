@@ -21,7 +21,7 @@ import { helm } from './instruments';
 import type { HornStroke } from './handwheel';
 
 const right = new T.Vector3(1, 0, 0);
-function arm(d: number, human: boolean) {
+function tailoring(d: number, human: boolean, stanchion = false) {
   const sleeve = new Paint(),
     forearm = new Paint(),
     grip = new Paint();
@@ -74,7 +74,7 @@ function arm(d: number, human: boolean) {
     );
   }
   sleeve.b.ball(0.078, human ? '#1e354b' : '#633125', [0, 0.238, 0], [0.943, 1, 0.97], 12);
-  const glove = human ? new DrivingHand(d) : undefined;
+  const glove = human ? new DrivingHand(d, stanchion) : undefined;
   if (human) {
     cabSleeve(forearm.b, d);
   } else {
@@ -90,6 +90,25 @@ function arm(d: number, human: boolean) {
     casting.material = rubbedMetal();
     dressPanel(casting.geometry, 'brushed');
   }
+  return { upper, lower, tip, glove };
+}
+
+export function boardingArm(side: number) {
+  const { upper, lower, tip, glove } = tailoring(side, true, true);
+  const watch = side < 0 ? new ServiceWatch(lower, true) : undefined;
+  const root = new T.Group();
+  root.name = 'Steadying hand';
+  root.add(upper, lower, tip);
+  root.traverse(o => {
+    if (!(o instanceof T.Mesh)) return;
+    o.castShadow = false;
+    o.receiveShadow = true;
+  });
+  return { root, side, upper, lower, glove: glove!, watch };
+}
+
+function arm(d: number, human: boolean) {
+  const { upper, lower, tip, glove } = tailoring(d, human);
   const seam = glove ? sewnSleeve(upper, d) : undefined;
   const shoulder = new T.Vector3(0.207 * d, 0.974, -0.126),
     elbow = new T.Vector3(),
