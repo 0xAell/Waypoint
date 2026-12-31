@@ -92,7 +92,7 @@ export class Hud {
   onGuide: (tab?: number, rider?: string) => void = () => {};
   onPassport: () => void = () => {};
   onPlay: () => void = () => {};
-  private readonly boarding = !new URLSearchParams(location.search).has('depot') || isJukeboxLink(location.hash);
+  readonly boarding = !new URLSearchParams(location.search).has('depot') || isJukeboxLink(location.hash);
   get atPlatform() { return this.screen.classList.contains('arrival'); }
   onCity: () => void = () => {};
   onStory: () => void = () => {};

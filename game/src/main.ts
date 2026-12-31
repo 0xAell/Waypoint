@@ -697,18 +697,22 @@ const boot = async () => {
   // Deterministic browser tests can advance the fixed-step simulation
   // without a continuous background render loop competing for the GPU.
   let manual = import.meta.env.DEV && new URLSearchParams(location.search).has('manual');
-  // Build one piece at a time on the platform, or on a quiet page of
-  // the journal if the player has gone straight from the cover to the aisle.
+  // A normal ride never uses the illustrated town. Start its scenery
+  // only where Storybook is actually offered. Keep the alternate street
+  // preparation on quiet journal pages for riders who boarded early.
   let queued = false;
+  const offeringStory = () => !scenery.ready && (
+    (game.mode === 'title' && !hud.boarding && !options.touch && !performanceMode()) ||
+    (journey.active && journey.offeringStory)
+  );
   const available = () => !stamping && !hud.duties.active && !manual && !recovery.interrupted && !document.hidden && document.hasFocus() && (
-    (game.mode === 'title' && !options.touch && !performanceMode() && !scenery.ready) ||
-    (city.live && city.night.active && !scenery.ready && !!city.duty?.relief.operating) ||
+    offeringStory() ||
     (journey.active && !game.streetReady && (journey.paused || journey.phase === 'book' || journey.phase === 'page'))
   );
   const warm = () => {
     queued = false;
     if (!available()) return;
-    if (game.mode === 'title' || city.live) scenery.build();
+    if (offeringStory()) scenery.build();
     else game.prepareStreet();
   };
   let lastMode = game.mode;

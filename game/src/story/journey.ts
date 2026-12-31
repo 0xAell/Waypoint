@@ -144,6 +144,7 @@ export class Journey {
   private stereo?: MusicPass;
   private gallery?: LanternArcade;
   private rideDrawer?: HTMLElement;
+  get offeringStory() { return this.phase === 'arcade' && this.rideDrawer?.hidden === false; }
   get arcade() { return this.phase === 'arcade' ? this.gallery : undefined; }
   movingView?: HTMLElement;
   private flightVoice = 0;
