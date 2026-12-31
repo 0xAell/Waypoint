@@ -80,6 +80,28 @@ function wonder(p:Identity):Hand{
   }
 }
 
+// One small courtesy. A hand may already be busy keeping a place in a
+// book or steadying a drink. The eye movement carries the rest of it.
+function hello(p:Identity):Response{
+  if(p.voice==='leon')return ['salute','Gives Evelyn a fellow porter’s salute']
+  if(p.voice==='vera')return ['brow','Peers over the rims of her glasses']
+  if(p.voice==='frank')return ['chin','Pauses with a hand at his chin']
+  if(p.voice==='june')return ['wave','Waves with the tip of her pencil']
+  if(p.voice==='inez')return ['grip','Offers Evelyn the bag of rolls']
+  if(p.voice==='kit')return ['point','Tilts his microphone toward Evelyn']
+  switch(p.activity){
+    case 'nap':return ['brow','Rouses just long enough for a nod']
+    case 'cup':return ['raise','Raises a small toast in passing']
+    case 'reader':return ['fold','Marks the page and looks up']
+    case 'photo':return ['chest','Holds a photograph close and smiles']
+    case 'phone':return ['grip','Pauses with both hands on the phone']
+    case 'transfer':return ['lift','Lifts a transfer by way of hello']
+    case 'sketch':return ['wave','Gives a small wave with a pencil']
+    case 'watch':return ['chest','Puts a hand to the heart and nods']
+    default:return [choice(p,['wave','chin','chest','wave']),'Returns Evelyn’s greeting']
+  }
+}
+
 export function action(p:Identity,event:Action):Response{
   const hand=p.handover.hand
   switch(event){
@@ -88,7 +110,7 @@ export function action(p:Identity,event:Action):Response{
     case 'outside':return [choice(p,['wave','chin','grip','point','fold']),'Watches Evelyn step down to the curb']
     case 'reboard':return [choice(p,['wave','lift','grip','fold']),'Makes room in the aisle']
     case 'return':return [p.voice==='leon'?'salute':choice(p,['wave','grip','chest','fold','raise']),'Welcomes Evelyn back to the wheel']
-    case 'greet':return [p.activity==='nap'?'brow':p.voice==='leon'?'salute':p.voice==='inez'?'grip':'wave','Returns Evelyn’s greeting']
+    case 'greet':return hello(p)
     case 'asked':return ['raise','Catches the driver’s eye to ask for a reminder']
     case 'thanks':return [p.voice==='june'?'grip':p.activity==='cup'?'raise':'wave','Thanks Evelyn for the reminder']
     case 'miss':return [p.tempo>.88?'raise':'point','Looks back at the missed stop']

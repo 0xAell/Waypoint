@@ -65,6 +65,16 @@ try {
   assert.ok(full.length>=capacity)
   const quiet=full.filter(p=>!p.voice)
   for(let i=36;i<quiet.length;i++)assert.equal(quiet[i].activity,quiet[i-36].activity)
+  const hello=p=>action(p,'greet')[0]
+  const choices=new Set(full.map(hello))
+  assert(choices.size>=8,'A hello takes account of the rider and what is in their hands')
+  for(const p of full){
+    if(p.activity==='cup')assert.equal(hello(p),'raise')
+    if(p.activity==='reader')assert.equal(hello(p),'fold')
+    if(p.activity==='nap')assert.equal(hello(p),'brow')
+    if(p.voice==='leon')assert.equal(hello(p),'salute')
+    if(p.voice==='kit')assert.equal(hello(p),'point')
+  }
   const second=p=>action(p,'again')[0]+'/'+p.again.then
   assert.equal(new Set(full.map(second)).size,full.length,'A repeat handover reused a gesture and glance')
   for(const p of full){

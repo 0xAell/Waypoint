@@ -4,6 +4,7 @@ import {Vector3} from 'three'
 
 const server=await createServer({configFile:false,logLevel:'error',server:{middlewareMode:true,ws:false,hmr:false,watch:null},optimizeDeps:{noDiscovery:true},appType:'custom'})
 try {
+  const {action}=await server.ssrLoadModule('/src/company/reactions.ts')
   const {cast}=await server.ssrLoadModule('/src/company/casting.ts')
   const {tailor}=await server.ssrLoadModule('/src/company/wardrobe.ts')
   const {SeatPose}=await server.ssrLoadModule('/src/bus/seatPose.ts')
@@ -38,7 +39,7 @@ try {
       const context={position:'wheel'}
       for(let j=0;j<321;j++){
         if(j===61){q.event='handover';q.time=0;context.position='aisle';context.x=0;context.z=-2.15}
-        if(j===193){q.event='greet';q.time=0;q.gesture='wave'}
+        if(j===193){q.event='greet';q.time=0;q.gesture=action(person,'greet')[0]}
         if(j===246){q.event='rough';q.time=0;q.gesture='brace'}
         if(j===279){q.event='flood';q.time=0;q.gesture='lift';context.event='flood';context.water=.149}
         act.step(f,q,undefined,context,dt,dt*j,null)

@@ -152,7 +152,11 @@ export class Performance extends Reading {
     const age=(q.time-(sudden?.017:this.person.delay))*this.person.tempo
     const reprise=e==='again'
     const handover=e==='handover'||reprise
-    const response=e==='idle'?0:beat(age,0,sudden?1.5:reprise?2.45:4.27,sudden?.098:.21,.72)
+    // A passer-by gets a brief nod. Let the hand come to rest first,
+    // then the eyes return to the paper or the view through the window.
+    const hello=e==='greet'
+    const span=hello ? this.person.activity==='nap'?2.65:2.1+.19*(seed&3) : 4.27
+    const response=e==='idle'?0:beat(age,0,sudden?1.5:reprise?2.45:span,sudden?.098:.21,.72)
     const scene=friend&&!response?direction(line??hearing,!line):undefined
     const note=q.listening
     const tap=note?.kind==='tap'&&!friend&&!line?note.weight:0
@@ -349,7 +353,13 @@ export class Performance extends Reading {
       if(e==='miss')turn=lerp(turn,-side*1.28,response)
       if(e==='greet'||e==='thanks'||e==='return'){
         smile+=.53*response
-        lift-=.124*beat(age,.75,1.42)
+        if(hello){
+          const nod=beat(age,.386,.973,.214,.308)
+          lift-=(.157+.039*(seed&1))*nod
+          blink=max(blink,.283*nod)
+          tilt-=side*.055*nod
+          if(this.person.activity==='nap')blink=max(blink,.93*beat(age,.89,1.38,.14,.22))
+        }else lift-=.124*beat(age,.75,1.42)
       }
       const startle=sudden||e==='handover'
       if(sudden)blink=max(blink,beat(age,0,.29,.061,.14))
@@ -503,7 +513,8 @@ export class Performance extends Reading {
     this.lids=max(blink,asleep*(1-response)*(1-attention))
     this.hand=q.gesture
     this.movement=age
-    this.extent=damp(this.extent,response*beat(age,.22,sudden?1.62:reprise?1.94:3.28)*care*k,12,dt)
+    const settle=hello?span-.66:sudden?1.62:reprise?1.94:3.28
+    this.extent=damp(this.extent,response*beat(age,.22,settle)*care*k,12,dt)
     this.base=sin(phase*3.2)*.014*k
     attention=max(attention,response,friend?1:talking,glance,watch*.92,ready,overhear,engaged)
     this.hands.step(f,dt,phase,{response:q,line,age:glanceAt,extent:this.extent,attention,check,sip,taste,gather:.827*gather,talk:talking,water:this.water,scene,together:!!friend&&!response,
