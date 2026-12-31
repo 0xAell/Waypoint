@@ -40,7 +40,7 @@ const groups = {
     borough-venues borough-winter city-bounds club-roll column company-access
     company-acting company-cane company-cast company-clock company-crowd company-cues
     company-cup company-curb company-dispatch company-events company-eyes company-face
-    company-fares company-footwell company-guests company-hands company-landscape company-limbs
+    company-fares company-footwell company-groom company-guests company-hands company-landscape company-limbs
     company-models company-moments company-motion company-neighbors company-pace company-page
     company-platform company-props company-script company-sketch company-space company-step
     company-stop company-talk company-voice control-pose crosstown cylinders demand

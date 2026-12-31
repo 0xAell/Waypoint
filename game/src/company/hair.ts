@@ -8,40 +8,73 @@ import type {Style} from './styles'
 
 const {cos,sin,PI,abs,pow}=Math
 
+/** One cut edge around the pinna. The sideburn and silver taper are
+ * woven into the cap so loose pieces cannot protrude through the ear. */
+function crew(b:Sculpt,s:Style){
+  const pepper=s.cut==='cropped'
+  const shadow=new Color(s.skin.crease)
+  const dye=new Color(s.skin.hair),gloss=new Color(s.shine),tint=new Color()
+  const part=sin(s.seed*1.13)>0?1:-1
+  const rows=pepper?22:17
+  b.surface(.047,.58,()=>b.grid(s.skin.hair,pepper?92:76,rows,(u,_v,i,j)=>{
+    const a=tau*u+.143*sin(2*tau*u),side=sin(a),front=cos(a)
+    const at=Math.min(a,tau-a)
+    const fringe=(pepper?.443:.36)+.085*sin(at*3.37)+.021*sin(a*6+s.seed)+.021*part*side+.008*sin(s.seed+a*17)
+    const corner=lerp(fringe,.198,smooth(.726,1.08,at))
+    const burn=lerp(corner,-.188,smooth(1.049,1.219,at))
+    const over=lerp(burn,.166,smooth(1.233,1.426,at))
+    const nape=lerp(over,-.574-.092*smooth(2.12,3.11,at),smooth(1.587,2.073,at))
+    const t=Math.max(0,(j-1)/(rows-1))
+    const pitch=lerp(nape,PI*.5,t)
+    const top=sin(pitch),round=cos(pitch)
+    const flow=a+part*.281*sin(1.48*pitch+.33*side)+.053*sin(2*a+s.seed)
+    const comb=sin(11*flow+s.seed)+.68*cos(17*flow-.81)+.33*cos(27*flow)
+    const curl=sin(31*a+pitch*5.9)*cos(23*pitch+sin(8*a))
+    const crest=smooth(-.43,.591,pitch)*smooth(1.55,1,pitch)
+    const nap=(.00124*comb+.00166*curl)*(.31+.69*crest)
+    const low=smooth(.08,-.19,pitch)
+    const back=smooth(.06,-.45,pitch)*smooth(-.15,-.74,front)
+    const rim=(j===0?.745:j===1?.993:1)*round*(1-.061*low-.069*back)
+    const body=smooth(.026,.41,t)
+    const x=.192+.006*body+nap
+    const z=.198+.014*body+nap
+    const temple=pow(Math.abs(side),4)*smooth(.932,.205,pitch)
+    const variation=.63+.22*sin(i*43.256+j*9.162+sin(a*21))+.15*curl
+    const salt=pepper?(.364*temple+.017)*variation:0
+    const sheen=(.048+.023*comb)*(.5+.5*crest)
+    tint.copy(dye).lerp(gloss,salt+sheen).lerp(shadow,.36*smooth(.179,0,t))
+    const tone=(.692+.203*t+.054*comb+.067*curl)*(j===0?.52:1)
+    return [rim*x*side,.017+(.221+(pepper?.003:0))*top+nap*crest,.016-rim*z*front+.004*top*round,tone,tint]
+  },true))
+}
+
 function hairline(b:Sculpt,s:Style){
   const {cut,skin:{hair}}=s
-  const short=cut==='cropped'||cut==='fade'
-  // Return the hairline through the skull under the temple. Keep the
-  // forehead edge behind the fringe and the curved top of the ear clear.
-  const pepper=cut==='cropped'
+  if(cut==='cropped'||cut==='fade'||cut==='knit'||cut==='workcap')return crew(b,s)
   const dark=new Color(hair),gloss=new Color(s.shine),mixed=new Color()
   const part=sin(s.seed*1.13)>0?1:-1
-  b.surface(.038,.51,()=>b.grid(hair,pepper?76:40,pepper?23:13,(u,v,i,j)=>{
+  b.surface(.038,.51,()=>b.grid(hair,40,13,(u,v,_i,j)=>{
     const a=tau*u
     const side=sin(a),front=cos(a)
     const temples=pow(abs(side),4)
     const frontLine=smooth(.083,.911,front)
-    const start=-.886+.549*temples+frontLine*(short?1.59:1.34)-.291*frontLine*temples
+    const start=-.886+.549*temples+frontLine*1.34-.291*frontLine*temples
     const pitch=lerp(start,PI/2,Math.max(0,(v-.042)/.958))
     const cleft=sin(17*a+pitch*2.31)+.45*cos(a*10+pitch*.79)
-    const grain=(short?.0013:.0023)*cleft
-    const curl=sin(31*a+pitch*5.9)*cos(21*pitch+2*sin(9*a))*smooth(1.56,1.1,pitch)
-    const rim=(j===0?.76:1)+(pepper?.022*curl:0)
-    // On the seat ahead the nape is often the part of a passenger seen
-    // longest. Comb the existing rings round the ears and across the crown.
-    // A broad sweep survives distance and the finer ridges stay close up.
+    const grain=.0023*cleft
+    const rim=j===0?.76:1
+    // The nape is often the part of a passenger seen longest. Comb
+    // the existing rings round the ears and across the crown.
     const back=smooth(.2,-.69,front)
-    const flow=a+part*(short?.12:.245)*sin(pitch+.33*side)+.048*sin(3*a+s.seed)
+    const flow=a+part*.245*sin(pitch+.33*side)+.048*sin(3*a+s.seed)
     const ridge=.5+.31*sin(9*flow+s.seed)+.19*cos(5*flow-.81)
     const sweep=smooth(-.85,-.25,pitch)*smooth(1.43,.31,pitch)
     const sheen=sweep*(.41+.59*back)*(.047+.225*ridge*ridge)
-    const salt=pepper?(.58*smooth(.97,.11,pitch)*temples+.035)*
-      (.52+.33*sin(i*43.256+j*9.162+sin(a*21))):0
-    const tint=mixed.copy(dark).lerp(gloss,salt+sheen*(pepper?.49:1))
-    const x=(short?.193:.198)+grain-.009*temples*smooth(.41,.073,v)
-    const z=(short?.216:.22)+grain
+    const tint=mixed.copy(dark).lerp(gloss,sheen)
+    const x=.198+grain-.009*temples*smooth(.41,.073,v)
+    const z=.22+grain
     const tone=.757+.185*v+sweep*(.049*cleft+.17*(ridge-.5))
-    return [rim*x*side*cos(pitch),.023+.218*sin(pitch)+(pepper?.004*curl:0),.014-rim*z*front*cos(pitch),tone,tint]
+    return [rim*x*side*cos(pitch),.023+.218*sin(pitch),.014-rim*z*front*cos(pitch),tone,tint]
   },true))
 }
 
@@ -82,28 +115,23 @@ function silver(b:Sculpt,s:Style){
 }
 
 function barber(b:Sculpt,s:Style){
-  const {skin:{hair},shine}=s
-  // Tapered salt-and-pepper temples with a receding crown.
-  for(const d of sides){
-    for(let i=0;i<11;i++){
-      const a=i/10,z=-.067+a*.11
-      const drift=.005*sin(i*2.26)
-      const tint=i%3?hair:'#857977'
-      b.stroke(tint,[
-        [d*.165,.084+drift*4,z-.007,.001],[d*(.185+.005*sin(a*PI)),.051+drift,z+.014,.0024],
-        [d*(.186+.007*sin(a*PI)),.031,z+.026,.002],[d*.179,.004+drift,z+.04,.0003],
-      ],6,5,.77)
-    }
-    lock(b,hair,shine,[[d*.004,-.059,-.19,.004],[d*.034,-.063,-.195,.014],
-      [d*.072,-.075,-.164,.012],[d*.089,-.096,-.131,.002]])
-    for(let k=0;k<3;k++){
-      b.stroke(k===1?'#b5a89d':'#95857c',[
-        [d*.006,-.06+.002*k,-.195,.0005],[d*.039,-.059-.005*k,-.202,.0028],
-        [d*.068,-.072-.004*k,-.18,.002],[d*.083,-.085-.004*k,-.154,.0001],
-      ],7,5)
-    }
-  }
-
+  const dye=new Color(s.skin.hair),tip=new Color(s.shine),mixed=new Color()
+  // The two sweeps share a centre. A softer dark root under the
+  // nostrils keeps the lip line clear while the passenger speaks.
+  const salt=s.outfit==='leon'?.35:.131
+  b.surface(.044,.52,()=>b.grid(s.skin.hair,14,56,(u,v)=>{
+    const a=u*tau,t=v*2-1,w=abs(t)
+    const split=smooth(.155,0,w)
+    const sweep=.91+.26*sin(PI*w)-.256*split
+    const taper=sweep*smooth(1,.614,w)
+    const side=sin(a),rim=cos(a)
+    const grain=.53*sin(74*w+2.17*side)+.47*sin(46*w+1.87*side)
+    const x=.086*t+t*.014*side*taper
+    const y=-.069-.022*w*w-.001*split-(.0106+.0013*grain)*side*taper
+    const z=-.182-.007*split+.036*w*w+.009*w*w*w-(.011+.001*grain)*rim*taper
+    const tint=mixed.copy(dye).lerp(tip,.05+salt*(.62+.32*grain+.06*rim))
+    return [x,y,z,(.789+.112*grain-.134*side-.193*split),tint]
+  },true))
 }
 
 function bob(b:Sculpt,s:Style){
@@ -267,19 +295,17 @@ export function hair(b:Sculpt,f:Figure,s:Style){
   else if(cut==='coils')curls(b,s,false)
   else if(cut==='kerchief')headscarf(b,s)
   else if(cut==='braids')for(const d of sides)plait(b,s,d)
+  else if(cut==='workcap')ballcap(b,s)
+  else if(cut==='knit')woolCap(b,s)
   else if(cut!=='fade'){
     sideburns(b,s,cut==='sweep')
-    if(cut==='workcap')ballcap(b,s)
-    else if(cut==='knit')woolCap(b,s)
-    else{
-      for(let i=0;i<3;i++)lock(b,s.skin.hair,s.shine,[
-        [.127,.148+i*.018,-.076,.014],[.057,.119+i*.031,-.16+i*.027,.031],
-        [-.039,.104+i*.038,-.19+i*.032,.027],[-.141,.072+i*.045,-.124+i*.048,.024],[-.173,.01,.01,.001],
-      ])
-      if(cut==='bun'){
-        b.bead(s.skin.hair,[0,.185,.148],[.126,.113,.108],13)
-        b.bead(s.cloth,[0,.169,.143],[.133,.032,.095],11)
-      }
+    for(let i=0;i<3;i++)lock(b,s.skin.hair,s.shine,[
+      [.127,.148+i*.018,-.076,.014],[.057,.119+i*.031,-.16+i*.027,.031],
+      [-.039,.104+i*.038,-.19+i*.032,.027],[-.141,.072+i*.045,-.124+i*.048,.024],[-.173,.01,.01,.001],
+    ])
+    if(cut==='bun'){
+      b.bead(s.skin.hair,[0,.185,.148],[.126,.113,.108],13)
+      b.bead(s.cloth,[0,.169,.143],[.133,.032,.095],11)
     }
   }
   if(s.outfit==='vera')f.extra(b,'rims',f.head,[0,0,0],()=>rims(b))
