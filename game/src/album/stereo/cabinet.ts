@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { maker, walnut } from './veneer';
 import { Panel } from './panel';
 import { faceHeight, faceWidth } from './face';
 
@@ -57,7 +58,9 @@ export class Jukebox {
   readonly front: T.Mesh;
   readonly panel: Panel;
   private readonly sole = shadow();
-  private readonly timber = new T.MeshStandardMaterial({ color: '#632715', metalness: 0.14, roughness: 0.51 });
+  private readonly grain = walnut();
+  private readonly founding = maker();
+  private readonly timber = new T.MeshStandardMaterial({ map:this.grain, color: '#974a37', metalness: 0.105, roughness: 0.423 });
   private readonly bronze = new T.MeshStandardMaterial({ color: '#daa669', metalness: 0.43, roughness: 0.28 });
   private readonly vent = new T.MeshStandardMaterial({ color: '#271818', roughness: 0.55 });
   private readonly trim = new T.MeshStandardMaterial({
@@ -93,6 +96,42 @@ export class Jukebox {
       for (let i = 0; i < 3; i++)
         box(d * (radius + 0.013), 0.625 + i * 0.034, -0.233, 0.009, 0.013, 0.4, this.bronze);
       for (const z of [-0.066, -0.429]) box(d * 0.37, 0.028, z, 0.078, 0.055, 0.062, this.vent);
+    }
+    // The return walk sees the underside of the amplifier and the
+    // maker's plate. Keep the hardware on the actual cabinet, including
+    // the two removable covers and the slots cut into each side.
+    const plate = new T.Mesh(new T.PlaneGeometry(.275,.125),
+      new T.MeshStandardMaterial({map:this.founding,roughness:.43,metalness:.23}));
+    plate.position.set(0,1.092,-.503);
+    plate.rotation.y=Math.PI;
+    plate.name='Model 13 · works plate';
+    root.add(plate);
+    box(0,1.092,-.496,.289,.138,.011,this.vent);
+    for(const y of [.416,.85]){
+      const h=y>.6?.224:.528;
+      box(0,y,-.496,.688,h,.012,this.vent);
+      box(0,y,-.502,.672,h-.022,.013,this.timber);
+      for(const s of [-1,1]){
+        box(s*.346,y,-.507,.016,h+.003,.021,this.bronze);
+        for(const d of [-1,1])
+          box(.33*s,y+d*(h/2-.04),-.513,.064,.027,.019,this.bronze);
+      }
+    }
+    for(let j=0;j<8;j++){
+      const inlay=j<4;
+      const y=inlay?.797+.036*j:.253+.04*(j-4);
+      for(const d of [-1,1]){
+        box(d*.146,y,-.513,.247,.022,.012,this.vent);
+        box(d*.146,y+.012,-.519,.252,.004,.016,this.bronze);
+      }
+    }
+    for(const d of [-1,1]){
+      for (let k=0;k<3;k++){
+        const length=.229-k*.027;
+        box(d*(.164+length/2),1.081+k*.021,-.499,length,.007,.011,this.bronze);
+      }
+      box(d*.294,.542,-.509,.032,.18,.024,this.vent);
+      box(d*.29,.542,-.518,.014,.162,.013,this.bronze);
     }
     const grille = new T.BoxGeometry(1, 1, 1);
     for (const [finish, matrices] of bars) {
@@ -131,6 +170,8 @@ export class Jukebox {
     });
     for (const r of resources) r.dispose();
     this.sole.dispose();
+    this.founding.dispose();
+    this.grain.dispose();
     this.root.removeFromParent();
   }
 }

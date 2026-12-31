@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { canvasTexture } from '../core/builder';
+export { paving } from './tiles';
 import { Rng } from '../core/math';
 import { Paint, beam, curve, gold, brass, half, star, type XYZ, PI } from '../inside/art';
 import { garden } from './conservatory';
@@ -9,74 +9,6 @@ import { benchX, benchZ, hasSeat } from './rest';
 const black='#171723', timber='#59352e', iron='#193337', amber='#ffd579';
 const colours=['#593243','#184348','#483556','#21405c','#813a32','#2d4c3f'];
 const gilding='#d9b37b';
-
-/** The same impressed tile is laid right through the joins. Gold lines
- * that cross a bay end exactly on a pixel boundary on the next plate. */
-function tiles(g:CanvasRenderingContext2D,w:number,h:number){
-  const rng=new Rng(741);
-  g.fillStyle='#1b1417';
-  g.fillRect(0,0,w,h);
-  const s=w/20;
-  for(let i=0;i<20;i++)for(let j=0;j<40;j++){
-    const x=i*s,y=j*s;
-    const stone=i<5||i>14;
-    g.fillStyle=stone?rng.pick(['#3a373c','#4a4042','#463942','#494143','#43393c']):rng.pick(['#512435','#4e2432','#522534','#522736']);
-    g.fillRect(x+.5,y+.5,s-.9,s-.9);
-    if(stone){
-      g.strokeStyle='#ba9e7650';
-      g.strokeRect(x+2,y+2,s-4,s-4);
-      g.fillStyle='#c29c67';
-      g.beginPath();g.moveTo(x-2,y);g.lineTo(x,y-2);g.lineTo(x+2,y);g.lineTo(x,y+2);g.fill();
-    }
-  }
-  for(let i=0;i<23000;i++){
-    g.fillStyle=i%2?'#fff9bd14':'#19040d19';
-    g.fillRect(rng.next()*w,rng.next()*h,rng.range(.2,2),rng.range(.7,2.3));
-  }
-  function ornament(x:number,y:number,r:number,stroke:string){
-    g.save();g.translate(x,y);
-    g.strokeStyle=stroke;g.lineWidth=1.35;
-    for(let a=0;a<8;a++){
-      g.beginPath();
-      g.moveTo(0,0);
-      g.quadraticCurveTo(-r*.25,r*.42,0,r);
-      g.quadraticCurveTo(r*.25,r*.42,0,0);
-      g.stroke();
-      g.rotate(Math.PI/4);
-    }
-    g.restore();
-  }
-  for(const side of [1,-1]){
-    const c=w/2+s*side*5;
-    for(const f of [0,.14,.78,.98]){
-      g.fillStyle=f===0?'#efcf90':'#c4a071';
-      g.fillRect(c-f*side*s,0,f===.14?3:1,h);
-    }
-    for(let j=0;j<40;j++)ornament(c-.47*side*s,(j+.5)*s,s*.32,'#d2955faa');
-  }
-  for(let j=0;j<5;j++){
-    const y=s*(j*8+4);
-    ornament(w/2,y,s*3.35,'#d6a26f75');
-    ornament(w/2,y,s*2.32,'#d6a26f93');
-    for(const r of [2.9,3,1.2,1.17]){
-      g.lineWidth=1.4;g.strokeStyle='#e7b478ac';
-      g.beginPath();g.arc(w/2,y,r*s,0,PI*2);g.stroke();
-    }
-    for(const side of [1,-1])for(const up of [1,-1])
-      ornament(w/2+3*side*s,y+3*up*s,s*.75,'#ecad75a5');
-  }
-  // Pool the light under alternating pendant and floor lanterns.
-  for(const y of [0,h/2,h]){
-    const light=g.createRadialGradient(w/2,y,0,w/2,y,w*.57);
-    light.addColorStop(0,'#ffb75d5a');light.addColorStop(.52,'#ff8a3828');light.addColorStop(1,'#24091000');
-    g.fillStyle=light;g.fillRect(0,0,w,h);
-  }
-  for(const right of [0,1]){
-    const shade=g.createLinearGradient(w*right,0,w*(right?.72:.28),0);
-    shade.addColorStop(0,'#150916ce');shade.addColorStop(1,'#0f121500');
-    g.fillStyle=shade;g.fillRect(0,0,w,h);
-  }
-}
 
 function lamp(p:Paint,at:XYZ,h:number){
   const [x,y,z]=at;
@@ -217,8 +149,7 @@ function bench(p:Paint,side:number,z:number,colour:string) {
   for(let n=-3;n<=3;n++)p.b.ball(.025,brass,[x+.165*side,.853,z+n*.257],1,5);
 }
 
-export const paving = () => canvasTexture(512,1024,tiles);
-export function frame(k: number, tile: T.Texture) {
+export function frame(k: number, tile: T.MeshStandardMaterial) {
   const p=new Paint();
   girder(p,5.91,.312,'#2f2130',[0,-.163,0]);
   for(const d of [-1,1]){
@@ -232,7 +163,7 @@ export function frame(k: number, tile: T.Texture) {
   // Two vaults in each section. Never draw the far edge twice.
   arch(p,-6);arch(p,0);
   const floor=new T.Mesh(new T.PlaneGeometry(5.64,span,1,divisions).rotateX(-half),
-    new T.MeshStandardMaterial({map:tile,roughness:.46,metalness:.055}));
+    tile);
   p.group.add(floor);
   return curveDeck(p.finish(),k);
 }
