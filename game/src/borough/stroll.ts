@@ -49,6 +49,7 @@ export class Stroll {
   private readonly log=new Journal()
   private readonly trail=new Trail()
   private readonly returnPace=new Homebound()
+  private crossing?:{path:Trail;end:Point}
   private readonly rooms=new Map<number,Room>()
   private readonly errands=new Map<number,'asked'|'ready'>()
   private readonly counter=new Counter()
@@ -326,7 +327,7 @@ export class Stroll {
   }
   dispose(){this.stop();this.hands.dispose();this.display.dispose()}
   private cancel(){
-    this.auto=false;this.passage.length=0
+    this.auto=false;this.passage.length=0;this.crossing=undefined
     this.returnPace.reset()
     this.passageRoom=undefined
     this.rest?.chess?.clear()
@@ -559,6 +560,17 @@ export class Stroll {
     return this.trail.until(this.here,2.5,p=>distance(p,this.busDoor)<=1.72&&reachable(this.duty.bus,p,blocks))
   }
   private guide(dt:number){
+    if(this.crossing){
+      const {path,end}=this.crossing,remaining=distance(this.here,end)
+      if(remaining<.0008){
+        this.cancel()
+        return [0,0]
+      }
+      const pace=this.returnPace.pace(path,this.here,path.next(this.here),this.heading,remaining,remaining<5.6,dt)
+      this.heading=pace.aim
+      this.tilt=damp(this.tilt,-.063,5,dt)
+      return pace.stride
+    }
     while(this.passage.length&&distance(this.here,this.passage[0])<.055)this.passage.shift()
     if(!this.passage.length)this.passageRoom=undefined
     const seat=this.rest
@@ -623,14 +635,15 @@ export class Stroll {
     const effect=this.outing?.step(this.here,dt)
     if(effect)this.cue?.(effect,.4)
     const span=this.move(dx,dz,dt)
-    if(this.auto||this.passage.length){
+    if(this.auto||this.crossing||this.passage.length){
       const progress=(this.x-x)*dx+(this.z-z)*dz
       const waiting=dx===0&&dz===0&&this.auto&&!this.returnPace.pivot&&!this.canBoard
       if(waiting||progress<(dx*dx+dz*dz)*.21)this.stalled+=dt
       else this.stalled=Math.max(0,this.stalled-dt*2)
       // Wait long enough for a closed pair of sliding leaves to open.
       if(this.stalled>.414){
-        if(this.rest){this.cancel();this.duty.notice('Leave room to sit down')}
+        if(this.crossing)this.cancel()
+        else if(this.rest){this.cancel();this.duty.notice('Leave room to sit down')}
         else this.avoid()
       }
     }
@@ -750,7 +763,8 @@ export class Stroll {
     const c=Math.cos(this.tilt)
     this.sight.origin.set(this.x,this.y+1.636,this.z)
     this.sight.direction.set(-Math.sin(this.yaw)*c,Math.sin(this.tilt),-Math.cos(this.yaw)*c)
-    return room.pick(this.sight)
+    const item=room.pick(this.sight)
+    return item?.walk && this.canBoard?undefined:item
   }
   seesCoach(ray:T.Ray,reach:number){
     if(!this.active||this.auto||this.inside||reach>39)return false
@@ -779,6 +793,16 @@ export class Stroll {
   }
   useItem(item:Keepsake){
     if(!this.active||this.auto||!this.outing)return false
+    if(item.walk){
+      if(this.crossing)return false
+      const path=new Trail()
+      const {end,via}=item.walk(this.here)
+      path.rejoin(end,via)
+      this.cancel()
+      this.hands.clear()
+      this.crossing={path,end}
+      return true
+    }
     if(item.seat){
       if(this.seated){
         this.cancel();this.cue?.('cloth',.39)

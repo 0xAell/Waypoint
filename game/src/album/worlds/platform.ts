@@ -10,6 +10,7 @@ import { crossStreet, type Point } from '../../borough/addresses';
 export interface Keepsake {
   readonly visit:string;
   readonly seat?:Box;
+  walk?(from:Point):{via:Point[];end:Point};
   use?(): 'use'|'relay'|undefined;
 }
 export interface Outing {

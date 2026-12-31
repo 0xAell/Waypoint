@@ -13,7 +13,10 @@ export const point = (u: number, d: number): Point => ({
   x: kerb - d,
   z: lot.z - u,
 });
-export const coords = (p: Point) => ({ u: lot.z - p.z, d: kerb - p.x });
+export const coords = (p: Point) => ({
+  u: lot.z - p.z,
+  d: kerb - p.x,
+});
 export const desk = 7.3,
   entry = 9.12,
   span = 5,
@@ -37,10 +40,19 @@ export const lodgeLevel = (x: number, z: number) => {
     d = kerb - x;
   return wood(u, d) ? planks(u, d) : snowAt(u, d);
 };
-export const weave = { x: 0.093, z: -3.049, width: 6.28, length: 3.14 };
+export const weave = {
+  x: 0.093,
+  z: -3.049,
+  width: 6.28,
+  length: 3.14,
+};
 export const sentries = [entry - 2.12, entry + 2.12] as const;
 export const archway = 5.18;
-export const yard = { left: -0.26, right: 14.86, end: 30.94 };
+export const yard = {
+  left: -0.26,
+  right: 14.86,
+  end: 30.94,
+};
 const underRoof = (u: number, d: number) =>
   d >= front - 0.1 && d <= rear && Math.abs(u - desk) <= span;
 
@@ -63,8 +75,44 @@ export class NightOffice implements Outing {
   items?: import('./items').Fixtures;
   obscures?: (ray: import('three').Ray, reach: number) => boolean;
   pick(ray: import('three').Ray) {
-    return this.items?.pick(ray);
+    return this.items?.pick(ray) ?? this.doorway(ray);
   }
+  // The two leaves have one address, including the space between them
+  // after they swing open. Keep the walk inside the centre of the gate,
+  // then line up with the counter. Leave the way back on the verandah.
+  private doorway(ray: import('three').Ray) {
+    const { u, d } = coords(ray.origin);
+    if (d < 0.12 || d > front + 4.51 || Math.abs(d - front) < 0.2)
+      return;
+    const inside = d > front;
+    const dx = ray.direction.x;
+    if ((inside ? dx : -dx) < 0.18) return;
+    const t = (d - front) / dx;
+    const v = u - ray.direction.z * t;
+    const y = ray.origin.y + ray.direction.y * t - sill;
+    const margin = clamp((t - 6) * 0.027, 0, 0.36);
+    if (Math.abs(v - entry) > wing + margin || y < 0 || y > 2.41 + margin) return;
+    const gap = Math.abs(d - front);
+    if (Math.abs(u - entry) > Math.min(1.16, 0.43 + gap * 0.18)) return;
+    return inside ? this.leave : this.enter;
+  }
+  // Keep a stable handle between pressing and releasing the glass.
+  private handle(inside: boolean) {
+    const end = point(entry, inside ? apron + 0.72 : front + 3.69);
+    return {
+      visit: 'front door',
+      walk(from: Point) {
+        const { d } = coords(from),
+          gap = Math.abs(d - front);
+        const via = [];
+        if (gap > 1.26) via.push(point(entry, d + (inside ? -1 : 1) * Math.min(3.4, gap - 0.83)));
+        via.push(end);
+        return { via, end };
+      },
+    };
+  }
+  private readonly leave = this.handle(true);
+  private readonly enter = this.handle(false);
   readonly stop = point(entry, 0);
   readonly walls: Box[] = [];
   readonly leaves = [leaf(-1, 0), leaf(1, 0)];

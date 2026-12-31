@@ -34,14 +34,17 @@ export class Homebound {
     // hairpin keep a short stride rather than cutting through the railing.
     const aligned = Math.cos(aim - step);
     const slow = 1 - 0.59 * smooth(0.19, 1.16, Math.abs(corner));
-    const top = inside ? 2.07 : 3.12;
+    const brisk = 3.12;
+    const top = inside ? 2.07 : brisk;
     // Stop on the threshold with constant deceleration. At a narrow
     // landing the first clear approach can be farther in, between poles.
     const limit = gap < 2.92 * dt * dt ? gap / dt + 1e-5 : Math.sqrt(11.68 * gap) - 2.92 * dt;
     const sameWay = smooth(0.0, 0.74, aligned);
     const speed = Math.min(top * slow, limit) * sameWay;
     this.speed = approach(this.speed, speed, dt * (speed > this.speed ? 6.46 : 7.12));
-    const v = Math.min(this.speed, top * smooth(0.01, 0.48, aligned));
+    // The interior pace is a target, not a second hard clamp. Let the
+    // same braking ramp slow us as we reach the porch.
+    const v = Math.min(this.speed, brisk * smooth(0.01, 0.48, aligned));
     this.pivot = v < 0.035 && aligned < 0.16;
     const stride = path.stride(at, v * dt);
     return { aim, stride };

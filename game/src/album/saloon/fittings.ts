@@ -309,11 +309,12 @@ export class RideButtons {
       return !!at && at.distanceTo(ray.origin)<reach;
     };
     if(walk.active){
+      if(foot.crossingStep)return;
       const stop=walk.pointAt(this.ray.ray);
       if(stop)return stop;
       // Up close, only the real opening can be used. At a distance
       // take the walk back by tapping a visible part of the coach.
-      if(walk.inside||walk.returning||foot.crossingStep||walk.distance>42)return;
+      if(walk.inside||walk.returning||walk.distance>42)return;
       const onStep=ray.origin.x>=1.15&&box(1.226,1.42,-4.38,.12,1.08,.58,39);
       if(!onStep){
         if(walk.distance<2.47||!box(0,1.52,0,1.235,1.19,5.522,39))return;

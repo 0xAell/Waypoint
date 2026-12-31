@@ -22,9 +22,7 @@ await shift(
     await go(1.93);
     const state = () =>
       page.evaluate(async () => {
-        const { coords, entry } = await import(
-          '/src/album/worlds/post/grounds.ts'
-        );
+        const { coords, entry } = await import('/src/album/worlds/post/grounds.ts');
         const d = waypoint.city.duty,
           w = d.foot.walk,
           p = coords(w);
@@ -41,13 +39,8 @@ await shift(
     const landed = await state();
     console.log({ landed });
     assert(landed.depth > 0.2 && landed.depth < 2);
-    assert(
-      Math.abs(landed.along) < 0.32,
-      'The coach stopped away from the lit door',
-    );
-    assert(
-      !(landed.red || landed.tows || landed.crashes || landed.rough),
-    );
+    assert(Math.abs(landed.along) < 0.32, 'The coach stopped away from the lit door');
+    assert(!(landed.red || landed.tows || landed.crashes || landed.rough));
   },
   { viewport: { width: 1066, height: 631 } },
   false,
