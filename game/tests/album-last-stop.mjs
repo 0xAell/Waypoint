@@ -42,13 +42,12 @@ await studio(1344, 770, async (page) => {
     }, front);
     assert(s.seat, JSON.stringify(s));
     if (front) assert(s.z < -2.4, 'Use the very first chair');
-    await page.keyboard.press('Shift+KeyN');
-    const shelf = page.locator('.night-shelf[open]');
-    await shelf.locator('[data-record="119"]').click();
-    await shelf.locator('[data-night="mode"]').selectOption('all');
-    await shelf.locator('[data-night="seat"]').click();
+    // The public ride selects records only at the jukebox. Attach the
+    // same conductor to an already dispatched duty via the studio fixture.
     await page.evaluate(async () => {
-      await waypoint.city.night.conductor.ready;
+      const n=waypoint.city.night;
+      n.board({route:0,sky:2,role:'seat',number:119,mode:'all',from:0},true);
+      await n.conductor.ready;
     });
     const active = await step(9);
     console.log('Borrowed chair', s, active);
@@ -71,8 +70,11 @@ await studio(1344, 770, async (page) => {
   };
   await normal(false);
   await normal(true);
-  const screen = page.locator('.night-rail [data-night="screen"]');
-  await screen.click();
+  const controls=page.locator('.night-rail');
+  for(const action of ['menu','look','screen']){
+    await controls.locator('[data-night="'+action+'"]').click({timeout:3600});
+    await step(.07);
+  }
   assert.equal((await step(3))[4], 'screen');
   // Use the real clock and actual bus controls, update simulation ahead of the renderer.
   const here = await page.evaluate(async () => {
