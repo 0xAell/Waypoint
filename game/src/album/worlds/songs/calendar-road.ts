@@ -5,6 +5,7 @@ import {halos} from '../air'
 import {apartments,cottages,fence} from '../buildings'
 import {banks,belt,conifers,forestEdge} from '../flora'
 import {bars,boulder,rod,wire} from '../forms'
+import {NightOffice} from '../post/grounds'
 import {mist} from '../mist'
 import {pigment} from '../pigment'
 import {tau,type Pin,type Place,type World} from '../world'
@@ -289,6 +290,7 @@ export const calendarRoad:Place={
     changes:[.21,.476,.848,.973],
   },
   *build(w){
+    w.outing=new NightOffice()
     w.play(w=>{
       const gale=w.cue(58,62)*(1-w.cue(63,66))
       const storm=w.cue(102,117)*(1-w.cue(126,134))

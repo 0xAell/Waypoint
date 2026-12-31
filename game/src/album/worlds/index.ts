@@ -99,6 +99,7 @@ export class AlbumWorlds {
   get substituted(){return !!this.world?.site.root.visible}
   get name(){return this.world?.place.name}
   get visibility(){return this.clear}
+  get outing(){return this.substituted?this.world?.outing:undefined}
   get ready(){return !!this.world&&!this.steps}
 
   get winter(){
@@ -111,12 +112,15 @@ export class AlbumWorlds {
   footfall(time:number,p:{x:number;z:number},heading:number){
     const w=this.world
     if(!w||!this.substituted)return
+    const visiting=w.outing?.contains(p)?w.outing:undefined
+    const surface=visiting?.floor(p)
+    if(surface)return surface
     const frost=this.winter
     if(!frost&&w.setting.air!=='rain'&&(w.setting.wet??0)<.73)return 'stone'
-    const raised=platformLevel(p.x,p.z)-elevation(p.z)>.148
+    const raised=!!visiting||platformLevel(p.x,p.z)-elevation(p.z)>.148
     if(raised){
       this.marks??=new Tracks(w.site.root)
-      this.marks.place(time,p,heading,frost,undefined,platformLevel)
+      this.marks.place(time,p,heading,frost,undefined,visiting?.level??platformLevel)
     }
     return raised&&frost?'snow':'water'
   }

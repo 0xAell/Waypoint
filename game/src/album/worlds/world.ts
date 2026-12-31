@@ -246,6 +246,7 @@ function animate(w:World,name:string,shapes:[T.BufferGeometry,T.Material,boolean
 }
 
 export class World {
+  outing?:import('./platform').Outing
   readonly site:Site
   readonly setting:Setting
   readonly rng:Rng

@@ -124,8 +124,11 @@ export class Stroll {
     if((model.stepwells?.front??model.doors)<.99)return false
     return reachable(this.duty.bus,this.here,this.stepBlocks())
   }
+  private get outing(){
+    return this.suspended?this.duty.voyage?.performance?.worlds.outing:undefined
+  }
   get place(){
-    if(this.suspended)return this.duty.voyage.performance?.worlds.name??'Platform'
+    if(this.suspended)return this.outing?.place(this.here)??this.duty.voyage.performance?.worlds.name??'Platform'
     if(this.room)return this.room.entry.name
     const n=crossStreet(this.z)
     if(this.x<-11&&n>59){
@@ -259,7 +262,7 @@ export class Stroll {
     }
   }
   private outdoor(x:number,z:number,range:number){
-    if(this.suspended)return []
+    if(this.suspended)return this.outing?.near(x,z,range)??[]
     const blocks:Box[]=[...this.pavement.near(x,z,range)].filter(p=>!(this.log.damage(p.entry.id)&p.bit))
     for(const p of this.customers.near(x,z,range)){
       if(distance(p,{x,z})<range+.58&&this.customers.present(p,this.duty.bus))blocks.push(p)
@@ -371,7 +374,10 @@ export class Stroll {
     return best
   }
   private level(){
-    if(this.suspended)return platformLevel(this.x,this.z)
+    if(this.suspended){
+      const outing=this.outing
+      return outing?.contains(this.here)?outing.level(this.x,this.z):platformLevel(this.x,this.z)
+    }
     if(this.room)return this.room.entry.y
     const floor=streetLevel(this.x,this.z)
     const r=this.nearDoor()
@@ -463,7 +469,7 @@ export class Stroll {
       }
       if(depth<.001){resolved=true;break}
     }
-    if(this.suspended)platformBounds(this.here)
+    if(this.suspended&&!this.outing?.contains(this.here))platformBounds(this.here)
     this.here.x=clamp(this.x,bounds.west,bounds.east)
     this.here.z=clamp(this.z,bounds.north,bounds.south)
     return resolved
@@ -596,6 +602,8 @@ export class Stroll {
     const s=Math.sin(this.yaw),c=Math.cos(this.yaw)
     const [dx,dz]=this.guide(dt)??[amount*(r*c-f*s),amount*(-r*s-f*c)]
     const x=this.x,z=this.z
+    const effect=this.outing?.step(this.here,dt)
+    if(effect)this.cue?.(effect,.4)
     const span=this.move(dx,dz,dt)
     if(this.auto||this.passage.length){
       const progress=(this.x-x)*dx+(this.z-z)*dz

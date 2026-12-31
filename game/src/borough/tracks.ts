@@ -177,11 +177,12 @@ export class Tracks {
     }else{
       this.wet=1
       if(!snow&&!platform)return
-      y=elevation(z)+.175
+      const offset=platform?platform(x,z)-elevation(z):.17
+      y=elevation(z)+offset+.005
       // Never bridge a curb, stair or the raised sill with a flat decal.
       for(const dx of [-.196,.196])for(const dz of [-.196,.196]){
         const h=(platform??streetLevel)(x+dx,z+dz)-elevation(z+dz)
-        if(Math.abs(h-.17)>.018)return
+        if(Math.abs(h-offset)>.018)return
       }
       slope=elevation(z+.5)-elevation(z-.5)
       pressure=snow?.426:-.318
