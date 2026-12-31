@@ -1,4 +1,6 @@
 import * as T from 'three';
+import { CueWheel } from './wheel';
+import type { Change } from './mechanism';
 import { Levers } from './levers';
 import { damp } from '../../core/math';
 import { faceHeight, faceWidth, keys, titleSlots } from './face';
@@ -10,6 +12,7 @@ type Cap = { key:string; x:number; y:number; z:number; top:number; index:number;
  * A letter stays down while the rider looks for its matching number. */
 export class Panel {
   readonly levers:Levers;
+  readonly wheel:CueWheel;
   readonly caps: Cap[]=[];
   readonly mesh: T.Mesh<T.BufferGeometry,T.MeshBasicMaterial>;
   readonly sleeves: {x:number; y:number; top:number; half:number; index:number; face:number}[]=[];
@@ -78,18 +81,27 @@ export class Panel {
     this.mesh=new T.Mesh(geometry,new T.MeshBasicMaterial({map,vertexColors:true,toneMapped:false,fog:false}));
     this.mesh.name='Ivory plungers and selection levers';
     this.levers=new Levers(this.mesh);
+    this.wheel=new CueWheel(this.mesh,map);
   }
-  contact(camera:T.PerspectiveCamera,x:number,y:number) {
-    this.hits.setFromCamera(this.pointer.set(x,y),camera);
+  private inReach(camera:T.PerspectiveCamera) {
     // A hand must be in front of the glass. The bevels are double-edged
     // in profile, so a side view of the shell cannot operate the rack.
-    const eye=this.mesh.worldToLocal(this.local.copy(this.hits.ray.origin));
+    const eye=this.mesh.worldToLocal(this.local.copy(camera.position));
     // Use one reach limit at the middle of the rack. Comparing each
     // key's depth independently used to send K and 9 to different UIs.
-    if(eye.z<=.04||Math.hypot(eye.x,eye.y-.635,eye.z-.029)>2.045)return;
+    return eye.z>.04&&Math.hypot(eye.x,eye.y-.635,eye.z-.029)<=2.045;
+  }
+  grip(camera:T.PerspectiveCamera,event:PointerEvent,stop:()=>void,turn:(key:string)=>void,change?:Change){
+    if(!this.inReach(camera))return;
+    return this.levers.grip(camera,event,stop,turn)??(change&&this.wheel.grip(camera,event,stop,change));
+  }
+  contact(camera:T.PerspectiveCamera,x:number,y:number) {
+    if(!this.inReach(camera))return;
+    this.hits.setFromCamera(this.pointer.set(x,y),camera);
     this.hits.far=2.49;
     const lever=this.levers.contact(this.hits);
     if(lever)return lever;
+    if(this.wheel.hit(this.hits))return 'play';
     const hit=this.hits.intersectObject(this.mesh,false)[0];
     const face=hit?.faceIndex;
     if(face==null)return;
@@ -101,6 +113,7 @@ export class Panel {
     if(card>=0)return String(card+1);
   }
   push(key:string){
+    if(key==='play')this.wheel.push();
     this.levers.push(key);
     this.pressed=key;
     this.pressTime=.16;

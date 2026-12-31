@@ -222,6 +222,7 @@ export class NightService {
         line:()=>this.saloon!.cabinets.stereo.promenade.enter(this.conductor?.departure||this.frame?.number),
         through:pose=>c.returnThroughAisle(pose),
         tune:key=>this.useCabinet(key),
+        cue:(stage,offset)=>this.stereo?.platter(stage,offset),
         captions:()=>!!this.rail?.extraLyrics,
         frame:()=>this.frame,
         windowSeat:()=>{

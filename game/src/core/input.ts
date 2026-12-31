@@ -1,5 +1,5 @@
 import { Magnifier } from './magnifier';
-import type { Grip } from './grip';
+import type { DragControl } from './grip';
 import { WalkingThumb } from './thumb';
 import { bindings } from './bindings';
 import type { Pad } from './pad';
@@ -109,8 +109,8 @@ export class Input {
   onAction: (a: Action) => void = () => {};
   lookX = 0;
   lookY = 0;
-  grasp?: (event:PointerEvent)=>Grip|undefined;
-  private drag: { id: number; x: number; y: number; grip?:Grip } | null = null;
+  grasp?: (event:PointerEvent)=>DragControl|undefined;
+  private drag: { id: number; x: number; y: number; grip?:DragControl } | null = null;
 
   constructor(private canvas: HTMLElement) {
     this.lens=new Magnifier(canvas,()=>this.magnify,()=>{

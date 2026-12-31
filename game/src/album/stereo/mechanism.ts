@@ -18,7 +18,7 @@ export const keybed = `
   </div>`;
 
 type Travel = {id:number; x:number; y:number; target:HTMLButtonElement; moved:boolean};
-type Change = (stage:'take'|'drag'|'drop'|'cancel', offset:number)=>void;
+export type Change = (stage:'take'|'drag'|'drop'|'cancel', offset:number)=>void;
 
 /** A rocker indexes once per stroke. Letting go or losing the pointer
  * returns the chrome cap under spring tension, without a second click. */

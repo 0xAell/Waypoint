@@ -352,7 +352,7 @@ export class StereoFace {
   get cueAt(){return this.cueTime}
   private quiet=false;
   get still(){return this.quiet}
-  cue(time?:number) { this.cueTime=time; this.tick=-1; }
+  cue(time?:number) { this.cueTime=time; }
   private tick = -1;
   private bank = '';
   get selection(){return this.bank || labelFor(this.number)}

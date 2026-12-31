@@ -4,6 +4,7 @@ import { clamp, damp, smooth, wrapAngle } from '../core/math';
 import { aisleLens, aislePace, bob, type Stride } from '../core/stride.ts';
 import type { Input } from '../core/input';
 import type { Sound } from '../core/audio';
+import type { Change } from '../album/stereo/mechanism';
 import type { AlbumFrame } from '../album/types';
 import { mark } from '../album/symbols';
 import { byNumber } from '../waypoint/radio';
@@ -27,6 +28,7 @@ export interface MusicPass {
   through(pose:WalkPose):void;
   line():ArcadeLine;
   tune(key?:string):void;
+  cue:Change;
   captions():boolean;
   windowSeat():void;
   frame():AlbumFrame|null;
@@ -151,7 +153,9 @@ export class LanternArcade {
       }
       const u=event.clientX/innerWidth*2-1,v=1-2*event.clientY/innerHeight;
       if(this.hall.hit(this.camera,u,v)){
-        return this.hall.panel?.levers.grip(this.camera,event,stop,key=>this.player?.tune(key));
+        const frame=this.player?.frame();
+        const turn=frame&&!frame.preview?this.player?.cue:undefined;
+        return this.hall.panel?.grip(this.camera,event,stop,key=>this.player?.tune(key),turn);
       }
       return this.hall.service.grip(this.camera,event,this.sound,stop)??
         this.hall.drawers.grip(this.camera,u,v,event,this.sound,stop);

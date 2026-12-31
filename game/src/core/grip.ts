@@ -1,9 +1,15 @@
 import * as T from 'three';
 import { clamp01 } from './math.ts';
 
+export interface DragControl {
+  readonly held:boolean;
+  move(x:number,y:number):boolean;
+  release(cancel:boolean):void;
+}
+
 /** A hinge or slide has a real starting and ending point. Project both
  * before the stroke. A sideways swipe still pans, a tap still clicks. */
-export class Grip {
+export class Grip implements DragControl {
   private fraction=0;
   private readonly dx:number;
   private readonly dy:number;

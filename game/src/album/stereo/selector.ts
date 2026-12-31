@@ -221,9 +221,7 @@ export class Stereo {
           this.p.previous();
           break;
         case 'play':
-          if (this.p.frame?.preview) this.choose(this.p.frame.number);
-          else if (!this.p.current) this.choose(this.visible[0] ?? this.order[0]);
-          else this.p.transport();
+          this.toggle(this.visible[0]);
           break;
         case 'mute':
           act.mute();
@@ -301,7 +299,7 @@ export class Stereo {
     this.mechanism.light(letter,this.visible);
     this.dial.browse(letter);
   }
-  private platter(stage:'take'|'drag'|'drop'|'cancel', offset:number){
+  platter(stage:'take'|'drag'|'drop'|'cancel', offset:number){
     const f=this.p.frame;
     if(stage==='take'){
       if(!f||f.preview||this.drag||this.mark)return;
@@ -377,11 +375,21 @@ export class Stereo {
       ? 'Try a song name or a code like A2.'
       : 'Tap a heart to keep a song here.';
   }
+  private toggle(first = this.order[0]){
+    if(this.p.frame?.preview)this.choose(this.p.frame.number);
+    else if(!this.p.current)this.choose(first);
+    else this.p.transport();
+  }
   // Physical keys and the full-size strip reader share the same page
   // and always select through the existing queue and playback rules.
   key(key:string){
     if(this.open)return;
     this.act.wake();
+    if(key==='play'){
+      this.act.click?.(.72);
+      this.toggle();
+      return;
+    }
     const here=this.dial.selection[0];
     const index=Math.max(0,banks.indexOf(here));
     const bank=key==='<'||key==='>' ? banks[(index+(key==='>'?1:-1)+banks.length)%banks.length] : key;
