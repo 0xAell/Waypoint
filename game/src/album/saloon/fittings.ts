@@ -1,6 +1,8 @@
 import * as T from 'three';
 import { Builder, canvasTexture, enamel } from '../../core/builder';
 import { ease, plate } from '../../core/joinery';
+import { pilot } from '../../bus/cockpit';
+import { deck } from '../../bus/aisle-fit';
 import { Grip } from '../../core/grip';
 import { damp } from '../../core/math';
 import type { Duty } from '../../manhattan/duty';
@@ -195,9 +197,36 @@ export class RideButtons {
     pad('alight','Driver exit',[-1.081,1.627,-5.183],.17,-.16);
   }
 
-  press(pad:Pad){
+  press(pad:Pad,d:Duty){
+    if(pad.kind==='door'||pad.kind==='scenery')this.reach(d,pad);
     this.down=pad;
     this.hold=.145;
+  }
+
+  private reach(d:Duty, pad:Pad){
+    if(d.relief.operating||d.model.windshield.reduced)return;
+    const {head,root}=pad;
+    const lever=pad.kind==='scenery', start=head.rotation.x;
+    const wristAngle=new T.Euler(-.064,-.43,.96);
+    root.updateMatrix();
+    let grabbed=this.drag!==undefined;
+    d.model.gesture.useDesk(lever?'tour-lever':'door-cap',{
+      holder:pad,
+      held:()=>lever && this.drag!==undefined,
+      aim:(point,normal,wrist,press,slide)=>{
+        if(lever){
+          const stop=d.voyage.sceneryChoice.cityOnly?.36:-.32;
+          grabbed ||= this.drag!==undefined;
+          const to=this.drag??stop;
+          head.rotation.x=grabbed?to:start+(to-start)*slide;
+        } else head.position.z=.051-.012*press;
+        head.updateMatrix();
+        point.set(0,0,lever?.054:.011).applyMatrix4(head.matrix).applyMatrix4(root.matrix);
+        point.x-=pilot.x;point.y-=deck;point.z-=pilot.z;
+        normal.set(0,0,1).applyQuaternion(head.quaternion).applyQuaternion(root.quaternion);
+        wrist.setFromEuler(wristAngle);
+      },
+    });
   }
 
   lever(cam:T.PerspectiveCamera, pad:Pad, d:Duty, commit:()=>void) {
@@ -206,7 +235,11 @@ export class RideButtons {
     const at=(angle:number)=>new T.Vector3(0,-.052*Math.sin(angle),.038+.052*Math.cos(angle))
       .applyMatrix4(pad.root.matrixWorld).project(cam);
     return new Grip(at(from),at(to),
-      t=>{this.drag=from+(to-from)*t},
+      t=>{
+        const first=this.drag===undefined;
+        this.drag=from+(to-from)*t;
+        if(first)this.reach(d,pad);
+      },
       (t,cancel)=>{
         this.drag=undefined;
         if(!cancel && t>=.54 && d.voyage.sceneryChoice.cityOnly===city)commit();
@@ -222,6 +255,10 @@ export class RideButtons {
     this.parts.relief.tell(d.relief.operating);
     for(const pad of this.pads){
       const {head,kind}=pad;
+      if(d.model.gesture?.holding(pad)){
+        if(kind==='scenery'&&this.drag!==undefined)head.rotation.x=this.drag;
+        continue;
+      }
       const active=pad.touch||(pad===this.down&&this.hold>0);
       if(kind==='scenery'){
         const to=city ? .36 : -.32;

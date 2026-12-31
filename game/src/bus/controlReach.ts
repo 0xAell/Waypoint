@@ -30,7 +30,14 @@ const inside = new T.Quaternion(),
   normal = new T.Vector3();
 const point = new T.Vector3(),
   hand = new T.Vector3();
-type Action = { key: string; side: 1 | -1; index: number; from: number; to: number; previous?: number };
+// A separate right-hand contact can have a moving face. Its owner
+// supplies both the point of contact and the surface normal in desk space.
+export interface DeskContact {
+  holder: object;
+  held(): boolean;
+  aim(goal:T.Vector3, normal:T.Vector3, wrist:T.Quaternion, press:number, slide:number):void;
+}
+type Action = { key: string; side: 1 | -1; index: number; from: number; to: number; previous?: number; contact?: DeskContact };
 
 /** A short piece of motion, never a second source of input. The sim can
  * accept another command, brake or change driver during a reach. Later
@@ -60,6 +67,19 @@ export class ControlReach {
   turn = 0;
   retarder = 0;
   ignition = false;
+  useDesk(key:string, contact:DeskContact) {
+    if (this.active?.contact?.holder === contact.holder && this.travel < .5) return;
+    this.waiting={key,side:1,index:3,from:0,to:1,contact};
+    // The parking brake can still be travelling when the driver opens
+    // the doors. Wait for that wrist to settle before lifting the other.
+    this.expiry=.96;
+  }
+  holding(pad:object) {
+    return this.active?.contact?.holder===pad || this.waiting?.contact?.holder===pad;
+  }
+  get doorButton() {
+    return this.active?.key==='door-cap' || this.waiting?.key==='door-cap';
+  }
   signal(from: number, to: number) {
     this.ask('indicator', indicator, from, to);
   }
@@ -129,7 +149,7 @@ export class ControlReach {
     if (!this.active && this.waiting && !occupied) {
       this.active = this.waiting;
       this.waiting = undefined;
-      this.time = this.active.side === -1 && this.active.index < 4 ? 0.393 : 0.328;
+      this.time = this.active.contact ? .402 : this.active.side === -1 && this.active.index < 4 ? 0.393 : 0.328;
       this.age = 0;
     }
     const a = this.active;
@@ -137,7 +157,9 @@ export class ControlReach {
     this.age += dt;
     // Uncurl in place first. Cross the rim only after the fingertips
     // are free. Return along the same clear path with the switch set.
-    const contact = this.turningKey ? 0.278 : 0.124;
+    const contact = this.turningKey ? 0.278 : a.contact ? .142 : .124;
+    // A second grab during the return stroke must not rewind the arm.
+    if(a.contact?.held() && this.age-dt<=this.time+.074)this.age=Math.min(this.age,this.time+.074);
     const t = Math.min(this.age, 2 * this.time + contact - this.age);
     if (t <= 0) {
       const waiting = this.waiting;
@@ -153,7 +175,9 @@ export class ControlReach {
     this.travel = smooth(this.time + 0.008, this.time + contact - 0.012, this.age);
     const i = a.index;
     this.face.set(0, 0, 1);
-    if (a.side === 1) {
+    if(a.contact) {
+      a.contact.aim(this.goal,this.face,this.rot,this.touch,this.travel);
+    } else if (a.side === 1) {
       if (i < 0) {
         const { x, y, z } = ignitionHub;
         const roll = this.rotation;

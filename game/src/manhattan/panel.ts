@@ -311,7 +311,10 @@ export class SwitchRack {
       before = old;
     }
     if (!reset) {
-      if (front && rear) motion.ask('doors', 9, both, this.values[9]);
+      // The right-hand push cap actuates the same valves. A direct
+      // stroke there must not make the other hand repeat the motion.
+      if ((front || rear) && motion.doorButton) changed = -1;
+      if (front && rear && !motion.doorButton) motion.ask('doors', 9, both, this.values[9]);
       else if (changed >= 0) motion.ask(controls[changed].key, changed, before, this.values[changed]);
       else if (d.operation.detailed && started !== this.start) motion.ask('starter', -1, +this.start, +started, 1);
       else if (d.operation.detailed && this.gear !== range && range !== 'auto') {

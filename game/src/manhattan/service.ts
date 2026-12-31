@@ -347,7 +347,7 @@ export class Manhattan {
               if(!d.relief.exitRequested)this.act('exit')
               return
             }
-            cabin.cabinets.buttons.press(hit)
+            cabin.cabinets.buttons.press(hit,d)
             this.sound.play('relay')
             if(hit.kind==='stop'||hit.kind==='alight')this.act('exit')
             else if(hit.kind==='door')this.act(d.status==='closing'?'frontDoor':'doors')
