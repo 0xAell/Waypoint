@@ -74,6 +74,7 @@ export class Portrait {
   private opening = 0.86;
   private browAngle = 0;
   private fixedEyes = false;
+  private commuter = false;
   private emotion = 0;
   private smile = 0;
   private emphasis = 0;
@@ -86,6 +87,7 @@ export class Portrait {
     this.browAngle = browAngle;
     this.convergence = convergence;
     this.fixedEyes = wick;
+    this.commuter = type === 'local';
   }
 
   mouth(b: Sculpt, head: T.Bone, at: Point, w: number, tone: string, smile = 0.009, type?: Human, base?: string) {
@@ -168,7 +170,7 @@ export class Portrait {
       const aperture = this.opening + lift * 0.083 + this.emphasis * 0.143 - 0.058 * warm + 0.31 * (this.gazeY - 0.073);
       const soft = 0.056 * smooth(0.24, 1, -sin(T * 1.74)) + 0.017 * side * sin(T * 0.619 + seed);
       top.rotation.x = (aperture - soft) * (1 - blink) - 0.247 * blink;
-      const shelf = -0.352 + 0.056 * lift + 0.346 * (this.gazeY - 0.091) + 0.114 * warm;
+      const shelf = (this.commuter ? -0.308 : -0.352) + 0.056 * lift + 0.346 * (this.gazeY - 0.091) + 0.114 * warm;
       bottom.rotation.x = shelf * (1 - blink) - 0.118 * blink;
       brow.position.y =
         height + lift * 0.0118 - 0.005 * blink + 0.002 * sin(T * 1.23 + side * 0.68) + 0.0026 * side * this.ask;
@@ -226,11 +228,11 @@ export function face(b: Sculpt, head: T.Bone, f: Portrait, who: Human, colour = 
   ];
   f.expression(b, head, () => model(b, rows, who, colour, broad, !!old));
   const spread = (sharp ? 0.069 : young ? 0.073 : 0.071) * broad;
-  const radius = young ? 0.046 : gus ? 0.042 : sharp ? 0.041 : 0.045;
+  const radius = young ? 0.046 : gus ? 0.042 : sharp ? 0.041 : who === 'local' ? 0.0416 : 0.045;
   for (const d of sides) {
     const x = d * broad * 0.171;
     ear(b, d, x, who, colour);
-    f.eye(b, head, d, [spread * d, 0.013, -0.141], radius, colour, who);
+    f.eye(b, head, d, [spread * d, 0.013, who === 'local' ? -0.143 : -0.141], radius, colour, who);
     if (who === 'jac' || sharp)
       b.metal(() => {
         b.rim('#ffc467', [x + d * 0.005, -0.079, -0.015], 0.019, 0.024, 0.0049, 16);

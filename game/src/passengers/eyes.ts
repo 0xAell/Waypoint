@@ -26,7 +26,7 @@ const cut: Record<EyeType, [number, number, number, number]> = {
   driver: [0.596, 0.441, -0.053, -0.112],
   count: [0.556, 0.362, 0.181, 0.254],
   child: [0.666, 0.722, -0.04, -0.127],
-  local: [0.591, 0.468, -0.019, -0.113],
+  local: [0.609, 0.468, -0.019, -0.113],
   wick: [0.96, 0.58, 0, 0],
   kappa: [0.695, 0.646, -0.04, -0.127],
 };
@@ -44,7 +44,7 @@ function glass(b: Sculpt, type: EyeType, r: number, ink: string) {
   // A thin amber collar around the pupil. The outside darkens to a shade
   // of the actor's own iris, particularly important for grey and blue eyes.
   const pigment = new Color(ink);
-  const collar = pigment.clone().lerp(new Color('#b47b3e'), 0.23);
+  const collar = pigment.clone().lerp(new Color('#b47b3e'), local ? 0.327 : 0.23);
   const rim = pigment.clone().multiplyScalar(0.21).lerp(new Color('#171c20'), 0.38);
   const col = ['#171922', '#101218', '#15151b', rim, collar, pigment, pigment, rim, '#18191d'];
   b.surface(
@@ -74,9 +74,15 @@ function glass(b: Sculpt, type: EyeType, r: number, ink: string) {
   // A warm window reflection, cool bounce beneath it and a little
   // highlight from its divider, all carried by the existing gaze joint.
   b.light(0.41, () => {
+    if (local) {
+      b.bead('#fff2d5', [-r * 0.17, r * 0.177, -r * 0.995], [r * 0.087, r * 0.062, r * 0.02], 10, -.2);
+      b.bead('#ffe8bb', [-r * 0.313, r * 0.14, -r * 0.965], r * 0.031, 6);
+      b.bead('#88a5b1', [r * 0.23, -r * 0.18, -r * 0.98], [r * 0.081, r * 0.015, r * 0.018], 8, .29);
+      return;
+    }
     b.bead('#fff7e3', [-r * 0.19, r * 0.216, -r * 0.986], [r * 0.112, r * 0.084, r * 0.031], 12);
     b.bead('#a2c0c9', [r * 0.236, -r * 0.204, -r * 0.978], [r * 0.047, r * 0.024, r * 0.022], 8);
-    if (!local) b.bead('#f3d6ab', [-r * 0.348, r * 0.165, -r * 0.95], r * 0.028, 6);
+    b.bead('#f3d6ab', [-r * 0.348, r * 0.165, -r * 0.95], r * 0.028, 6);
   });
 }
 
@@ -118,9 +124,10 @@ function lids(b: Sculpt, skin: Skin, type: EyeType, r: number, d: Side, top: Bon
       ? [-0.26, -0.247, -0.201, -0.082, 0.026, -0.015, -0.053, -0.029, 0.129, 0.323, 0.584]
       : [0.498, 0.438, 0.309, 0.234, 0.291, 0.386, 0.4, 0.426, 0.426, 0.413, 0.404];
     // A bit more arch near the nose and a tapered outer corner.
+    const corner = type === 'local' ? 0.054 : 0;
     const edge = (s: number) =>
       (upper ? 0.021 : 0.019) * sqrt(max(0, 1 - s * s)) -
-      (upper ? 0.211 : 0.122) * s * s -
+      ((upper ? 0.211 : 0.122) + corner) * s * s -
       (upper ? 0.067 : -0.078) * s * d;
     b.on(upper ? top : bottom, () => {
       b.surface(0.023, 0.215, () =>
@@ -146,7 +153,7 @@ function lids(b: Sculpt, skin: Skin, type: EyeType, r: number, d: Side, top: Bon
           !upper,
         ),
       );
-      if (upper && (liner || young))
+      if (upper && (liner || young || type === 'local' && (skin.brow ?? 1) < .008))
         for (let i = 0; i < (liner ? 3 : 2); i++) {
           const s = d * (0.578 + 0.094 * i);
           const h = radius * sqrt(1 - s * s);
@@ -154,7 +161,7 @@ function lids(b: Sculpt, skin: Skin, type: EyeType, r: number, d: Side, top: Bon
             a = edge(s) + rim * 0.56,
             y = h * sin(a),
             z = -h * cos(a);
-          const n = (young ? 0.413 : 0.681) * (1.012 - 0.079 * i);
+          const n = (liner ? 0.681 : 0.413) * (1.012 - 0.079 * i);
           b.stroke(
             trim,
             [
@@ -234,16 +241,18 @@ export function setEye(b: Sculpt, head: Bone, side: Side, at: Point, r: number, 
   const gaze = joint(socket),
     top = joint(socket),
     bottom = joint(socket);
-  const height = r + (wick ? 0.008 : 0.014);
+  const local = type === 'local';
+  const height = r + (wick ? 0.008 : local ? 0.011 : 0.014);
   const brow = joint(socket, 0, height, r * (frog ? 0.07 : -0.264));
   const rig: Eye = { top, bottom, gaze, brow, height, side };
-  const opening = skin.aperture ?? cut[type][1],
+  const rest = skin.aperture ?? cut[type][1];
+  const opening = local ? rest * .829 + .029 : rest,
     browAngle = skin.arch ?? cut[type][3];
   const convergence = Math.atan(Math.tan(abs(socket.rotation.y)) * socket.scale.z) - (type === 'moss' ? 0.026 : 0);
   b.on(socket, () => {
     if (wick) b.bead('#241429', [0, 0, 0], r, 20);
     else {
-      const white = new Color('#f2ebdc');
+      const white = new Color(local ? '#e2d9c9' : '#f2ebdc');
       const corner = new Color(skin.flush).lerp(white, 0.42);
       const tissue = new Color();
       b.surface(0.049, 0.012, () =>
@@ -260,11 +269,12 @@ export function setEye(b: Sculpt, head: Bone, side: Side, at: Point, r: number, 
             // tear duct. Keep this shadow still as the pupil looks round.
             const edge = x * x;
             tissue.copy(white).lerp(corner, edge * edge * (0.79 - 0.21 * x * d));
+            const shade = local ? 0.13 * edge + 0.32 * max(0, y) : 0;
             return [
               r * x,
               r * y,
               -r * cos(a) * cos(el),
-              1 - 0.361 * edge - 0.386 * max(y, 0) - 0.074 * abs(y),
+              1 - 0.361 * edge - 0.386 * max(y, 0) - 0.074 * abs(y) - shade,
               tissue,
             ];
           },
