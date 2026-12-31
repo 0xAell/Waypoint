@@ -39,18 +39,28 @@ await winter(async (page, go) => {
   assert.ok(start.active && start.world === 'Calendar Road');
   await run('w', 5.1);
   const trail = await status();
-  assert.ok(trail.x < -15.7, 'Keep walking off the pavement and into the snow, got x=' + trail.x);
+  assert.ok(
+    trail.x < -15.7,
+    'Keep walking off the pavement and into the snow, got x=' + trail.x,
+  );
   assert.ok(trail.heard.filter(s => s === 'snow').length >= 11);
   await run('w', 5.57);
   const inside = await status();
-  assert.ok(inside.active && inside.x < -26.1, 'The front door should open on approach');
+  assert.ok(
+    inside.active && inside.x < -26.1,
+    'The front door should open on approach ' +
+      JSON.stringify({ start, trail, inside }),
+  );
   assert.equal(inside.place, 'Night Office');
   assert.ok(inside.heard.includes('wood'));
   assert.ok(inside.heard.includes('door'));
   assert.deepEqual(inside.parked, start.parked);
   await run('w', 4);
   const back = await status();
-  assert.ok(back.x >= -31.9 && back.x < -27, 'A solid rear wall keeps the visitor inside');
+  assert.ok(
+    back.x >= -31.9 && back.x < -27,
+    'A solid rear wall keeps the visitor inside',
+  );
   assert.equal(back.place, 'Night Office');
   await page.keyboard.press('b');
   await page.evaluate(() => {
@@ -61,11 +71,19 @@ await winter(async (page, go) => {
   const out = await status();
   console.log(
     JSON.stringify({
-      path: [start, trail, inside, back, out].map(f => [f.x, f.z, f.y, f.place]),
+      path: [start, trail, inside, back, out].map(f => [
+        f.x,
+        f.z,
+        f.y,
+        f.place,
+      ]),
       sounds: out.heard.join(' '),
     }),
   );
-  assert.ok(out.active && out.canBoard, 'Retrace a safe route through the door back to the bus');
+  assert.ok(
+    out.active && out.canBoard,
+    'Retrace a safe route through the door back to the bus',
+  );
   assert.equal(out.world, start.world);
   assert.deepEqual(out.parked, start.parked);
   assert.ok(out.heard.filter(s => s === 'door').length >= 2);

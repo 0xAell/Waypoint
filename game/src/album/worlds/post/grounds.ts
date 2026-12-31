@@ -28,11 +28,7 @@ export const sill = elevation(lot.z - entry) + 0.435;
 export const snowAt = (u: number, d: number) =>
   elevation(lot.z - u) + (d <= 6.3 ? 0.17 : 0.095);
 export const planks = (u: number, d: number) =>
-  lerp(
-    snowAt(u, slope),
-    sill,
-    clamp((d - slope) / (apron - slope), 0, 1),
-  );
+  lerp(snowAt(u, slope), sill, clamp((d - slope) / (apron - slope), 0, 1));
 const wood = (u: number, d: number) =>
   (d >= slope && d < apron && Math.abs(u - entry) < rail) ||
   (d >= apron && d <= front && Math.abs(u - desk) < bay) ||
@@ -64,6 +60,7 @@ function leaf(side: number, turn: number): Box {
   };
 }
 export class NightOffice implements Outing {
+  readonly stop = point(entry, 0);
   readonly walls: Box[] = [];
   readonly leaves = [leaf(-1, 0), leaf(1, 0)];
   readonly level = lodgeLevel;
@@ -92,8 +89,7 @@ export class NightOffice implements Outing {
     block(yard.left, yard.right, yard.end - 0.1, yard.end + 0.1);
     const left = desk - span,
       right = desk + span;
-    for (const u of [left, right])
-      block(u - 0.106, u + 0.106, front, rear);
+    for (const u of [left, right]) block(u - 0.106, u + 0.106, front, rear);
     block(left, right, rear - 0.106, rear + 0.106);
     block(left, entry - wing, front - 0.106, front + 0.106);
     block(entry + wing, right, front - 0.106, front + 0.106);
@@ -102,12 +98,7 @@ export class NightOffice implements Outing {
       const u = desk + s * bay,
         r = entry + s * rail;
       block(u - 0.093, u + 0.093, apron, front);
-      block(
-        Math.min(u, r),
-        Math.max(u, r),
-        apron - 0.093,
-        apron + 0.093,
-      );
+      block(Math.min(u, r), Math.max(u, r), apron - 0.093, apron + 0.093);
       block(r - 0.088, r + 0.088, slope, apron);
     }
     for (const x of sentries)
@@ -135,10 +126,7 @@ export class NightOffice implements Outing {
     const nearby = (b: Box) =>
       Math.abs(x - b.x) <= range + (b.yaw ? 0.437 : b.hx) &&
       Math.abs(z - b.z) <= range + (b.yaw ? 0.437 : b.hz);
-    return [
-      ...this.walls.filter(nearby),
-      ...this.leaves.filter(nearby),
-    ];
+    return [...this.walls.filter(nearby), ...this.leaves.filter(nearby)];
   }
   place(p: Point) {
     const { u, d } = coords(p);
