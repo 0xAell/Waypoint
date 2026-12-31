@@ -2910,13 +2910,14 @@ export class Journey {
     if (this.paused) return;
     if (this.rideDrawer && code === 'Escape') {
       if (!this.rideDrawer.hidden) return this.setRideMenu(false);
-      if (this.arcade?.reading.close()||this.arcade?.lowerGlass()) return;
+      if (this.arcade?.reading.close()||this.arcade?.standBack()) return;
       return this.act('arc-seat');
     }
     if (this.arcade) {
       if (code === 'KeyB' || code === 'KeyQ') return this.act(code === 'KeyB' ? 'arc-wheel' : 'arc-stop');
       if (code === 'Space') return this.arcade.action('stroll');
       if (code === 'KeyC') return this.arcade.action('centre');
+      if (code === 'KeyZ') return this.arcade.inspect();
       if (code === 'KeyE') return this.arcade.useCabinet();
       return;
     }

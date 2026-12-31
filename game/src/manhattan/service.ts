@@ -287,8 +287,13 @@ export class Manhattan {
    canvas.addEventListener('pointercancel',()=>{finger=undefined})
    canvas.addEventListener('pointermove',e=>{
       if(e.pointerType==='mouse'&&!e.buttons){
-        const hit=this.page==='inside'&&this.journey.arcade
-          ? this.journey.arcade.interactive(e.clientX,e.clientY) : onGlass(e)
+        if(this.page==='inside'&&this.journey.arcade){
+          const hover=this.journey.arcade.interactive(e.clientX,e.clientY)
+          const cue=typeof hover==='string'?hover:hover?'pointer':''
+          if(canvas.style.cursor!==cue)canvas.style.cursor=cue
+          return
+        }
+        const hit=onGlass(e)
         if(hit!==false&&hit!==undefined)canvas.style.cursor='pointer'
         else if(canvas.style.cursor==='pointer')canvas.style.cursor=''
       }

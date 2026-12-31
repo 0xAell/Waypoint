@@ -1,0 +1,91 @@
+import assert from 'node:assert/strict';
+import { shift } from './through-harness.mjs';
+import { stand } from './front-of-rack.mjs';
+import { pressingFor } from '../src/album/stereo/codes.ts';
+
+await shift(async page=>{
+  const {point,step,touch}=await stand(page,.82);
+  const get=()=>page.evaluate(()=>{
+    const g=waypoint,a=g.journey.arcade;
+    if(!a)return {left:true};
+    const c=a.camera,m=g.city.night.saloon.cabinets.stereo.machine;
+    const p=(x,y,z)=>m.root.localToWorld(new g.THREE.Vector3(x,y,z)).project(c);
+    const width=Math.abs(p(.292,.712,.013).x-p(-.292,.712,.013).x)*.5;
+    const inside=[[-.342,.568,.032],[.342,.568,.032],[0,.892,.012],[-.293,.828,.013],[.293,.62,.013]];
+    const reach=inside.every(t=>{const k=p(...t);return Math.abs(k.x)<.997&&Math.abs(k.y)<.998});
+    return {width,eye:c.position.toArray(),yaw:a.pan,tilt:a.pitch,reach,bank:g.city.night.saloon.cabinets.stereo.dial.selection[0],
+      side:g.city.night.frame.number,open:g.city.night.stereo.open,seat:a.seated,foot:a.trail.metres,field:c.fov,near:!!a.rack};
+  });
+  const tap=async(x,y,z,byHand=false)=>{
+    const p=await point(x,y,z);
+    if(byHand)await page.touchscreen.tap(p.x,p.y);
+    else await page.mouse.click(p.x,p.y);
+  };
+  const start=await get();
+  await page.keyboard.press('z');
+  let prior=start;
+  for(let i=0;i<54;i++){
+    await step(1/60);
+    const now=await get();
+    assert(!now.left && !now.open && !now.seat);
+    const shift=Math.hypot(...now.eye.map((v,i)=>v-prior.eye[i]));
+    assert(shift<.048 && Math.abs(now.field-prior.field)<2,'One continuous bend at the waist '+JSON.stringify({shift,now,prior}));
+    prior=now;
+  }
+  assert(prior.near && prior.reach && prior.width>start.width*1.5,'Lean fills the view with real raised keys '+JSON.stringify({prior,start}));
+  await tap(-.232,.565,.031);
+  await step(.51);
+  assert.equal((await get()).bank,'C');
+  await tap(0,.802,.013);
+  await page.evaluate(()=>waypoint.city.night.conductor.ready);
+  await step(2.3);
+  const cut=await get();
+  assert(cut.near && !cut.open && cut.side===pressingFor('C2'),'Selecting a title keeps you at the cabinet '+JSON.stringify(cut));
+  await page.keyboard.press('Escape');
+  await step(.78);
+  const end=await get();
+  assert(!end.left && !end.near && Math.abs(end.field-start.field)<.02);
+  assert(Math.hypot(...start.eye.map((v,i)=>v-end.eye[i]))<.015);
+  assert(Math.abs(start.yaw-end.yaw)+Math.abs(start.tilt-end.tilt)<.001);
+  const name=await point(0,.891,.003);
+  await page.mouse.move(name.x,name.y);
+  const cursor=()=>page.evaluate(()=>Array.from(document.querySelectorAll('canvas')).find(c=>c.getBoundingClientRect().width>=innerWidth*.98)?.style.cursor);
+  assert.equal(await cursor(),'zoom-in');
+  await page.mouse.wheel(0,-75);
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))));
+  await step(1);
+  const scroll=await get();
+  assert(scroll.near && scroll.reach && scroll.width>start.width*1.5);
+  await page.keyboard.press('e');
+  assert((await get()).open,'E still opens the large-print catalogue');
+  await page.locator('.bus-stereo [data-st=close]').click();
+  await step(.2);
+  assert((await get()).near);
+  const back=await point(0,.891,.003);
+  await page.mouse.move(back.x,back.y);
+  assert.equal(await cursor(),'zoom-out');
+  await tap(0,.891,.003);
+  await step(1);
+  assert(!(await get()).near,'Push the nameplate to stand up');
+  await page.setViewportSize({width:393,height:803});
+  await step(.3);
+  await tap(0,.891,.003,true);
+  await step(.93);
+  const phone=await get();
+  assert(phone.near && phone.reach && phone.width>.61,'All letter keys remain inside the mobile view '+JSON.stringify(phone));
+  await touch('Start',{x:163,y:399,id:1});
+  await touch('Start',{x:163,y:399,id:1},{x:231,y:400,id:2});
+  await touch('Move',{x:97,y:395,id:1},{x:291,y:400,id:2});
+  await touch('End');
+  await step(.68);
+  const detail=await get();
+  assert(detail.near && detail.width>phone.width*1.25 && !detail.open && detail.side===cut.side,'Pinch closer with no stray pick');
+  await page.keyboard.down('s');
+  await step(.49);
+  await page.keyboard.up('s');
+  await step(.21);
+  const away=await get();
+  assert(!away.near && !away.open,'Walking returns to eye height');
+  console.log('Lean · real strip · preserve view · scroll · search · plate · phone · pinch · walk',
+    [start,prior,phone,detail].map(s=>Math.round(100*s.width)));
+},{hasTouch:true},false,false);

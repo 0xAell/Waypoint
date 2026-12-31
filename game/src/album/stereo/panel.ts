@@ -83,7 +83,7 @@ export class Panel {
     this.levers=new Levers(this.mesh);
     this.wheel=new CueWheel(this.mesh,map);
   }
-  private inReach(camera:T.PerspectiveCamera) {
+  inReach(camera:T.PerspectiveCamera) {
     // A hand must be in front of the glass. The bevels are double-edged
     // in profile, so a side view of the shell cannot operate the rack.
     const eye=this.mesh.worldToLocal(this.local.copy(camera.position));
@@ -95,6 +95,15 @@ export class Panel {
     if(!this.inReach(camera))return;
     return this.levers.grip(camera,event,stop,turn)??(change&&this.wheel.grip(camera,event,stop,change));
   }
+  nameplate(camera:T.PerspectiveCamera,x:number,y:number) {
+    this.hits.setFromCamera(this.pointer.set(x,y),camera);
+    this.trace.copy(this.hits.ray).applyMatrix4(this.view.copy(this.mesh.matrixWorld).invert());
+    const p=this.trace.intersectPlane(this.plate,this.local);
+    return p && Math.abs(p.x)<.138 && Math.abs(p.y-.891)<.039;
+  }
+  private readonly trace=new T.Ray();
+  private readonly view=new T.Matrix4();
+  private readonly plate=new T.Plane(new T.Vector3(0,0,1),-.001);
   contact(camera:T.PerspectiveCamera,x:number,y:number) {
     if(!this.inReach(camera))return;
     this.hits.setFromCamera(this.pointer.set(x,y),camera);
@@ -102,6 +111,7 @@ export class Panel {
     const lever=this.levers.contact(this.hits);
     if(lever)return lever;
     if(this.wheel.hit(this.hits))return 'play';
+    if(this.nameplate(camera,x,y))return 'inspect';
     const hit=this.hits.intersectObject(this.mesh,false)[0];
     const face=hit?.faceIndex;
     if(face==null)return;

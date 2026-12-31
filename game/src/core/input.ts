@@ -99,6 +99,7 @@ export class Input {
   foregroundTap?: (e: PointerEvent) => boolean;
   canWalk?:()=>boolean;
   magnify?:(delta:number)=>void;
+  rollCloser?:(x:number,y:number)=>boolean;
   private readonly lens:Magnifier;
   private readonly thumb=new WalkingThumb(()=>!this.magnify&&!!this.canWalk?.());
   private crossing=false;
@@ -116,7 +117,7 @@ export class Input {
     this.lens=new Magnifier(canvas,()=>this.magnify,()=>{
       this.drag?.grip?.release(true);
       this.drag=null;
-    });
+    },(x,y)=>this.rollCloser?.(x,y)??false);
     addEventListener('pointerdown', () => bindings.usingPad(false), { capture: true });
     addEventListener('keydown', () => bindings.usingPad(false), { capture: true });
     addEventListener('keydown', (e) => {

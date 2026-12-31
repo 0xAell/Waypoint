@@ -5,15 +5,17 @@ export class Magnifier {
   private readonly tips=new Map<number,PointerEvent>();
   private pinching=false;
   private span=0;
-  constructor(canvas:HTMLElement,focus:()=>((delta:number)=>void)|undefined,release:()=>void){
+  constructor(canvas:HTMLElement,focus:()=>((delta:number)=>void)|undefined,release:()=>void,
+    approach?:(x:number,y:number)=>boolean){
     const distance=()=>{
       const [a,b]=this.tips.values();
       return Math.max(28,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY));
     };
     canvas.addEventListener('wheel',e=>{
       const turn=focus();
-      if(!turn||e.metaKey||e.ctrlKey)return;
-      turn(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?376:1));
+      if(e.metaKey||e.ctrlKey)return;
+      if(!turn && (e.deltaY>=0||!approach?.(e.clientX,e.clientY)))return;
+      turn?.(e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?376:1));
       e.preventDefault();
     },{passive:false});
     canvas.addEventListener('pointerdown',e=>{
