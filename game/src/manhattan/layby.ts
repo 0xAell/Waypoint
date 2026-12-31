@@ -51,7 +51,7 @@ export function nextCurb(d: Duty) {
     // A destination on this very stretch of kerb may be just ahead.
     // Place the front step at its entrance if the same safety checks
     // still pass. Never shorten the braking run to make a prettier stop.
-    const stop = d.voyage?.performance?.worlds?.outing?.stop;
+    const stop = d.voyage?.performance?.worlds?.upcomingStop;
     if (stop) {
       const ahead = (stop.z - p.z) * p.tz + stepWell + 0.35;
       const along = r.wrap(s + ahead);

@@ -100,6 +100,9 @@ export class AlbumWorlds {
   get name(){return this.world?.place.name}
   get visibility(){return this.clear}
   get outing(){return this.substituted?this.world?.outing:undefined}
+  // The route is known before the weather clears. Only the driver may
+  // use this address early. Walkers still need the street to be present.
+  get upcomingStop(){return this.world?.outing?.stop}
   get ready(){return !!this.world&&!this.steps}
 
   get winter(){
