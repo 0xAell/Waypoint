@@ -15,8 +15,8 @@ import type {Sound} from '../core/audio'
 import {Rng,clamp} from '../core/math'
 import {datum,District,skies} from './district'
 import {obstructed} from './plate'
-import {services,alignment,dock,latitude,width,MPH,type Service} from './line'
-import {crossStreet} from '../borough/addresses'
+import {services,alignment,dock,MPH,type Service} from './line'
+import {clearCurb} from './layby'
 import {allSignals,berth,lights,manifest,run} from './schedule'
 import {academy,drive} from './instructor'
 import {people,inCrosswalk} from './crossing'
@@ -287,8 +287,9 @@ export class Duty {
    return !late
  }
  get runningTo(){return this.rolling?this.timetable[this.index+1]:this.stop}
- get guidance(){
-   const g=academy(this.route,this.plan,this.s,this.bus,this.runningTo.s,this.roadTime)
+ get guidance(){return this.guidanceTo(this.runningTo.s)}
+ private guidanceTo(target:number){
+   const g=academy(this.route,this.plan,this.s,this.bus,target,this.roadTime)
    const taxi=this.fleet.ranks.read(this.s,this.lat,this.bus.wetness>.5)
    if(taxi)g.safe=Math.min(g.safe,taxi.safe)
    return {...g,taxi:taxi&&taxi.room<g.near+1?taxi:undefined}
@@ -352,15 +353,13 @@ export class Duty {
  }
  // A personal stop on a straight avenue is independent of the next
  // scheduled call. No alighting queue, new fares, or punched tickets.
+ get canPullIn(){
+    return !!this.voyage.performance&&this.status==='approach'&&!this.operation.detailed&&
+       !this.school?.live&&this.voyage.canLeave&&!this.operation.edge&&this.model.stepwells.sealed
+ }
  private pullIn(){
-    if(!this.voyage.performance||this.status!=='approach'||this.relief.operating||
-       this.operation.detailed||this.school?.live||!this.voyage.canLeave||this.operation.edge||
-       !this.model.stepwells.sealed)return false
-    const r=this.route,p=r.at(this.s), n=crossStreet(this.bus.z)
-    // Keep the full chassis clear of corners, crossings and scheduled stops.
-    if(Math.abs(p.tx)>.001||Math.abs(this.bus.z-latitude(n))<width(n)+9||
-       r.stops.some(s=>Math.abs(r.delta(this.s,s))<9))return false
-    if(!berth(r,this.bus,this.s).can||!this.foot.walk.landing())return false
+    if(!this.canPullIn||(this.relief.operating&&!this.relief.exitRequested))return false
+    if(!clearCurb(this,this.s,this.bus.z)||!berth(this.route,this.bus,this.s).can||!this.foot.walk.landing())return false
     this.status='curb'
     this.queued=false
     this.bus.locked=true
@@ -514,7 +513,10 @@ export class Duty {
  }
  private approach(human:Controls,dt:number,steering:boolean,training:boolean){
    const b=this.bus
-   const adv=this.guidance
+   const curb=this.relief.landing
+   const call=this.runningTo.s
+   const adv=this.guidanceTo(curb??call)
+   const scheduled=curb===undefined?adv.remaining:this.route.delta(this.s,call)
    const g=this.gear
    if(this.operation.detailed){
      steering=steering&&g.range==='D'
@@ -534,7 +536,7 @@ export class Duty {
      }
    }
    b.locked=this.setBrake||this.operation.edge||g.spring&&Math.abs(b.v)<.14
-   const controls=drive(b,this.route,this.s,this.runningTo.s,human,adv,steering,training)
+   const controls=drive(b,this.route,this.s,curb??call,human,adv,steering,training)
    // Last-resort intervention for a person in the street. The driver's
    // service brake remains in charge outside the emergency envelope.
    if(this.safety!==undefined&&(this.safety!==adv.signal.s||adv.color!=='red'))this.safety=undefined
@@ -569,7 +571,7 @@ export class Duty {
       this.lastSway=this.time;this.rough++
       this.notice('Ease off · passengers jolted',1.9)
    }
-   if(this.coach.gettingOff&&!this.stopRequest&&adv.remaining<118&&adv.remaining>0){
+   if(this.coach.gettingOff&&!this.stopRequest&&scheduled<118&&scheduled>0){
       this.stopRequest=true
       if(this.time>this.lastRelay+3){this.lastRelay=this.time;this.audio.play('click')}
    }
@@ -578,14 +580,16 @@ export class Duty {
       if(p>=-81&&p-ds< -81&&this.turn!==-1)this.signal(-1)
       if(p>=18&&p-ds<18&&this.turn!==1)this.signal(1)
    }
-   if(steering&&adv.remaining<31&&adv.remaining>23&&this.turn===0)this.signal(1)
+   // At walking speed a safe request can start inside the normal signal
+   // window. Indicate before steering in, even on that shorter approach.
+   if(steering&&adv.remaining<31&&adv.remaining>(curb===undefined?23:9)&&this.turn===0)this.signal(1)
    const left=this.route.delta(q.s,this.stop.s)
    if(this.rolling&&left<=0){
       this.calls.push({clear:true,miss:false,meter:{...this.meter.arrive(),load:this.coach.seated},early:this.stop.due-this.time,exact:false,seconds:this.time,gap:0,dwell:0})
       this.next(false)
       return
    }
-   if(left< -19&&adv.remaining<0&&this.index<this.stages){
+   if(left< -19&&scheduled<0&&this.index<this.stages){
       this.calls.push({miss:true,meter:{...this.meter.arrive(),load:this.coach.seated},early:this.stop.due-this.time,exact:false,seconds:this.time,gap:0,dwell:0})
       // Those on the sidewalk disperse. People aboard stay until the next call.
       this.coach.bypass()

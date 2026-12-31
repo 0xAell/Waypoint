@@ -1,4 +1,5 @@
 import type { Controls } from '../bus/physics';
+import { nextCurb } from './layby';
 import type { Duty } from './duty';
 
 export type Position = 'wheel' | 'aisle' | 'street';
@@ -19,7 +20,18 @@ export class ReliefDriver {
   private clearFor = 0;
   private stalled = 0;
   private lastService = -1;
-  exitRequested = false;
+  private asked = false;
+  private checkedAt?: number;
+  private pullIn?: number;
+  get exitRequested() { return this.asked; }
+  set exitRequested(value: boolean) {
+    if (this.asked !== value) {
+      this.checkedAt = undefined;
+      this.pullIn = undefined;
+    }
+    this.asked = value;
+  }
+  get landing() { return this.operating && this.asked ? this.pullIn : undefined; }
 
   get operating() {
     return this.position !== 'wheel';
@@ -72,6 +84,39 @@ export class ReliefDriver {
     return this.position === 'street' || (this.operating && d.index === d.stages && this.atDoor(d));
   }
 
+  // If the rider asks to leave between stops, aim for an earlier opening.
+  // The final check goes through the same door valve as a manual pull-in.
+  // A blocked sill or abandoned approach leaves the next service call intact.
+  private roadside(d: Duty) {
+    if (!this.asked || !d.canPullIn) {
+      this.pullIn = undefined;
+      return false;
+    }
+    const still = Math.abs(d.bus.v) < .046;
+    // A cross-town turn or roadworks can put the next straight curb
+    // beyond the search range. Check again as the bus leaves the block.
+    if (this.pullIn === undefined && (this.checkedAt === undefined || d.route.delta(this.checkedAt,d.s) > 19)) {
+      const atRest = still && this.checkedAt === undefined;
+      this.checkedAt = d.s;
+      this.pullIn = atRest ? d.s : nextCurb(d);
+    }
+    if (this.pullIn === undefined) return false;
+    const left = d.route.delta(d.s, this.pullIn);
+    if (left < -1.25 || left > 110 || left >= d.route.delta(d.s,d.stop.s)) {
+      this.pullIn = undefined;
+    } else if (still && left < 1) {
+      this.pullIn = undefined;
+      this.checkedAt = d.s;
+      d.doors('front');
+      if (d.status !== 'approach') {
+        this.stalled = 0;
+        return true;
+      }
+      if (left === 0) this.pullIn = nextCurb(d);
+    }
+    return false;
+  }
+
   step(d: Duty, dt: number): Controls {
     if (this.position === 'street') {
       d.queued = false;
@@ -112,6 +157,7 @@ export class ReliefDriver {
     }
     // Do not give a reversing bus forward torque.
     if (b.v < -0.04) return stop;
+    if (this.roadside(d)) return stop;
     const adv = d.guidance;
     if (adv.remaining < 5) {
       const gap = d.gap;

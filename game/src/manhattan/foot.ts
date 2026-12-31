@@ -362,7 +362,7 @@ export class Foot {
     else if (!onTime) d.notice('Too close to stop safely · getting off at ' + d.runningTo.stop.name, 3.15);
     else if (!r.atDoor(d))
       d.notice(
-        d.status === 'approach' ? 'Mr. March will pull in at the next stop' : 'Let the passengers through first',
+        d.status === 'approach' ? 'Mr. March will pull in where it’s clear' : 'Let the passengers through first',
         2.47,
       );
     this.leave(input);
