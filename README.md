@@ -45,6 +45,8 @@ Evelyn owes Marek eight nights in December. Ask March for a stop on the first so
 
 The jukebox holds **89 full recordings**. Each one has its own street, a moment to watch for and a letter from Evelyn. In 29 of them, a visitor can board with a little piece of the world you just drove through. Watch what Lev does with his matchbox on the [breakfast shift](https://0xaell.github.io/Waypoint/#ride/36.120.88).
 
+[Pick a ticket from the night timetable](https://github.com/0xAell/0xAell/blob/main/NIGHT.md). Each of the twelve constellations traces one ride on Line 13. The gold star is where you board.
+
 At the cabinet, pull the page lever or press **A** then **3** for *Snow*. Tap the glass for the large-print list. English captions follow the music on the passenger TVs and beside the wheel.
 
 | Window seat | The record changer | Lantern Arcade |
