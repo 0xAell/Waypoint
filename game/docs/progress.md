@@ -2,6 +2,12 @@
 
 [Play](https://0xaell.github.io/Waypoint/) · [Current release](https://github.com/0xAell/Waypoint/releases/latest) · [Walkthrough](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Roadmap](roadmap.md)
 
+## 0.1.1239 · The walk back
+
+Switch windows at the lending desk and the driver’s break card carries a picture from the current ride. The little brass code matches the jukebox. Between records, the card shows the bus in Manhattan. Choose **Walk to the cab** and follow the same path through the coach, with the same record playing. **Resume** returns to the spot where you paused.
+
+[Passenger guide](waypoint.md#follow-the-runner) · [Release files](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1239) · [Return test](../tests/waypoint-interval.mjs)
+
 ## 0.1.1238 · Calendar Road
 
 [Play the winter shift](https://0xaell.github.io/Waypoint/) · [Film and production notes](midwinter.md) · [Release files](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1238)

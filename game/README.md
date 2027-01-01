@@ -1,6 +1,6 @@
 # Waypoint
 
-[**Play in your browser**](https://0xaell.github.io/Waypoint/) · [Walk from the back to the street](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Watch Calendar Road](https://0xaell.github.io/Waypoint/calendar-road/) · [Download for offline play](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint.zip) · [Song and film catalog](../README.md#watch-the-films)
+[**Play in your browser**](https://0xaell.github.io/Waypoint/) · [Walk from the back to the street](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Watch Calendar Road](https://0xaell.github.io/Waypoint/calendar-road/) · [Download for offline play](https://github.com/0xAell/Waypoint/releases/download/v0.1.1239/Waypoint.zip) · [Song and film catalog](../README.md#watch-the-films)
 
 ## One continuous ride
 
@@ -18,7 +18,7 @@ Press **Play**. Silas March, a relief driver who happens to be a ghost, takes yo
 - **In the cab**, press **B** to take or leave the wheel. Use **W** for power, **A/D** to steer and **S** to brake. The switches next to the wheel operate the doors, change the scenery and call March.
 - **On the street**, explore on foot while the bus waits. Press **Q** aboard for a stop. Walk up to the open front door to reboard.
 
-[See all four in one take](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Passenger guide](docs/waypoint.md) · [How the aisle turns](docs/bend.md) · [Version 0.1.1238](docs/midwinter.md)
+[See all four in one take](https://0xaell.github.io/Waypoint/one-walk.mp4) · [Passenger guide](docs/waypoint.md) · [How the aisle turns](docs/bend.md) · [Version 0.1.1239](docs/progress.md)
 
 ### At the winter stop
 
@@ -53,7 +53,7 @@ The jukebox plays [89 catalogue recordings](docs/music.md), about four hours and
 
 ## Drive Manhattan
 
-**[Drive Museum Mile](https://0xaell.github.io/Waypoint/#13M)** · [Try the wheel](https://0xaell.github.io/Waypoint/#wheel) · [Watch the trailer · 1m 28s](https://0xaell.github.io/Waypoint/through/) · [Ride the Grand tour](https://0xaell.github.io/Waypoint/#ride/13L/tour/limited) · [Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint.zip) · [Field guide · 12 pages](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/through-service-field-guide.pdf)
+**[Drive Museum Mile](https://0xaell.github.io/Waypoint/#13M)** · [Try the wheel](https://0xaell.github.io/Waypoint/#wheel) · [Watch the trailer · 1m 28s](https://0xaell.github.io/Waypoint/through/) · [Ride the Grand tour](https://0xaell.github.io/Waypoint/#ride/13L/tour/limited) · [Download the offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1239/Waypoint.zip) · [Field guide · 12 pages](https://github.com/0xAell/Waypoint/releases/download/v0.1.1229/through-service-field-guide.pdf)
 
 [![A Fifth Avenue shift from the curb to the cab and out beyond Manhattan, captured in Waypoint](docs/media/through-service.webp)](https://0xaell.github.io/Waypoint/through/)
 
@@ -121,7 +121,7 @@ During a record, **Y** follows the aisle on foot in first person. To play as Pip
 
 ## Play offline or build locally
 
-The [standalone ZIP](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint.zip) includes the game, typefaces, voices, effects and all 89 songs. Extract the entire ZIP. Keep the `Records` folder beside `Waypoint.html` and open the HTML file in a WebGL 2 browser. Saves stay local to your browser and origin. Keep a story backup before moving devices. The Manhattan checkpoint stays in the original browser. Export your driving records separately.
+The [standalone ZIP](https://github.com/0xAell/Waypoint/releases/download/v0.1.1239/Waypoint.zip) includes the game, typefaces, voices, effects and all 89 songs. Extract the entire ZIP. Keep the `Records` folder beside `Waypoint.html` and open the HTML file in a WebGL 2 browser. Saves stay local to your browser and origin. Keep a story backup before moving devices. The Manhattan checkpoint stays in the original browser. Export your driving records separately.
 
 Use Node 24 and npm. The game is written in TypeScript with Three.js and Vite.
 
@@ -162,4 +162,4 @@ npm run dev
 
 [Through Service notes and footage](docs/through-service.md) · [Survey and measurements](docs/manhattan.md) · [Collision model](docs/physics.md) · [Project history](docs/progress.md) · [Next development tickets](docs/roadmap.md) · [Credits and notices](public/licenses/)
 
-[Latest game](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1238) · [Lighting film](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1230) · [Earlier films and field guides](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1229) · [Source and media notes](NOTICE.md)
+[Latest game](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1239) · [Lighting film](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1230) · [Earlier films and field guides](https://github.com/0xAell/Waypoint/releases/tag/v0.1.1229) · [Source and media notes](NOTICE.md)

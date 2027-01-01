@@ -2252,8 +2252,8 @@ export class Journey {
           : this.parked
             ? this.arcade ? 'Lantern Arcade' : this.stereo ? 'Alderwick' : 'Parked'
             : title(this.pass.stage);
-      this.pausedBox.innerHTML = rest(this.pass, location, this.parked, this.settings.muted);
-      hangCover(this.pausedBox);
+      this.pausedBox.innerHTML = rest(this.pass, location, this.parked, this.settings.muted, !!this.arcade);
+      hangCover(this.pausedBox, this.arcade ? this.stereo?.frame() ?? null : undefined);
       this.pausedBox.scrollTop = 0;
       get(this.pausedBox, '[data-do="resume"]').focus({ preventScroll: true });
     } else {
@@ -2355,6 +2355,9 @@ export class Journey {
       return;
     }
     if (doIt === 'arc-menu' && this.rideDrawer && !this.paused) return this.setRideMenu(!!this.rideDrawer.hidden);
+    // A paused gallery still belongs to Line 13. Unfreeze the existing
+    // walk before setting its destination, even after losing window focus.
+    if (doIt === 'back-cab' && this.arcade && this.paused) this.pause(false);
     if (this.arcade && !this.paused && ['arc-seat','arc-wheel','arc-stop','back-cab'].includes(doIt)) {
       this.setRideMenu(false);
       return this.arcade.action(doIt === 'back-cab' ? 'arc-wheel' : doIt);

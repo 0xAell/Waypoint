@@ -1,6 +1,6 @@
 # Waypoint
 
-[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch 48 seconds of play](https://0xaell.github.io/Waypoint/one-walk.mp4)　·　[Watch Calendar Road](https://0xaell.github.io/Waypoint/calendar-road/)　·　[Offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint.zip)　·　[Song catalog](#watch-the-films)
+[**Play Waypoint**](https://0xaell.github.io/Waypoint/)　·　[Watch 48 seconds of play](https://0xaell.github.io/Waypoint/one-walk.mp4)　·　[Watch Calendar Road](https://0xaell.github.io/Waypoint/calendar-road/)　·　[Offline game](https://github.com/0xAell/Waypoint/releases/download/v0.1.1239/Waypoint.zip)　·　[Song catalog](#watch-the-films)
 
 [![A Line 13 bus and a yellow cab pass a dandelion taller than the trees at Lantern Marsh.](game/public/waypoint.jpg)](https://0xaell.github.io/Waypoint/)
 

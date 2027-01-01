@@ -36,6 +36,8 @@ Pull a brass handle at either counter, then push it in. The drawers close when y
 
 Walk with **WASD**. Hold **Shift** to pick up the pace or press **Space** to stroll. Tap a poster to approach it. Each group of 89 prints covers the catalogue once. Tap a bench to sit. To head home, turn to the clock and walk under it, or tap the floor while facing back. **S** backs up. **Esc** takes you back to your seat. If you want to play as the courier, open **Storybook** in the arcade menu.
 
+If you switch windows here, your pause card shows the destination and its jukebox code. **Resume** leaves you where you stood. **Walk to the cab** follows the carpet back to the wheel.
+
 [![The clock at the return to Line 13](media/clock.jpg)](https://0xaell.github.io/Waypoint/one-walk.mp4)
 
 ### Stepping outside
@@ -107,4 +109,4 @@ Audio decoding and subtitle timing happen on your device. Outside links in **Pho
 
 Use **Saved games** at the depot to export Pip’s story before moving browsers. In **Local files**, **Save progress** exports listening progress. Review a file in **Load progress** before merging and choose whether to change the Continue position. The progress file carries no recordings. Keep any driving reports you want as separate exports. The active Manhattan checkpoint remains local.
 
-The [offline release](https://github.com/0xAell/Waypoint/releases/download/v0.1.1238/Waypoint.zip) includes all 89 songs. Extract the archive and open `Waypoint.html`. Keep the `Records` folder beside it. The browser may keep separate saves for local files and the website.
+The [offline release](https://github.com/0xAell/Waypoint/releases/download/v0.1.1239/Waypoint.zip) includes all 89 songs. Extract the archive and open `Waypoint.html`. Keep the `Records` folder beside it. The browser may keep separate saves for local files and the website.
